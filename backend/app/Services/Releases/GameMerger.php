@@ -112,20 +112,41 @@ class GameMerger
      * Two ids in one store are two products — Steam sells a game and its
      * deluxe edition as separate things — so those are never candidates.
      *
+     * The pairing runs on ids, keys and store names, and only the games that
+     * end up in a pair become models. This runs for the Release Calendar's
+     * badge, which is drawn on every admin page; hydrating every entry with its
+     * links passed Octane's 128 MB per worker once the catalogue reached ~8,400
+     * entries (1 Nov 2026), and every admin page after login answered 500. The
+     * models returned carry only what a verdict and the review screen read:
+     * `run()` reloads each pair with `fresh()` before merging, and nothing else
+     * may save them.
+     *
      * @return array<int,array{0:Game,1:Game}>
      */
     public function candidates(): array
     {
-        $games = Game::query()
+        $keys = DB::table('games')
             ->whereNotNull('match_key')
             ->where('match_key', '!=', '')
-            ->with('storeLinks')
-            ->get();
+            ->orderBy('id')
+            ->pluck('match_key', 'id');
+
+        $stores = [];
+
+        foreach (DB::table('game_store_links')
+            ->join('games', 'games.id', '=', 'game_store_links.game_id')
+            ->whereNotNull('games.match_key')
+            ->where('games.match_key', '!=', '')
+            ->get(['game_store_links.game_id', 'game_store_links.store']) as $link) {
+            $stores[$link->game_id][] = $link->store;
+        }
+
+        $entries = $keys->map(fn (string $key, int $id) => ['id' => $id, 'key' => $key, 'stores' => $stores[$id] ?? []]);
 
         $pairs = [];
 
         // Exact agreement first: cheap, and the overwhelming majority.
-        foreach ($games->groupBy('match_key') as $group) {
+        foreach ($entries->groupBy('key') as $group) {
             foreach ($this->crossStorePairs($group) as $pair) {
                 $pairs[] = $pair;
             }
@@ -141,28 +162,42 @@ class GameMerger
         // similarity score was going to save them anyway.
         $threshold = (float) config('releases.matching.review_similarity');
 
-        foreach ($games->groupBy(fn (Game $g) => mb_substr($g->match_key, 0, self::BLOCK)) as $block) {
+        foreach ($entries->groupBy(fn (array $e) => mb_substr($e['key'], 0, self::BLOCK)) as $block) {
             $list = $block->values();
 
             for ($i = 0; $i < $list->count(); $i++) {
                 for ($j = $i + 1; $j < $list->count(); $j++) {
                     [$a, $b] = [$list[$i], $list[$j]];
 
-                    if ($a->match_key === $b->match_key || $this->sharesAStore($a, $b)) {
+                    if ($a['key'] === $b['key'] || $this->sharesAStore($a, $b)) {
                         continue;
                     }
 
-                    if ($this->matcher->similarity($a->match_key, $b->match_key) >= $threshold) {
-                        $pairs[] = [$a, $b];
+                    if ($this->matcher->similarity($a['key'], $b['key']) >= $threshold) {
+                        $pairs[] = [$a['id'], $b['id']];
                     }
                 }
             }
         }
 
-        return $pairs;
+        if ($pairs === []) {
+            return [];
+        }
+
+        $games = Game::query()
+            ->select(['id', 'name', 'match_key', 'released', 'publishers', 'cover_url', 'platforms'])
+            ->with('storeLinks:id,game_id,store')
+            ->findMany(array_unique(array_merge(...$pairs)))
+            ->keyBy('id');
+
+        return array_map(fn (array $pair) => [$games[$pair[0]], $games[$pair[1]]], $pairs);
     }
 
-    /** Pairs within one exact-title group that come from different stores. */
+    /**
+     * Pairs of ids within one exact-title group that come from different stores.
+     *
+     * @return array<int,array{0:int,1:int}>
+     */
     private function crossStorePairs(Collection $group): array
     {
         $pairs = [];
@@ -171,7 +206,7 @@ class GameMerger
         for ($i = 0; $i < $list->count(); $i++) {
             for ($j = $i + 1; $j < $list->count(); $j++) {
                 if (! $this->sharesAStore($list[$i], $list[$j])) {
-                    $pairs[] = [$list[$i], $list[$j]];
+                    $pairs[] = [$list[$i]['id'], $list[$j]['id']];
                 }
             }
         }
@@ -179,12 +214,10 @@ class GameMerger
         return $pairs;
     }
 
-    private function sharesAStore(Game $a, Game $b): bool
+    /** @param array{stores:list<string>} $a */
+    private function sharesAStore(array $a, array $b): bool
     {
-        $left = $a->storeLinks->pluck('store');
-        $right = $b->storeLinks->pluck('store');
-
-        return $left->intersect($right)->isNotEmpty();
+        return array_intersect($a['stores'], $b['stores']) !== [];
     }
 
     /**

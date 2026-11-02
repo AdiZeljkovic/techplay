@@ -8,6 +8,7 @@ use App\Models\GameStoreLink;
 use App\Services\Releases\GameMerger;
 use App\Services\Releases\TitleNormalizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 class GameMergerTest extends TestCase
@@ -217,6 +218,35 @@ class GameMergerTest extends TestCase
 
         $this->assertSame(2, Game::count(), 'one merged pair, plus the untouched archive row');
         $this->assertNotNull(Game::where('slug', 'old-game')->first());
+    }
+
+    public function test_candidates_carry_only_what_a_verdict_reads(): void
+    {
+        // The Release Calendar badge runs this on every admin page. Hydrating
+        // every entry outgrew a 128 MB worker and took the panel down (1 Nov
+        // 2026), so only games that end up in a pair become models.
+        $this->entry('steam', 'Silksong');
+        $this->entry('xbox', 'Silksong');
+        $this->entry('steam', 'Hades II');
+
+        $hydrated = 0;
+        Event::listen('eloquent.retrieved: '.Game::class, function () use (&$hydrated) {
+            $hydrated++;
+        });
+
+        $pairs = app(GameMerger::class)->candidates();
+
+        $this->assertCount(1, $pairs);
+        $this->assertSame(2, $hydrated, 'the unpaired entry is never hydrated');
+
+        [[$left, $right]] = $pairs;
+
+        foreach ([$left, $right] as $game) {
+            $this->assertArrayNotHasKey('description', $game->getAttributes());
+            $this->assertArrayNotHasKey('screenshots', $game->getAttributes());
+            $this->assertSame('Silksong', $game->name);
+            $this->assertArrayNotHasKey('payload', $game->storeLinks->first()->getAttributes());
+        }
     }
 
     public function test_merging_is_safe_to_run_twice(): void

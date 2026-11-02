@@ -65,12 +65,16 @@ class ReleaseCalendar extends Page
      * The number in the sidebar, which is drawn on every navigation.
      *
      * Uncached, this was the most expensive thing in the panel by a wide
-     * margin: `pending()` hydrates every game carrying a match_key — 2,924 of
-     * them on production — with their store links, compares them pairwise, and
-     * asks the decisions table about each candidate pair. The panel is a SPA,
-     * so that ran on every click, for every member of staff, to render a number
-     * that changes when the weekly pipeline runs or when somebody rules on a
-     * pair. Both of those clear the key, so the TTL is only a backstop.
+     * margin: `pending()` compares every game carrying a match_key pairwise
+     * and asks the decisions table about each candidate pair. The panel is a
+     * SPA, so that ran on every click, for every member of staff, to render a
+     * number that changes when the weekly pipeline runs or when somebody rules
+     * on a pair. Both of those clear the key, so the TTL is only a backstop.
+     *
+     * The cache does not protect the first computation, and that one runs
+     * inside whatever admin page asked for it. When `candidates()` hydrated
+     * every entry it outgrew the 128 MB worker at ~8,400 games, and the whole
+     * panel answered 500 from 1 Nov 2026 — see `GameMerger::candidates()`.
      */
     public static function getNavigationBadge(): ?string
     {

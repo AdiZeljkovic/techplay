@@ -896,6 +896,25 @@ I `retry(2, …)` su **tri** pokušaja, ne dva.
 
 Sinkronizacije zadržavaju duge budžete — one su u queueu gdje strop ne postoji.
 
+### Octane radnik ima 128 MB — i badge u meniju se računa na svakoj admin stranici
+
+Od 1. 11. 2026. svaka admin stranica poslije prijave vraćala je 500. U
+`storage/logs/octane.log` je stajalo `Allowed memory size of 134217728 bytes
+exhausted`, a u `laravel.log` ništa, jer je to fatal koji Laravel ne stigne
+zapisati. Badge „Release Calendar" pita `GameMerger::candidates()` za parove
+koje treba presuditi. Ta funkcija je hidrirala **svaku** igru s `match_key`
+zajedno s linkovima prodavnica: 8.377 igara i 8.635 linkova, 187 MB. Keš od
+15 minuta nije pomogao, jer računanje pukne prije nego što se išta upiše.
+
+Popravka (2. 11.): parovi se traže nad id-jem, ključem i imenima prodavnica
+(`DB::table`), a modeli postaju samo igre koje uđu u par. Mjereno na
+produkciji: 0,3 s i 62 MB, prije 3,3 s i 187 MB. Čuva je
+`GameMergerTest::test_candidates_carry_only_what_a_verdict_reads`.
+
+Pravilo: sve što se crta na svakoj admin stranici (navigation badge, render
+hook, widget na dashboardu) ne smije učitavati tabelu koja raste. Ako mora
+brojati nešto skupo, broji se u SQL-u ili u scheduleru, ne u PHP-u.
+
 ### Cloudflare pojede tijelo 502 i 504
 
 Zamjenjuje ih svojom stranicom. Poruka poslana s tim statusom **nikad ne stigne
