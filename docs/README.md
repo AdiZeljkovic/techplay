@@ -2509,8 +2509,9 @@ za trake i grafikone.
 #### Oglasi u GW2 alatu (19. 11. 2026, vlasnikova odluka)
 
 AdSense je u alatu od 19. 11, na javnim stranicama i na stranicama naloga. Po
-stranici ide **najviše jedna jedinica**, jer je nalog od 21. 8. pod
-ograničenjem prikazivanja zbog tankih šablonskih stranica:
+stranici ide **najviše jedna jedinica**. Nalog je 21. 8. dobio ograničenje
+prikazivanja zbog tankih šablonskih stranica. Ograničenje je u međuvremenu
+skinuto (vlasnik, 19. 11.), ali pravila ispod čuvaju da se to ne ponovi:
 
 | Gdje | Šta | Uslov |
 |---|---|---|

@@ -282,7 +282,8 @@ export default async function CraftingPage({ params }: Params) {
                          * Only on the reviewed set, the pages Google is asked to
                          * rank. The other eleven thousand are the same template
                          * with a different item in it — scaled content, which is
-                         * what put this account under an ad serving limit.
+                         * what put this account under an ad serving limit once
+                         * (21 Aug 2026, since lifted).
                          */}
                         {recipe.indexable && <Gw2RailAd />}
                     </div>

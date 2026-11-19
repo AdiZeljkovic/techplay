@@ -13,8 +13,9 @@ import { isProductionHost } from "@/lib/host";
  * local `npm run dev` session in a browser — or anyone opening the origin by
  * its bare IP — loaded real ad units and billed real impressions against the
  * account. Google's policies allow ads only on sites you have added; an IP
- * address and a loopback address are not sites, and this account is already
- * under an ad serving limit, so the signal is the last thing it needs.
+ * address and a loopback address are not sites, and the account was under an
+ * ad serving limit at the time (21 Aug 2026; lifted since, per the owner on
+ * 19 Nov), so the signal was the last thing it needed.
  *
  * The decision has to be made in the browser: the server renders the same
  * markup for every host, and reading the Host header in the root layout would

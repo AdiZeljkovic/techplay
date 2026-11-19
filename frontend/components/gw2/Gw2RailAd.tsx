@@ -5,8 +5,8 @@ import { DisplayAd } from "@/components/ads/AdSense";
  * right-hand column.
  *
  * One per page, never more, and only where the page has something of its own
- * to show. This AdSense account has been under an ad serving limit since
- * 21 Aug 2026 for exactly the opposite — units on thin, templated pages — so
+ * to show. Units on thin, templated pages are what put this account under an
+ * ad serving limit on 21 Aug 2026 (lifted since; the owner, 19 Nov 2026), so
  * the rules are the ones `adWorthy` keeps on the game pages:
  *
  * - Not on a screen without content: the "connect your account" and error
