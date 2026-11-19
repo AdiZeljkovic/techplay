@@ -13,6 +13,7 @@ import Segmented from "@/components/ui/Segmented";
 import { Skeleton } from "@/components/ui/Skeleton";
 import GameIcon, { RARITY_COLOUR } from "@/components/gw2/GameIcon";
 import WikiLink from "@/components/gw2/WikiLink";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { PageSummary, SummaryFact } from "@/components/gw2/Gw2PageParts";
 import { DOMAIN_TONE, domainTone } from "@/lib/gw2domain";
@@ -155,6 +156,7 @@ export default function AscendedClient() {
                     {data.guide && <WhyPanel guide={data.guide} />}
                     <ProgressPanel data={data} />
                     {data.related.length > 0 && <RelatedPanel related={data.related} />}
+                    <Gw2RailAd />
                 </div>
             </div>
         </div>

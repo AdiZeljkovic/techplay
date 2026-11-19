@@ -9,6 +9,7 @@ import Meter from "@/components/ui/Meter";
 import Segmented from "@/components/ui/Segmented";
 import { Skeleton } from "@/components/ui/Skeleton";
 import GameIcon from "@/components/gw2/GameIcon";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import WikiLink from "@/components/gw2/WikiLink";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { PageSummary, SummaryFact } from "@/components/gw2/Gw2PageParts";
@@ -192,6 +193,7 @@ export default function LegendaryClient() {
             <div ref={detail} className="scroll-mt-24 space-y-5">
                 <PickedPanel choice={choice} today={today} />
                 {!!data.forge_sources?.length && <SourcesPanel sources={data.forge_sources} />}
+                <Gw2RailAd />
             </div>
         </div>
     );

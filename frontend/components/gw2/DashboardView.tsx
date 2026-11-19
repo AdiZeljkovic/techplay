@@ -8,6 +8,7 @@ import RecommendationCard, { type WornPiece } from "@/components/gw2/Recommendat
 import GameIcon, { RARITY_COLOUR } from "@/components/gw2/GameIcon";
 import WikiLink from "@/components/gw2/WikiLink";
 import { EasyWins, TonightTeaser } from "@/components/gw2/DashboardRail";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { chooseCharacter, gw2Error, slotLabel, type Gw2Dashboard } from "@/lib/gw2";
 
@@ -75,6 +76,7 @@ export default function DashboardView({
                 <div className="space-y-5">
                     <TonightTeaser />
                     <EasyWins wins={cards.achievements.closest} oneStepAway={cards.achievements.one_step_away} />
+                    <Gw2RailAd />
                 </div>
             </div>
         </div>

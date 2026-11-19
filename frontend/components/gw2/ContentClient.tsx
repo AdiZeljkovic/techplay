@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import Meter from "@/components/ui/Meter";
 import { Skeleton } from "@/components/ui/Skeleton";
 import WikiLink from "@/components/gw2/WikiLink";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { Gw2Card, PageSummary, SummaryFact } from "@/components/gw2/Gw2PageParts";
 import { DOMAIN_TONE } from "@/lib/gw2domain";
@@ -150,6 +151,7 @@ export default function ContentClient() {
 
                 <WorldBosses bosses={data.world_bosses} />
                 <Dungeons dungeons={data.dungeons} />
+                <Gw2RailAd />
             </div>
         </div>
     );

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import Meter from "@/components/ui/Meter";
 import Select from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { Gw2Card, PageSummary, SummaryFact } from "@/components/gw2/Gw2PageParts";
 import { DOMAIN_TONE } from "@/lib/gw2domain";
@@ -149,6 +150,9 @@ export default function StoryClient() {
                     <Gw2Panel title="Why it says “detected”">
                         <p className="text-sm text-[var(--ink-mid)]">{data.note}</p>
                     </Gw2Panel>
+
+                    {/* Not on a character nothing has been read for: that page is a note and a button. */}
+                    {data.known && <Gw2RailAd />}
                 </div>
             </div>
         </div>

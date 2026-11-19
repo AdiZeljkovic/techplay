@@ -2506,6 +2506,27 @@ Primitivi koji to nose: `SectionHeader`, `Gw2Panel`, `ActionLink` (bez
 ravna, bez sjaja i bez slogana „Tyria awaits"). `DOMAIN_TONE` ostaje, ali samo
 za trake i grafikone.
 
+#### Oglasi u GW2 alatu (19. 11. 2026, vlasnikova odluka)
+
+AdSense je u alatu od 19. 11, na javnim stranicama i na stranicama naloga. Po
+stranici ide **najviše jedna jedinica**, jer je nalog od 21. 8. pod
+ograničenjem prikazivanja zbog tankih šablonskih stranica:
+
+| Gdje | Šta | Uslov |
+|---|---|---|
+| Recept (`/gw2/database/crafting/[slug]`) | `Gw2RailAd` na dnu desne kolone | samo `recipe.indexable` (pregledani skup); ostalih ~11.000 je isti šablon |
+| Vodič (`/gw2/[family]/[slug]`) | `InArticleAd` između pasusa | `splitForAd`, kao na člancima; kratak vodič ostaje bez |
+| What changed, mapa insighta | `Gw2RailAd` | What changed samo kad ima promjena |
+| Dashboard, Ascended, planer, Masteries, Achievements, Fractals, Raids, Legendary, Tonight, Story | `Gw2RailAd` na dnu desne kolone | samo kad je nalog pročitan; Story samo za lik s pročitanom pričom |
+
+Bez oglasa ostaju stranice koje su samo put dalje (indeks baze, spisak
+recepata, indeks vodiča, indeks insighta, Mastery tracks) i `/gw2/account`.
+Bez oglasa su i svi ekrani „connect your account" i greške, jer nemaju desnu
+kolonu. Jedinica je uvijek na dnu kolone, daleko od dugmadi „Plan it",
+„Copy" i pinova, da ne bi bilo slučajnih klikova. ArenaNetov Content Use
+Policy dozvoljava oglase na fan stranicama dok ništa ne zaključavaju; status
+sajta kao firme ostaje dio pravnog koraka.
+
 #### Šta je iz mockupa uzeto, a šta nije
 
 Raspored je mockupov. Četiri broja nisu, jer ih ništa ne računa:

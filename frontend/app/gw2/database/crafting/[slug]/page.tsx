@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Hammer } from "lucide-react";
 import GameIcon from "@/components/gw2/GameIcon";
 import Gw2Hero from "@/components/gw2/Gw2Hero";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import WikiLink from "@/components/gw2/WikiLink";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { HERO_ART } from "@/lib/gw2domain";
@@ -276,6 +277,14 @@ export default async function CraftingPage({ params }: Params) {
                                 </ul>
                             </Gw2Panel>
                         )}
+
+                        {/*
+                         * Only on the reviewed set, the pages Google is asked to
+                         * rank. The other eleven thousand are the same template
+                         * with a different item in it — scaled content, which is
+                         * what put this account under an ad serving limit.
+                         */}
+                        {recipe.indexable && <Gw2RailAd />}
                     </div>
                 </div>
             )}

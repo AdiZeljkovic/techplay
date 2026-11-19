@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import Chip from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { PageSummary } from "@/components/gw2/Gw2PageParts";
 import { DOMAIN_TONE } from "@/lib/gw2domain";
@@ -224,6 +225,8 @@ export default function WhatsNewClient({ initial }: { initial: Gw2Change[] }) {
                         )}
                     </ul>
                 </Gw2Panel>
+
+                {changes.length > 0 && <Gw2RailAd />}
             </div>
         </div>
     );

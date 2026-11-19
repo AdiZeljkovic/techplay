@@ -10,6 +10,7 @@ import Meter from "@/components/ui/Meter";
 import { Skeleton } from "@/components/ui/Skeleton";
 import GameIcon from "@/components/gw2/GameIcon";
 import WikiLink from "@/components/gw2/WikiLink";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { Gw2Card, SummaryFact } from "@/components/gw2/Gw2PageParts";
 import { DOMAIN_TONE } from "@/lib/gw2domain";
@@ -327,6 +328,8 @@ function PlanView({ plan }: { plan: Gw2Plan }) {
                         </ul>
                     </Gw2Panel>
                 )}
+
+                <Gw2RailAd />
             </div>
         </div>
     );

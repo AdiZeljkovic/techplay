@@ -13,6 +13,7 @@ import WikiLink from "@/components/gw2/WikiLink";
 import ChatCode from "@/components/gw2/ChatCode";
 import SeasonPanel from "@/components/gw2/SeasonPanel";
 import TodayPanel from "@/components/gw2/TodayPanel";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { DOMAIN_ART, DOMAIN_TONE, regionTone } from "@/lib/gw2domain";
 import {
@@ -211,6 +212,8 @@ export default function TonightClient() {
                     {data.season && <SeasonPanel season={data.season} />}
 
                     {data.today && <TodayPanel today={data.today} />}
+
+                    <Gw2RailAd />
                 </div>
             </div>
         </div>

@@ -11,6 +11,7 @@ import Select from "@/components/ui/Select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import GameIcon from "@/components/gw2/GameIcon";
 import WikiLink from "@/components/gw2/WikiLink";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { Gw2Card, PageSummary, SummaryFact } from "@/components/gw2/Gw2PageParts";
 import { GroupCard, GuidesPanel, NearlyDoneCard } from "@/components/gw2/AchievementsClient";
@@ -137,6 +138,7 @@ export default function FractalsClient() {
                     <WalletPanel wallet={data.wallet} />
                     {data.character && <GearPanel character={data.character} target={data.agony_target} />}
                     {data.guides.length > 0 && <GuidesPanel guides={data.guides} />}
+                    <Gw2RailAd />
                 </div>
             </div>
         </div>

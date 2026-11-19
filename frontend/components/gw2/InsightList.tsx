@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import Meter from "@/components/ui/Meter";
 import ChatCode from "@/components/gw2/ChatCode";
+import Gw2RailAd from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { DOMAIN_TONE } from "@/lib/gw2domain";
 import { getInsightMap } from "@/lib/gw2";
@@ -132,6 +133,7 @@ export default function InsightList({ map }: { map: InsightMap }) {
                         </p>
                     </Gw2Panel>
                 )}
+                <Gw2RailAd />
             </div>
         </div>
     );

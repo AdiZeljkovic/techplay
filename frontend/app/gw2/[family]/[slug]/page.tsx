@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
+import { InArticleAd } from "@/components/ads/AdSense";
 import GuidePersonalisation from "@/components/gw2/GuidePersonalisation";
 import Gw2Hero from "@/components/gw2/Gw2Hero";
 import WikiLink from "@/components/gw2/WikiLink";
@@ -7,7 +9,7 @@ import { ActionLink, Gw2Panel } from "@/components/gw2/Gw2Ui";
 import { domainTone, guideArt } from "@/lib/gw2domain";
 import { gw2Breadcrumb, gw2GuideArticle, jsonLd } from "@/lib/gw2jsonld";
 import { getGuide, guideFamily } from "@/lib/gw2public";
-import { ARTICLE_PROSE } from "@/lib/prose";
+import { ARTICLE_PROSE, splitForAd } from "@/lib/prose";
 
 /**
  * A public Guild Wars 2 guide.
@@ -69,6 +71,8 @@ export default async function Gw2GuidePage({ params }: Params) {
     const tone = domainTone(domain);
     const nextSteps = Object.entries(guide.next_steps ?? {});
     const sources = guide.sources ?? [];
+    const [before, after] = splitForAd(guide.body ?? "");
+    const bodyParts = [before, after].filter((part): part is string => !!part);
 
     return (
         <div className="tp-page">
@@ -116,15 +120,23 @@ export default async function Gw2GuidePage({ params }: Params) {
                     // would come down to stylesheet order.
                     className={`min-w-0 max-w-[68ch] xl:col-start-1 xl:row-start-1 ${guide.personalise_as ? "xl:row-span-2" : ""}`}
                 >
-                    {guide.body && (
-                        <div
-                            className={ARTICLE_PROSE}
-                            // Written by the desk in the admin editor, not by a
-                            // reader. Same trust boundary as every other
-                            // staff-authored body on this site.
-                            dangerouslySetInnerHTML={{ __html: guide.body }}
-                        />
-                    )}
+                    {/*
+                     * Cut once so one ad can sit between paragraphs, as on the
+                     * articles. A short guide comes back in one part and
+                     * carries no ad at all.
+                     */}
+                    {bodyParts.map((part, i) => (
+                        <Fragment key={i}>
+                            {i > 0 && <InArticleAd />}
+                            <div
+                                className={ARTICLE_PROSE}
+                                // Written by the desk in the admin editor, not by a
+                                // reader. Same trust boundary as every other
+                                // staff-authored body on this site.
+                                dangerouslySetInnerHTML={{ __html: part }}
+                            />
+                        </Fragment>
+                    ))}
                 </article>
 
                 {(nextSteps.length > 0 || sources.length > 0 || guide.reviewed_at) && (
