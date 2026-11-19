@@ -13,7 +13,7 @@ import GameIcon from "@/components/gw2/GameIcon";
 import WikiLink from "@/components/gw2/WikiLink";
 import ChatCode from "@/components/gw2/ChatCode";
 import { TileThumb, ZoneMap } from "@/components/gw2/Gw2Map";
-import Gw2RailAd from "@/components/gw2/Gw2RailAd";
+import Gw2RailAd, { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { DOMAIN_TONE, regionTone } from "@/lib/gw2domain";
 import { insightHref } from "@/lib/gw2public";
@@ -128,6 +128,7 @@ export default function MasteriesClient() {
 
             {selected && (
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+                    <Gw2TopAd />
                     <div className="min-w-0 space-y-6">
                         <BestPoints region={selected} known={data.insights_known} />
                         <RegionTracks region={selected} />

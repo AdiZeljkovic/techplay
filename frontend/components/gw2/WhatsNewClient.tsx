@@ -7,7 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import Chip from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import Gw2RailAd from "@/components/gw2/Gw2RailAd";
+import Gw2RailAd, { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { PageSummary } from "@/components/gw2/Gw2PageParts";
 import { DOMAIN_TONE } from "@/lib/gw2domain";
@@ -103,6 +103,7 @@ export default function WhatsNewClient({ initial }: { initial: Gw2Change[] }) {
 
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            {changes.length > 0 && <Gw2TopAd />}
             <div className="min-w-0 space-y-6">
                 {mine ? (
                     <PageSummary

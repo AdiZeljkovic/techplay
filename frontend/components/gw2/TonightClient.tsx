@@ -13,7 +13,7 @@ import WikiLink from "@/components/gw2/WikiLink";
 import ChatCode from "@/components/gw2/ChatCode";
 import SeasonPanel from "@/components/gw2/SeasonPanel";
 import TodayPanel from "@/components/gw2/TodayPanel";
-import Gw2RailAd from "@/components/gw2/Gw2RailAd";
+import Gw2RailAd, { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { DOMAIN_ART, DOMAIN_TONE, regionTone } from "@/lib/gw2domain";
 import {
@@ -139,6 +139,7 @@ export default function TonightClient() {
             />
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+                <Gw2TopAd />
                 <div className={`min-w-0 space-y-8 transition-opacity ${busy ? "opacity-60" : ""}`}>
                     <section className="space-y-4">
                         <SectionHeader

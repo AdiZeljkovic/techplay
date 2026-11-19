@@ -13,7 +13,7 @@ import Segmented from "@/components/ui/Segmented";
 import { Skeleton } from "@/components/ui/Skeleton";
 import GameIcon, { RARITY_COLOUR } from "@/components/gw2/GameIcon";
 import WikiLink from "@/components/gw2/WikiLink";
-import Gw2RailAd from "@/components/gw2/Gw2RailAd";
+import Gw2RailAd, { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { PageSummary, SummaryFact } from "@/components/gw2/Gw2PageParts";
 import { DOMAIN_TONE, domainTone } from "@/lib/gw2domain";
@@ -145,6 +145,7 @@ export default function AscendedClient() {
             />
 
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+                <Gw2TopAd />
                 <div className="min-w-0 space-y-6">
                     <Summary data={data} />
                     <Pieces data={data} />

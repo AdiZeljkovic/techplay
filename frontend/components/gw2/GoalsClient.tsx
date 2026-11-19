@@ -10,7 +10,7 @@ import Meter from "@/components/ui/Meter";
 import { Skeleton } from "@/components/ui/Skeleton";
 import GameIcon from "@/components/gw2/GameIcon";
 import WikiLink from "@/components/gw2/WikiLink";
-import Gw2RailAd from "@/components/gw2/Gw2RailAd";
+import Gw2RailAd, { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { Gw2Card, SummaryFact } from "@/components/gw2/Gw2PageParts";
 import { DOMAIN_TONE } from "@/lib/gw2domain";
@@ -267,6 +267,7 @@ function PlanView({ plan }: { plan: Gw2Plan }) {
 
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <Gw2TopAd />
             <div className="min-w-0 space-y-6">
                 <TargetSummary plan={plan} outstanding={outstanding} held={held} />
 

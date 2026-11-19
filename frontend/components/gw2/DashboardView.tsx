@@ -8,7 +8,7 @@ import RecommendationCard, { type WornPiece } from "@/components/gw2/Recommendat
 import GameIcon, { RARITY_COLOUR } from "@/components/gw2/GameIcon";
 import WikiLink from "@/components/gw2/WikiLink";
 import { EasyWins, TonightTeaser } from "@/components/gw2/DashboardRail";
-import Gw2RailAd from "@/components/gw2/Gw2RailAd";
+import Gw2RailAd, { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { chooseCharacter, gw2Error, slotLabel, type Gw2Dashboard } from "@/lib/gw2";
 
@@ -37,6 +37,8 @@ export default function DashboardView({
 
     return (
         <div className="space-y-6">
+            <Gw2TopAd />
+
             <CharacterBar dashboard={dashboard} onChanged={onRefresh} />
 
             <StatCards dashboard={dashboard} />

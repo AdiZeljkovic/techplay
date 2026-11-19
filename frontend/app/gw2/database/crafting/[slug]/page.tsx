@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Hammer } from "lucide-react";
 import GameIcon from "@/components/gw2/GameIcon";
 import Gw2Hero from "@/components/gw2/Gw2Hero";
-import Gw2RailAd from "@/components/gw2/Gw2RailAd";
+import Gw2RailAd, { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import WikiLink from "@/components/gw2/WikiLink";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { HERO_ART } from "@/lib/gw2domain";
@@ -167,6 +167,7 @@ export default async function CraftingPage({ params }: Params) {
                 </div>
             ) : (
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+                    {recipe.indexable && <Gw2TopAd />}
                     <div className="min-w-0 space-y-6">
                         <section className="space-y-4">
                             <SectionHeader

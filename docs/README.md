@@ -2509,9 +2509,13 @@ za trake i grafikone.
 #### Oglasi u GW2 alatu (19. 11. 2026, vlasnikova odluka)
 
 AdSense je u alatu od 19. 11, na javnim stranicama i na stranicama naloga. Po
-stranici ide **najviše jedna jedinica**. Nalog je 21. 8. dobio ograničenje
-prikazivanja zbog tankih šablonskih stranica. Ograničenje je u međuvremenu
-skinuto (vlasnik, 19. 11.), ali pravila ispod čuvaju da se to ne ponovi:
+stranici idu **najviše dvije jedinice**: `Gw2TopAd`, široki baner preko obje
+kolone koji se vidi bez skrolanja (prvi u gridu, odmah ispod hero dijela i
+trake stranice; na vodiču između hero dijela i grida, jer grid vodiča
+ćelije postavlja ručno), i jedinica iz tabele ispod. Gornja stoji svuda gdje
+i donja, pod istim uslovom. Nalog je 21. 8. dobio ograničenje prikazivanja
+zbog tankih šablonskih stranica. Ograničenje je u međuvremenu skinuto
+(vlasnik, 19. 11.), ali pravila ispod čuvaju da se to ne ponovi:
 
 | Gdje | Šta | Uslov |
 |---|---|---|

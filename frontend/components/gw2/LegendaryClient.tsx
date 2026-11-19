@@ -9,7 +9,7 @@ import Meter from "@/components/ui/Meter";
 import Segmented from "@/components/ui/Segmented";
 import { Skeleton } from "@/components/ui/Skeleton";
 import GameIcon from "@/components/gw2/GameIcon";
-import Gw2RailAd from "@/components/gw2/Gw2RailAd";
+import Gw2RailAd, { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import WikiLink from "@/components/gw2/WikiLink";
 import { ActionLink, Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { PageSummary, SummaryFact } from "@/components/gw2/Gw2PageParts";
@@ -147,6 +147,7 @@ export default function LegendaryClient() {
 
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <Gw2TopAd />
             <div className="min-w-0 space-y-6">
                 <Summary data={data} />
 

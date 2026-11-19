@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import Meter from "@/components/ui/Meter";
 import ChatCode from "@/components/gw2/ChatCode";
-import Gw2RailAd from "@/components/gw2/Gw2RailAd";
+import Gw2RailAd, { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import { Gw2Panel, SectionHeader } from "@/components/gw2/Gw2Ui";
 import { DOMAIN_TONE } from "@/lib/gw2domain";
 import { getInsightMap } from "@/lib/gw2";
@@ -50,6 +50,7 @@ export default function InsightList({ map }: { map: InsightMap }) {
 
     return (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <Gw2TopAd />
             <section className="min-w-0 space-y-4">
                 <SectionHeader
                     title={`${shown.insights_total} mastery insights`}

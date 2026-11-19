@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { InArticleAd } from "@/components/ads/AdSense";
 import GuidePersonalisation from "@/components/gw2/GuidePersonalisation";
 import Gw2Hero from "@/components/gw2/Gw2Hero";
+import { Gw2TopAd } from "@/components/gw2/Gw2RailAd";
 import WikiLink from "@/components/gw2/WikiLink";
 import { ActionLink, Gw2Panel } from "@/components/gw2/Gw2Ui";
 import { domainTone, guideArt } from "@/lib/gw2domain";
@@ -88,6 +89,9 @@ export default async function Gw2GuidePage({ params }: Params) {
             >
                 {guide.wiki && <WikiLink wiki={guide.wiki} name={guide.title} className="-ml-1" />}
             </Gw2Hero>
+
+            {/* Above the grid, not in it: the grid places its cells by hand, and an auto-placed one would land at the foot. */}
+            <Gw2TopAd className="mb-6" />
 
             {/*
              * Three cells, placed by the grid rather than by source order.
