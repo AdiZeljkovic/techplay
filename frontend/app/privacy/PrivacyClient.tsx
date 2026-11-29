@@ -14,7 +14,7 @@ export default function PrivacyClient() {
             title="Privacy Policy"
             description="What we collect, why, and what you can remove."
             icon={Shield}
-            lastUpdated="March 24, 2026"
+            lastUpdated="November 29, 2026"
             keyPoints={KEY_POINTS}
         >
 
@@ -113,6 +113,12 @@ export default function PrivacyClient() {
             <h3>Wowhead</h3>
             <p>
                 On pages related to World of Warcraft content, we load tooltips powered by <strong>Wowhead</strong> (Fanbyte/Ziff Davis). This is a JavaScript script that enhances item and spell links with hover tooltips. It does not use cookies or collect personal data. It is loaded in a privacy-safe manner (lazyOnload) and does not require your consent.
+            </p>
+
+            <h3>YouTube API Services</h3>
+            <p>
+                TechPlay uses <strong>YouTube API Services</strong> in TechPlay Studio, our internal publishing tool, to upload videos to and read the statistics of TechPlay&apos;s own YouTube channel (<a href="https://www.youtube.com/@techplay_gg" target="_blank" rel="noopener noreferrer">@techplay_gg</a>). By using any feature that relies on YouTube, you agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>. Data processed by Google is governed by the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.
+                The tool keeps the access token and the channel statistics only on TechPlay&apos;s own computer and does not share them with third parties. It deletes them on request or when access is revoked. You can revoke access at any time in your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google security settings</a>.
             </p>
 
             <h2>6. Your Consent Choices</h2>
