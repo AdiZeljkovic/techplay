@@ -1,0 +1,36 @@
+/* The Shop before its first product: one field of the site's red from the top of the page, the news on the left,
+   two shirts on the right that run off its lower edge. Root .soon. */
+.feed main:has(> .soon) { min-height: 0; }
+.soon { overflow: hidden; padding-top: var(--hdb); background: #B3102F; color: #fff; }
+.soon__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 48px; height: clamp(520px, calc(100svh - 260px), 720px); }
+@media (min-width: 1680px) { .soon .soon__in { max-width: 1680px; } }
+.soon h1 { max-width: 640px; color: #fff; font: 600 68px/70px var(--head); font-stretch: 116%; letter-spacing: -.02em; text-wrap: balance; }
+.soon__say p { max-width: 500px; margin: 22px 0 32px; color: #fff; font: 400 18px/28px var(--body); text-wrap: pretty; }
+.soon .disc { background: #B3102F; }
+
+.soon__rail { position: relative; align-self: stretch; }
+.soon__tee { position: absolute; width: min(500px, 74%); height: auto; }
+.soon__tee--light { left: 0; top: 13%; transform: rotate(-11deg); }
+.soon__tee--dark { right: 0; top: 4%; width: min(600px, 88%); transform: rotate(7deg); }
+.soon__tee--light { --cloth: #F4F2F0; --rib: #E4E1DE; --in: #C9C5C2; --seam: rgba(16,14,23,.2); --fold: rgba(16,14,23,.06); }
+.soon__tee--dark { --cloth: #17151F; --rib: #211E2B; --in: #0C0B11; --seam: rgba(255,255,255,.17); --fold: rgba(255,255,255,.035); }
+.soon .t-body { fill: var(--cloth); }
+.soon .t-rib { fill: var(--rib); }
+.soon .t-in { fill: var(--in); }
+.soon .t-fold { fill: var(--fold); }
+.soon .t-seam { fill: none; stroke: var(--seam); stroke-width: 2; }
+
+/* closer together, the front shirt would leave only a sliver of the other one's mark */
+@media (max-width: 1679px) { .soon__tee--light image { display: none; } }
+@media (max-width: 1439px) { .soon h1 { font-size: 54px; line-height: 57px; } }
+@media (max-width: 1099px) {
+  .soon__in { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 32px; height: auto; padding-top: 28px; }
+  .soon h1 { max-width: 700px; }
+  .soon__rail { justify-self: center; width: min(100%, 640px); height: 440px; }
+}
+@media (max-width: 760px) {
+  .soon__in { gap: 24px; padding-top: 16px; }
+  .soon h1 { font-size: 40px; line-height: 43px; }
+  .soon__say p { margin: 14px 0 24px; font-size: 17px; line-height: 26px; }
+  .soon__rail { height: 300px; }
+}

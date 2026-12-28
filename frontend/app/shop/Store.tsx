@@ -80,12 +80,6 @@ export function Store({ products }: { products: Product[] }) {
   const top = products.filter((p) => p.stock > 0 && p.image).slice(0, 5);
   const title = q ? `Products matching \u201C${q}\u201D` : inOnly ? "In stock now" : "All products";
 
-  if (!products.length) return (
-    <div className="shp">
-      <div className="fbar fbar--top"><div className="wrap fbar__in shp__bar"><h1>Shop</h1></div></div>
-      <div className="wrap fbody shp__body"><div className="shp__e"><b>Nothing for sale right now</b><p>The shop has no products at the moment. What we sell shows up here as soon as it is added.</p></div></div>
-    </div>
-  );
   return (
     <div className="shp">
       <Stage items={top} onAdd={put} />

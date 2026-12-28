@@ -63,7 +63,7 @@ Ono što korisnik dobija, poredano po težini:
 | **GTA 6 hub** | 121 vozilo, 36 oružja, 12 likova, 1 058 lokacija | živo |
 | **Giveawayi** | 2 | živo |
 | **Help centar** | 46 članaka na zasebnom hostu | živo |
-| **Shop** | 0 proizvoda, PayPal u sandboxu | **nije pušten** |
+| **Shop** | 0 proizvoda, PayPal u sandboxu; `/shop` najavljuje merch (`Soon.tsx`) dok se u adminu ne doda prvi aktivan proizvod | **nije pušten** |
 
 ### Adrese
 
