@@ -474,6 +474,8 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   Vodiči su izuzetak: stoje u fasciklama po igri, pa broj redova zavisi od broja igara.
 - **`getMenus()` ili `getPremiere()`:** svaka stranica zove `getMenus()` (podaci za meni,
   zajednički i keširani). `getPremiere()` je samo za naslovnu i čita dvadesetak adresa više.
+- **Naslovnica ima jednu crvenu karticu po sekciji** (Latest, Reviews, Hardware): prva je na
+  `--field` (`.lte--lead`, `.rvf__big`), ostale su tamne. Na drugim stranicama kartice zadržavaju boju iz slike.
 - **Boja iz slike** (`lib/colour.ts`): sve što se čita sa slike ide kroz `once()`, jer se slika ne
   smije keširati (megabajti), a obični `no-store` fetch u stranici tu stranicu pretvori u
   dinamičku. Ne pisati novi `fetch(slika, { cache: "no-store" })` u stranici.

@@ -31,9 +31,9 @@ export const revalidate = 300;
    Three large and four smaller; the newest is first. Hardware further down is the same card, four in one row. */
 const LtShot = ({ a, w }: { a: any; w: number }) => <span className="lte__p"><img src={a.img} alt="" width={w} height={Math.round((w * 9) / 16)} loading="lazy" />{a.score != null && <i className={`sc ${a.tone}`}><b>{a.score.toFixed(1)}</b></i>}</span>;
 const Latest = ({ items, row }: { items: any[]; row?: boolean }) => (
-  <div className={row ? "lte lte--row" : "lte"}>
+  <div className={row ? "lte lte--row lte--lead" : "lte lte--lead"}>
     {items.slice(0, row ? 4 : 7).map((a, i) => (
-      <a className="lte__c" href={a.url} key={a.url} style={{ "--c": a.field } as any}>
+      <a className="lte__c" href={a.url} key={a.url}>
         <LtShot a={a} w={!row && i < 3 ? 880 : 640} />
         <span className="lte__x">
           <small className="lte__k"><strong>{a.label}</strong><span>{a.stamp}</span></small>

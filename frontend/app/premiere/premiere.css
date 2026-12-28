@@ -4,7 +4,7 @@
 .P, .pop {
   --bg: #100E17; --s1: #191722; --s2: #221F2C; --s3: #2B2835;
   --ink: #fff; --mid: rgba(255,255,255,.78); --low: rgba(255,255,255,.62); --line: rgba(255,255,255,.1);
-  --red: #DC143C; --pink: #FF3B47; --g: 48px;
+  --red: #DC143C; --field: #B3102F; --pink: #FF3B47; --g: 48px;
   --head: var(--font-archivo), system-ui, sans-serif; --body: var(--font-plex), system-ui, sans-serif;
   --ease: cubic-bezier(.22,1,.36,1); --t1: 120ms; --t2: 220ms; --t3: 480ms;
 }

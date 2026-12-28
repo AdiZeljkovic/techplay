@@ -15,7 +15,7 @@ export function Reviews({ items }: { items: Rv[] }) {
   const show = (k: number) => { if (!matchMedia("(max-width: 760px)").matches) setAt(k); };
   return (
     <div className="rvf">
-      <div className="rvf__big" style={{ ["--c" as string]: r.field }}>
+      <div className="rvf__big">
         <div className="rvf__art">
           <a className="rvf__pic" href={r.url} tabIndex={-1} aria-hidden="true"><img key={r.url} src={r.art.src} alt="" loading="lazy" /></a>
           <span className={`rvf__badge sc ${r.tone}`} key={`b${r.url}`} aria-hidden="true"><b>{r.score.toFixed(1)}</b></span>

@@ -1,12 +1,12 @@
 /* The Shop before its first product: one field of the site's red from the top of the page, the news on the left,
    two shirts on the right that run off its lower edge. Root .soon. */
 .feed main:has(> .soon) { min-height: 0; }
-.soon { overflow: hidden; padding-top: var(--hdb); background: #B3102F; color: #fff; }
+.soon { overflow: hidden; padding-top: var(--hdb); background: var(--field); color: #fff; }
 .soon__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 48px; height: clamp(520px, calc(100svh - 260px), 720px); }
 @media (min-width: 1680px) { .soon .soon__in { max-width: 1680px; } }
 .soon h1 { max-width: 640px; color: #fff; font: 600 68px/70px var(--head); font-stretch: 116%; letter-spacing: -.02em; text-wrap: balance; }
 .soon__say p { max-width: 500px; margin: 22px 0 32px; color: #fff; font: 400 18px/28px var(--body); text-wrap: pretty; }
-.soon .disc { background: #B3102F; }
+.soon .disc { background: var(--field); }
 
 .soon__rail { position: relative; align-self: stretch; }
 .soon__tee { position: absolute; width: min(500px, 74%); height: auto; }
