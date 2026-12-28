@@ -48,6 +48,9 @@ class ReviewResource extends JsonResource
             'content' => $this->when($detail, $this->content),
             'featured_image_url' => $imageUrl,
             'featured_image_alt' => $this->featured_image_alt,
+            // Settable in the admin like on any article, and never sent until 28.12.2026: a review's own video was
+            // shown nowhere.
+            'featured_video_url' => $this->featured_video_url ?: null,
 
             // Review specific data
             'review_score' => $this->review_score ?? 0,

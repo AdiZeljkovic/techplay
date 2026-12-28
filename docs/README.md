@@ -374,7 +374,8 @@ Kod i stare stranice su u gitu, u roditelju commita koji ovo uvodi.
 - **Kartica „How long will it take you? / Played it?"** na stranici igre: `Pace` (`app/games/Game.tsx`, `play.css`) i
   `Verdict` (`Verdict.tsx`, `verdict.css`). Dva niska reda na obje strane imaju iste visine (64 i 48);
   ko mijenja jednu stranu, mijenja i drugu. `.P b` je svuda bijelo, pa broj na bijeloj kartici traži svoju boju.
-- **Oznaka za video** stoji uvijek na sredini slike: stranica igre, brzi pregled i članak.
+- **Oznaka za video** stoji uvijek na sredini slike: stranica igre, brzi pregled i članak. Video
+  članka (`featured_video_url`) šalju i vijesti i hardver (`ArticleResource`) i recenzije (`ReviewResource`).
 - **Migracije `2026_12_28_100000` i `_120000` idu samo naprijed** i brišu 30 tabela. Prije produkcije obavezno
   `pg_dump`. `2026_12_28_110000` ispravlja članke pomoći; rečenicu koju je neko u međuvremenu
   izmijenio ostavlja i zapiše u log.
