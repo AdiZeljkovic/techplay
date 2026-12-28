@@ -1,13 +1,14 @@
 import type { CSSProperties } from "react";
 
-export type CardData = { name: string; kind: string; by?: string; covers: string[]; field: string; tags?: string[]; href?: string };
+export type CardData = { name: string; kind: string; by?: string; covers: string[]; cover?: string | null; field: string; tags?: string[]; href?: string };
 
-const tagPath = (t: string) => `/lists/tag/${encodeURIComponent(t.toLowerCase().replace(/\s+/g, "-"))}`;
+/* Spaces read as dashes in the address; a tag that has a dash of its own goes as it is */
+export const tagPath = (t: string) => `/lists/tag/${encodeURIComponent(t.includes("-") ? t : t.toLowerCase().replace(/\s+/g, "-"))}`;
 
-/* One list, as a card: its first four covers framed on the colour of the first one, the words under the picture.
+/* One list, as a card: the picture its author gave it, or its first four covers, framed on the colour of the first one.
    A published list is a link. One of your own is a button that opens it in the editor. */
 export function ListCard({ l, on, onOpen }: { l: CardData; on?: boolean; onOpen?: () => void }) {
-  const pic = <span className="lc__pic" aria-hidden="true">{[0, 1, 2, 3].map((i) => l.covers[i] ? <img key={i} src={l.covers[i]} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <i key={i} />)}</span>;
+  const pic = <span className={`lc__pic${l.cover ? " is-own" : ""}`} aria-hidden="true">{l.cover ? <img src={l.cover} alt="" loading="lazy" /> : [0, 1, 2, 3].map((i) => l.covers[i] ? <img key={i} src={l.covers[i]} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <i key={i} />)}</span>;
   const words = <span className="lc__w"><strong>{l.name}</strong><small>{l.by ? `${l.kind}, by ${l.by}` : l.kind}</small></span>;
   return (
     <article className={`lc${on ? " is-on" : ""}`} style={{ "--c": l.field } as CSSProperties}>

@@ -1,6 +1,5 @@
 "use client";
 import { Icon } from "@/components/ui";
-import { SITE } from "@/lib/api";
 import { km, useCart } from "@/lib/cart";
 
 export function Empty({ line }: { line: string }) {
@@ -9,7 +8,7 @@ export function Empty({ line }: { line: string }) {
       <span className="mk__ei"><Icon n="cart" /></span>
       <h2>Your cart is empty</h2>
       <p>{line}</p>
-      <a className="pill" href={`${SITE}/shop`}>Browse the shop<span className="disc" aria-hidden="true" /></a>
+      <a className="pill" href="/shop">Browse the shop<span className="disc" aria-hidden="true" /></a>
     </div>
   );
 }

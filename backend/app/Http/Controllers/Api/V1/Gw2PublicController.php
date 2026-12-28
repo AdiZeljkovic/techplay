@@ -52,7 +52,7 @@ class Gw2PublicController extends Controller
      * cached page for a day while the code that set it was live. A build id
      * says when ArenaNet changed; this says when we did.
      */
-    private const PAYLOAD_VERSION = 3;
+    private const PAYLOAD_VERSION = 4;
 
     /**
      * GET /gw2/public/recipe/{item}
@@ -258,6 +258,8 @@ class Gw2PublicController extends Controller
                         'name' => $l['name'] ?? '',
                         'description' => $l['description'] ?? null,
                         'point_cost' => (int) ($l['point_cost'] ?? 0),
+                        // The tier's own picture, for the ladder on the page.
+                        'icon' => $l['icon'] ?? null,
                     ], $levels),
                 ];
 

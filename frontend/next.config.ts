@@ -9,6 +9,10 @@ const isDev = process.env.NODE_ENV !== 'production';
  * and so is the domain it is reached by from outside: a comma-separated list.
  * Empty in production and on a plain `npm run dev`; see deployment/dev/.
  */
+// PayPal's buttons are a script, a frame and calls back to PayPal. Left out of the policy, the browser refuses the script and
+// the buttons never appear. The sandbox answers on its own hostname and only ever in development.
+const PAYPAL = 'https://www.paypal.com https://www.paypalobjects.com' + (isDev ? ' https://www.sandbox.paypal.com' : '');
+
 const devHosts = isDev ? (process.env.NEXT_DEV_HOST ?? '').split(',').filter(Boolean) : [];
 
 const nextConfig: NextConfig = {
@@ -89,7 +93,7 @@ const nextConfig: NextConfig = {
               // loads, no message is ever drawn, every European reader keeps
               // the denied default, and AdSense goes on reporting that we have
               // no CMP while we believe we have one.
-              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.facebook.com https://accounts.google.com https://wow.zamimg.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://adservice.google.com https://fundingchoicesmessages.google.com https://challenges.cloudflare.com https://*.adtrafficquality.google https://static.cloudflareinsights.com https://*.clarity.ms`,
+              `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.facebook.com https://accounts.google.com https://wow.zamimg.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://adservice.google.com https://fundingchoicesmessages.google.com https://challenges.cloudflare.com https://*.adtrafficquality.google https://static.cloudflareinsights.com https://*.clarity.ms ${PAYPAL}`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://wow.zamimg.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               // Permissive img-src to allow all CDNs (avatars, banners, game covers, ads)
@@ -99,10 +103,12 @@ const nextConfig: NextConfig = {
               // 443. Both were widening connect-src for destinations that cannot be
               // reached. The loopback and backend.test entries are the dev origins and
               // are gated the same way 'unsafe-eval' is above.
-              `connect-src 'self' https://api-beta.techplay.gg wss://api-beta.techplay.gg${isDev ? " http://backend.test https://backend.test http://127.0.0.1:8001 http://127.0.0.1:8000" : ""}${devHosts.map((host) => ` http://${host}:8000`).join("")} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://www.facebook.com https://connect.facebook.net https://wow.zamimg.com https://accounts.google.com https://*.adtrafficquality.google https://www.google.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://38wzs9wt1a.execute-api.eu-central-1.amazonaws.com https://glitchtip.techplay.gg https://*.clarity.ms https://c.bing.com`,
+              `connect-src 'self' blob: https://api-beta.techplay.gg wss://api-beta.techplay.gg${isDev ? " http://backend.test https://backend.test http://127.0.0.1:8001 http://127.0.0.1:8000" : ""}${devHosts.map((host) => ` http://${host}:8000`).join("")} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://www.facebook.com https://connect.facebook.net https://wow.zamimg.com https://accounts.google.com https://*.adtrafficquality.google https://www.google.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://38wzs9wt1a.execute-api.eu-central-1.amazonaws.com https://glitchtip.techplay.gg https://*.clarity.ms https://c.bing.com ${PAYPAL}`,
               // iframes: YouTube, Twitter/X, Instagram, Facebook, Google Ads, Google Sign-In
-              "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://twitter.com https://x.com https://platform.twitter.com https://www.instagram.com https://www.facebook.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com",
+              `frame-src 'self' ${PAYPAL} https://www.youtube.com https://www.youtube-nocookie.com https://twitter.com https://x.com https://platform.twitter.com https://www.instagram.com https://www.facebook.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com`,
               "media-src 'self' blob: https://api-beta.techplay.gg",
+              // The 3D owl's decoder runs as WebAssembly in a worker made from a blob.
+              "worker-src 'self' blob:",
               "object-src 'none'",
               /*
                * Clickjacking, said the way browsers still read it.
@@ -341,14 +347,14 @@ const nextConfig: NextConfig = {
         headers: { Accept: 'application/json' },
         signal: AbortSignal.timeout(8000),
       });
-      if (!res.ok) { console.error("[redirects] " + backendBase + "/redirects answered " + res.status + " — no redirects in this build"); return helpDuplicates; }
+      if (!res.ok) { console.error("[redirects] " + backendBase + "/redirects answered " + res.status + " — no redirects in this build"); return [...helpDuplicates, ...moved]; }
       const rows: Array<{ source_url?: string; target_url?: string; status_code?: number }> = await res.json();
 
       // Seeded with the two rules above: Next throws on a duplicate source,
       // and an editor is perfectly able to have typed /help into the admin.
-      const seen = new Set<string>(helpDuplicates.map((r) => r.source));
+      const seen = new Set<string>([...helpDuplicates, ...moved].map((r) => r.source));
 
-      return [...helpDuplicates, ...rows.flatMap((r) => {
+      return [...helpDuplicates, ...moved, ...rows.flatMap((r) => {
         const source = (r.source_url || '').trim();
         const destination = (r.target_url || '').trim();
         // Next throws on a duplicate source, and a rule pointing at itself is
@@ -363,7 +369,7 @@ const nextConfig: NextConfig = {
     } catch {
       // A build must not fail because the API was briefly unreachable — but
       // the duplicate-closing rules are ours and do not depend on it.
-      return helpDuplicates;
+      return [...helpDuplicates, ...moved];
     }
   },
 

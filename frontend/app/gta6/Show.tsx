@@ -2,11 +2,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Key, usePad, useTick } from "@/components/GameUi";
 import type { Thing } from "@/lib/gta6";
-import { usePhase } from "./Phase";
+import { useDone } from "./Done";
 
-/* One thing at a time on the floor, the rest within reach. The portal has names and pictures for these, so that is all this shows. */
+/* One thing at a time on the floor, the rest within reach. The database has names and pictures for these, so that is all this shows. */
 export function Show({ items, what, title, lead, verb, verbOn }: { items: Thing[]; what: "vehicles" | "weapons"; title: string; lead: string; verb: string; verbOn: string }) {
-  const { live, done, flip } = usePhase(), { on, flip: sound, play } = useTick();
+  const { done, flip } = useDone(), { on, flip: sound, play } = useTick();
   const [q, setQ] = useState(""), [at, setAt] = useState(0);
   const strip = useRef<HTMLUListElement>(null), stage = useRef<HTMLDivElement>(null);
   const list = useMemo(() => { const t = q.trim().toLowerCase(); return t ? items.filter((i) => i.name.toLowerCase().includes(t)) : items; }, [items, q]);
@@ -34,8 +34,8 @@ export function Show({ items, what, title, lead, verb, verbOn }: { items: Thing[
           <div className="vcs__h">
             <h1>{title}</h1>
             <p>{lead}</p>
-            <label><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${items.length} ${what}`} aria-label={`Search ${what}`} /></label>
-            {live && <p className="vcs__pr"><b>{got} of {items.length}</b><i><u style={{ width: `${got / items.length * 100}%` }} /></i></p>}
+            <label><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={items.length ? `Search ${items.length} ${what}` : `Search ${what}`} aria-label={`Search ${what}`} /></label>
+            {items.length > 0 && <p className="vcs__pr"><b>{got} of {items.length}</b><i><u style={{ width: `${got / items.length * 100}%` }} /></i></p>}
           </div>
           {cur ? (
             <div className="vcs__c" aria-live="polite">
@@ -45,15 +45,15 @@ export function Show({ items, what, title, lead, verb, verbOn }: { items: Thing[
               <div className="vcs__v">
                 <button type="button" onClick={() => go(-1)} aria-label="Previous">Previous</button>
                 <button type="button" onClick={() => go(1)} aria-label="Next">Next</button>
-                {live && <button type="button" className="vcs__got" aria-pressed={done.has(`${what}:${cur.slug}`)} onClick={() => flip(`${what}:${cur.slug}`)}>{done.has(`${what}:${cur.slug}`) ? verbOn : verb}</button>}
+                <button type="button" className="vcs__got" aria-pressed={done.has(`${what}:${cur.slug}`)} onClick={() => flip(`${what}:${cur.slug}`)}>{done.has(`${what}:${cur.slug}`) ? verbOn : verb}</button>
               </div>
             </div>
-          ) : <p className="vcs__0">Nothing by that name.</p>}
+          ) : <p className="vcs__0">{items.length ? "Nothing by that name." : `The ${what} did not load. Try again in a moment.`}</p>}
         </div>
         <ul className="vcs__h2 trk__h wrap"><li><Key k="←" pad={pad} g="LS" /><Key k="→" pad={pad} g="LS" />Browse</li><li><button type="button" className="trk__so" aria-pressed={on} onClick={sound}>Sound {on ? "on" : "off"}</button></li></ul>
       </section>
       <ul className="vcs__s wrap" ref={strip}>
-        {list.map((i, n) => <li key={i.slug}><button type="button" aria-current={n === at} onClick={() => { setAt(n); play(520); stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><img src={i.image} alt="" loading="lazy" /><span>{i.name}</span>{live && done.has(`${what}:${i.slug}`) && <em>{verbOn}</em>}</button></li>)}
+        {list.map((i, n) => <li key={i.slug}><button type="button" aria-current={n === at} onClick={() => { setAt(n); play(520); stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><img src={i.image} alt="" loading="lazy" /><span>{i.name}</span>{done.has(`${what}:${i.slug}`) && <em>{verbOn}</em>}</button></li>)}
       </ul>
     </div>
   );

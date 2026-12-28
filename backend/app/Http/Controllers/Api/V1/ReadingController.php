@@ -49,6 +49,24 @@ class ReadingController extends Controller
     }
 
     /**
+     * GET /articles/{slug}/bookmark — is this one saved, and how far did they get.
+     *
+     * The POST beside it toggles, and /me/reading lists only the latest twelve,
+     * so a page had no way to know what its Save button should say: it started
+     * on "Save" for an article that was saved, and pressing it took it off.
+     */
+    public function showBookmark(Request $request, string $slug): JsonResponse
+    {
+        $article = Article::where('slug', $slug)->firstOrFail(['id']);
+        $keys = ['user_id' => $request->user()->id, 'article_id' => $article->id];
+
+        return $this->success([
+            'bookmarked' => ArticleBookmark::where($keys)->exists(),
+            'progress' => (int) ArticleRead::where($keys)->value('progress'),
+        ]);
+    }
+
+    /**
      * POST /articles/{slug}/bookmark — toggle an article in the reading list.
      */
     public function toggleBookmark(Request $request, string $slug): JsonResponse

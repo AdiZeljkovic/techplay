@@ -14,6 +14,11 @@ export function LibMine() {
     </>
   );
 }
+/* the way in for a member, in the Community row */
+export function Quests() {
+  const { me, account } = useSession(), who = me?.username ?? account?.username;
+  return <a className="pill for-member" href={who ? `/profile/${who}?tab=progression` : "/login"}>Your quests<span className="disc" aria-hidden="true" /></a>;
+}
 export function LibGo() {
   const { me, account } = useSession(), who = me?.username ?? account?.username;
   return <div className="lib__cta for-member"><a className="pill" href={who ? `/profile/${who}?tab=library` : "/login"}>Open library<span className="disc" aria-hidden="true" /></a><a className="lnk" href="/settings?section=connections">Manage stores</a></div>;

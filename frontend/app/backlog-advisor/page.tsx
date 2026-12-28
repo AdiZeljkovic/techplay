@@ -3,44 +3,37 @@ import "../premiere/head.css";
 import "../premiere/home.css";
 import "../latest/feed.css";
 import "./advisor.css";
-import { api } from "@/lib/api";
-import { clean } from "@/lib/format";
-import { vivid } from "@/lib/game";
-import { getPremiere, ground, PNAV } from "@/lib/premiere";
+import { ORIGIN } from "@/lib/api";
+import { getMenus, PNAV } from "@/lib/premiere";
+import { generatePageMetadata } from "@/lib/seo";
 import { Foot } from "../premiere/Foot";
 import { menusX } from "../premiere/MenusX";
 import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
-import { ME } from "../community/rules";
-import { Deal, type Owned } from "./Deal";
+import { crumbs, Ld } from "../games/Ld";
+import { Deal } from "./Deal";
 
-export const metadata = { title: "What to play next: TechPlay" };
+export const generateMetadata = () => generatePageMetadata("/backlog-advisor", { title: "Backlog Advisor", description: "Personalised game recommendations scored against your own collection — the genres you finish, the players who share your shelf, and how good the game actually is." });
 
-/* The member view reads a real public shelf. The live tool reads the signed-in player's own.
-   Each game brings the colour of its own cover, the way a story on the front page does. */
-async function getShelf() {
-  const [c, u] = await Promise.all([api(`/users/${ME}/collection`, 900), api(`/users/${ME}`, 900)]);
-  const seen = new Set<string>();
-  const rows = ((c?.data ?? []) as any[]).filter((x) => x.game?.slug && !seen.has(x.game.slug) && seen.add(x.game.slug));
-  const games: Owned[] = await Promise.all(rows.map(async (x) => ({
-    slug: x.game.slug, name: clean(x.game.name), cover: x.game.cover_url ?? "", year: Number(String(x.game.released ?? "").slice(0, 4)) || null, rating: Number(x.game.rating ?? 0), genres: x.game.genres ?? [], status: x.status, hours: Number(x.hours_played ?? 0),
-    field: ground(await vivid(x.game.cover_url ?? "")),
-  })));
-  const count = (s: string) => Number(((u?.collection_snapshot ?? []) as any[]).find((x) => x.status === s)?.count ?? 0);
-  const library = ((u?.collection_snapshot ?? []) as any[]).filter((x) => !["wishlist", "favorites"].includes(x.status)).reduce((n, x) => n + Number(x.count ?? 0), 0);
-  return { games, backlog: count("backlog"), playing: count("playing"), done: count("completed"), library };
-}
+const tool = {
+  "@context": "https://schema.org", "@type": "WebApplication", name: "Backlog Advisor", applicationCategory: "GameApplication", operatingSystem: "Web Browser", url: `${ORIGIN}/backlog-advisor`,
+  description: "Recommends what to play next, scored against the genres you finish, what players with a similar shelf own, the era you play and how well a game is rated.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@type": "Organization", name: "TechPlay", url: ORIGIN },
+  featureList: ["Reads your own game collection", "Scores games against the genres you finish", "Compares your shelf with players who share it", "Ranks by community score alongside personal fit"],
+};
 
+/* The page is the same for everyone; the cards come in the browser, from the signed-in member's own shelf (Deal.tsx) */
 export default async function Backlog() {
-  const [d, shelf] = await Promise.all([getPremiere(), getShelf()]);
+  const d = await getMenus();
   return (
     <Session>
+      <Ld d={tool} /><Ld d={crumbs(ORIGIN, [["Home", "/"], ["Backlog Advisor", "/backlog-advisor"]])} />
       <div className="P feed">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />
-        <main id="main"><Deal shelf={shelf} /></main>
+        <main id="main"><Deal /></main>
         <Foot wide />
         <TabBar on="none" />
         <SearchDialog />

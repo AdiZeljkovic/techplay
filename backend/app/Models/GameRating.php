@@ -23,4 +23,10 @@ class GameRating extends Model
     {
         return $this->belongsTo(Game::class);
     }
+
+    /** The review's own page on the site. */
+    public function path(): string
+    {
+        return '/profile/'.($this->user?->username ?? '').'/review/'.($this->game?->slug ?? $this->game_slug);
+    }
 }

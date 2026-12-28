@@ -3,7 +3,7 @@ import { useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui";
 import { stockOf, useCart } from "@/lib/cart";
 import type { Product } from "../data";
-import { Added, Money, Photo, Promises, Qty, SampleNote, Tile } from "../bits";
+import { Added, Money, Photo, Promises, Qty, Tile } from "../bits";
 
 /* One product's page (2026-12-24). It is the Shop's frame with one product in it: the photo stands in the same frame, and
    where the Shop has its list the product has the way to buy it.
@@ -27,7 +27,7 @@ export function View({ p, more }: { p: Product; more: Product[] }) {
             <div className="shv__x">
               <a className="shv__back" href="/shop"><Icon n="chevl" />Shop</a>
               <h1 id="shv-h" className={p.name.length > 24 ? "long" : undefined}>{p.name}</h1>
-              <p className="shv__k"><strong>{stockOf(p.stock)}</strong>{p.sample && <span>Sample</span>}</p>
+              <p className="shv__k"><strong>{stockOf(p.stock)}</strong></p>
               <Money n={p.price} lg />
               {p.stock > 0 ? (
                 <div className="shv__go">
@@ -44,13 +44,12 @@ export function View({ p, more }: { p: Product; more: Product[] }) {
 
           <section className="shv__d" aria-labelledby="shv-d">
             <h2 id="shv-d">About</h2>
-            <p>{p.description || "No description provided for this product."}</p>
+            {(p.description || "No description provided for this product.").split(/\n{2,}/).map((t, i) => <p key={i}>{t}</p>)}
           </section>
         </div>
       </div>
 
       <div className="wrap shv__body">
-        {p.sample && <SampleNote />}
         {more.length > 0 && (
           <section aria-labelledby="shv-m">
             <div className="shp__sh"><h2 id="shv-m">More from the shop</h2></div>

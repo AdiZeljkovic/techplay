@@ -74,6 +74,8 @@ class MasteryInsights
                     'id' => $map['id'],
                     'name' => $map['name'],
                     'slug' => self::slug($map['name']),
+                    // Where the map lies, so an index can pin it on the continent.
+                    'continent_rect' => $map['continent_rect'],
                     'total' => 0,
                     'collected' => $done === null ? null : 0,
                 ];

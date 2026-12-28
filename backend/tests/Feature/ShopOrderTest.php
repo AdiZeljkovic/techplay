@@ -64,6 +64,28 @@ class ShopOrderTest extends TestCase
         $this->assertSame(0, (int) $product->fresh()->stock);
     }
 
+    public function test_the_shop_shows_the_new_stock_right_after_an_order(): void
+    {
+        $user = User::factory()->create();
+        $product = $this->product(3);
+
+        // Warm the hour-long cache first: that is what kept showing three.
+        $this->getJson("/api/v1/shop/products/{$product->slug}")->assertJsonPath('stock', 3);
+        $this->getJson('/api/v1/shop/products')->assertJsonPath('data.0.stock', 3);
+
+        $this->order($user, $product, 2)->assertSuccessful();
+
+        $this->getJson("/api/v1/shop/products/{$product->slug}")->assertJsonPath('stock', 1);
+        $this->getJson('/api/v1/shop/products')->assertJsonPath('data.0.stock', 1);
+    }
+
+    public function test_a_short_order_says_which_product_ran_out(): void
+    {
+        $response = $this->order(User::factory()->create(), $this->product(1), 2)->assertStatus(400);
+
+        $this->assertStringContainsString('TechPlay Mug', $response->json('message'));
+    }
+
     public function test_cancelling_an_order_puts_the_stock_back(): void
     {
         $user = User::factory()->create();

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Observers\ProductObserver;
 use App\Services\AchievementService;
 use App\Services\PayPalService;
 use Illuminate\Http\Request;
@@ -198,6 +199,10 @@ class PayPalController extends Controller
                         }
                     }
                 });
+
+                foreach (Product::whereKey($order->items->pluck('product_id'))->get() as $product) {
+                    app(ProductObserver::class)->invalidateCache($product);
+                }
 
                 // 'status' carries the PayPal vocabulary the client checks for;
                 // it used to answer 'success' here and 'COMPLETED' nowhere, so

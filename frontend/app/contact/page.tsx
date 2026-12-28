@@ -5,9 +5,10 @@ import { Shell } from "../studios/Shell";
 import { NETS } from "../premiere/Foot";
 import { getStaff } from "../legal/data";
 import { Btn, Chip, Go, Head, Hero, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
+import { generatePageMetadata } from "@/lib/seo";
 import { ContactForm } from "./Form";
 
-export const metadata = { title: "Contact Us: TechPlay" };
+export const generateMetadata = () => generatePageMetadata("/contact", { title: "Contact Us", description: "Have a news tip, partnership inquiry, or need technical support? Contact TechPlay via email or our contact form. Reach our editorial, marketing, or support teams directly." });
 
 /* The live Contact page's own content (three inboxes, the form, the address and the phone), set in the About page's language.
    Added to it: what to put in a message so it is answered in one reply, and the places TechPlay is on (GET /settings). */

@@ -167,10 +167,13 @@ class GiveawayHubController extends Controller
             ->where('giveaway_entries.user_id', $user->id)
             ->get(['giveaways.status', 'giveaways.ends_at', 'giveaways.winner_id']);
 
+        // Prizes won in tiered draws, which leave `winner_id` empty.
+        $tiers = DB::table('giveaway_tier_winners')->where('user_id', $user->id)->count();
+
         return [
             'total' => $rows->count(),
             'active' => $rows->filter(fn ($r) => $r->status === 'active' && $r->ends_at >= now())->count(),
-            'won' => $rows->where('winner_id', $user->id)->count(),
+            'won' => $rows->where('winner_id', $user->id)->count() + $tiers,
             'ended' => $rows->filter(fn ($r) => $r->status === 'ended' || $r->ends_at < now())->count(),
         ];
     }

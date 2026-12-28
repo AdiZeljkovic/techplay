@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui";
 import type { Peeked } from "@/lib/games";
 import { ShelfBtn, type Seed } from "./Shelf";
-import { SITE } from "./Tile";
 
 /* field: the game's own colour, taken from its cover by /api/game the way a game's page takes its colour */
 type Look = Peeked & { field?: string };
@@ -36,7 +35,7 @@ export function Peek({ seed, list, back, onGo, onJump, onBack, onClose }: { seed
   }, [seed.slug]);
 
   const name = d ? d.name : seed.name;
-  const g = { slug: seed.slug, name, cover: d ? d.cover : seed.cover };
+  const g = { slug: seed.slug, name, cover: d ? d.cover : seed.cover, soon: d ? d.soon : seed.soon };
   const shots = d ? d.shots : [];
   const shot = shots[m];
   const art = seed.cover?.startsWith("/art/") ? seed.cover : null;
@@ -86,7 +85,7 @@ export function Peek({ seed, list, back, onGo, onJump, onBack, onClose }: { seed
 
       <div className="ql__f">
         <ShelfBtn g={g} kind="bar" />
-        <a className="pill" href={`${SITE}/games/${seed.slug}`}>Game page<span className="disc" aria-hidden="true" /></a>
+        <a className="pill" href={`/games/${seed.slug}`}>Game page<span className="disc" aria-hidden="true" /></a>
       </div>
     </dialog>
   );

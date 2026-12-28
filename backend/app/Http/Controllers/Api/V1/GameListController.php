@@ -372,6 +372,68 @@ class GameListController extends Controller
     }
 
     /**
+     * Auth: the whole board as the editor holds it, saved at once.
+     * PUT /game-lists/{id}/items  { items: [{ slug, note?, tier? }, ...] }
+     *
+     * The editor works on a list for a while and then saves it. Sent as
+     * separate adds, removals, moves and notes, a Top 100 with a line under
+     * every game is well over the sixty writes a minute this group allows, and
+     * a save that stops half way leaves a board nobody arranged. This one
+     * either lands whole or not at all. An item that stays keeps its score.
+     */
+    public function syncItems(Request $request, int $id)
+    {
+        $list = GameList::where('user_id', $request->user()->id)->findOrFail($id);
+
+        $data = $request->validate([
+            'items' => ['present', 'array', 'max:500'],
+            'items.*.slug' => ['required', 'string', 'distinct'],
+            'items.*.note' => ['nullable', 'string', 'max:300'],
+            'items.*.tier' => ['nullable', Rule::in(GameList::TIERS)],
+        ]);
+
+        $limit = $list->itemLimit();
+        if ($limit !== null && count($data['items']) > $limit) {
+            return $this->error("A {$list->list_type} list holds {$limit} games — remove one first.", 422);
+        }
+
+        $games = Game::whereIn('slug', array_column($data['items'], 'slug'))->pluck('id', 'slug');
+        $rows = collect($data['items'])->filter(fn ($row) => isset($games[$row['slug']]))->values();
+
+        DB::transaction(function () use ($list, $games, $rows) {
+            $existing = GameListItem::where('game_list_id', $list->id)->get()->keyBy('game_id');
+
+            GameListItem::where('game_list_id', $list->id)
+                ->whereNotIn('game_id', $rows->map(fn ($row) => $games[$row['slug']])->all())
+                ->delete();
+
+            foreach ($rows as $position => $row) {
+                $gameId = $games[$row['slug']];
+                $item = $existing[$gameId] ?? new GameListItem(['game_list_id' => $list->id, 'game_id' => $gameId]);
+
+                $item->fill(['position' => $position + 1, 'note' => $row['note'] ?? null]);
+
+                // Only a tier list has tiers; any other kind leaves alone what
+                // it may have kept from being one.
+                if ($list->isTierList()) {
+                    $item->tier = $row['tier'] ?? null;
+                }
+
+                $item->save();
+            }
+        });
+
+        $list->load(['items.game:id,slug,name,released,rating,cover_url,platforms'])->loadCount('items');
+
+        $lost = count($data['items']) - $rows->count();
+
+        return $this->success(
+            $this->presentList($list, true),
+            $lost > 0 ? "Saved. {$lost} left out: no longer in the games database." : 'Saved',
+        );
+    }
+
+    /**
      * Auth: the note and score that justify an item's rank.
      * PUT /game-lists/{id}/items/{itemId}
      */

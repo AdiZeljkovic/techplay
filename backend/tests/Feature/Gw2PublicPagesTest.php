@@ -140,6 +140,23 @@ class Gw2PublicPagesTest extends TestCase
         $this->getJson('/api/v1/gw2/public/recipe/100')->assertOk();
     }
 
+    public function test_a_mastery_tier_carries_its_own_picture(): void
+    {
+        DB::table('gw2_masteries')->insert([
+            'id' => 1, 'name' => 'Exalted Lore', 'region' => 'Maguuma', 'order' => 1,
+            'levels' => json_encode([
+                ['name' => 'Exalted Markings', 'point_cost' => 1, 'icon' => 'https://render.guildwars2.com/file/a/1.png'],
+                ['name' => 'Exalted Acceptance', 'point_cost' => 2],
+            ]),
+        ]);
+
+        $levels = $this->getJson('/api/v1/gw2/public/masteries')->assertOk()->json('data.0.tracks.0.levels');
+
+        $this->assertSame('https://render.guildwars2.com/file/a/1.png', $levels[0]['icon']);
+        // One the catalogue has no picture for says so rather than sharing.
+        $this->assertNull($levels[1]['icon']);
+    }
+
     /** @param array<int, array{0: int, 1: int}> $ingredients */
     private function recipe(int $id, int $output, array $ingredients, array $disciplines = ['Armorsmith']): void
     {

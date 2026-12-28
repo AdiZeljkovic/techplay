@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { Ic } from "@/components/Ic";
 import { Icon } from "@/components/ui";
 import { Track } from "@/components/Session";
+import { say } from "@/lib/client";
 import type { GameCard, Q } from "@/lib/games";
 import { Peek } from "./Peek";
 import { ShelfBtn, statusOf, useShelf, type Seed } from "./Shelf";
@@ -39,9 +40,11 @@ const SHOW: [string, string, string, Q][] = [
 const KEYS: (keyof Q)[] = ["search", "genres", "platforms", "era", "status", "ordering"];
 /* a page of the list: full rows at every width (eight, six, four or three discs to a row). The page asks for the same number first. */
 const PAGE = "24";
+/* the list as our own route answers it, or an error to show */
+const read = async (r: Response): Promise<Got> => { const d = r.ok ? ((await r.json()) as Got) : null; if (!d?.ok) throw new Error("games"); return d; };
 const fmt = (n?: number) => n?.toLocaleString("en-GB") ?? "";
 const nice = (s: string) => s.replace(/ \(.*\)$/, "");
-const seeds = (l: GameCard[]) => l.map(({ slug, name, cover }) => ({ slug, name, cover }));
+const seeds = (l: GameCard[]) => l.map(({ slug, name, cover, soon }) => ({ slug, name, cover, soon }));
 /* the catalogue files a game known only by its year on that year's last days: say the year, not a day nobody announced */
 const when = (g: GameCard) => (/-12-3[01]$/.test(g.day) ? g.year : g.date);
 const still = () => document.documentElement.dataset.motion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -52,7 +55,7 @@ const still = () => document.documentElement.dataset.motion === "off" || matchMe
    Where the list is the top rated, the score sits on the rim as the red disc. */
 function Disc({ g, list, mark, z, score }: { g: GameCard; list: Seed[]; mark?: Mark; z: number; score?: boolean }) {
   const go = usePeek(g, list), shelf = useShelf();
-  const st = statusOf(shelf[g.slug]?.status);
+  const st = statusOf(shelf[g.slug]);
   const meta = [mark === "new" || mark === "soon" || mark === "ahead" ? when(g) : g.year, g.plats].filter(Boolean).join(" · ");
   return (
     <li style={{ ["--c" as string]: g.rim, zIndex: z } as CSSProperties}>
@@ -85,8 +88,7 @@ function Stage({ items, open }: { items: StageGame[]; open: (g: Seed, list?: See
   };
   const hold = { onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false), onFocusCapture: () => setFocus(true), onBlurCapture: () => setFocus(false) };
   const running = !hover && !focus;
-  const ahead = s.released > new Date().toISOString().slice(0, 10);
-  const all = items.map(({ slug, name, src }) => ({ slug, name, cover: src }));
+  const today = new Date().toISOString().slice(0, 10), all = items.map(({ slug, name, src, released }) => ({ slug, name, cover: src, soon: released > today }));
   return (
     <div className="hxa gqa" style={{ ["--amb" as string]: s.field } as CSSProperties}>
       <div className="wrap hxa__in">
@@ -107,8 +109,8 @@ function Stage({ items, open }: { items: StageGame[]; open: (g: Seed, list?: See
           <p className="hero__by"><span>{s.released.slice(0, 4)}</span>{s.plats && <span>{s.plats}</span>}{s.genres.length > 0 && <span>{s.genres.map((x) => x.trim()).join(", ")}</span>}</p>
           <div className="hero__act">
             <a className="pill" href={`/games/${s.slug}`}>Game page<span className="disc" aria-hidden="true" /></a>
-            <button className="track" type="button" onClick={() => open({ slug: s.slug, name: s.name, cover: s.src }, all)}><Icon n="play" /><span>Quick look</span></button>
-            {ahead && <Track slug={s.slug} name={s.name} />}
+            <button className="track" type="button" onClick={() => open(all[i], all)}><Icon n="play" /><span>Quick look</span></button>
+            {s.released > today && <Track slug={s.slug} name={s.name} />}
             {s.rating != null && <span className="sc sc--lg"><b>{s.rating.toFixed(1)}</b></span>}
           </div>
         </div>
@@ -156,6 +158,7 @@ export function Catalog(p: Props) {
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState(false);
   const [stale, setStale] = useState(false);
+  const [stop, setStop] = useState(false);
   const [trail, setTrail] = useState<Seed[]>([]);
   const [from, setFrom] = useState<Seed[]>([]);
   const sheet = useRef<HTMLDialogElement>(null);
@@ -185,7 +188,7 @@ export function Catalog(p: Props) {
     if (start.current) { start.current = false; return; }
     const u = new URLSearchParams(location.search), out = new URLSearchParams();
     for (const key of KEYS) if (f[key]) out.set(key, String(f[key]));
-    for (const key of ["as", "game"]) { const x = u.get(key); if (x) out.set(key, x); }
+    const seen = u.get("game"); if (seen) out.set("game", seen);
     const qs = out.toString(), to = qs ? `${base}?${qs}` : base;
     if (to !== location.pathname + location.search) history.replaceState(history.state, "", to);
   }, [f, base]);
@@ -193,15 +196,17 @@ export function Catalog(p: Props) {
   useEffect(() => {
     if (skip.current) { skip.current = false; return; }
     const id = ++req.current;
-    setBusy(true); setStale(true);
-    fetch(`/api/games?${query(1)}`).then((r) => r.json()).then((r) => { if (id !== req.current) return; setItems(r.items); setCount(r.count); setMore(r.more); setOk(r.ok); setPage(1); }).catch(() => { if (id === req.current) setOk(false); }).finally(() => { if (id === req.current) { setBusy(false); setStale(false); } });
+    setBusy(true); setStale(true); setStop(false);
+    fetch(`/api/games?${query(1)}`).then(read).then((r) => { if (id !== req.current) return; setItems(r.items); setCount(r.count); setMore(r.more); setOk(r.ok); setPage(1); }).catch(() => { if (id === req.current) setOk(false); }).finally(() => { if (id === req.current) { setBusy(false); setStale(false); } });
   }, [f, query]);
 
   useEffect(() => { const t = setTimeout(() => setF((x) => ((x.search ?? "") === typed.trim() ? x : { ...x, search: typed.trim() })), 350); return () => clearTimeout(t); }, [typed]);
 
   const load = async () => {
-    setBusy(true);
-    try { const r = await (await fetch(`/api/games?${query(page + 1)}`)).json(); setItems((x) => [...x, ...r.items.filter((n: GameCard) => !x.some((o) => o.slug === n.slug))]); setMore(r.more); setPage(page + 1); } catch { setOk(false); } finally { setBusy(false); }
+    const id = req.current;
+    setBusy(true); setStop(false);
+    /* a filter changed while this was on its way owns the list now; a page that does not come leaves the games already here */
+    try { const r = await fetch(`/api/games?${query(page + 1)}`).then(read); if (id !== req.current) return; setItems((x) => [...x, ...r.items.filter((n) => !x.some((o) => o.slug === n.slug))]); setMore(r.more); setPage(page + 1); } catch { if (id === req.current) { setStop(true); say("The next games did not load. Try again.", "bad"); } } finally { if (id === req.current) setBusy(false); }
   };
   const set = (x: Q) => setF((c) => ({ ...c, ...x }));
   const reset = () => { setTyped(""); setF({}); };
@@ -242,7 +247,7 @@ export function Catalog(p: Props) {
             <form className="gqs" role="search" onSubmit={(e) => { e.preventDefault(); set({ search: typed.trim() }); }}>
               <Icon n="search" />
               <label className="sr" htmlFor="gq-q">Search games</label>
-              <input id="gq-q" type="search" placeholder={own ? `Search in ${own}` : `Search ${fmt(p.total)} games`} value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
+              <input id="gq-q" type="search" placeholder={own ? `Search in ${own}` : (p.total ? `Search ${fmt(p.total)} games` : "Search games")} value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
               {typed && <button className="gqs__x" type="button" aria-label="Clear search" onClick={() => { setTyped(""); set({ search: "" }); }}><Icon n="x" /></button>}
             </form>
             <div className="gq__dr">
@@ -256,11 +261,11 @@ export function Catalog(p: Props) {
         </div>
 
         <div className="wrap fbody gq__body">
-          <h2 className="sr" id="h-res" aria-live="polite">{phrase}{stale ? "" : `, ${fmt(count)}`}</h2>
+          <h2 className="sr" id="h-res" aria-live="polite">{phrase}{stale || !ok ? "" : `, ${fmt(count)}`}</h2>
           {!ok ? <p className="em">The games did not load. <button type="button" onClick={() => setF({ ...f })}>Try again</button></p>
             : items.length === 0 ? <div className="em"><b>Nothing matches that</b><p>Try fewer filters, or a different spelling.</p></div>
             : <ol className={`gdk${busy ? " is-busy" : ""}`} aria-labelledby="h-res">{items.map((g, k) => <Disc key={g.slug} g={g} list={list} mark={mark} z={items.length - k} />)}</ol>}
-          {more && ok && <div className="gq__more"><button className="btn" type="button" disabled={busy} onClick={load}>{busy ? "Loading" : "Load more games"}</button></div>}
+          {more && ok && <div className="gq__more"><button className="btn" type="button" disabled={busy} onClick={load}>{busy ? "Loading" : stop ? "Try again" : "Load more games"}</button></div>}
           <aside className="ad gq__ad" aria-label="Advertisement"><DisplayAd /></aside>
           <p className="gq__da">Game and studio data from <a href="https://www.igdb.com" rel="noopener noreferrer">IGDB</a>, with release information from Steam, PlayStation, Xbox and Nintendo.</p>
         </div>

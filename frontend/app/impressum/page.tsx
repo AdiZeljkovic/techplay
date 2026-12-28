@@ -1,10 +1,11 @@
+import { generatePageMetadata } from "@/lib/seo";
 import docs from "../legal/docs.json";
 import { Shell } from "../studios/Shell";
 import { NO_ROLE } from "../_company/copy";
 import { CHIEF, getWriters } from "../_company/people";
 import { Btn, Chip, Face, Go, Head, Hero, LEGAL, Motion, Nav, Pill, Touch, amp, nf, rv } from "../_company/Kit";
 
-export const metadata = { title: "Impressum: TechPlay" };
+export const generateMetadata = () => generatePageMetadata("/impressum", { title: "Impressum", description: "Legal information about TechPlay — company details, editorial team, and contact information." });
 
 /* The Impressum, in the About page's language. The publisher's card, the two contact lines, the closing call and the copyright
    line are the live page's words (ImpressumClient.tsx). The masthead is the live staff list, grouped by the role the server gives

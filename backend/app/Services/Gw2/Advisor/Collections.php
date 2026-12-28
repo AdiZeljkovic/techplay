@@ -241,7 +241,7 @@ class Collections
 
             DB::table('gw2_items')
                 ->join('gw2_item_prices', 'gw2_item_prices.item_id', '=', 'gw2_items.id')
-                ->whereNotNull('gw2_item_prices.sell_unit')
+                ->where('gw2_item_prices.sell_unit', '>', 0) // 0 means nobody is selling one
                 ->whereIn('gw2_items.type', ['Armor', 'Weapon', 'Back', 'Gathering'])
                 ->orderBy('gw2_items.id')
                 ->select(['gw2_items.id', 'gw2_items.details'])
@@ -270,7 +270,7 @@ class Collections
         foreach (array_chunk(array_values(array_unique($itemIds)), 1000) as $chunk) {
             DB::table('gw2_item_prices')
                 ->whereIn('item_id', $chunk)
-                ->whereNotNull('sell_unit')
+                ->where('sell_unit', '>', 0)
                 ->get(['item_id', 'sell_unit', 'observed_at'])
                 ->each(function ($p) use (&$out) {
                     $out[(int) $p->item_id] = ['sell' => (int) $p->sell_unit, 'observed_at' => (string) $p->observed_at];

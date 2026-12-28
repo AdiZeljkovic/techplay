@@ -1,7 +1,7 @@
 import { api, need, ORIGIN, STORAGE } from "./api";
 import { clean } from "./format";
-import v5 from "./v5-seed.json";
-import { rankTitle } from "./ranks";
+import { articleDates } from "./articleDates";
+import { noteOf } from "./notes";
 
 export const pretty = (d?: string | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Sarajevo" }).format(new Date(d)) : "");
 export const word = (s: number) => (s >= 9 ? "Masterpiece" : s >= 8 ? "Great" : s >= 7 ? "Good" : s >= 6 ? "Fair" : "Poor");
@@ -55,17 +55,82 @@ async function remote(slug: string, k?: string) {
   return null;
 }
 
-/* The stored HTML, tidied for reading: anchors for the contents list, real alt text, video links as players. */
-function prepare(html: string, ad: boolean, dims: Record<string, number[] | null> = {}) {
+const YT = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/;
+/* The player address of a YouTube link, from the moment the link points at (t=548s, t=9m8s) */
+export function player(url: string, play = false) {
+  const id = YT.exec(url)?.[1];
+  if (!id) return null;
+  const t = /[?&](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?(?:&|$)/.exec(url), start = t ? Number(t[1] ?? 0) * 3600 + Number(t[2] ?? 0) * 60 + Number(t[3] ?? 0) : 0;
+  const q = [play ? "autoplay=1" : "", start ? `start=${start}` : ""].filter(Boolean).join("&");
+  return `https://www.youtube-nocookie.com/embed/${id}${q ? `?${q}` : ""}`;
+}
+const frame = (cls: string, src: string, title: string, more = "") => `<div class="${cls}"><iframe src="${src}" title="${title}" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen${more}></iframe></div>`;
+const tweet = (id: string) => frame("em em--x", `https://platform.twitter.com/embed/Tweet.html?dnt=true&id=${id}&theme=dark`, "Post on X", ' scrolling="no"');
+/* An address an editor pasted on a line of its own is meant to be the thing itself. The four hosts are the ones frame-src allows. */
+function embed(url: string): string | null {
+  const u = url.replace(/&amp;/g, "&"), yt = player(u);
+  if (yt) return frame("yt", yt, "YouTube video");
+  const x = /^https?:\/\/(?:www\.|mobile\.)?(?:twitter|x)\.com\/\w+\/status\/(\d+)/.exec(u);
+  if (x) return tweet(x[1]);
+  const ig = /^https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel)\/([\w-]+)/.exec(u);
+  if (ig) return frame("em em--ig", `https://www.instagram.com/${ig[1]}/${ig[2]}/embed/`, "Instagram post", ' scrolling="no"');
+  if (/^https?:\/\/(?:www\.|web\.|m\.)?facebook\.com\/(?:[^/]+\/(?:posts|videos)\/|permalink\.php\?|watch\/\?v=\d)/.test(u)) return frame("em em--fb", `https://www.facebook.com/plugins/post.php?href=${encodeURIComponent(u)}&show_text=true&width=500`, "Facebook post", ' scrolling="no"');
+  return null;
+}
+
+/* AdSense's in-article unit may only stand between paragraphs of running text. A </p> inside a table, a list or a quote is not that,
+   so only the top-level ones count: none under six of them, one half-way, two from twelve on. Bits.InText fills the places. */
+const EDGE = /<(\/?)(?:table|thead|tbody|tfoot|tr|td|th|ul|ol|li|dl|blockquote|figure|pre|aside|details)\b[^>]*>|<\/p\s*>/gi;
+function slots(html: string) {
+  const ends: number[] = [];
+  let depth = 0;
+  for (const m of html.matchAll(EDGE)) { if (m[1] === undefined) { if (depth === 0) ends.push(m.index + m[0].length); } else depth = m[1] ? Math.max(0, depth - 1) : depth + 1; }
+  const n = ends.length, at = n < 6 ? [] : n < 12 ? [ends[Math.max(2, Math.floor(n / 2) - 1)]] : [ends[Math.max(2, Math.floor(n / 3) - 1)], ends[Math.max(4, Math.floor((n * 2) / 3) - 1)]];
+  return at.reverse().reduce((h, i) => `${h.slice(0, i)}<aside class="ad" data-ad aria-label="Advertisement"></aside>${h.slice(i)}`, html);
+}
+
+/* The stored HTML, tidied for reading: anchors for the contents list, real alt text, pasted addresses as players and posts. */
+function prepare(html: string, dims: Record<string, number[] | null> = {}) {
   const toc: { id: string; text: string; lvl: number }[] = [];
   let k = 0;
-  let out = html.replace(/<script[\s\S]*?<\/script>/gi, "")
+  const out = html
+    /* the embed code of a post, pasted as code and as text */
+    .replace(/&lt;blockquote[^>]*?class=(?:&quot;|")twitter-tweet[\s\S]*?(?:twitter|x)\.com\/\w+\/status\/(\d+)[\s\S]*?&lt;\/blockquote&gt;(?:\s*&lt;script[\s\S]*?&lt;\/script&gt;)?/gi, (_, id) => tweet(id))
+    .replace(/<blockquote[^>]*?class="twitter-tweet"[\s\S]*?(?:twitter|x)\.com\/\w+\/status\/(\d+)[\s\S]*?<\/blockquote>/gi, (_, id) => tweet(id))
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    /* the editor leaves empty paragraphs behind; one that holds a picture or a player is not empty */
+    .replace(/<p[^>]*>((?:(?!<\/p>)[\s\S])*)<\/p>/gi, (m, t) => (/<(?:img|video|iframe|svg)\b/i.test(t) || t.replace(/<[^>]*>|&nbsp;|&#160;|[\s\u200B-\u200D\uFEFF]/gi, "") ? m : ""))
     .replace(/<h([23])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, l, t) => { const text = clean(t.replace(/<[^>]+>/g, "")); const id = `s${++k}`; toc.push({ id, text, lvl: +l }); return `<h${l} id="${id}">${text}</h${l}>`; })
     .replace(/<img\b([^>]*)>/gi, (_, r) => { const d = dims[/src="([^"]+)"/.exec(r)?.[1] ?? ""]; return `<button type="button" class="zm" aria-label="Enlarge image"><img${r.replace(/alt="[^"]*\.(webp|jpe?g|png)"/i, 'alt=""')}${d ? ` width="${d[0]}" height="${d[1]}" loading="lazy"` : ""}></button>`; })
     .replace(/<table\b/gi, '<table tabindex="0"')
-    .replace(/<p>\s*<a href="https?:\/\/(?:youtu\.be\/|www\.youtube\.com\/watch\?v=)([\w-]{6,})[^"]*"[^>]*>[^<]*<\/a>\s*<\/p>/gi, (_, id) => `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`);
-  if (ad) { let n = 0; out = out.replace(/<\/p>/g, (m) => (++n === 3 ? `${m}<aside class="ad" aria-label="Advertisement"><div>Advertisement</div></aside>` : m)); }
-  return { html: out, toc };
+    .replace(/<p\b[^>]*>(?:\s|&nbsp;)*(?:<a\b[^>]*?href="(https?:\/\/[^"]+)"[^>]*>\s*https?:\/\/[^<]*<\/a>|(https?:\/\/[^\s<]+))(?:\s|&nbsp;)*<\/p>/gi, (m, a, b) => embed(a ?? b) ?? m)
+    .replace(/<iframe\b[^>]*?src="([^"]*youtube[^"]*\/embed\/[^"]*)"[^>]*>\s*<\/iframe>/gi, (m, u) => (m.includes("youtube-nocookie.com/embed/") && m.includes('title="YouTube video"') ? m : embed(u) ?? m))
+    /* a link that leaves the site opens beside the article */
+    .replace(/<a\b(?![^>]*\btarget=)([^>]*?href="(https?:\/\/[^"]+)"[^>]*)>/gi, (m, r, u) => (/^https?:\/\/(?:[\w-]+\.)?techplay\.gg\b/i.test(u) ? m : `<a${r.replace(/\srel="[^"]*"/i, "")} target="_blank" rel="noopener noreferrer">`));
+  return { html: slots(out), toc };
+}
+
+/* What a search engine reads about the piece, in the shapes the site has always sent: a news story, a scored product, a guide. */
+function facts(a: any, kind: string, slug: string, art: string | null | undefined) {
+  const url = `${ORIGIN}/${PATH[kind]}/${slug}`, { published, modified } = articleDates(a), name = a.author?.display_name || a.author?.name || a.author?.username || "TechPlay";
+  const author = { "@type": "Person", name, ...(a.author?.username ? { url: `${ORIGIN}/author/${a.author.author_slug || a.author.username}` } : {}) };
+  const publisher = { "@type": "Organization", "@id": `${ORIGIN}/#organization`, name: "TechPlay", logo: { "@type": "ImageObject", url: `${ORIGIN}/logo.png` } };
+  const headline = a.meta_title || a.seo_title || a.title, description = a.meta_description || a.seo_description || a.excerpt || undefined, image = art ? [art] : [];
+  const trail = [["Home", ORIGIN], [SECTION[kind], `${ORIGIN}/${PATH[kind]}`], [clean(a.title), url]];
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: trail.map(([n, item], i) => ({ "@type": "ListItem", position: i + 1, name: n, item })) };
+  if (kind === "reviews" && a.review_score) return [crumbs, {
+    "@context": "https://schema.org", "@type": "Product", name: a.item_name || a.review_data?.game_title || a.title, image, description,
+    review: { "@type": "Review", name: headline, url, datePublished: published, dateModified: modified, author, publisher, reviewRating: { "@type": "Rating", ratingValue: String(a.review_score), bestRating: "10", worstRating: "1" } },
+    aggregateRating: { "@type": "AggregateRating", ratingValue: String(a.review_score), bestRating: "10", worstRating: "1", ratingCount: "1" },
+  }];
+  const steps = ((a.steps ?? []) as any[]).filter((x) => x?.title || x?.description);
+  return [crumbs, {
+    "@context": "https://schema.org", "@type": kind === "guides" ? "Article" : "NewsArticle", mainEntityOfPage: { "@type": "WebPage", "@id": url }, headline, description, image, datePublished: published, dateModified: modified, author: [author], publisher, url,
+    speakable: { "@type": "SpeakableSpecification", cssSelector: ["h1", ".sypl__dek"] },
+  }, ...(kind === "guides" && steps.length ? [{
+    "@context": "https://schema.org", "@type": "HowTo", name: a.title, image, author,
+    step: steps.map((x, i) => ({ "@type": "HowToStep", position: i + 1, name: x.title || `Step ${i + 1}`, text: String(x.description ?? "").replace(/<[^>]+>/g, "").trim() || x.title, ...(x.image ? { image: abs(x.image) } : {}) })),
+  }] : [])];
 }
 
 export async function getArticle(slug: string, k?: string) {
@@ -76,13 +141,11 @@ export async function getArticle(slug: string, k?: string) {
   const words = String(a.content).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
   const score = a.review_score ? Number(a.review_score) : undefined;
   const form: "review" | "long" | "news" | "guide" = s.kind === "guides" ? "guide" : score != null ? "review" : words > 800 ? "long" : "news";
-  const { html, toc: heads } = prepare(String(a.content), words > 400, s.imgs);
+  const { html, toc: heads } = prepare(String(a.content ?? ""), s.imgs);
   const tops = heads.filter((h) => h.lvl === 2);
   const toc = form === "guide" && tops.length > 2 ? tops : heads;
   const others = (Array.isArray(a.more) ? a.more : []).filter((x: any) => x.slug !== slug);
-  const tech = s.kind === "tech" ? await api("/tech?page=1", 300) : null;
-  const picks = (a.related_articles ?? []).slice(0, 4).map((x: any) => x.slug);
-  const hw = s.kind === "tech" ? { line: (v5 as any).tech.line, category: clean(a.category?.name ?? ""), items: (tech?.data?.length ? tech.data : (v5 as any).tech.featured).filter((x: any) => x.slug !== slug && !picks.includes(x.slug) && x.featured_image_url).slice(0, 5).map((x: any) => ({ title: clean(x.title), img: x.featured_image_url, href: href(x.slug, "tech") })) } : null;
+  const hw = s.kind === "tech" ? { line: "Hardware, handhelds and the machines the games run on.", category: clean(a.category?.name ?? "") } : null;
   const r = a.review_data ?? {}, g = a.game ?? {};
   const released = g.released ? String(g.released).slice(0, 10) : null;
   const left = released ? Math.ceil((new Date(released).getTime() - Date.now()) / 864e5) : null;
@@ -94,15 +157,15 @@ export async function getArticle(slug: string, k?: string) {
   const genres = (g.genres?.length ? g.genres : r.genres ?? []).slice(0, 2).map((x: string) => x.replace(/\s*\(RPG\)/, "").replace(/\/.*/, ""));
   const name = clean(a.author?.display_name ?? a.author?.name ?? "TechPlay");
   return {
-    slug, form, html, toc, score, word: score != null ? word(score) : undefined, tone: score != null ? tone(score) : undefined,
+    id: Number(a.id), ld: facts(a, s.kind, slug, a.art), slug, form, html, toc, score, word: score != null ? word(score) : undefined, tone: score != null ? tone(score) : undefined,
     title: clean(a.title).replace(/\s*[-–]\s*review$/i, "").replace(/\s*\(FULL GUIDE\)/i, ""), dek: tidy(clean(a.excerpt ?? "")), art: a.art, artAlt: clean(a.featured_image_alt ?? ""), artW: a.art_w, artH: a.art_h, tint: a.tint,
     date: pretty(a.published_at), iso: a.published_at, read: a.reading_time ?? `${Math.ceil(words / 200)} min read`, words,
-    section: SECTION[s.kind], sectionHref: `/${PATH[s.kind]}`, category: s.kind === "guides" ? clean(g.name ?? "") : clean(a.category?.name ?? ""), url: `${ORIGIN}/${PATH[s.kind]}/${slug}`, kind: s.kind, hw, difficulty: a.difficulty as string | undefined, level: LEVEL[a.difficulty] ?? 0, steps: (a.steps ?? []).filter((x: any) => x?.title || x?.description) as any[],
+    section: SECTION[s.kind], sectionHref: `/${PATH[s.kind]}`, category: s.kind === "guides" ? clean(g.name ?? "") : clean(a.category?.name ?? ""), url: `${ORIGIN}/${PATH[s.kind]}/${slug}`, kind: s.kind, hw, difficulty: a.difficulty as string | undefined, level: LEVEL[a.difficulty] ?? 0, steps: (a.steps ?? []).filter((x: any) => x?.title || x?.description).map((x: any) => ({ ...x, image: abs(x.image) })) as any[],
     author: { name, avatar: a.author?.avatar_url, bio: clean(a.author?.bio ?? ""), href: `/author/${a.author?.author_slug || a.author?.username}`, initials: name.split(" ").map((w: string) => w[0]).join("").slice(0, 2) },
     game: g.slug ? { slug: g.slug, name: clean(g.name), cover: g.cover_url, released: pretty(released), upcoming: left != null && left > 0, plats, genres, world: w, media, still: w.screens[0]?.thumb, studios: w.studios, hours: w.hours, tool: TOOLS[g.slug], oc: g.critic_scores?.opencritic?.score ? { score: g.critic_scores.opencritic.score, tier: g.critic_scores.opencritic.tier } : null } : null,
     minutes: Math.max(1, parseInt(a.reading_time ?? "") || Math.ceil(words / 200)), video: a.featured_video_url ?? null,
     verdict: score != null ? { conclusion: clean(r.conclusion ?? ""), cta: r.cta ? String(r.cta).replace(/_/g, " ") : null, ratings: Object.entries(r.ratings ?? {}) as [string, number][], pros: (r.pros ?? []).filter(Boolean), cons: (r.cons ?? []).filter(Boolean) } : null,
-    comments: (a.comments ?? []).map((c: any) => ({ id: c.id, text: clean(c.content), who: c.user?.name ?? c.user?.username, avatar: c.user?.avatar_url, rank: rankTitle(c.user?.rank?.name), when: pretty(c.created_at), score: Number(c.score ?? 0), replies: (c.replies ?? []).map((x: any) => ({ id: x.id, text: clean(x.content), who: x.user?.name ?? x.user?.username, avatar: x.user?.avatar_url, rank: rankTitle(x.user?.rank?.name), when: pretty(x.created_at), score: Number(x.score ?? 0) })) })),
+    comments: ((a.comments ?? []) as any[]).map(noteOf),
     related: form === "guide" ? others.slice(0, 4).map((x: any) => ({ title: clean(x.title).replace(/\s*\(FULL GUIDE\)/i, ""), img: abs(x.featured_image_url ?? x.image) ?? "", href: href(x.slug, "guides") }))
       : (a.related_articles ?? []).slice(0, 4).map((x: any) => ({ title: clean(x.title), img: x.featured_image_url, href: href(x.slug, s.kind === "tech" ? "tech" : /\/reviews\//.test(x.featured_image_url ?? "") ? "reviews" : "news") })),
     more: others.slice(form === "guide" ? 4 : 0, form === "guide" ? 8 : 4).map((x: any) => ({ title: clean(x.title), href: href(x.slug) })),

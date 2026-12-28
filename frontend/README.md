@@ -1,49 +1,44 @@
-# TechPlay redesign prototype (Next.js)
+# TechPlay frontend
 
-A separate project. It does not touch `E:\Projekti\TechPlay` and only reads the public API with GET requests.
+The website at techplay.gg: Next.js 16 (App Router), React 19, TypeScript. All data comes from the Laravel API in `../backend`.
+The project as a whole is documented in `../docs/README.md`.
 
 ## Run it
 
-Double-click `start.cmd` (or run `scripts\restart.ps1`, which builds and starts the server), then open:
+```bash
+cp .env.example .env.local   # then point it at an API
+npm install
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # a production build
+npm run lint
+```
 
-- **Homepage: http://127.0.0.1:3210/premiere** (member view: `?as=member`)
-- **Every page, grouped: http://127.0.0.1:3210/prototip**
+The dev environment on the homelab (`../deployment/dev/dev.ps1`) runs this together with a backend and a cleaned copy of the database.
 
-The server listens on 127.0.0.1 only. It serves the built site, so a change in the source shows after the next build.
+## How it is put together
 
-Node.js is portable, in `E:\Projekti\Redizajn\.tools`. Nothing is installed system-wide, and PATH and the registry are unchanged.
+- **Pages are the same for everyone.** They are rendered on the server and kept (ISR). What belongs to a member is fetched in the
+  browser after `useSession()` is ready; the CSS classes `for-guest` and `for-member` decide what shows before that.
+- `lib/api.ts` reads the API on the server. It tags every read by its path, and the backend clears those tags through
+  `app/api/revalidate` when an editor saves. `need()` is for the thing a page is about, `api()` for a part that may stay away.
+- `lib/client.ts` is every read and write a member makes in the browser. Errors carry the server's own words (`why()`).
+- `lib/colour.ts` takes the colour of a block from its picture; the answer is kept, so a page never waits for it twice.
+- `lib/shot.ts` asks for our own uploads at the size they are shown. Pictures from stores go straight to their CDN.
+- `lib/premiere.ts`: `getMenus()` is what the header needs and is what a page calls; `getPremiere()` is the front page's.
+- `lib/v5-seed.json` holds only which of our own pictures stands for a genre, a game's guides and the frames of the game pages.
+- `app/premiere` is the front page and the parts every page shares (header menus, footer); `app/_section` the news, reviews, guides
+  and hardware sections; `app/_story` one article; `app/_company` the company, legal and help pages.
+- Styles are plain CSS files next to their pages. Everything sits under `.P`, and the tokens are at the top of `app/premiere/premiere.css`.
+- Page titles, descriptions and share cards go through `lib/seo.ts`; what is saved in the admin (SEO, Pages) wins over the code.
 
-## Stack
+## Scripts
 
-Next.js 16.3.6, React 19.2.3, TypeScript, Node 22: the same versions as production.
+They make art and data that are committed. None of them runs in a build.
 
-## What is live and what is not
-
-| Content | Source |
+| Script | Makes |
 |---|---|
-| Stories, reviews, guides, games, studios, releases, profiles, lists, help, company facts | Live public API (`api-beta.techplay.gg`), GET only, cached |
-| Search | Live, through `/api/search` |
-| Member data | Simulated with `?as=member`; nothing is saved |
-| Shop products | Six samples, each marked Sample (production has no products yet) |
-| GTA 6 and GW2 hubs | Snapshots in `app/gw2/*.json` and `lib/gta6.ts`, written by `scripts/gw2_*.py` |
-| Forms (contact, checkout) | Do not send anything |
-
-What the backend still has to provide is listed in `E:\Projekti\Redizajn\BACKEND-TODO.md`.
-
-## Where things are
-
-- `app/premiere` is the homepage and the parts every page shares (header, footer, cards).
-- `app/_company` is the kit of the company pages (About, Contact, Advertise, legal texts, Help).
-- `app/prototip/pages.json` is the index of pages shown at `/prototip`.
-- `scripts/` holds what makes the site's own art and data: `trophies` (achievement tiles), `company` (desk renders),
-  `blender/buffy` (rank owls), `icons.py`, `legal_extract.mjs`, `gw2_*.py`, `tour_shots.py` (index thumbnails).
-- `scripts/sweep_pages.py <out dir> <width> [--resume]` opens every page of the index whole and reports status, script
-  errors, broken pictures and sideways scroll. It is the check that fits this design; `verify_gta.py`, `verify_gw2.py`
-  and `verify_tour.py` are older checks of the two hubs and the index.
-- Everything that was removed is kept, by date, in `E:\Projekti\Redizajn\_obrisano`. The old design, its routes and its
-  styles are in `_obrisano\2026-12-28\ciscenje`.
-
-## Not production code yet
-
-- Plain `<img>` is used. Production needs `next/image`, with `unoptimized` for all store art.
-- Stylesheets are global CSS. Production must scope them, because they would otherwise override Tailwind.
+| `scripts/icons.py` | `lib/icons.json`, the icon set |
+| `scripts/trophies/make.mjs` | `public/trophies`, one drawing per achievement |
+| `scripts/company/*.py` | the pictures of the company pages (Blender; surfaces first with `*_tex.py`) |
+| `scripts/blender/buffy/*.py`, `scripts/owl_sheet.py` | `public/ranks/o`, the rank owls (Blender) |
+| `scripts/gw2_refs.py` | `app/gw2/refs.json`, the profession icons |

@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { SITE } from "@/lib/api";
-import { asset } from "@/lib/profile";
-import { nf, rankArt, rankTitle } from "./Frame";
+import { ORIGIN } from "@/lib/api";
+import { say } from "@/lib/client";
+import { asset, shelfOf, shelfPath, type Shelf } from "@/lib/profile";
+import { nf, rankArt, rankTitle, useRead } from "./Frame";
 
 const W = 1200, H = 630;
 const via = (u: string) => `/api/img?u=${encodeURIComponent(u)}`;
@@ -53,11 +54,12 @@ async function draw(cv: HTMLCanvasElement, host: HTMLElement, p: any, top: any[]
   text(18); c.fillStyle = "rgba(255,255,255,.92)"; c.fillText(`techplay.gg/profile/${u.username}`, x, 582);
 }
 
-export function Share({ p, top, onClose }: { p: any; top: any[]; onClose: () => void }) {
-  const dlg = useRef<HTMLDialogElement>(null), cv = useRef<HTMLCanvasElement>(null), [ready, setReady] = useState(false), [copied, setCopied] = useState(false), [can, setCan] = useState(false), u = p.user.username, url = `${SITE}/profile/${u}`;
-  useEffect(() => { const el = dlg.current; if (!el) return; if (!el.open) el.showModal(); setCan(typeof navigator.share === "function"); draw(cv.current!, el, p, top).finally(() => setReady(true)); }, [p, top]);
+export function Share({ p, top: seed, onClose }: { p: any; top?: Shelf; onClose: () => void }) {
+  const dlg = useRef<HTMLDialogElement>(null), cv = useRef<HTMLCanvasElement>(null), [ready, setReady] = useState(false), [copied, setCopied] = useState(false), [can, setCan] = useState(false), u = p.user.username, url = `${ORIGIN}/profile/${encodeURIComponent(u)}`;
+  const { data: most, wait } = useRead<Shelf>(shelfPath(u, { sort: "hours", size: 12 }), seed, shelfOf), top = most?.items;
+  useEffect(() => { const el = dlg.current; if (!el) return; if (!el.open) el.showModal(); setCan(typeof navigator.share === "function"); if (wait) return; draw(cv.current!, el, p, top ?? []).then(() => setReady(true), () => say("The card could not be drawn.", "bad")); }, [p, top, wait]);
   const save = () => cv.current?.toBlob((b) => { if (!b) return; const a = document.createElement("a"), link = URL.createObjectURL(b); a.href = link; a.download = `techplay-${u}.png`; a.click(); URL.revokeObjectURL(link); }, "image/png");
-  const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); } catch { /* the address bar has it */ } };
+  const copy = async () => { try { await navigator.clipboard.writeText(url); setCopied(true); } catch { say("The link could not be copied. It is in the address bar.", "bad"); } };
   return (
     <dialog ref={dlg} className="gm__dlg gm__sh" aria-label="Share card" onClose={onClose}>
       <header><h2>Share card</h2><button type="button" className="gm__x2" aria-label="Close" onClick={() => dlg.current?.close()}>×</button></header>

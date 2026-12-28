@@ -2,19 +2,17 @@
 import { useEffect } from "react";
 
 /* The front page's motion. Blocks rise in once as they reach the screen, a row from left to right; bars fill when their card lands;
-   lazy pictures fade in when they arrive. Nothing is hidden without this script, with reduced motion, or with the prototype's switch.
+   lazy pictures fade in when they arrive. Nothing is hidden without this script or with reduced motion.
    Each entry: what rises, and the gap in ms between neighbours that arrive together. */
 const BLOCKS: [string, number][] = [
-  [".hd, .qs__h, .rel__head", 0],
-  [".ltn > *", 70], [".lte > *", 60],
+  [".hd, .rel__head", 0],
+  [".lte > *", 60],
   [".rel__deck > .rt", 60], [".rj > li", 40],
   [".lm__top", 0], [".stores li", 50],
   [".rvf__big", 0], [".rvf__row > li", 50], [".ctg > li", 60], [".dsk__row > li", 40], [".hh > li", 60], [".fd > *", 70],
-  [".hm-hub, .hubx", 90], [".hm-tl > a", 70],
-  [".mz > a", 50], [".hm-er", 0], [".ww", 0],
   [".ad > div", 0],
 ];
-const PICS = ".ltn__p > img, .lte__p > img, .mz img, .hm-er__p img, .hm-tl img, .hm-hub__p > img:first-child";
+const PICS = ".lte__p > img";
 
 export function Motion() {
   useEffect(() => {

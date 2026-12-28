@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { notFound } from "next/navigation";
 import "../../premiere/premiere.css";
@@ -20,12 +21,17 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
+import { ORIGIN } from "@/lib/api";
+import { clean } from "@/lib/format";
 import { vivid } from "@/lib/game";
 import { rim } from "@/lib/gamecolor";
-import { getPremiere, ground, PNAV } from "@/lib/premiere";
-import { flagship, getStudio } from "@/lib/studios";
+import { getMenus, ground, PNAV } from "@/lib/premiere";
+import { ROBOTS_INDEX } from "@/lib/seo";
+import { flagship, getStudio, studioRecord } from "@/lib/studios";
 import { Row } from "../../games/Catalog";
+import { crumbs, Ld } from "../../games/Ld";
 import { bare, lit } from "../data";
+import { the } from "../words";
 import { PeekHost, Story } from "../../games/Game";
 import { Showcase, type Shown } from "../Showcase";
 import { ratio } from "@/lib/shape";
@@ -48,7 +54,18 @@ import { Family as Kinfolk } from "../Family";
    _obrisano/2026-12-24/studio-page-izlog-prije, the first round in studio-page-varijante-1. */
 
 type P = { params: Promise<{ slug: string }> };
-export async function generateMetadata({ params }: P) { return { title: `${(await params).slug.split("-").map((w) => w[0]?.toUpperCase() + w.slice(1)).join(" ")}: TechPlay` }; }
+/* A studio with one game and nothing written about it keeps its page and stays out of the index: the record says which (indexable) */
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const s = await studioRecord((await params).slug);
+  if (!s) return { title: "Studio not found" };
+  const name = clean(s.name), at = `${ORIGIN}/studios/${s.slug}`, since = s.founded ? String(s.founded).slice(0, 4) : "", words = clean(s.description);
+  const description = words ? (words.length > 155 ? `${words.slice(0, 154).trimEnd()}…` : words) : `Every game developed and published by ${name}${s.country?.name ? `, a studio from ${the(s.country.name)}` : ""}${since ? `, founded in ${since}` : ""}.`;
+  /* the share card is drawn (app/og/studio): a mark on its own is a small logo in the middle of nothing */
+  const card = { url: `${ORIGIN}/og/studio?slug=${encodeURIComponent(s.slug)}`, width: 1200, height: 630, alt: name };
+  return { title: `${name} — games, releases and history`, description, alternates: { canonical: at }, robots: s.indexable ? ROBOTS_INDEX : { index: false, follow: true }, openGraph: { title: name, description, url: at, type: "website", siteName: "TechPlay", images: [card] }, twitter: { card: "summary_large_image", title: name, description, images: [card.url] } };
+}
+/* The @id is the one a game's page gives this company, so the two are read as the same studio */
+const firm = (s: Record<string, any>) => { const at = `${ORIGIN}/studios/${s.slug}`; return { "@context": "https://schema.org", "@type": "Organization", "@id": `${at}#organization`, mainEntityOfPage: at, name: clean(s.name), ...(s.description ? { description: clean(s.description) } : {}), ...(s.logo_url ? { logo: s.logo_url } : {}), ...(s.website ? { url: s.website } : {}), ...(s.founded ? { foundingDate: String(s.founded).slice(0, 4) } : {}), ...(s.country?.alpha2 ? { address: { "@type": "PostalAddress", addressCountry: s.country.alpha2 } } : {}), ...(s.parent ? { parentOrganization: { "@type": "Organization", "@id": `${ORIGIN}/studios/${s.parent.slug}#organization`, name: clean(s.parent.name) } } : {}) }; };
 
 const STATE: Record<string, string> = { defunct: "Closed", merged: "Merged", renamed: "Renamed" };
 const css = (v: Record<string, string>) => v as CSSProperties;
@@ -61,7 +78,7 @@ export default async function StudioPage({ params }: P) {
   const s = await getStudio(slug);
   if (!s) notFound();
 
-  const d = await getPremiere();
+  const d = await getMenus();
   /* The games that stand with the frame: the one the house list names, when it has a picture, then the studio's own best
      rated (no re-releases). A picture too dark, or a logo on black, gives way to another of the same game; a game left with
      only a logo is passed over. Only the first is called what the studio is "known for". */
@@ -151,6 +168,7 @@ export default async function StudioPage({ params }: P) {
 
   return (
     <Session>
+      <Ld d={firm(await studioRecord(slug))} /><Ld d={crumbs(ORIGIN, [["Home", "/"], ["Studios", "/studios"], [s.name, `/studios/${s.slug}`]])} />
       <div className="P sty gmf gy gy--a stf">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />

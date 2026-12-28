@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/ui";
-import { km, stockOf, useCart } from "@/lib/cart";
+import { km, PAYPAL, stockOf, useCart } from "@/lib/cart";
 import type { Product } from "./data";
 
 /* The parts the Shop, a product's page and the cart share (store.css). One thought runs through them: a product stands on the
@@ -10,7 +10,7 @@ import type { Product } from "./data";
 export const PROMISES: [string, string, string][] = [
   ["truck", "Delivery in 24 to 48 hours", "Anywhere in Bosnia and Herzegovina"],
   ["shield", "Official warranty", "On every product we sell"],
-  ["cash", "Cash on delivery or PayPal", "Pay when it arrives, or online"],
+  PAYPAL ? ["cash", "Cash on delivery or PayPal", "Pay when it arrives, or online"] : ["cash", "Cash on delivery", "Pay when it arrives"],
 ];
 export const paint = (c?: string) => (c ? ({ ["--c" as string]: c } as CSSProperties) : undefined);
 export const to = (p: { slug: string }) => `/shop/${p.slug}`;
@@ -52,7 +52,7 @@ export const Tile = ({ p, onAdd }: { p: Product; onAdd: (p: Product) => void }) 
   <article className={`shc${p.stock <= 0 ? " is-out" : ""}`} style={paint(p.field)}>
     <span className="shc__p"><Photo p={p} /></span>
     <div className="shc__x">
-      <p className="shc__k"><strong>{stockOf(p.stock)}</strong>{p.sample && <span>Sample</span>}</p>
+      <p className="shc__k"><strong>{stockOf(p.stock)}</strong></p>
       <h3><a href={to(p)}>{p.name}</a></h3>
       <div className="shc__b"><Money n={p.price} /><Add p={p} onAdd={onAdd} small /></div>
     </div>
@@ -64,9 +64,10 @@ export const Promises = ({ className }: { className: string }) => (
   <ul className={className} aria-label="How buying works">{PROMISES.map(([i, t, s]) => <li key={t}><Icon n={i} /><span><b>{t}</b><small>{s}</small></span></li>)}</ul>
 );
 
-export const SampleNote = () => (
-  <p className="shp__note"><b>Sample products.</b> The shop has nothing for sale yet, so these stand in to show how it will look. The photographs are generated mock-ups, and nothing here can be ordered.</p>
-);
+/* What changed in the cart since it was filled, or why it could not be checked */
+export const Changed = ({ said, bad, again }: { said: string[]; bad?: boolean; again: () => void }) => (said.length || bad ? (
+  <div className="shp__note" role="status">{said.map((t) => <p key={t}>{t}</p>)}{bad && <p>The shop did not answer, so these prices may be old. <button type="button" onClick={again}>Check again</button></p>}</div>
+) : null);
 
 /* The live site's "Added to cart" dialog, as a card on the product's colour */
 export function Added({ p, onClose }: { p: Product | null; onClose: () => void }) {
@@ -79,7 +80,7 @@ export function Added({ p, onClose }: { p: Product | null; onClose: () => void }
         <header><h2 id="shd-h">Added to your cart</h2><button type="button" className="shd__x" aria-label="Close" onClick={onClose}><Icon n="x" /></button></header>
         <div className="shd__p">
           <span className="shd__t"><Photo p={p} /></span>
-          <div><b>{p.name}{p.sample ? ", sample" : ""}</b><span>{km(p.price)}</span>{line && <Qty value={line.quantity} max={p.stock} onChange={(n) => { setQty(p.id, n); if (n <= 0) onClose(); }} label={`Quantity of ${p.name}`} />}</div>
+          <div><b>{p.name}</b><span>{km(p.price)}</span>{line && <Qty value={line.quantity} max={p.stock} onChange={(n) => { setQty(p.id, n); if (n <= 0) onClose(); }} label={`Quantity of ${p.name}`} />}</div>
         </div>
         <p className="shd__bar"><span>Cart total</span><b>{km(total)}</b></p>
         <div className="shd__a">

@@ -194,6 +194,8 @@ html[data-hd] .acct__go a:hover svg, html[data-hd] .acct__ft a:hover svg, html[d
 /* The notifications folder hangs from the bell above (the tab is drawn at the top of this file); its insides are in components/bell.css. */
 
 /* ---------- Search: a folder of its own, with the field as a slot ---------- */
+/* a guide's "Step by step" is a .sx too (article.css), and its margin reached this one */
+html[data-hd] .sx.is-open { margin: 0; }
 html[data-hd] .sx__scrim { background: rgba(8,7,12,.82); }
 html[data-hd] .sx__box { overflow: visible; width: min(760px, calc(100vw - 32px)); margin-top: 128px; border-radius: 0 24px 24px 24px; background: var(--nf); box-shadow: 0 40px 80px rgba(0,0,0,.6); }
 html[data-hd] .sx__box::before { content: "Search"; position: absolute; left: 0; bottom: 100%; width: 118px; height: 44px; border-radius: 14px 14px 0 0; background: var(--nf); color: #fff; font: 600 14px/46px var(--head); font-stretch: 116%; text-align: center; }
@@ -262,11 +264,12 @@ html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
   html[data-hd] .sheet section { padding-block: 12px 6px; border-top: 0; }
   html[data-hd] .sheet .label { margin: 0 6px 8px; color: rgba(255,255,255,.78); }
   html[data-hd] .sheet .links { gap: 8px; margin-top: 0; }
-  html[data-hd] .sheet .links a { min-height: 46px; padding: 0 16px; border-radius: 23px; background: var(--card); font: 600 14px/20px var(--body); transition: background var(--t1), color var(--t1); }
-  html[data-hd] .sheet .links a:hover, html[data-hd] .sheet .links a:active { background: #fff; color: #0C0B11; }
+  html[data-hd] .sheet .links button { cursor: pointer; text-align: left; border: 0; color: #fff; }
+html[data-hd] .sheet .links a, html[data-hd] .sheet .links button { display: flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 23px; background: var(--card); font: 600 14px/20px var(--body); transition: background var(--t1), color var(--t1); }
+  html[data-hd] .sheet .links :is(a, button):is(:hover, :active) { background: #fff; color: #0C0B11; }
 }
 @media (max-width: 760px) {
-  html[data-hd] .sx__box { margin-top: 0; border-radius: 0; }
+  html[data-hd] .sx__box { width: 100%; height: 100%; margin-top: 0; border-radius: 0; }
   html[data-hd] .sx__box::before, html[data-hd] .sx__box::after { display: none; }
   html[data-hd] .sx__bar, html[data-hd] .sx__bar:has(input:focus) { margin: 10px 10px 0; }
   html[data-hd] .sx__bar input { font-size: 17px; text-overflow: ellipsis; }

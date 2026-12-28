@@ -1,40 +1,45 @@
 "use client";
-import { useAccount } from "./Account";
-import { Banner, SampleNote } from "./Frame";
-import refs from "./refs.json";
+import { Gate, Notice, useAccount, useGw2 } from "./Account";
+import { RailAd, TopAd } from "./Ads";
+import { Banner } from "./Frame";
+import { day } from "./hero";
 import { Resets } from "./Resets";
+import type { Gw2Content, Gw2Tonight, Gw2WikiLink } from "./types";
 
-const wiki = (n: string) => `https://wiki.guildwars2.com/index.php?title=Special%3ASearch&search=${encodeURIComponent(n)}&go=Go`;
+const Name = ({ n, wiki }: { n: string; wiki?: Gw2WikiLink | null }) => wiki ? <a href={wiki.url} target="_blank" rel="noopener noreferrer">{n}</a> : <span>{n}</span>;
 
 /* A wing is a road of bosses. This week comes from the game and is complete. Nothing here claims anyone is ready: gear says nothing about knowing an encounter. */
 export function Raids() {
-  const { snap } = useAccount(), h = snap.hero, cleared = new Set(h?.raids ?? []), killed = new Set(h?.bosses ?? []), ran = new Set(h?.dungeons ?? []);
-  const wings = refs.raids.flatMap((r) => r.wings.map((w) => ({ ...w, raid: r.name, bosses: w.events.filter((e) => e.type === "Boss") })));
-  const total = wings.reduce((n, w) => n + w.bosses.length, 0), done = wings.reduce((n, w) => n + w.bosses.filter((b) => cleared.has(b.id)).length, 0);
-  const bossesToday = refs.bosses.filter((b) => killed.has(b.id)).length;
+  const { conn } = useAccount(), q = useGw2<Gw2Content>("/gw2/content"), d = q.data, today = useGw2<Gw2Tonight>(d ? "/gw2/tonight?minutes=60" : null).data?.today;
+  /* Without the permission every count would read as none, which is not what we know */
+  const read = !!conn?.permissions.includes("progression"), done = d?.raids.wings.reduce((n, w) => n + w.encounters.filter((e) => e.type === "Boss" && e.cleared_this_week).length, 0) ?? 0;
   return (
     <main id="main" className="tyr">
-      <Banner art="raids" on="Hero" hero="Raids and bosses" title={h?.raids ? `${done} of ${total} raid bosses this week` : "Raids and bosses"} line="Raids reset weekly, world bosses and dungeon paths daily. Each figure here is for the reset you are in." />
+      <Banner art="raids" on="Hero" hero="Raids and bosses" title={d && read ? `${done} of ${d.raids.bosses_total} raid bosses this week` : "Raids and bosses"} line="Raids reset weekly, world bosses and dungeon paths daily. Each figure here is for the reset you are in." />
+      {d && <TopAd />}
       <div className="wrap tyr__next">
-        <SampleNote />
-        <Resets />
-        <div className="tyr__two tyr__gap2">
-          <section aria-labelledby="tyr-wg">
-            <h2 id="tyr-wg" className="tyr__h">Raid wings</h2>
-            {!h?.raids && <p className="tyr__none">We have not read your raids. They need the progression permission.</p>}
-            <ol className="tyr__wings">{wings.map((w) => { const n = w.bosses.filter((b) => cleared.has(b.id)).length, full = w.bosses.length > 0 && n === w.bosses.length; return (
-              <li key={w.id} className={full ? "is-full" : ""}>
-                <header><small>{w.raid}</small><h3><a href={wiki(w.name)} target="_blank" rel="noopener noreferrer">{w.name}</a></h3><b>{n} / {w.bosses.length} this week</b></header>
-                <ol>{w.bosses.map((b) => <li key={b.id} className={cleared.has(b.id) ? "is-on" : ""}><i aria-hidden="true" /><a href={wiki(b.name)} target="_blank" rel="noopener noreferrer">{b.name}</a>{cleared.has(b.id) && <small>this week</small>}</li>)}</ol>
-              </li>
-            ); })}</ol>
-          </section>
-          <div>
-            <section className="tyr__sec"><h2>Where these numbers come from</h2><p><b>This week</b> and <b>today</b> come from the game. Guild Wars 2 keeps no history at all, so what you cleared before this reset is not something a key can show. The live tool adds its own count from the day you connected.</p></section>
-            <section className="tyr__sec tyr__gap"><h2>World bosses</h2><p className="tyr__sub">Today, from the game: {h?.bosses ? `${bossesToday} of ${refs.bosses.length}` : "not read"}</p><ul className="tyr__tk">{refs.bosses.map((b) => <li key={b.id} className={killed.has(b.id) ? "is-on" : ""}><i aria-hidden="true" /><a href={wiki(b.name)} target="_blank" rel="noopener noreferrer">{b.name}</a><span className="tyr__sr">{killed.has(b.id) ? "killed today" : "not killed today"}</span></li>)}</ul></section>
-            <section className="tyr__sec tyr__gap"><h2>Dungeons</h2><p className="tyr__sub">Paths run today: {h?.dungeons ? h.dungeons.length : "not read"}</p><ul className="tyr__pr">{refs.dungeons.map((d) => { const n = d.paths.filter((p) => ran.has(p.id)).length; return <li key={d.id}><span><a href={wiki(d.name)} target="_blank" rel="noopener noreferrer">{d.name}</a></span><b>{n} / {d.paths.length}</b><i><u style={{ width: `${n / d.paths.length * 100}%` }} /></i></li>; })}</ul></section>
+        {!d ? <Gate q={q} what="Every raid wing with what you cleared this week, and the world bosses and dungeon paths you did today." /> : <>
+          <Notice today />
+          {today && read && <Resets today={today} />}
+          <div className="tyr__two tyr__gap2">
+            <section aria-labelledby="tyr-wg">
+              <h2 id="tyr-wg" className="tyr__h">Raid wings</h2>
+              {!read && <p className="tyr__none">We have not read your raids. They need the progression permission.</p>}
+              <ol className="tyr__wings">{d.raids.wings.map((w) => { const bosses = w.encounters.filter((e) => e.type === "Boss"), n = bosses.filter((b) => b.cleared_this_week).length; return (
+                <li key={`${w.raid}${w.wing}`} className={bosses.length > 0 && n === bosses.length ? "is-full" : ""}>
+                  <header><small>{w.raid}</small><h3><Name n={w.wing} wiki={w.wiki} /></h3>{read && <b>{n} / {bosses.length} this week</b>}</header>
+                  <ol>{bosses.map((b) => <li key={b.id} className={b.cleared_this_week ? "is-on" : ""}><i aria-hidden="true" /><Name n={b.name} wiki={b.wiki} />{b.cleared_this_week ? <small>this week</small> : b.ever_cleared ? <small>before</small> : null}</li>)}</ol>
+                </li>
+              ); })}</ol>
+            </section>
+            <div>
+              <section className="tyr__sec"><h2>Where these numbers come from</h2><p><b>This week</b> and <b>today</b> come from the game. Guild Wars 2 keeps no history at all, so <b>before</b> is our own count{day(d.tracked_since) ? `, and it starts on ${day(d.tracked_since)}, when you connected` : ", from the day you connected"}. What you cleared earlier than that is not something the game can tell us.</p></section>
+              <section className="tyr__sec tyr__gap"><h2>World bosses</h2><p className="tyr__sub">Today, from the game: {read ? `${d.world_bosses.killed_today} of ${d.world_bosses.total}` : "not read"}</p><ul className="tyr__tk">{d.world_bosses.bosses.map((b) => <li key={b.id} className={b.killed_today ? "is-on" : ""}><i aria-hidden="true" /><Name n={b.name} wiki={b.wiki} />{read && <span className="tyr__sr">{b.killed_today ? "killed today" : "not killed today"}</span>}</li>)}</ul></section>
+              <section className="tyr__sec tyr__gap"><h2>Dungeons</h2><p className="tyr__sub">Paths run today: {read ? d.dungeons.paths_today : "not read"}</p><ul className="tyr__pr">{d.dungeons.dungeons.map((x) => <li key={x.id}><span><Name n={x.name} wiki={x.wiki} /></span>{read && <><b>{x.run_today} / {x.paths.length}</b><i><u style={{ width: `${x.run_today / Math.max(1, x.paths.length) * 100}%` }} /></i></>}</li>)}</ul></section>
+              <RailAd />
+            </div>
           </div>
-        </div>
+        </>}
       </div>
     </main>
   );

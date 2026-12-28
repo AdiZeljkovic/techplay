@@ -11,6 +11,7 @@ use App\Models\Post;
 use App\Models\User;
 use App\Services\ChatService;
 use App\Traits\ApiResponse;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -46,7 +47,8 @@ class ChatController extends Controller
         $playing = DB::table('presences')
             ->whereIn('user_id', $friendIds)
             ->where('is_active', true)
-            ->pluck('game_name', 'user_id');
+            ->get(['user_id', 'game_name', 'game_slug'])
+            ->keyBy('user_id');
 
         $roster = $friendIds->map(function (int $id) use ($friends, $onlineIds, $playing) {
             $friend = $friends[$id] ?? null;
@@ -61,7 +63,8 @@ class ChatController extends Controller
                 'display_name' => $friend->display_name,
                 'avatar_url' => $friend->avatar_url,
                 'online' => in_array($id, $onlineIds, true),
-                'game' => $playing[$id] ?? null,
+                'game' => $playing->get($id)?->game_name,
+                'game_slug' => $playing->get($id)?->game_slug,
             ];
         })->filter()->values();
 
@@ -79,6 +82,9 @@ class ChatController extends Controller
             'requests' => $this->pendingRequests($user),
             'blocked' => $this->blockedUsers($user),
             'suggestions' => $this->peopleYouMayKnow($user, $friendIds),
+            // Who has been asked and has not answered, so the button beside
+            // them says so instead of offering to ask again.
+            'sent' => Friendship::where('sender_id', $user->id)->where('status', 'pending')->pluck('receiver_id')->all(),
         ]);
     }
 
@@ -118,6 +124,10 @@ class ChatController extends Controller
             } else {
                 $conversation = $chat->createGroup($user, $data['name'], $data['member_ids']);
             }
+        } catch (QueryException $e) {
+            // A database error is a RuntimeException too, and its message carries
+            // the whole query. That belongs in the log, not in a chat window.
+            throw $e;
         } catch (\RuntimeException $e) {
             return $this->error($e->getMessage(), 422);
         }
@@ -231,6 +241,10 @@ class ChatController extends Controller
 
         try {
             $message = $chat->send($conversation, $user, $request->input('body'), $attachment);
+        } catch (QueryException $e) {
+            // A database error is a RuntimeException too, and its message carries
+            // the whole query. That belongs in the log, not in a chat window.
+            throw $e;
         } catch (\RuntimeException $e) {
             return $this->error($e->getMessage(), 422);
         }

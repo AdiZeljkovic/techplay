@@ -23,7 +23,8 @@ import { generatePageMetadata } from "@/lib/seo";
 import { getPremiere, PNAV, SITE } from "@/lib/premiere";
 
 export const generateMetadata = () => generatePageMetadata("/", { title: "TechPlay: gaming news, reviews, release dates and your game library", description: "Gaming news, reviews, release dates and one library for everything you play." });
-export const revalidate = 120;
+/* A published story clears this page at once (api/revalidate); the timer is for what nobody publishes: the ranking, Discord, days left */
+export const revalidate = 300;
 
 /* Latest ("U boji", chosen 2026-12-22): seven stories, each a closed card on the colour of its own picture, the picture framed inside it.
    Three large and four smaller; the newest is first. Hardware further down is the same card, four in one row. */
@@ -44,15 +45,13 @@ const Latest = ({ items, row }: { items: any[]; row?: boolean }) => (
 );
 const STORES = [["steam", "Steam", "Games, hours, achievements"], ["xbox", "Xbox", "Games, achievements"], ["playstation", "PlayStation", "Trophy titles"], ["gog", "GOG", "Games owned"], ["epic", "Epic Games", "Games owned"]] as const;
 
-
-
 export default async function Premiere() {
   const d = await getPremiere();
   return (
     <Session>
       <div className="P">
         <a className="skip" href="#main">Skip to content</a>
-        <Header wide nav={PNAV} panels={menusX(d)} />
+        <Header wide nav={PNAV} panels={menusX(d.menus)} />
         <main id="main">
           <h1 className="sr">TechPlay: gaming news, reviews, release dates and one library for everything you play</h1>
           <section aria-label="Today" className="top">
@@ -61,16 +60,12 @@ export default async function Premiere() {
             <div className="col">
               <section className="wire" aria-labelledby="h-wire">
                 <div className="hd"><h2 id="h-wire">Latest</h2></div>
-                <div className="state--ready">
-                  <Latest items={d.wire} />
-                </div>
-                <div className="state--loading" aria-hidden="true"><div className="lte">{[1, 2, 3, 4, 5, 6, 7].map((k) => <div className="lte__c lte__c--sk" key={k}><span className="lte__p" /></div>)}</div></div>
-                <div className="state--error"><p role="alert">Latest stories did not load. The Feed still has them.</p></div>
+                {d.wire.length > 0 ? <Latest items={d.wire} /> : <p className="wire__none">The latest stories did not load. <a href={`${SITE}/latest`}>Open the Feed</a></p>}
               </section>
             </div>
           </section>
 
-          <Releases items={d.releases} />
+          {d.releases.length > 0 && <Releases items={d.releases} />}
 
           <section className="lib lib--tiles" id="library" aria-labelledby="h-lib">
             <div className="wrap lm">
@@ -91,12 +86,12 @@ export default async function Premiere() {
             </div>
           </section>
 
-          <section className="band band--rv" id="reviews" aria-labelledby="h-rv" style={d.reviewTint ? { ["--rt" as string]: d.reviewTint } : undefined}><div className="wrap">
+          {d.reviews.length > 0 && <section className="band band--rv" id="reviews" aria-labelledby="h-rv" style={d.reviewTint ? { ["--rt" as string]: d.reviewTint } : undefined}><div className="wrap">
             <div className="hd">
               <h2 id="h-rv">Reviews</h2>
             </div>
-            <Reviews items={d.reviews.slice(0, 5)} />
-          </div></section>
+            <Reviews items={d.reviews} />
+          </div></section>}
 
           <aside className="wrap ad" aria-label="Advertisement"><DisplayAd /></aside>
 
@@ -109,7 +104,7 @@ export default async function Premiere() {
 
           <section className="band band--mix" id="browse" aria-labelledby="h-br"><div className="wrap">
             <div className="hd">
-              <h2 id="h-br">Browse {d.count.toLocaleString("en-GB")} games</h2>
+              <h2 id="h-br">Browse {d.count > 0 ? `${d.count.toLocaleString("en-GB")} games` : "games"}</h2>
               <SearchTrigger className="find" label="Search any game" />
             </div>
             <Browse genres={d.genres} />
@@ -119,18 +114,18 @@ export default async function Premiere() {
             <div className="hd">
               <h2 id="h-com">Community</h2>
             </div>
-            <Community d={d} />
+            <Community players={d.players} discord={d.discord} />
           </div></section>
 
-          <section className="band band--hw" id="hardware" aria-labelledby="h-hw"><div className="wrap">
+          {d.hardware.length > 0 && <section className="band band--hw" id="hardware" aria-labelledby="h-hw"><div className="wrap">
             <div className="hd"><h2 id="h-hw">Hardware</h2></div>
-            {d.hardware.length > 0 && <Latest items={d.hardware} row />}
-          </div></section>
+            <Latest items={d.hardware} row />
+          </div></section>}
 
-          <section className="band band--gd" id="guides" aria-labelledby="h-gd"><div className="wrap">
+          {d.guideSets.length > 0 && <section className="band band--gd" id="guides" aria-labelledby="h-gd"><div className="wrap">
             <div className="hd"><h2 id="h-gd">Guides</h2></div>
             <Guides sets={d.guideSets} />
-          </div></section>
+          </div></section>}
 
           <aside className="wrap ad" aria-label="Advertisement, lower"><DisplayAd /></aside>
         </main>

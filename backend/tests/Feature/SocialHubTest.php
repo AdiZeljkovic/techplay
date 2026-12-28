@@ -189,6 +189,24 @@ class SocialHubTest extends TestCase
         $this->actingAs($me)->deleteJson("/api/v1/conversations/{$direct->id}/leave")->assertStatus(422);
     }
 
+    public function test_a_group_can_be_written_in(): void
+    {
+        $me = User::factory()->create();
+        $friend = User::factory()->create();
+        $this->befriend($me, $friend);
+
+        $id = $this->actingAs($me)->postJson('/api/v1/conversations', [
+            'type' => 'group', 'name' => 'Squad', 'member_ids' => [$friend->id],
+        ])->json('data.id');
+
+        $this->travel(1)->minutes();
+
+        // Nobody in particular is the receiver, and the column used to insist.
+        $this->actingAs($friend)->postJson("/api/v1/conversations/{$id}/messages", ['body' => 'Hello squad'])->assertOk();
+        $this->assertNull(Message::first()->receiver_id);
+        $this->assertSame(1, $this->actingAs($me)->getJson('/api/v1/conversations')->json('data.0.unread'));
+    }
+
     /* ── the hub ──────────────────────────────────────────────────────── */
 
     public function test_the_hub_returns_the_shell_in_one_call(): void

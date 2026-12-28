@@ -1,7 +1,6 @@
-import { api, SITE, STORAGE } from "./api";
+import { api, need, SITE, STORAGE } from "./api";
 import { clean, dayKey, daysBetween, longDate } from "./format";
 import { tone, word } from "./article";
-import v5 from "./v5-seed.json";
 import { vivid } from "./game";
 import { ground } from "./premiere";
 
@@ -54,13 +53,13 @@ function byTime(list: Item[]) {
 /* A writer's page: who they are, how much they wrote of each kind, and their stories newest first (AuthorController) */
 const KIND: Record<string, string> = { news: "news", reviews: "reviews", review: "reviews", tech: "tech", guides: "guides" };
 export async function getAuthor(slug: string, type: string, page: number) {
-  const [a, list] = await Promise.all([api(`/authors/${encodeURIComponent(slug)}`, 900), api(`/authors/${encodeURIComponent(slug)}/articles?page=${page}${type !== "all" ? `&type=${type}` : ""}`, 300)]);
+  const [a, list] = await Promise.all([need(`/authors/${encodeURIComponent(slug)}`, 900), api(`/authors/${encodeURIComponent(slug)}/articles?page=${page}${type !== "all" ? `&type=${type}` : ""}`, 300)]);
   if (!a?.author) return null;
   const today = dayKey(new Date()), rows: Item[] = (list?.data ?? []).map((x: any) => item(x, KIND[x.category?.type ?? "news"] ?? "news", today));
   const meta = list?.meta ?? list ?? {}, s = a.stats ?? {};
   const tabs = [["all", "Everything", s.total], ["news", "News", s.news], ["reviews", "Reviews", s.reviews], ["tech", "Hardware", s.tech], ["guides", "Guides", s.guides]].filter(([k, , n]) => k === "all" || Number(n) > 0) as [string, string, number][];
   const u = a.author;
-  return { author: { name: clean(u.display_name ?? u.username), username: u.username as string, role: clean(u.role ?? ""), bio: clean(u.bio ?? u.tagline ?? ""), avatar: abs(u.avatar_url), cover: abs(u.cover_image), joined: u.joined_at as string | undefined, links: (u.social_urls ?? []) as string[] }, tabs, rows, groups: byTime(rows), pages: { current: meta.current_page ?? page, last: meta.last_page ?? 1 }, base: `/author/${slug}` };
+  return { author: { name: clean(u.display_name ?? u.username), username: u.username as string, role: clean(u.role ?? ""), bio: clean(u.bio ?? u.tagline ?? ""), avatar: abs(u.avatar_url), cover: abs(u.cover_image), joined: u.joined_at as string | undefined, links: ((u.social_urls ?? []) as unknown[]).filter((l): l is string => typeof l === "string" && URL.canParse(l) && /^https?:/.test(l)) }, tabs, rows, groups: byTime(rows), pages: { current: meta.current_page ?? page, last: meta.last_page ?? 1 }, base: `/author/${slug}` };
 }
 
 export async function getSection(section: string, cat: string | undefined, page: number) {
@@ -68,7 +67,7 @@ export async function getSection(section: string, cat: string | undefined, page:
   if (!c) return null;
   if (cat && !(cat in c.cats)) return null;
   const today = dayKey(new Date()), filter = cat ? c.cats[cat] : "";
-  const [hub, list] = await Promise.all([api(`/newsroom/${c.key}`, 300), api(`/${c.key}?page=${page}${filter ? `&${c.param}=${filter}` : ""}`, 120)]);
+  const [hub, list] = await Promise.all([api(`/newsroom/${c.key}`, 300), need(`/${c.key}?page=${page}${filter ? `&${c.param}=${filter}` : ""}`, 120)]);
   const h = hub?.data;
   const rows: Item[] = (list?.data ?? []).map((x: any) => item(x, c.key, today));
   const meta = list?.meta ?? list ?? {};
@@ -82,7 +81,6 @@ export async function getSection(section: string, cat: string | undefined, page:
   const side = first ? rest.slice(0, 3) : [];
   const flow = first ? rest.slice(3) : rest;
   const most = (h?.most_read ?? []).filter((x: any) => x.slug !== lead?.slug).slice(0, 5).map((x: any) => item(x, c.key, today));
-  const panels = (v5 as any).guidePanels ?? {};
-  const games = section === "guides" ? Object.entries(rows.reduce((m: Record<string, Item[]>, r) => { const g = r.game ?? "More guides"; (m[g] ??= []).push(r); return m; }, {})).map(([game, items]) => { const k = Object.keys(panels).find((x) => x.toLowerCase() === game.toLowerCase()) ?? game; return { game: k, items, art: panels[k]?.art, tool: panels[k]?.tool, toolHref: panels[k]?.href }; }) : [];
+  const games = section === "guides" ? Object.entries(rows.reduce((m: Record<string, Item[]>, r) => { const g = r.game ?? "More guides"; (m[g] ??= []).push(r); return m; }, {})).map(([game, items]) => ({ game, items })) : [];
   return { c, section, cat, name, lead, side, flow, groups: byTime(flow), rows, most, tabs, total: h?.stats?.articles as number | undefined, pages, games, base: `/${section}${cat ? `/${cat}` : ""}`, site: SITE };
 }

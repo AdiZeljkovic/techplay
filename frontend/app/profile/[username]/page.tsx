@@ -2,55 +2,65 @@ import "../../_shared/base.css";
 import "./profile.css";
 import "./front-v.css";
 import "./inner-v.css";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { asset, getAchievements, getGoals, getJournal, getProfile, getShelf, getSteam } from "@/lib/profile";
+import { asset, getAchievements, getGoals, getJournal, getProfile, getRatings, getShelf, getSteam } from "@/lib/profile";
 import { Shell } from "../../studios/Shell";
-import { Game } from "./Game";
-import { Locked } from "./Locked";
-import { OWNER } from "./owner";
-import { api } from "@/lib/api";
-import { backdrop, vivid } from "@/lib/game";
+import { Me } from "./Me";
+import { Profile } from "./Profile";
+import { artOf } from "./art";
+import { ORIGIN } from "@/lib/api";
+import { vivid } from "@/lib/game";
 import { ground } from "@/lib/premiere";
-import type { Play } from "./Front";
+import { ROBOTS_INDEX, ROBOTS_NOINDEX } from "@/lib/seo";
 
-type Props = { params: Promise<{ username: string }>; searchParams: Promise<{ tab?: string; status?: string; preview?: string }> };
-const LEGACY: Record<string, string> = { collection: "library", journal: "library", menu: "overview" };
+type Props = { params: Promise<{ username: string }>; searchParams: Promise<{ tab?: string; status?: string }> };
+const LEGACY: Record<string, string> = { collection: "library", journal: "library", menu: "overview", quests: "progression", trophies: "achievements" };
 const SCREENS = new Set(["overview", "library", "achievements", "progression", "timeline", "reviews", "taste"]);
+const SHELVES = new Set(["playing", "played", "backlog", "completed", "wishlist", "favorites", "upcoming"]);
+const nf = (n: number) => n.toLocaleString("en-GB");
 
-export async function generateMetadata({ params }: Props) {
-  const { username } = await params, p = await getProfile(username), n = p?.user?.display_name ?? username;
-  return { title: `${n}'s Profile: TechPlay` };
+/* What a search result says about a player: their own numbers, each only when there is one. The same sentence for everybody is the
+   shape of a page with no content. */
+function describe(name: string, p: any) {
+  const games = p.stats?.games_count ?? 0, hours = p.player_card?.hours ?? 0, ach = p.stats?.achievements_count ?? 0, span = p.player_card?.span;
+  const parts = [games > 0 ? `${nf(games)} ${games === 1 ? "game" : "games"}` : "", hours > 0 ? `${nf(hours)} hours played` : "", ach > 0 ? `${nf(ach)} achievements` : ""].filter(Boolean);
+  return parts.length ? `${name} on TechPlay: ${parts.join(", ")}${span ? `, playing since ${span.from}` : ""}.` : `${name}'s gaming profile on TechPlay: collection, achievements and activity.`;
 }
 
-/* What they are playing, each with a wide piece of its own art for the Overview backdrop and row; hours only when something tracked them */
-async function plays(p: any): Promise<Play[]> {
-  const arr = (v: any) => Array.isArray(v) ? v : [];
-  return Promise.all(arr(p.playing_now).slice(0, 6).map(async (g: any) => {
-    const b: any = await api(`/games/${encodeURIComponent(g.slug)}/bundle`, 600), bd = backdrop(g.slug, arr(b?.game?.artworks), arr(b?.screenshots).filter((s: any) => typeof s !== "string"));
-    return { slug: g.slug, name: g.name, cover_url: g.cover_url ?? null, art: bd?.src ?? null, pos: bd?.pos, hours: Number(g.hours_played ?? 0), tracked: g.playtime_source != null, platform: arr(g.platforms)[0] ?? null, progress: Number(g.progress ?? 0), source: g.playtime_source ?? null, tone: ground(await vivid(bd?.src ?? g.cover_url ?? "")) };
-  }));
-}
-/* The game behind the profile: the one they are in right now, else the one with the most tracked hours, else the first */
-function lead(p: any, list: Play[]) {
-  const live = p.presence?.game_slug && list.find((g) => g.slug === p.presence.game_slug);
-  return live || [...list].sort((a, b) => (b.tracked ? b.hours : -1) - (a.tracked ? a.hours : -1))[0] || null;
-}
-
-async function upcoming(u: string) {
-  if (u !== OWNER) return [];
-  const s = await getShelf(u, { sort: "released", page_size: 60 }), now = new Date().toISOString().slice(0, 10);
-  return s.items.filter((e: any) => e.game?.released > now).sort((a: any, b: any) => a.game.released.localeCompare(b.game.released));
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { username } = await params;
+  if (username.toLowerCase() === "me") return { title: "Your profile", robots: ROBOTS_NOINDEX };
+  /* A name nobody has taken is an endless place to crawl, and a friends-only profile is a locked door: neither belongs in a search
+     result, and a locked one gives a crawler its name and no numbers. */
+  const p = await getProfile(username).catch(() => null), hidden = !p?.user || p.can_view === false;
+  const u = p?.user?.username ?? username, name = p?.user?.display_name || u, description = hidden ? `${name} on TechPlay` : describe(name, p);
+  const at = `${ORIGIN}/profile/${encodeURIComponent(u)}`, image = `${ORIGIN}/og/profile?username=${encodeURIComponent(u)}`;
+  return {
+    title: `${name}'s Profile`, description, robots: hidden ? ROBOTS_NOINDEX : ROBOTS_INDEX, alternates: { canonical: at },
+    openGraph: { type: "profile", url: at, title: `${name} on TechPlay`, description, images: [{ url: image, width: 1200, height: 630, alt: `${name}'s TechPlay profile` }] },
+    twitter: { card: "summary_large_image", title: `${name} on TechPlay`, description, images: [image] },
+  };
 }
 
-export default async function Profile({ params, searchParams }: Props) {
+/* The server draws what a stranger may see, the same for everyone. Whose session it is, and what that opens, is Profile's business
+   in the browser. */
+export default async function Page({ params, searchParams }: Props) {
   const [{ username }, sp] = await Promise.all([params, searchParams]);
+  if (username.toLowerCase() === "me") return <Shell><Me /></Shell>;
   const p = await getProfile(username);
   if (!p?.user) notFound();
-  const u = p.user.username, raw = sp.tab ?? "overview", tab = LEGACY[raw] ?? raw;
-  /* preview=locked shows the friends-only state on any profile, so it can be judged without a private account to hand */
-  if (p.can_view === false || sp.preview === "locked") return <Shell><Locked p={p} face={ground(await vivid(asset(p.user.avatar_url) ?? ""))} /></Shell>;
-  const status = sp.status ?? "all";
-  const [pl, face, first, recent, top, goals, journal, soon, ach, steam] = await Promise.all([plays(p), vivid(asset(p.user.avatar_url) ?? "").then(ground), getShelf(u, { page_size: 24, sort: "recent", ...(status !== "all" ? { status } : {}) }), getShelf(u, { page_size: 24, sort: "added" }), getShelf(u, { sort: "hours", page_size: 12 }), getGoals(u), getJournal(u), upcoming(u), getAchievements(u), getSteam(u, "?status=unlocked&per_page=24")]);
-  const covers = [...top.items, ...recent.items].flatMap((e: any) => e.game?.cover_url ? [e.game.cover_url] : []);
-  return <Shell><Game p={p} face={face} start={SCREENS.has(tab) ? tab : "overview"} plays={pl} now={lead(p, pl)} first={first.items} total={first.total} recent={recent.items.slice(0, 10)} goals={goals} journal={journal} status={status} soon={soon} top={top.items} covers={[...new Set(covers)]} ach={ach} steam={steam} /></Shell>;
+  const u = p.user.username, raw = sp.tab ?? "overview", tab = LEGACY[raw] ?? raw, start = SCREENS.has(tab) ? tab : "overview", status = SHELVES.has(sp.status ?? "") ? sp.status! : "all";
+  const face = vivid(asset(p.user.avatar_url) ?? "").then(ground);
+  if (p.can_view === false) return <Shell><Profile pub={p} face={await face} start={start} status={status} art={{}} seed={{}} /></Shell>;
+  const playing: any[] = Array.isArray(p.playing_now) ? p.playing_now : [];
+  const [tone, art, first, recent, top, goals, journal, ratings, ach, steam] = await Promise.all([face, artOf(playing.map((g) => g.slug)), getShelf(u, { status: status === "upcoming" ? "all" : status }), getShelf(u, { sort: "added", size: 10 }), getShelf(u, { sort: "hours", size: 12 }), getGoals(u), getJournal(u), getRatings(u), getAchievements(u), getSteam(u)]);
+  const at = `${ORIGIN}/profile/${encodeURIComponent(u)}`, pic = asset(p.user.avatar_url);
+  const ld = { "@context": "https://schema.org", "@type": "ProfilePage", url: at, dateCreated: p.user.created_at, mainEntity: { "@type": "Person", name: p.user.display_name || u, alternateName: u, url: at, ...(pic ? { image: pic } : {}) } };
+  return (
+    <Shell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <Profile pub={p} face={tone} start={start} status={status} art={art} seed={{ first, recent, top, goals, journal, ratings, ach, steam }} />
+    </Shell>
+  );
 }

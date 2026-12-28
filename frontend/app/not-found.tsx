@@ -7,7 +7,7 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog, SearchTrigger } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
-import { getPremiere, PNAV } from "@/lib/premiere";
+import { getMenus, PNAV } from "@/lib/premiere";
 
 export const metadata = { title: "Page not found", robots: { index: false, follow: false } };
 const GO: [string, string][] = [["News", "/news"], ["Reviews", "/reviews"], ["Games", "/games"], ["Release calendar", "/calendar"], ["Guides", "/guides"]];
@@ -17,7 +17,7 @@ export default async function NotFound() {
     <Session>
       <div className="P">
         <a className="skip" href="#main">Skip to content</a>
-        <Header wide nav={PNAV} panels={menusX(await getPremiere())} />
+        <Header wide nav={PNAV} panels={menusX(await getMenus())} />
         <main id="main" className="lost">
           <h1>There is nothing at this address</h1>
           <p>It was probably renamed, retired, or lost a character somewhere along the way.</p>

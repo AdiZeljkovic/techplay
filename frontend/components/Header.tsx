@@ -5,9 +5,10 @@ import { Icon } from "./ui";
 import { Bell } from "./Bell";
 import { CartBtn } from "./CartBtn";
 import { Chats } from "./chat/Chats";
-import { CONVS, type Conv } from "./chat/cast";
-import type { RankMe } from "./RankUp";
+import { COUNTS, type Counts } from "./chat/data";
+import { RankUp, rankMe } from "./RankUp";
 import { useSession } from "./Session";
+import { send, store, useApi } from "@/lib/client";
 import { NAV, type NavItem } from "@/lib/nav";
 import type { ReactNode } from "react";
 import { SITE } from "@/lib/api";
@@ -53,15 +54,18 @@ const HERE: Record<string, string[]> = {
 };
 
 export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; panels?: Record<string, ReactNode>; tints?: Record<string, string>; wide?: boolean }) {
-  const { setSearchOpen, signOut, me, account } = useSession();
+  const { setSearchOpen, signOut, me, account, user, ready } = useSession(), member = ready && user === "member";
   const path = usePathname() ?? "";
   const here = (label: string) => (HERE[label] ?? []).some((p) => path === p || path.startsWith(`${p}/`));
   const [open, setOpen] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
-  /* The member's chats: null is closed, "list" is every chat, anything else is one chat's id. They are kept here so the envelope can count what is unread */
+  /* The member's chats: null is closed, "list" is every chat, anything else is said in Chats.tsx */
   const [chat, setChat] = useState<string | null>(null);
-  const [convs, setConvs] = useState<Conv[]>(CONVS);
-  const unread = convs.reduce((n, c) => n + c.unread, 0);
+  /* the numbers on the envelope and the bell, once a minute as on production, and when the reader comes back to the tab */
+  const counts = useApi<Counts>(member ? COUNTS : null, { every: 60000 }), unread = counts.data?.unread_messages ?? 0;
+  const { reload: recount } = counts;
+  useEffect(() => { if (!member) return; const f = () => { if (!document.hidden) void recount(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [member, recount]);
+  const [rank, setRank] = useState<string | null>(null), asked = useRef(false);
   const hoverT = useRef<ReturnType<typeof setTimeout>>(undefined);
   const hoverOpened = useRef(false);
   const noHover = useRef(false);
@@ -69,7 +73,6 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
   const meBtn = useRef<HTMLButtonElement>(null);
   const who = me?.username ?? account?.username ?? "";
   const rankPct = me?.next ? Math.max(0, Math.min(100, Math.round((((me.xp ?? 0) - (me.rankMin ?? 0)) / Math.max(1, (me.nextMin ?? 0) - (me.rankMin ?? 0))) * 100))) : 100;
-  const rm = me?.username && me.rank ? { username: me.username, xp: me.xp ?? 0, rank: me.rank, rankMin: me.rankMin ?? 0, next: me.next ?? null, nextMin: me.nextMin ?? 0, ach: me.lastAch ?? null } : null;
 
   const close = useCallback((refocus = false) => {
     setOpen((cur) => {
@@ -80,22 +83,33 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
 
   const openChat = useCallback((at = "list") => { setMenu(false); close(); setChat(at); }, [close]);
   const shutChat = useCallback(() => { setChat(null); if (/^#(?:chats$|chat=|friends$)/.test(location.hash)) history.replaceState(history.state, "", location.pathname + location.search); }, []);
-  /* A link to #chats anywhere opens the panel, #friends opens it on the friends (a friend request in the bell), and #chat=Name opens the chat with that person (a profile's Message button) */
+  /* A link to #chats anywhere opens the panel, #friends opens it on the friends (a friend request in the bell), and #chat=username
+     opens the chat with that member (a profile's Message button). A guest who follows one signs in first and comes back to it. */
   useEffect(() => {
+    if (!ready) return;
     const f = () => {
-      if (document.documentElement.dataset.user !== "member") return;
-      const h = decodeURIComponent(location.hash);
-      if (h === "#chats") openChat();
-      else if (h === "#friends") openChat("friends");
-      else if (h.startsWith("#chat=") && h.length > 6) {
-        const name = h.slice(6, 86), id = `f:${name}`;
-        setConvs((a) => (a.some((c) => c.id === id) ? a : [{ id, name, kind: "direct", unread: 0, who: [name], msgs: [] }, ...a]));
-        openChat(id);
-      }
+      let h = location.hash; try { h = decodeURIComponent(h); } catch { /* a stray % */ }
+      if (!/^#(?:chats$|friends$|chat=.)/.test(h)) return;
+      if (!member) { location.replace(`/login?redirect=${encodeURIComponent(location.pathname + location.search + location.hash)}`); return; }
+      openChat(h === "#chats" ? "list" : h === "#friends" ? "friends" : `@${h.slice(6)}`);
     };
     f(); addEventListener("hashchange", f);
     return () => removeEventListener("hashchange", f);
-  }, [openChat]);
+  }, [openChat, ready, member]);
+  useEffect(() => { if (!member) { setChat(null); setRank(null); } }, [member]);
+
+  /* A new rank gets its screen by itself, once, on the first page opened after it was reached. Only the page's first answer
+     counts: a rank reached while someone is reading or writing waits for the next page. */
+  const { data: numbers, put: putCounts } = counts;
+  useEffect(() => {
+    if (!numbers || !me || asked.current) return;
+    asked.current = true;
+    const up = numbers.rank_up;
+    if (!up?.rank || location.hash || store.get("tp_rank_seen") === up.id) return;
+    store.set("tp_rank_seen", up.id); setRank(up.rank);
+    putCounts((d) => ({ ...d!, rank_up: null, unread_notifications: Math.max(0, d!.unread_notifications - 1) }));
+    void send(`/notifications/${up.id}/read`, { method: "PATCH", quiet: true }).catch(() => { /* it stays unread in the bell, and does not open by itself again */ });
+  }, [numbers, me, putCounts]);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -178,8 +192,8 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
             <CartBtn />
             <a className="signin for-guest" href={`${SITE}/login`}>Sign in</a>
             <a className="cmd cmd--sm for-guest" href={`${SITE}/register`}>Join TechPlay</a>
-            <button className="iconbtn for-member" type="button" aria-haspopup="dialog" aria-label={unread ? `Messages, ${unread} unread` : "Messages"} onClick={() => openChat()}><Icon n="mail" />{unread > 0 && <span className="dot" aria-hidden="true">{unread}</span>}</button>
-            <Bell me={rm} auto />
+            <button className="iconbtn for-member" type="button" aria-haspopup="dialog" aria-label={unread ? `Messages, ${unread} unread` : "Messages"} onClick={() => openChat()}><Icon n="mail" />{unread > 0 && <span className="dot" aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}</button>
+            <Bell onRank={setRank} />
             <button ref={meBtn} className="me for-member" type="button" aria-expanded={menu} aria-controls="menu-me" aria-label={`Account menu${me ? `, Level ${me.level}` : ""}`}
               onClick={() => { setMenu(!menu); close(); }}
               onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setMenu(true); close(); requestAnimationFrame(() => (document.querySelector("#menu-me a, #menu-me button") as HTMLElement | null)?.focus()); } }}>
@@ -196,8 +210,8 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
           <a className="mtop__logo" href="/" aria-label="TechPlay home"><img src="/brand/logo.png" width={801} height={133} alt="" /></a>
           <button className="iconbtn" type="button" aria-label="Search TechPlay" onClick={() => setSearchOpen(true)}><Icon n="search" /></button>
           <CartBtn />
-          <button className="iconbtn for-member" type="button" aria-haspopup="dialog" aria-label={unread ? `Messages, ${unread} unread` : "Messages"} onClick={() => openChat()}><Icon n="mail" />{unread > 0 && <span className="dot" aria-hidden="true">{unread}</span>}</button>
-          <Bell me={rm} />
+          <button className="iconbtn for-member" type="button" aria-haspopup="dialog" aria-label={unread ? `Messages, ${unread} unread` : "Messages"} onClick={() => openChat()}><Icon n="mail" />{unread > 0 && <span className="dot" aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}</button>
+          <Bell onRank={setRank} />
           <a className="signin for-guest" href={`${SITE}/login`}>Sign in</a>
           <a className="cmd mtop__join for-guest" href={`${SITE}/register`} aria-label="Join TechPlay">Join</a>
         </div>
@@ -205,7 +219,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
       <div className={`menu${menu ? " is-open" : ""}`} id="menu-me" onKeyDown={menuKeys}>
         {/* One card, one link to the profile. The face and the name are on the key above, so the card holds only what the key
             cannot: where you stand (the owl, the rank, the bar, what is left to the next rank) and the way to the profile */}
-        <a className="acct__id" href={`${SITE}/profile/${who}`} aria-label={`Your profile${me?.rank ? `, ${rankTitle(me.rank)}` : ""}`}>
+        <a className="acct__id" href={`${SITE}/profile/${encodeURIComponent(who)}`} aria-label={`Your profile${me?.rank ? `, ${rankTitle(me.rank)}` : ""}`}>
           <span className="acct__who">
             {me?.rank && <img className="acct__owl" src={rankMini(me.rank)} alt="" width={52} height={52} />}
             <b>{me?.rank ? rankTitle(me.rank) : me?.name ?? who}</b>
@@ -217,7 +231,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
           </span>}
         </a>
         <ul className="acct__go">
-          {GO.map(([label, tab]) => <li key={label}><a href={`${SITE}/profile/${who}?tab=${tab}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{GLYPH[label]}</svg>{label}</a></li>)}
+          {GO.map(([label, tab]) => <li key={label}><a href={`${SITE}/profile/${encodeURIComponent(who)}?tab=${tab}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{GLYPH[label]}</svg>{label}</a></li>)}
         </ul>
         <div className="acct__ft">
           <a href={`${SITE}/settings`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{GLYPH.Settings}</svg>Settings</a>
@@ -225,7 +239,8 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
         </div>
       </div>
       <div className={`scrim${open ? " is-on" : ""}`} onClick={() => close()} />
-      {chat !== null && <Chats at={chat} go={setChat} onClose={shutChat} convs={convs} setConvs={setConvs} />}
+      {member && chat !== null && <Chats at={chat} go={setChat} onClose={shutChat} />}
+      {rank && me && <RankUp me={rankMe(me, rank)} onClose={() => setRank(null)} />}
     </header>
   );
 }

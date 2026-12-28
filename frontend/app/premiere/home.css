@@ -126,7 +126,6 @@ html:not([data-motion="off"]) .lte__c:hover { transform: translateY(-4px); box-s
 .lte__c:nth-child(-n+3) .lte__x > b { font-size: 24px; line-height: 29px; letter-spacing: -.016em; }
 .lte__by { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 16px; color: #fff; font: 500 14px/24px var(--body); }
 .lte__by img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-.lte__c--sk { padding-bottom: 132px; }
 @media (min-width: 1680px) {
   .top > .col { max-width: 1680px; }
   .lte__c:nth-child(-n+3) .lte__x > b { font-size: 26px; line-height: 31px; }

@@ -52,7 +52,14 @@ class QuestController extends Controller
                 };
             }
 
-            $progress = $completed ? $quest->criteria_value : (int) ($entry?->progress ?? 0);
+            // A finish from an earlier period is over: the next step starts the
+            // count again (QuestService::progressQuest). Sending the old figure
+            // drew a daily that was "1 of 1" and still not done.
+            $progress = match (true) {
+                $completed => $quest->criteria_value,
+                $entry?->completed_at !== null => 0,
+                default => (int) ($entry?->progress ?? 0),
+            };
 
             return [
                 'id' => $quest->id,
@@ -60,6 +67,9 @@ class QuestController extends Controller
                 'description' => $quest->description,
                 'icon' => $quest->icon,
                 'type' => $quest->type,
+                // What moves it, so a page can say where it is done without
+                // reading that off a name an editor may change.
+                'criteria_type' => $quest->criteria_type,
                 'criteria_value' => $quest->criteria_value,
                 'xp_reward' => $quest->xp_reward,
                 'bounty_reward' => $quest->bounty_reward,

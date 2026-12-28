@@ -107,6 +107,24 @@ class TasteMatchTest extends TestCase
         $this->assertFalse($result['comparable']);
     }
 
+    public function test_a_game_played_and_set_down_is_part_of_the_shelf(): void
+    {
+        $a = User::factory()->create();
+        $b = User::factory()->create(['username' => 'other']);
+        $games = [$this->game('a1', ['RPG']), $this->game('a2', ['RPG']), $this->game('a3', ['RPG'])];
+
+        // `played` is where an imported library lands, and it was left out.
+        $this->shelve($a, $games, 'played');
+        $this->shelve($b, $games);
+
+        $result = app(TasteMatchService::class)->between($a, $b);
+
+        $this->assertTrue($result['comparable']);
+        $this->assertSame(3, $result['counts']['shared']);
+        // What each signal is worth travels with it, so the page need not know.
+        $this->assertSame([50, 30, 20], array_column($result['breakdown'], 'weight'));
+    }
+
     public function test_it_needs_a_viewer_and_respects_a_private_shelf(): void
     {
         $viewer = User::factory()->create();

@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SITE } from "@/lib/api";
+import { journalPath, ratingsPath } from "@/lib/profile";
 import { usePeek } from "../../games/Tile";
-import { Shot, firstName, nf, useCursor, useKeys, useOwner, useRun } from "./Frame";
+import { Blank, Shot, firstName, nf, useCursor, useKeys, useOwner, useRead, useRun } from "./Frame";
 
+const NONE: any[] = [];
 /* how many cells tall a year's tower is on the screen */
 const CELLS = 16;
 const DEVICE: Record<string, string> = { windows: "Windows", mac: "Mac", linux: "Linux", deck: "Steam Deck" };
@@ -13,19 +15,20 @@ type Row = { slug: string; name: string; cover_url: string | null; hours: number
 
 /* The years as save slots. Load one and the middle becomes that year: what was finished, what was last played.
    The game itself, with the verdict on it, sits on the right. */
-export function Timeline({ p, journal }: { p: any; journal: any }) {
+export function Timeline({ p, journal: past, ratings: said }: { p: any; journal: any; ratings: any }) {
+  const { data: journal, wait, reload } = useRead<any>(journalPath(p.user.username), past), { data: rated } = useRead<any>(ratingsPath(p.user.username), said), reviews: any[] = rated?.items ?? NONE;
   const h = journal?.history, own = useOwner(p.user.username), name = firstName(p), { play } = useRun();
   const years = useMemo(() => [...(h?.years ?? [])].sort((a: any, b: any) => b.year - a.year), [h]), [at, setAt] = useState(0), [sheet, setSheet] = useState(false), grid = useRef<HTMLUListElement>(null);
   const [pages, setPages] = useState(1), [cols, setCols] = useState(8);
 
   /* Finished and rated games by year, with the verdict on each */
   const marked = useMemo(() => {
-    const said = new Map<string, any>((journal?.reviews ?? []).map((r: any) => [r.game.slug, r])), out = new Map<string, Row[]>();
+    const said = new Map<string, any>(reviews.map((r: any) => [r.game.slug, r])), out = new Map<string, Row[]>();
     const done: Row[] = (journal?.completed_timeline ?? []).map((g: any) => ({ slug: g.slug, name: g.name, cover_url: g.cover_url ?? null, at: g.completed_at ?? null, hours: g.hours ?? 0, from_backlog: !!g.from_backlog, done: true, rating: said.get(g.slug)?.rating ?? null, review: said.get(g.slug)?.review ?? null }));
-    const rated: Row[] = (journal?.reviews ?? []).filter((r: any) => !done.some((g) => g.slug === r.game.slug)).map((r: any) => ({ slug: r.game.slug, name: r.game.name, cover_url: r.game.cover_url ?? null, at: r.created_at?.slice(0, 10) ?? null, hours: 0, from_backlog: false, done: false, rating: r.rating, review: r.review }));
-    for (const e of [...done, ...rated].sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""))) { const y = e.at?.slice(0, 4); if (!y) continue; out.set(y, [...(out.get(y) ?? []), e]); }
+    const only: Row[] = reviews.filter((r: any) => !done.some((g) => g.slug === r.game.slug)).map((r: any) => ({ slug: r.game.slug, name: r.game.name, cover_url: r.game.cover_url ?? null, at: r.created_at?.slice(0, 10) ?? null, hours: 0, from_backlog: false, done: false, rating: r.rating, review: r.review }));
+    for (const e of [...done, ...only].sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""))) { const y = e.at?.slice(0, 4); if (!y) continue; out.set(y, [...(out.get(y) ?? []), e]); }
     return out;
-  }, [journal]);
+  }, [journal, reviews]);
 
   const y = years[at];
   const rows = useMemo<Row[]>(() => {
@@ -46,6 +49,7 @@ export function Timeline({ p, journal }: { p: any; journal: any }) {
   /* The strip runs oldest to newest, left to right, so Z goes back in time and C forward */
   useKeys({ z: () => load(at + 1), c: () => load(at - 1) });
 
+  if (!journal) return <div className="wrap sv__body pcl ptl"><div className="pdk"><header className="pcl__head"><h1>Timeline</h1></header></div><Blank wait={wait} reload={reload} /></div>;
   if (!years.length || !y) return <div className="wrap sv__body pcl ptl"><div className="pdk"><header className="pcl__head"><h1>Timeline</h1></header></div><p className="sv__none">{own ? "Connect a platform or mark a game finished and your years start here." : "Nothing on record yet."}</p></div>;
   const peak = Math.max(...years.map((v: any) => v.unlocks), 1), busy = years.find((v: any) => v.unlocks === peak && peak > 0), dev = Object.entries(h.devices?.minutes ?? {}).filter(([k]) => k !== "offline")[0];
   const fin = rows.filter((r) => r.done).length, quiet = y.unlocks < Math.max(3, peak * .05) && y.games_left_off <= 2 && !fin;
@@ -95,7 +99,7 @@ export function Timeline({ p, journal }: { p: any; journal: any }) {
         <li><small>Unlocked</small><b>{nf(y.unlocks)}</b><span className="pcl__tb"><u style={{ width: `${Math.max(y.unlocks / peak * 100, 1)}%` }} /></span><em>in {nf(y.unlock_games)} {y.unlock_games === 1 ? "game" : "games"}</em></li>
         <li><small>Finished</small><b>{nf(fin)}</b><span className="pcl__tb"><u style={{ width: `${rows.length ? Math.max(fin / rows.length * 100, 1) : 1}%` }} /></span><em>{fin === 1 ? "game" : "games"} that year</em></li>
         <li><small>Last played</small><b>{nf(y.games_left_off)}</b><span className="pcl__tb"><u style={{ width: `${Math.max(y.games_left_off / Math.max(...years.map((v: any) => v.games_left_off), 1) * 100, 1)}%` }} /></span><em>{y.games_left_off === 1 ? "game" : "games"} left off here</em></li>
-        <li><small>Hours held</small><b>{nf(y.hours_held)}</b><span className="pcl__tb"><u style={{ width: `${Math.max(y.hours_held / Math.max(h.totals.hours, 1) * 100, 1)}%` }} /></span><em>{Math.round(y.hours_held / Math.max(h.totals.hours, 1) * 100)}% of all your hours</em></li>
+        <li><small>Hours held</small><b>{nf(y.hours_held)}</b><span className="pcl__tb"><u style={{ width: `${Math.max(y.hours_held / Math.max(h.totals.hours, 1) * 100, 1)}%` }} /></span><em>{Math.round(y.hours_held / Math.max(h.totals.hours, 1) * 100)}% of all {own ? "your" : "their"} hours</em></li>
       </ul>
       </div>
       </div>

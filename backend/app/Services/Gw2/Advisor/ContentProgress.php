@@ -232,7 +232,7 @@ class ContentProgress
         return implode(' ', array_map(
             fn ($word, $i) => $i > 0 && in_array($word, ['of', 'the', 'and'], true)
                 ? $word
-                : ucfirst($word),
+                : (preg_match('/^i{2,3}$/', $word) ? strtoupper($word) : ucfirst($word)),
             $words,
             array_keys($words)
         ));

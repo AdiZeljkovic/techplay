@@ -1,26 +1,28 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import type { Conv } from "./cast";
+import { asset } from "@/lib/profile";
+import { plain, type Conv, type Who } from "./data";
 
 /* The small parts every view of the chat shares: a face, a group's faces, the red disc, a few glyphs and the "more" menu. */
 export const Disc = () => <span className="disc" aria-hidden="true" />;
 
 export const Pic = ({ src, name, s = 40, dot }: { src?: string | null; name: string; s?: number; dot?: boolean | null }) => (
   <span className="cq__pic" style={{ width: s, height: s }}>
-    {src ? <img src={src} alt="" width={s} height={s} referrerPolicy="no-referrer" /> : <i aria-hidden="true" style={{ fontSize: Math.round(s * 0.4) }}>{name[0]?.toUpperCase()}</i>}
+    {src ? <img src={asset(src)!} alt="" width={s} height={s} referrerPolicy="no-referrer" /> : <i aria-hidden="true" style={{ fontSize: Math.round(s * 0.4) }}>{name[0]?.toUpperCase()}</i>}
     {dot != null && <b className={dot ? "is-on" : ""} aria-hidden="true" />}
   </span>
 );
 
-export const Stack = ({ who, pics, s = 48 }: { who: string[]; pics: Record<string, string | null | undefined>; s?: number }) => (
-  <span className={`cq__stk is-${Math.min(3, who.length)}`} style={{ width: s, height: s }} aria-hidden="true">
-    {who.slice(0, 3).map((w) => (pics[w] ? <img key={w} src={pics[w]!} alt="" referrerPolicy="no-referrer" /> : <i key={w}>{w[0]?.toUpperCase()}</i>))}
+export const Stack = ({ who, s = 48 }: { who: Who[]; s?: number }) => (
+  <span className={`cq__stk is-${Math.max(1, Math.min(3, who.length))}`} style={{ width: s, height: s }} aria-hidden="true">
+    {who.length === 0 && <i>G</i>}
+    {who.slice(0, 3).map((w) => (w.avatar_url ? <img key={w.id} src={asset(w.avatar_url)!} alt="" referrerPolicy="no-referrer" /> : <i key={w.id}>{w.username[0]?.toUpperCase()}</i>))}
   </span>
 );
 
 export const last = (c: Conv) => {
-  const l = c.msgs[c.msgs.length - 1];
-  return l ? `${l.by === null ? "You: " : c.kind === "group" ? `${l.by}: ` : ""}${l.text ?? "Sent a picture"}` : "No messages yet";
+  const l = c.last_message;
+  return l ? `${l.is_mine ? "You: " : c.type === "group" && l.sender ? `${l.sender}: ` : ""}${plain(l.body)}` : "No messages yet";
 };
 
 const G = {

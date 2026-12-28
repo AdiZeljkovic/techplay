@@ -2,8 +2,10 @@
 import { DisplayAd } from "@/components/ads/AdSense";
 import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui";
+import { say } from "@/lib/client";
 import { Dd, PeekCtx } from "../games/Tile";
 import type { House, Land, Tinted } from "./data";
+import { the } from "./words";
 
 /* Studios. One thought runs through the page: a studio is its mark and the worlds it made.
      The frame  the front page's frame, holding a studio and not a game: the mark on the studio's colour, beside it the game
@@ -27,8 +29,6 @@ type Mini = { slug: string; name: string; logo?: string };
 
 const SORTS: [string, string][] = [["games", "Most games"], ["name", "A to Z"], ["founded", "Oldest first"]];
 const STATE: Record<string, string> = { defunct: "Closed", merged: "Merged", renamed: "Renamed" };
-/* "Studios in the United States", "Studios in Japan" */
-const the = (n: string) => (/^(United |Netherlands|Philippines|Czech Republic)/.test(n) ? `the ${n}` : n);
 const paint = (c?: string) => (c ? ({ ["--c" as string]: c } as CSSProperties) : undefined);
 /* where a studio works and since when; the year gives way first where there is no room for both */
 const Where = ({ s }: { s: { country: string; founded: string } }) => <small>{s.country}{s.founded && <span className="stu__yr">{s.country ? " · " : ""}Since {s.founded}</span>}</small>;
@@ -143,11 +143,10 @@ export function Roster(p: Props) {
   /* The address carries the search, the country and the order, so any view can be shared */
   useEffect(() => {
     if (start.current) { start.current = false; return; }
-    const out = new URLSearchParams(), as = new URLSearchParams(location.search).get("as");
+    const out = new URLSearchParams();
     if (q) out.set("q", q);
     if (country && !p.land) out.set("country", country.toLowerCase());
     if (sort !== "games") out.set("sort", sort);
-    if (as) out.set("as", as);
     const s = out.toString(), base = p.land ? `/studios/country/${p.land.iso.toLowerCase()}` : "/studios";
     history.replaceState(history.state, "", s ? `${base}?${s}` : base);
   }, [q, country, sort, p.land]);
@@ -159,11 +158,15 @@ export function Roster(p: Props) {
   const more = async () => {
     /* the first press shows the rest of what is already here; after that each press asks for the next page */
     if (!all) { setAll(true); if (items.length > lim) return; }
+    const id = req.current;
     setBusy(true);
     try {
-      const r = await (await fetch(`/api/studios?${query}&page=${page + 1}`)).json();
-      setItems((x) => [...x, ...(r.items as Tinted[]).filter((n) => !x.some((o) => o.slug === n.slug))]); setPage(page + 1);
-    } catch { setFail(true); } finally { setBusy(false); }
+      const a = await fetch(`/api/studios?${query}&page=${page + 1}`), r = a.ok ? ((await a.json()) as { items: Tinted[]; ok?: boolean }) : null;
+      if (!r || r.ok === false) throw new Error("studios");
+      /* another search owns the list now */
+      if (id !== req.current) return;
+      setItems((x) => [...x, ...r.items.filter((n) => !x.some((o) => o.slug === n.slug))]); setPage(page + 1);
+    } catch { if (id === req.current) say("The next studios did not load. Try again.", "bad"); } finally { if (id === req.current) setBusy(false); }
   };
   /* the frame takes the first five houses that have a picture; the slot under it holds the next four, as on the front page */
   const lead = p.houses.filter((h) => h.art).slice(0, 5);

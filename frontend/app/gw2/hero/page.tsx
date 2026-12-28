@@ -1,12 +1,17 @@
 import "../gw2.css";
-import { HeroPanel } from "../HeroPanel";
-import { getTracks } from "@/lib/gw2";
+import type { Metadata } from "next";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
+import { HeroPanel } from "../HeroPanel";
 
-export const metadata = { title: "Hero: GW2 Advisor" };
+/* Somebody's own account. A search engine would only ever see the sign-in. */
+export const metadata: Metadata = {
+  title: "Your Guild Wars 2 Character — Gear, Agony Resistance and Next Steps",
+  description: "One character's twelve worn pieces, what is still below ascended, and the mastery points, fractal level and achievements beside them.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: "/gw2/hero" },
+};
 
-export default async function Page() {
-  const tracks = await getTracks();
-  return <Shell><AccountHost tracks={tracks}><HeroPanel /></AccountHost></Shell>;
+export default function Page() {
+  return <Shell><AccountHost><HeroPanel /></AccountHost></Shell>;
 }

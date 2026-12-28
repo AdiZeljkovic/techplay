@@ -1,12 +1,18 @@
 import "../gw2.css";
-import { Raids } from "../Raids";
-import { getTracks } from "@/lib/gw2";
+import type { Metadata } from "next";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
+import { Raids } from "../Raids";
 
-export const metadata = { title: "Raids and bosses: GW2 Advisor" };
+/* Somebody's own account. A search engine would only ever see the sign-in. */
+export const metadata: Metadata = {
+  title: "Guild Wars 2 Raid, Dungeon and World Boss Tracker",
+  description: "Which raid encounters you have cleared this week, which world bosses and dungeon paths you have done today, and, from the day you connected, what you have done since.",
+  keywords: ["gw2 raid tracker", "guild wars 2 weekly raid clears", "gw2 world boss tracker", "gw2 dungeon paths today"],
+  robots: { index: false, follow: true },
+  alternates: { canonical: "/gw2/content" },
+};
 
-export default async function Page() {
-  const tracks = await getTracks();
-  return <Shell><AccountHost tracks={tracks}><Raids /></AccountHost></Shell>;
+export default function Page() {
+  return <Shell><AccountHost><Raids /></AccountHost></Shell>;
 }

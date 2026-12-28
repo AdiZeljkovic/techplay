@@ -21,6 +21,8 @@ for (const r of RANK_LIST) for (const k of [r.live, r.title, r.slug]) BY.set(k.t
 /* Accepts a live name (Platinum), a new title (Boss Fight) or a slug (boss-fight) */
 export const rankOf = (n?: string | null): Rank => BY.get(String(n ?? "").trim().toLowerCase()) ?? RANK_LIST[0];
 export const rankTitle = (n?: string | null) => n ? rankOf(n).title : "";
+/* The member search says "Lv 16 · Platinum": the level, and the rank under the name it has here. A member without a rank has only a level */
+export const standing = (t: string) => { const m = /^Lv (\d+)(?: · (.+))?$/.exec(t); return m ? `Level ${m[1]}${m[2] && BY.has(m[2].toLowerCase()) ? `, ${rankTitle(m[2])}` : ""}` : t; };
 /* The art set: "o" is Buffy the owl, one Meshy model per rank (scripts/blender/buffy/owl_run.py, approved 2026-12-12).
    The earlier voxel badge set ("v") and its scripts are in _obrisano/2026-12-28/ciscenje/uklonjeno. */
 const SET = "o";

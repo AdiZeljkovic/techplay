@@ -17,11 +17,11 @@ const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 const LONG = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const FIRST = 40;
 const fmt = (n: number) => n.toLocaleString("en-GB");
-const seeds = (l: Rel[]) => l.map(({ slug, name, cover }) => ({ slug, name, cover }));
+const seeds = (l: Rel[]) => l.map(({ slug, name, cover, soon }) => ({ slug, name, cover, soon }));
 
 function Game({ g, list }: { g: Rel; list: Rel[] }) {
   const go = usePeek(g, seeds(list));
-  const st = statusOf(useShelf()[g.slug]?.status);
+  const st = statusOf(useShelf()[g.slug]);
   const words = [g.plats, g.genres.join(", ")].filter(Boolean).join(" \u00B7 ");
   return (
     <li className="cdy__r">

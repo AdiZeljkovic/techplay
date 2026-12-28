@@ -59,6 +59,28 @@ class ReadingTest extends TestCase
         $this->assertDatabaseMissing('article_bookmarks', ['user_id' => $user->id, 'article_id' => $article->id]);
     }
 
+    public function test_the_page_can_ask_whether_an_article_is_saved(): void
+    {
+        $user = User::factory()->create();
+        $article = $this->makeArticle('is-it-saved');
+        $this->getJson('/api/v1/articles/is-it-saved/bookmark')->assertStatus(401);
+
+        Sanctum::actingAs($user);
+        $this->getJson('/api/v1/articles/is-it-saved/bookmark')
+            ->assertStatus(200)
+            ->assertJsonPath('data.bookmarked', false)
+            ->assertJsonPath('data.progress', 0);
+
+        ArticleBookmark::create(['user_id' => $user->id, 'article_id' => $article->id]);
+        ArticleRead::create(['user_id' => $user->id, 'article_id' => $article->id, 'progress' => 40, 'last_read_at' => now()]);
+
+        // Asking must not toggle it
+        $this->getJson('/api/v1/articles/is-it-saved/bookmark')->assertJsonPath('data.bookmarked', true);
+        $this->getJson('/api/v1/articles/is-it-saved/bookmark')
+            ->assertJsonPath('data.bookmarked', true)
+            ->assertJsonPath('data.progress', 40);
+    }
+
     public function test_progress_only_moves_forward(): void
     {
         $user = User::factory()->create();

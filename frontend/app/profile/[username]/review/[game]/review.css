@@ -3,7 +3,6 @@
    sheet. The replies under it wear the article's comment card (story.css, .sty .cm). No art behind the page, no glass. */
 .rvp { background: linear-gradient(180deg, color-mix(in oklab, var(--c, #2B2440) 46%, #100E17) 0, #100E17 640px); }
 .rvp .rvp__in { max-width: calc(880px + 2 * var(--g)); padding-top: 112px; padding-bottom: 112px; }
-.rvp__sample { margin-bottom: 16px; color: rgba(255,255,255,.88); font-size: 14px; line-height: 20px; }
 
 .rvp__a { padding: 10px; border-radius: 24px; background: var(--c, #1B1823); color: #fff; }
 .rvp__h { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px; padding: 14px 20px 20px 14px; }

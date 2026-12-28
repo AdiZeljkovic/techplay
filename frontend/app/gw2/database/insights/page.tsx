@@ -1,16 +1,23 @@
 import "../../gw2.css";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTracks } from "@/lib/gw2";
+import { Ld } from "@/components/Ld";
+import { getAtlas } from "@/lib/gw2";
 import { Shell } from "../../../studios/Shell";
 import { AccountHost } from "../../Account";
 import { Atlas } from "../../Atlas";
-import { getAtlas } from "../../insights";
+import { crumbs } from "../../jsonld";
 
-export const metadata = { title: "GW2 Mastery insights: TechPlay" };
+export const revalidate = 86400;
+export const metadata: Metadata = {
+  title: "Guild Wars 2 Mastery Insights — every map, with waypoint codes",
+  description: "Every Mastery Insight in Guild Wars 2, map by map, with the nearest waypoint's chat code for each. From the game's own data.",
+  alternates: { canonical: "/gw2/database/insights" },
+};
 
 /* Every map with mastery insights, by expansion, on the game's own map */
-export default async function Page({ searchParams }: { searchParams: Promise<{ x?: string }> }) {
-  const [atlas, tracks, { x }] = await Promise.all([getAtlas(), getTracks(), searchParams]);
+export default async function Page() {
+  const atlas = await getAtlas();
   if (!atlas.length) notFound();
-  return <Shell><AccountHost tracks={tracks}><Atlas atlas={atlas} start={{ exp: Math.max(0, atlas.findIndex((a) => a.region === x)), map: null }} /></AccountHost></Shell>;
+  return <Shell><AccountHost><Ld of={crumbs(["Guild Wars 2 database", "/gw2/database"], ["Mastery insights", "/gw2/database/insights"])} /><Atlas atlas={atlas} start={{ exp: 0, map: null }} /></AccountHost></Shell>;
 }

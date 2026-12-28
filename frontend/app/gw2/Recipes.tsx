@@ -9,7 +9,7 @@ const PAGE = 60;
 export function Recipes({ items }: { items: Craftable[] }) {
   const [q, setQ] = useState(""), [rarity, setRarity] = useState("All"), [type, setType] = useState("All"), [n, setN] = useState(PAGE);
   const rarities = useMemo(() => ["All", ...Object.keys(RARITY).filter((r) => items.some((i) => i.rarity === r))], [items]);
-  const types = useMemo(() => ["All", ...[...new Set(items.map((i) => i.type))].sort()], [items]);
+  const types = useMemo(() => ["All", ...[...new Set(items.flatMap((i) => i.type ? [i.type] : []))].sort()], [items]);
   const shown = useMemo(() => {
     const t = q.trim().toLowerCase();
     return items.filter((i) => (rarity === "All" || i.rarity === rarity) && (type === "All" || i.type === type) && (!t || i.name.toLowerCase().includes(t))).sort((a, b) => Number(/^\W/.test(a.name)) - Number(/^\W/.test(b.name)) || a.name.localeCompare(b.name));
@@ -23,7 +23,7 @@ export function Recipes({ items }: { items: Craftable[] }) {
       </div>
       <p className="tyr__fine" role="status">{shown.length.toLocaleString("en-GB")} of {items.length.toLocaleString("en-GB")} reviewed items</p>
       {shown.length === 0 ? <p className="tyr__none">No item has that name. Try part of it.</p> : (
-        <ul className="tyr__items">{shown.slice(0, n).map((i) => <li key={i.id}><a href={`/gw2/database/crafting/${i.id}-${i.slug}`}><img src={i.icon} alt="" width={44} height={44} loading="lazy" /><span><b style={{ color: RARITY[i.rarity] }}>{i.name}</b><small>{i.rarity} {i.type.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()}</small></span></a></li>)}</ul>
+        <ul className="tyr__items">{shown.slice(0, n).map((i) => <li key={i.id}><a href={`/gw2/database/crafting/${i.id}-${i.slug}`}>{i.icon ? <img src={i.icon} alt="" width={44} height={44} loading="lazy" /> : <span />}<span><b style={{ color: RARITY[i.rarity ?? ""] }}>{i.name}</b><small>{i.rarity} {i.type?.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()}</small></span></a></li>)}</ul>
       )}
       {n < shown.length && <button type="button" className="tyr__sk tyr__moreb" onClick={() => setN(n + PAGE)}>Show {Math.min(PAGE, shown.length - n)} more</button>}
     </>

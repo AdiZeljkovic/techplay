@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Casts\PostgresArray;
 use App\Models\Game;
 use App\Models\User;
-use App\Models\UserGame;
 use App\Services\Chronicle\TasteProfileService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -147,7 +146,11 @@ class GameRecommendationService
 
         $excludeIds = $this->excludedIds($user, $taste, $filters);
 
-        $candidates = $this->candidatePool($searchGenres, $excludeIds, $peerOwners->keys()->all());
+        // A shelf somebody asked to be dealt from is on the table whatever its
+        // ratings: the pool below is the best rated of the whole catalogue,
+        // and their own backlog hardly ever made it in.
+        $shelf = array_diff($taste['owned_ids'], $excludeIds);
+        $candidates = $this->candidatePool($searchGenres, $excludeIds, $peerOwners->keys()->all(), $shelf);
 
         $scored = $candidates->map(function (Game $game) use ($taste, $peerOwners, $peerMax, $wanted) {
             $components = $this->score($game, $taste, $peerOwners, $peerMax);
@@ -284,7 +287,7 @@ class GameRecommendationService
     /* ── candidates ───────────────────────────────────────────────────── */
 
     /** @return Collection<int,Game> */
-    private function candidatePool(array $genres, array $excludeIds, array $peerIds): Collection
+    private function candidatePool(array $genres, array $excludeIds, array $peerIds, array $shelfIds = []): Collection
     {
         $query = Game::query()
             ->whereNotNull('cover_url')
@@ -322,22 +325,31 @@ class GameRecommendationService
                 ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'genres'])
             : collect();
 
-        return $byGenre->concat($peerExtras);
+        $own = $shelfIds
+            ? Game::whereIn('id', array_slice($shelfIds, 0, 500))
+                ->whereNotIn('id', $byGenre->pluck('id')->concat($peerExtras->pluck('id')))
+                ->whereNotNull('cover_url')
+                ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'genres'])
+            : collect();
+
+        return $byGenre->concat($peerExtras)->concat($own);
     }
 
     private function excludedIds(User $user, array $taste, array $filters): array
     {
-        // A recommendation you already own is not a recommendation.
-        $excluded = DB::table('user_games')
+        // A recommendation you already own is not a recommendation, unless you
+        // asked for your own shelf back. Each switch opens its own part of it:
+        // they used to be read together, so one of them alone did nothing.
+        $open = [
+            ...(($filters['exclude_backlog'] ?? true) ? [] : ['backlog']),
+            ...(($filters['exclude_played'] ?? true) ? [] : ['played', 'completed']),
+        ];
+
+        return DB::table('user_games')
             ->where('user_id', $user->id)
-            ->when(
-                ! ($filters['exclude_backlog'] ?? true) && ! ($filters['exclude_played'] ?? true),
-                fn ($q) => $q->whereIn('status', [...UserGame::ACTIVE, 'completed', 'dropped', 'wishlist'])
-            )
+            ->when($open, fn ($q) => $q->whereNotIn('status', $open))
             ->pluck('game_id')
             ->all();
-
-        return $excluded;
     }
 
     /* ── the dashboard strip ──────────────────────────────────────────── */

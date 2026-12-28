@@ -242,6 +242,9 @@ class ChatService
                         ? $this->presentUser($members->firstWhere('user_id', '!=', $user->id)?->user)
                         : null,
                     'members_count' => $members->count(),
+                    // The first faces of a group: a group has no picture of its own.
+                    'members' => $conversation->isDirect() ? [] : $members->where('user_id', '!=', $user->id)->take(3)
+                        ->map(fn (ConversationParticipant $p) => $this->presentUser($p->user))->filter()->values()->all(),
                     'last_message' => $last ? [
                         'body' => $last->attachment_path && ! $last->body ? 'Sent an image' : $last->body,
                         'sender' => $last->sender?->username,

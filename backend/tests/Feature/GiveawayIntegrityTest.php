@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\GiveawayResource;
 use App\Models\Giveaway;
 use App\Models\GiveawayEntry;
+use App\Models\GiveawayPrizeTier;
 use App\Models\GiveawayTask;
 use App\Models\GiveawayTaskCompletion;
 use App\Models\User;
@@ -204,6 +205,76 @@ class GiveawayIntegrityTest extends TestCase
 
         $this->assertSame(1, (int) $entry->referral_count);
         $this->assertSame(50, (int) $entry->total_points);
+    }
+
+    public function test_a_daily_task_comes_back_the_next_day(): void
+    {
+        $user = User::factory()->create();
+        $giveaway = $this->giveaway();
+
+        $task = GiveawayTask::create([
+            'giveaway_id' => $giveaway->id,
+            'type' => 'daily_visit',
+            'title' => 'Check in',
+            'points' => 1,
+            'is_repeatable' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->postJson("/api/v1/giveaways/{$giveaway->slug}/tasks/{$task->id}/complete")
+            ->assertSuccessful()
+            ->assertJsonPath('data.completed_task_ids', [$task->id]);
+
+        $this->travel(1)->days();
+
+        // Yesterday's check-in used to stay in this list, so the page showed
+        // the task as done for good.
+        $this->actingAs($user)
+            ->getJson("/api/v1/giveaways/{$giveaway->slug}/my-entry")
+            ->assertOk()
+            ->assertJsonPath('data.completed_task_ids', []);
+    }
+
+    public function test_other_activity_does_not_use_up_the_entry_limit(): void
+    {
+        $user = User::factory()->create();
+        $giveaway = $this->giveaway();
+
+        // Unnamed throttles share one counter per member, whatever the route.
+        for ($i = 0; $i < 12; $i++) {
+            $this->actingAs($user)->getJson("/api/v1/giveaways/{$giveaway->slug}/my-entry")->assertOk();
+        }
+
+        $this->actingAs($user)->postJson("/api/v1/giveaways/{$giveaway->slug}/enter")->assertSuccessful()->assertJsonPath('data.total_points', 0);
+    }
+
+    public function test_a_tier_winner_is_told_so(): void
+    {
+        $giveaway = $this->giveaway();
+        $tier = GiveawayPrizeTier::create([
+            'giveaway_id' => $giveaway->id,
+            'tier_name' => 'First',
+            'prize_description' => 'The keyboard',
+            'winner_count' => 1,
+            'min_points' => 0,
+        ]);
+
+        $winner = User::factory()->create();
+        GiveawayEntry::create(['giveaway_id' => $giveaway->id, 'user_id' => $winner->id, 'total_points' => 5]);
+        $tier->winners()->attach($winner->id, ['selected_at' => now()]);
+        $giveaway->update(['status' => 'ended', 'winner_announced_at' => now()]);
+
+        $this->getJson("/api/v1/giveaways/{$giveaway->slug}")
+            ->assertOk()
+            ->assertJsonPath('data.drawn', true)
+            ->assertJsonPath('data.winner', null)
+            ->assertJsonPath('data.prize_tiers.0.winners.0.username', $winner->username);
+
+        $this->actingAs($winner)
+            ->getJson("/api/v1/giveaways/{$giveaway->slug}/my-entry")
+            ->assertJsonPath('data.won_prize', 'The keyboard');
+
+        $this->actingAs($winner)->getJson('/api/v1/giveaways/hub')->assertJsonPath('data.mine.won', 1);
     }
 
     public function test_the_daily_bonus_is_claimed_once_a_day(): void

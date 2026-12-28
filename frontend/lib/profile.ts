@@ -1,7 +1,8 @@
-import { api, STORAGE } from "./api";
+import { api, need, STORAGE } from "./api";
 import { rankTitle } from "./ranks";
 
-/* A player's profile. Public reads only: anything that needs a sign-in is a clearly marked sample, see app/profile/[username]/owner.ts */
+/* A player's profile: the addresses of its parts, asked for by the server as a stranger and by the browser with the member's token,
+   so both read the same thing. */
 const STORE = STORAGE;
 export const asset = (u?: string | null) => !u ? null : /^https?:/.test(u) ? u : STORE + u.replace(/^\//, "");
 const q = (u: string) => encodeURIComponent(u);
@@ -17,12 +18,27 @@ export function xpForLevel(level: number) {
   return 500000 + (level - 220) * 3788;
 }
 
-export const getProfile = (u: string) => api<any>(`/users/${q(u)}`, 60);
-export const getAchievements = async (u: string) => (await api<any>(`/users/${q(u)}/achievements`, 300))?.data ?? null;
-export const getJournal = async (u: string) => (await api<any>(`/users/${q(u)}/journal?limit=100`, 300))?.data ?? null;
-export const getGoals = async (u: string) => (await api<any>(`/users/${q(u)}/collection-goals`, 300))?.data ?? [];
-export async function getShelf(u: string, s: Record<string, string | number> = {}) {
-  const r = await api<any>(`/users/${q(u)}/collection?${new URLSearchParams(Object.entries(s).map(([k, v]) => [k, String(v)])).toString()}`, 120);
-  return r ? { items: r.data ?? [], total: r.pagination?.total ?? 0, last: r.pagination?.last_page ?? 1 } : { items: [], total: 0, last: 1 };
-}
-export const getSteam = async (u: string, qs = "") => (await api<any>(`/users/${q(u)}/steam-achievements${qs}`, 300))?.data ?? null;
+export const profilePath = (u: string) => `/users/${q(u)}`;
+export const achievementsPath = (u: string) => `/users/${q(u)}/achievements`;
+export const goalsPath = (u: string) => `/users/${q(u)}/collection-goals`;
+/* limit counts diary sessions, which the profile does not show; finished counts completions, and the years need them all */
+export const journalPath = (u: string) => `/users/${q(u)}/journal?limit=1&finished=500`;
+export const ratingsPath = (u: string, page = 1) => `/users/${q(u)}/ratings?page_size=50&page=${page}`;
+export const steamPath = (u: string, s: Record<string, string | number> = {}) => `/users/${q(u)}/steam-achievements?${qs({ status: "unlocked", per_page: 24, ...s })}`;
+const qs = (s: Record<string, string | number>) => new URLSearchParams(Object.entries(s).map(([k, v]) => [k, String(v)])).toString();
+export const SHELF = 24;
+/* One shelf, filtered the way the Collection screen filters it. Favourites are a flag on the API, not a status. */
+export const shelfPath = (u: string, { status = "all", sort = "recent", search = "", page = 1, size = SHELF }: { status?: string; sort?: string; search?: string; page?: number; size?: number } = {}) =>
+  `/users/${q(u)}/collection?${qs({ page_size: size, page, sort, ...(search ? { search } : {}), ...(status === "favorites" ? { favorite: 1 } : status !== "all" ? { status } : {}) })}`;
+
+export type Shelf = { items: any[]; total: number };
+export const shelfOf = (r: any): Shelf => ({ items: r?.data ?? [], total: r?.pagination?.total ?? 0 });
+
+/* The server's reads: what anyone may see. Without the player there is no page, so that one is needed; a part that fails stays away. */
+export const getProfile = (u: string) => need<any>(profilePath(u), 60);
+export const getAchievements = async (u: string) => (await api<any>(achievementsPath(u), 300))?.data;
+export const getJournal = async (u: string) => (await api<any>(journalPath(u), 300))?.data;
+export const getRatings = async (u: string) => (await api<any>(ratingsPath(u), 300))?.data;
+export const getGoals = async (u: string) => (await api<any>(goalsPath(u), 300))?.data;
+export const getShelf = async (u: string, s: Parameters<typeof shelfPath>[1] = {}) => shelfOf(await api<any>(shelfPath(u, s), 120));
+export const getSteam = async (u: string) => (await api<any>(steamPath(u), 300))?.data;

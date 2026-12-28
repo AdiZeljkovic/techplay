@@ -27,7 +27,7 @@ const LONG = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric",
 const FULL = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const DULL = "hsl(262 34% 22%)";
 const DAY = 5; /* a day on the sheet: one game large and four as lines */
-const seeds = (l: { slug: string; name: string; cover?: string }[]) => l.map(({ slug, name, cover }) => ({ slug, name, cover }));
+const seeds = (l: Rel[]) => l.map(({ slug, name, cover, soon }) => ({ slug, name, cover, soon }));
 const qs = (platform: string, genre: string) => { const u = new URLSearchParams(); if (platform) u.set("platform", platform); if (genre) u.set("genre", genre); return u.toString(); };
 const shift = (key: string, n: number) => { const [y, m] = key.split("-").map(Number), d = new Date(Date.UTC(y, m - 1 + n, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`; };
 const short = (on: string) => `${Number(on.slice(8))} ${MON[Number(on.slice(5, 7)) - 1]}`;
@@ -85,7 +85,7 @@ function Stage({ items, today, lead }: { items: Feat[]; today: string; lead: num
   };
   const hold = { onMouseEnter: () => setHover(true), onMouseLeave: () => setHover(false), onFocusCapture: () => setFocus(true), onBlurCapture: () => setFocus(false) };
   const running = !hover && !focus;
-  const all = items.map(({ slug, name, src }) => ({ slug, name, cover: src }));
+  const all = items.map(({ slug, name, src, on }) => ({ slug, name, cover: src, soon: on > today }));
   return (
     <div className="hxa cka" style={{ ["--amb" as string]: s.field } as CSSProperties}>
       <div className="wrap hxa__in">
@@ -107,7 +107,7 @@ function Stage({ items, today, lead }: { items: Feat[]; today: string; lead: num
           <p className="hero__by"><span>{FULL.format(Date.parse(s.on))}</span>{s.plats && <span>{s.plats}</span>}<span>{away(s.on, today)}</span></p>
           <div className="hero__act">
             <a className="pill" href={`/games/${s.slug}`}>Game page<span className="disc" aria-hidden="true" /></a>
-            <button className="track" type="button" onClick={() => open({ slug: s.slug, name: s.name, cover: s.src }, all)}><Icon n="play" /><span>Quick look</span></button>
+            <button className="track" type="button" onClick={() => open(all[i], all)}><Icon n="play" /><span>Quick look</span></button>
             <Track slug={s.slug} name={s.name} />
           </div>
         </div>
@@ -123,6 +123,7 @@ export function Almanac(p: Props) {
   const [busy, setBusy] = useState(false), [fail, setFail] = useState(false), [again, setAgain] = useState(0);
   const [pick, setPick] = useState(""), [day, setDay] = useState("");
   const [lists, setLists] = useState<Record<string, Rel[]>>(() => (p.day0 ? { [`${p.day0.date}|${qs(p.q0.platform, p.q0.genre)}`]: p.day0.games } : {}));
+  const [miss, setMiss] = useState("");
   const [tones, setTones] = useState<Tones>(p.tones0);
   const [tone, setTone] = useState(() => (p.day0?.games[0] && p.tones0[p.day0.games[0].slug]) || DULL);
   /* which platforms have anything this month, and the list of genres, belong to the month as a whole: a chosen filter does not rewrite them */
@@ -150,9 +151,8 @@ export function Almanac(p: Props) {
   /* The address carries the month and the filters, so any view can be shared */
   useEffect(() => {
     if (start.current) { start.current = false; return; }
-    const out = new URLSearchParams(q), as = new URLSearchParams(location.search).get("as");
+    const out = new URLSearchParams(q);
     if (key !== month) out.set("month", key);
-    if (as) out.set("as", as);
     const s = out.toString();
     history.replaceState(history.state, "", s ? `/calendar?${s}` : "/calendar");
   }, [key, q, month]);
@@ -162,17 +162,18 @@ export function Almanac(p: Props) {
 
   /* the chosen day's first games, and the colour the day stands on */
   useEffect(() => {
-    if (!sel || lists[dkey]) return;
+    if (!sel || lists[dkey] || miss === dkey) return;
     let live = true;
     const t = setTimeout(() => {
       fetch(`/api/calendar?date=${sel}&top=12${q ? `&${q}` : ""}`).then((r) => (r.ok ? r.json() : null)).then((r: { games?: Rel[]; tones?: Tones } | null) => {
-        if (!live || !r?.games) return;
+        if (!live) return;
+        if (!r?.games) { setMiss(dkey); return; }
         if (r.tones) setTones((x) => ({ ...x, ...r.tones }));
         setLists((l) => ({ ...l, [dkey]: r.games as Rel[] }));
-      }).catch(() => {});
+      }).catch(() => { if (live) setMiss(dkey); });
     }, 120);
     return () => { live = false; clearTimeout(t); };
-  }, [sel, q, dkey, lists]);
+  }, [sel, q, dkey, lists, miss]);
 
   const [yy, mm] = d.month.key.split("-").map(Number);
   const first = (new Date(Date.UTC(yy, mm - 1, 1)).getUTCDay() + 6) % 7, size = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
@@ -258,7 +259,9 @@ export function Almanac(p: Props) {
                   </div>
                   <div className="dk__b">
                     {list[0] && <Lead g={list[0]} list={list} />}
-                    {rows.length > 0 ? <div className={rows.length < DAY - 1 ? "dk__in is-few" : "dk__in"}>{rows.map((g) => <Row key={g.slug} g={g} list={list} />)}</div> : solo && (
+                    {miss === dkey && !lists[dkey] ? (
+                      <div className="dk__in dk__solo"><p><b>The rest of this day did not load</b></p><button className="dk__td" type="button" onClick={() => setMiss("")}>Try again</button></div>
+                    ) : rows.length > 0 ? <div className={rows.length < DAY - 1 ? "dk__in is-few" : "dk__in"}>{rows.map((g) => <Row key={g.slug} g={g} list={list} />)}</div> : solo && (
                       <div className="dk__in dk__solo">
                         <p><b>Nothing else is dated for {short(sel)}</b>{filtered && <span>With the filters you chose.</span>}</p>
                         {filtered && <button className="dk__td" type="button" onClick={clear}>Reset filters</button>}

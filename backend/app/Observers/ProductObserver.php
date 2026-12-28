@@ -38,9 +38,13 @@ class ProductObserver
     }
 
     /**
-     * Invalidate shop cache when product changes
+     * Invalidate shop cache when product changes.
+     *
+     * Public, because an order takes its units with a query-builder decrement
+     * (that is the race-free stock check) and that fires no model event: the
+     * two checkouts call this themselves.
      */
-    protected function invalidateCache(Product $product): void
+    public function invalidateCache(Product $product): void
     {
         // Clear specific product cache
         Cache::forget("shop.product.{$product->slug}");

@@ -22,7 +22,7 @@ class GuideController extends Controller
         $page = $request->input('page', 1);
         $difficulty = $request->input('difficulty', 'all');
         $search = $request->input('search', '');
-        $cacheKey = "guides.index.v4.page_{$page}.diff_{$difficulty}.search_".md5($search);
+        $cacheKey = "guides.index.v5.page_{$page}.diff_{$difficulty}.search_".md5($search);
         // Recorded so the observer can clear this exact variant; a listing
         // key carries page, category and search, and cannot be guessed.
         CacheService::rememberListingKey('guides', $cacheKey);
@@ -39,7 +39,7 @@ class GuideController extends Controller
                     'featured_image_url', 'difficulty', 'status', 'views',
                     'published_at', 'created_at',
                 ])
-                ->with('author:id,username,display_name,avatar_url');
+                ->with(['author:id,username,display_name,avatar_url', 'game:id,slug,name']);
 
             if ($request->has('difficulty') && $request->difficulty !== 'all') {
                 $query->where('difficulty', $request->difficulty);
@@ -159,5 +159,17 @@ class GuideController extends Controller
             'helpful_count' => GuideVote::where('guide_id', $guide->id)->where('is_helpful', true)->count(),
             'unhelpful_count' => GuideVote::where('guide_id', $guide->id)->where('is_helpful', false)->count(),
         ], 'Thanks — that helps us write better ones.');
+    }
+
+    /**
+     * What the reader answered last time. Asked on its own because the guide
+     * itself is a public, cached page, and reading it again counts a view.
+     */
+    public function myVote(string $slug)
+    {
+        $guide = Guide::where('slug', $slug)->firstOrFail(['id']);
+        $vote = GuideVote::where('guide_id', $guide->id)->where('user_id', Auth::id())->first();
+
+        return $this->success(['user_vote' => $vote ? (bool) $vote->is_helpful : null]);
     }
 }

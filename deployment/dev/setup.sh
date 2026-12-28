@@ -89,7 +89,7 @@ end \$\$;
 alter role techplay password '$DB_PASS';
 SQL
 sudo -u postgres psql -qAtc "select 1 from pg_database where datname='techplay'" | grep -q 1 \
-    || sudo -u postgres createdb -O techplay techplay
+    || sudo -u postgres createdb -O techplay -T template0 -E UTF8 --lc-collate=en_US.UTF-8 --lc-ctype=en_US.UTF-8 techplay
 
 cat > "$ROOT/backend/.env" <<ENV
 APP_NAME=TechPlay
@@ -376,7 +376,8 @@ User=dev
 WorkingDirectory=$ROOT/frontend
 ExecStart=/usr/bin/npm run dev -- --hostname 0.0.0.0 --port 3000
 Environment=NEXT_TELEMETRY_DISABLED=1
-Restart=on-failure
+# always: when Turbopack panics it exits with 0, which on-failure takes for a clean stop
+Restart=always
 RestartSec=3
 # The box has 6 GB and shares its host with other services.
 MemoryMax=4G

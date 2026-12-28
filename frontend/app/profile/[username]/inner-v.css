@@ -19,7 +19,6 @@
 .gm.pv .pcl { gap: 24px; padding-top: 24px; padding-bottom: 32px; color: #fff; }
 .gm.pv .sv__up { gap: 6px; }
 .gm.pv .sv__up li { padding: 14px 18px; border-radius: 14px; background: var(--flat); }
-.gm.pv .sv__note { border-radius: 14px; background: var(--flat); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .gm.pv .sv__none { border-radius: 16px; background: var(--flat); }
 .gm.pv .sv__fine { color: rgba(255,255,255,.84); }
 

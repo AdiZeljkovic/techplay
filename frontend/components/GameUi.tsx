@@ -21,7 +21,8 @@ export function useTick() {
 /* A controller drives the page the way it drives a console menu */
 export function usePad(act: { left: () => void; right: () => void; up?: () => void; down?: () => void; a: () => void; x: () => void; y: () => void; b?: () => void; lb?: () => void; rb?: () => void }) {
   const [pad, setPad] = useState(false);
-  const live = useRef(act); live.current = act;
+  const live = useRef(act);
+  useEffect(() => { live.current = act; });
   useEffect(() => {
     let raf = 0, wait = 0, held = false; const was: Record<number, boolean> = {};
     const loop = (t: number) => {

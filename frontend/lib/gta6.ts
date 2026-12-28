@@ -1,8 +1,7 @@
-import { api, SITE, STORAGE } from "./api";
+import { api, need, SITE, STORAGE } from "./api";
 import { band, clean } from "./format";
 
-
-/* One label and one colour per kind of place. The portal's map left events, infrastructure and nature without a filter. */
+/* One label and one colour per kind of place */
 export const KINDS: [string, string, string][] = [
   ["landmark", "Landmark", "#FF6B85"], ["hotel", "Hotel", "#6EA8FF"], ["residential", "Residential", "#4CC38A"], ["restaurant", "Restaurant", "#F2BC2E"], ["retail", "Retail", "#B98CFF"],
   ["leisure", "Leisure", "#A3D94F"], ["transportation", "Transport", "#35CFE0"], ["public", "Public", "#5FE0B0"], ["government", "Government", "#EAC54A"], ["office", "Office", "#8C93FF"],
@@ -63,9 +62,9 @@ export async function getCast(): Promise<Person[]> {
 }
 
 export async function getPerson(slug: string) {
-  const r = await api(`/gta6/characters/${encodeURIComponent(slug)}`, 86400), c = r?.data;
+  const r = await need(`/gta6/characters/${encodeURIComponent(slug)}`, 86400), c = r?.data;
   if (!c) return null;
-  return { slug: c.slug as string, name: clean(c.name), role: (c.role ?? "supporting") as string, image: img(c.image), paras: String(c.description ?? "").split(/\n\s*\n/).map((p) => clean(p).trim()).filter(Boolean) };
+  return { slug: c.slug as string, name: clean(c.name), role: (c.role ?? "supporting") as string, image: img(c.image), alias: c.alias ? clean(c.alias) : undefined, paras: String(c.description ?? "").split(/\n\s*\n/).map((p) => clean(p).trim()).filter(Boolean) };
 }
 
 export async function getThings(what: "vehicles" | "weapons"): Promise<Thing[]> {

@@ -67,6 +67,10 @@
 .prose ul, .prose ol { padding-left: 24px; } .prose ul { list-style: disc; } .prose ol { list-style: decimal; }
 .prose .yt { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
 .prose .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* posts from X, Instagram and Facebook, each at the width it is made for */
+.prose .em { max-width: 550px; margin-inline: auto; margin-block: 32px; }
+.prose .em iframe { display: block; width: 100%; height: 480px; border: 0; border-radius: 12px; color-scheme: light; }
+.prose .em--ig iframe { height: 640px; background: #000; } .prose .em--fb iframe { height: 600px; background: #fff; }
 .prose .ad { padding: 0; margin-block: 32px; }
 .prose .ad > div { min-height: 120px; }
 .ab__m > .ad { margin-top: 40px; padding: 0; }
@@ -77,12 +81,13 @@
 .hp > div { display: flex; gap: 8px; }
 .hp .btn[aria-pressed="true"] { background: var(--red); }
 .hp p { color: var(--mid); font-size: 14px; line-height: 20px; }
-.sx { margin-top: 48px; }
-.sx h2 { font-size: 28px; line-height: 36px; font-stretch: 112%; }
-.sx ol { counter-reset: s; margin-top: 16px; }
-.sx li { position: relative; counter-increment: s; padding: 0 0 24px 56px; color: rgba(255,255,255,.9); font-size: 17px; line-height: 28px; }
-.sx li::before { content: counter(s); position: absolute; left: 0; top: 0; color: #fff; font: 600 32px/36px var(--head); font-stretch: 116%; }
-.sx h3 { color: #fff; font: 600 20px/28px var(--head); font-stretch: 110%; }
+.sstp { margin-top: 48px; }
+.sstp li img { display: block; width: 100%; height: auto; margin-top: 16px; border-radius: 12px; }
+.sstp h2 { font-size: 28px; line-height: 36px; font-stretch: 112%; }
+.sstp ol { counter-reset: s; margin-top: 16px; }
+.sstp li { position: relative; counter-increment: s; padding: 0 0 24px 56px; color: rgba(255,255,255,.9); font-size: 17px; line-height: 28px; }
+.sstp li::before { content: counter(s); position: absolute; left: 0; top: 0; color: #fff; font: 600 32px/36px var(--head); font-stretch: 116%; }
+.sstp h3 { color: #fff; font: 600 20px/28px var(--head); font-stretch: 110%; }
 
 /* Asks a stranger for something, once */
 .jp { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 48px; padding-right: 32px; border-radius: 16px; overflow: hidden; background: linear-gradient(100deg, #090A10 0, #090A10 32%, #4A0D1A 72%, #8E1029); }

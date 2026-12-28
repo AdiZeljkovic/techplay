@@ -1,9 +1,10 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { SITE } from "@/lib/api";
+import { ApiError, send, why } from "@/lib/client";
 import { BUY, TRAILERS, type Person, type Place, type Review } from "@/lib/gta6";
 import { Leonida } from "./Leonida";
-import { Tabs, usePhase } from "./Phase";
+import { Tabs, useDone } from "./Done";
 
 const nf = (n: number) => n.toLocaleString("en-GB");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -52,17 +53,25 @@ function Trailers() {
 }
 
 function Mail() {
-  const [mail, setMail] = useState(""), [ok, setOk] = useState(false);
-  const send = (e: FormEvent) => { e.preventDefault(); setOk(true); };
+  const [mail, setMail] = useState(""), [busy, setBusy] = useState(false), [ok, setOk] = useState(""), [bad, setBad] = useState("");
+  /* the list confirms by email, so the answer to show is the server's own; 409 means the address is already on it */
+  const join = async (e: FormEvent) => {
+    e.preventDefault(); if (busy) return;
+    setBusy(true); setBad("");
+    try { setOk((await send<{ message?: string }>("/newsletter/subscribe", { method: "POST", body: { email: mail.trim() } })).message ?? "Check your email to confirm your subscription."); }
+    catch (x) { if (x instanceof ApiError && x.status === 409) setOk(x.message); else setBad(why(x)); }
+    setBusy(false);
+  };
   return (
     <section className="vcn">
       <img src="/gta6/newsletter.webp" alt="" loading="lazy" />
       <div className="wrap">
         <h2>Don't miss a single GTA 6 drop</h2>
         <p>The latest news and updates, straight to your inbox.</p>
-        {ok ? <p className="vcn__ok" role="status">You are on the list. In this preview nothing is sent.</p> : (
-          <form onSubmit={send}><label className="vc__vh" htmlFor="vc-mail">Email address</label><input id="vc-mail" type="email" required value={mail} onChange={(e) => setMail(e.target.value)} placeholder="Your email address" /><button type="submit">Join the crew</button></form>
+        {ok ? <p role="status">{ok}</p> : (
+          <form onSubmit={join}><label className="vc__vh" htmlFor="vc-mail">Email address</label><input id="vc-mail" type="email" required value={mail} onChange={(e) => setMail(e.target.value)} placeholder="Your email address" /><button type="submit" disabled={busy}>{busy ? "Joining…" : "Join the crew"}</button></form>
         )}
+        {bad && <p role="alert">{bad}</p>}
         <a className="vc__ln" href="https://discord.gg/wPQG9gUMXH">Or join our Discord</a>
       </div>
     </section>
@@ -70,13 +79,13 @@ function Mail() {
 }
 
 export function Hub({ places, cast, counts, news, review }: { places: Place[]; cast: Person[]; counts: { vehicles: number; weapons: number }; news: { title: string; href: string; image: string | null; excerpt: string }[]; review: Review | null }) {
-  const { done } = usePhase();
+  const { done } = useDone();
   const placed = places.filter((p) => p.x !== null).length;
   const been = places.filter((p) => done.has(`p:${p.key}`)).length, cars = [...done].filter((k) => k.startsWith("vehicles:")).length, guns = [...done].filter((k) => k.startsWith("weapons:")).length;
   const doors = [
-    { h: "/gta6/characters", art: "/gta6/hero.jpg", pos: "60% 20%", t: "Characters", s: `Jason, Lucia and ${cast.length - 2} more` },
-    { h: "/gta6/vehicles", art: "/gta6/card-vehicles.webp", pos: "50% 50%", t: "Vehicles", s: `${cars} of ${counts.vehicles} driven` },
-    { h: "/gta6/weapons", art: "/gta6/card-weapons.webp", pos: "50% 50%", t: "Weapons", s: `${guns} of ${counts.weapons} used` },
+    { h: "/gta6/characters", art: "/gta6/hero.jpg", pos: "60% 20%", t: "Characters", s: cast.length > 2 ? `Jason, Lucia and ${cast.length - 2} more` : "Jason, Lucia and the rest" },
+    { h: "/gta6/vehicles", art: "/gta6/card-vehicles.webp", pos: "50% 50%", t: "Vehicles", s: counts.vehicles ? `${cars} of ${counts.vehicles} driven` : "The garage" },
+    { h: "/gta6/weapons", art: "/gta6/card-weapons.webp", pos: "50% 50%", t: "Weapons", s: counts.weapons ? `${guns} of ${counts.weapons} used` : "The arsenal" },
     { h: "/gta6/everything-we-know", art: "/gta6/card-everything.webp", pos: "50% 60%", t: "Facts and FAQ", s: "Release, platforms, price, PC" },
   ];
 
@@ -91,13 +100,13 @@ export function Hub({ places, cast, counts, news, review }: { places: Place[]; c
           <img className="vch__logo" src="/gta6/logo.png" alt="Grand Theft Auto VI" width={245} height={200} />
           <p className="vch__l">Out now on PlayStation 5 and Xbox Series X|S.</p>
           {review && <a className="vch__rv" href={review.href}><b>{review.score.toFixed(1)}</b><span><strong>{review.word}</strong><small>TechPlay review</small></span></a>}
-          <div className="vch__pr">
+          {placed > 0 && <div className="vch__pr">
             <p><b>{nf(been)}</b> of {nf(placed)} places visited</p>
-            <i aria-hidden="true"><u style={{ width: `${been / Math.max(1, placed) * 100}%` }} /></i>
-          </div>
+            <i aria-hidden="true"><u style={{ width: `${been / placed * 100}%` }} /></i>
+          </div>}
           <div className="vch__v"><a className="vc__go" href="/gta6/map">Track your map</a><a className="vc__ln" href={`${SITE}/games/grand-theft-auto-vi`}>Open the game page</a></div>
         </div>
-        <a className="vch__map" href="/gta6/map">Open the full map, {nf(places.length)} locations</a>
+        <a className="vch__map" href="/gta6/map">Open the full map{places.length > 0 && `, ${nf(places.length)} locations`}</a>
       </section>
 
       <ul className="vcd">
@@ -125,7 +134,7 @@ export function Hub({ places, cast, counts, news, review }: { places: Place[]; c
 
       {news.length > 0 && (
         <section className="vcw wrap">
-          <header><h2>Latest GTA 6 news</h2><a className="vc__ln" href={`${SITE}/news?search=gta+6`}>All GTA 6 news</a></header>
+          <header><h2>Latest GTA 6 news</h2><a className="vc__ln" href={`${SITE}/games/grand-theft-auto-vi#news`}>More on the game</a></header>
           <ul>{news.map((a) => <li key={a.href}><a href={a.href}>{a.image ? <img src={a.image} alt="" loading="lazy" /> : <i />}<b>{a.title}</b></a></li>)}</ul>
         </section>
       )}

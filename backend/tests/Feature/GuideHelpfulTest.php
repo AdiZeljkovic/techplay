@@ -78,6 +78,19 @@ class GuideHelpfulTest extends TestCase
         $this->getJson("/api/v1/guides/{$guide->slug}")->assertOk()->assertJsonPath('guide.helpful_count', 1);
     }
 
+    public function test_the_page_can_ask_what_the_reader_answered(): void
+    {
+        $guide = $this->guide();
+        $user = User::factory()->create();
+
+        $this->getJson("/api/v1/guides/{$guide->slug}/vote")->assertStatus(401);
+        $this->actingAs($user)->getJson("/api/v1/guides/{$guide->slug}/vote")->assertOk()->assertJsonPath('data.user_vote', null);
+
+        $this->actingAs($user)->postJson("/api/v1/guides/{$guide->slug}/vote", ['is_helpful' => false]);
+
+        $this->actingAs($user)->getJson("/api/v1/guides/{$guide->slug}/vote")->assertOk()->assertJsonPath('data.user_vote', false);
+    }
+
     public function test_a_guest_cannot_vote(): void
     {
         $guide = $this->guide();

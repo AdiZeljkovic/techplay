@@ -1,9 +1,10 @@
+import { generatePageMetadata } from "@/lib/seo";
 import { Shell } from "../studios/Shell";
 import { api } from "@/lib/api";
 import { getStaff } from "../legal/data";
 import { AboutPage, type About } from "../_company/AboutPage";
 
-export const metadata = { title: "About TechPlay" };
+export const generateMetadata = () => generatePageMetadata("/about", { title: "About Us", description: "TechPlay is an independent gaming and hardware publication from Sarajevo, built around a catalogue of over 330,000 games and a library that assembles itself from Steam, Xbox, PlayStation, GOG and Epic." });
 
 const CHIEF = "Editor-in-Chief";
 

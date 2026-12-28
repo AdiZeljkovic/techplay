@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import "../../../premiere/premiere.css";
 import "../../../premiere/head.css";
@@ -12,28 +13,33 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
-import { getPremiere, PNAV } from "@/lib/premiere";
+import { getMenus, PNAV } from "@/lib/premiere";
+import { ORIGIN } from "@/lib/api";
+import { ROBOTS_INDEX } from "@/lib/seo";
 import { getStudios, landName } from "@/lib/studios";
 import { PeekHost } from "../../../games/Game";
 import { Roster } from "../../Roster";
 import { getLand } from "../../data";
+import { the } from "../../words";
 
-type P = { params: Promise<{ iso: string }>; searchParams: Promise<{ q?: string; sort?: string }> };
+type P = { params: Promise<{ iso: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-export async function generateMetadata({ params }: P) {
-  const { iso } = await params;
-  const name = /^[a-z]{2}$/i.test(iso) ? landName(iso) ?? (await getStudios({ country: iso })).items[0]?.country : "";
-  return { title: `${name ? `Studios in ${name}` : "Studios"}: TechPlay` };
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { iso } = await params, r = /^[a-z]{2}$/i.test(iso) ? await getStudios({ country: iso }) : null;
+  const name = r ? landName(iso) ?? r.items[0]?.country : "";
+  if (!name || (r?.ok && !r.items.length)) return { title: "Game studios" };
+  const title = `Game studios in ${the(name)}`, description = `Developers and publishers based in ${the(name)}, and every game of theirs in the TechPlay database.`, at = `${ORIGIN}/studios/country/${iso.toLowerCase()}`;
+  return { title, description, robots: ROBOTS_INDEX, alternates: { canonical: at }, openGraph: { title, description, url: at, type: "website", siteName: "TechPlay" }, twitter: { card: "summary_large_image", title, description } };
 }
 
 /* Studios of one country: the Studios page held to that country (2026-12-24). The frame holds the country's studios with the
    most games on record, the bar carries the country's name and the search, the record is that country's and cannot leave it.
    It reads the same live list as production (the studio list by country). */
 export default async function Country({ params, searchParams }: P) {
-  const { iso } = await params, q = await searchParams;
+  const { iso } = await params, sp = await searchParams, one = (k: string) => [sp[k]].flat()[0], q = { q: one("q"), sort: one("sort") };
   if (!/^[a-z]{2}$/i.test(iso)) notFound();
   const sort = q.sort === "name" || q.sort === "founded" ? q.sort : "games", search = (q.q ?? "").trim().slice(0, 60);
-  const [d, land] = await Promise.all([getPremiere(), getLand(iso, { sort, search })]);
+  const [d, land] = await Promise.all([getMenus(), getLand(iso, { sort, search })]);
   if (!land) notFound();
   return (
     <Session>

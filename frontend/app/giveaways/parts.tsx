@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { LABEL, money, type Gv } from "@/lib/giveaways";
+import { LABEL, money, type Gv, type Who } from "@/lib/giveaways";
 
 export const Disc = () => <span className="disc" aria-hidden="true" />;
 export const nf = (v: number) => v.toLocaleString("en-GB");
+/* Somebody's picture, or the first letter of their name when they have none */
+export const Face = ({ who }: { who: Who }) => (who.avatar ? <img src={who.avatar} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <i className="gvf" aria-hidden="true">{who.username.slice(0, 1)}</i>);
 
 /* Time left, ticking. Big: day, hour, minute, second blocks. Short: the two biggest units. */
 function useLeft(to: string) {
@@ -31,7 +33,7 @@ export function Short({ to }: { to: string }) {
 
 /* The badge a card wears, in production's order: Ended, Ending soon, Members only, Live */
 export function Badge({ g }: { g: Gv }) {
-  if (g.ended) return <span className="gvb is-end">{g.winner ? "Winner drawn" : "Closed"}</span>;
+  if (g.ended) return <span className="gvb is-end">{g.status === "cancelled" ? "Cancelled" : g.drawn ? "Winner drawn" : "Closed"}</span>;
   if (!g.active) return <span className="gvb is-up">Opens soon</span>;
   if (g.soon) return <span className="gvb is-soon">Ending soon</span>;
   if (g.entryType === "members") return <span className="gvb is-mem">Members only</span>;
@@ -43,15 +45,15 @@ export function Card({ g }: { g: Gv }) {
   return (
     <li className={`gvk${g.ended ? " is-end" : ""}`}>
       <a href={`/giveaway/${g.slug}`}>
-        <span className="gvk__i">{g.image ? <img src={g.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <i />}<Badge g={g} />{g.sample && <em className="gvk__s">Sample</em>}</span>
+        <span className="gvk__i">{g.image ? <img src={g.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <i />}<Badge g={g} /></span>
         <span className="gvk__b">
           {kind && <small>{kind}</small>}
           <b>{g.title}</b>
           <span className="gvk__p">{g.prize}{g.value > 0 && <em>{money(g.value)}</em>}</span>
         </span>
         <span className="gvk__f">
-          {g.winner ? <span className="gvk__w"><img src={g.winner.avatar} alt="" referrerPolicy="no-referrer" />Won by <b>{g.winner.username}</b></span>
-            : g.ended ? <span>Draw coming up</span>
+          {g.winners.length > 0 ? <span className="gvk__w"><Face who={g.winners[0]} />Won by <b>{g.winners[0].username}</b></span>
+            : g.ended ? <span>{g.status === "cancelled" ? "No draw" : g.drawn ? "Winners drawn" : "Draw coming up"}</span>
             : <><span>{nf(g.entries)} {g.entries === 1 ? "entry" : "entries"}</span><Short to={g.ends} /></>}
         </span>
       </a>

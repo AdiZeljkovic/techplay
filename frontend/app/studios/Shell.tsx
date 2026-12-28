@@ -15,13 +15,13 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
-import { getPremiere, PNAV } from "@/lib/premiere";
+import { getMenus, PNAV } from "@/lib/premiere";
 import { PeekHost } from "../games/Game";
 import { Solid } from "./Bits";
 
 /* wide: the header and footer as wide as the front page's sections, for pages whose own content is that wide */
 export async function Shell({ children, wide }: { children: ReactNode; wide?: boolean }) {
-  const d = await getPremiere();
+  const d = await getMenus();
   return (
     <Session>
       <div className="P gdb">

@@ -1,12 +1,17 @@
 import "../gw2.css";
-import { Fractals } from "../Fractals";
-import { getTracks, getDailyFractals } from "@/lib/gw2";
+import type { Metadata } from "next";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
+import { Fractals } from "../Fractals";
 
-export const metadata = { title: "Fractals: GW2 Advisor" };
+/* Somebody's own account. A search engine would only ever see the sign-in. */
+export const metadata: Metadata = {
+  title: "Guild Wars 2 Fractals — Your Level, Agony Resistance and Today's Fractals",
+  description: "Your fractal level and tier, Agony Resistance on every level 80 against the Tier 4 target, Fractal Attunement, relics, and today's daily fractals.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: "/gw2/fractals" },
+};
 
-export default async function Page() {
-  const [tracks, day] = await Promise.all([getTracks(), getDailyFractals()]);
-  return <Shell><AccountHost tracks={tracks}><Fractals today={day?.today ?? null} tomorrow={day?.tomorrow ?? null} /></AccountHost></Shell>;
+export default function Page() {
+  return <Shell><AccountHost><Fractals /></AccountHost></Shell>;
 }

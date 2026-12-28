@@ -11,7 +11,8 @@ cd /
 export PGOPTIONS="-c client_min_messages=warning"
 pg() { sudo -u postgres --preserve-env=PGOPTIONS psql -qAtX -v ON_ERROR_STOP=1 "$@"; }
 
-pg -c "drop database if exists techplay_new" -c "create database techplay_new owner techplay"
+# The box's own default is SQL_ASCII, which takes any bytes and then cannot escape a dash in JSON. Same as production instead.
+pg -c "drop database if exists techplay_new" -c "create database techplay_new owner techplay encoding 'UTF8' lc_collate 'en_US.UTF-8' lc_ctype 'en_US.UTF-8' template template0"
 pg -d techplay_new -c "create extension pg_trgm" -c "create extension pg_stat_statements" -c "alter schema public owner to techplay"
 
 # As the application's own role, so every table belongs to it as in production.

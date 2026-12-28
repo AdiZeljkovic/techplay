@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useSession } from "@/components/Session";
+import { useApi } from "@/lib/client";
 import { FACETS, LABEL, money, type Gv, type Hub as H } from "@/lib/giveaways";
 import { Crate } from "./Crate";
-import { Card, Clock, Disc, HoldBtn, nf, useHold } from "./parts";
-import { Remind } from "./Remind";
+import { Card, Clock, Disc, Face, HoldBtn, nf, useHold } from "./parts";
 
 type Tab = "active" | "all" | "ended";
 const field = (g: Gv, k: string) => (k === "prize_type" ? g.prizeType : k === "entry_type" ? g.entryType : k === "platform" ? g.platform : g.region);
@@ -12,7 +12,9 @@ const field = (g: Gv, k: string) => (k === "prize_type" ? g.prizeType : k === "e
 /* The list of giveaways with the crate up top. The crate holds the one ending soonest; hold it to look inside.
    With nothing running it is locked, and holding it opens an empty crate. */
 export function Hub({ hub, list }: { hub: H; list: Gv[] }) {
-  const { user } = useSession(), member = user === "member";
+  const { user, ready } = useSession(), member = ready && user === "member";
+  /* the same address answers a member with what they entered */
+  const own = useApi(member ? "/giveaways/hub" : null), mine = own.data?.data?.mine as { total: number; active: number; won: number; ended: number } | undefined;
   const running = list.filter((g) => g.active).sort((a, b) => Date.parse(a.ends) - Date.parse(b.ends));
   const top = running[0] ?? null;
   const [tab, setTab] = useState<Tab>("active"), [pick, setPick] = useState<Record<string, string>>({}), [open, setOpen] = useState(false);
@@ -25,12 +27,12 @@ export function Hub({ hub, list }: { hub: H; list: Gv[] }) {
   return (
     <main id="main" className={`gh${open ? " is-open" : ""}`}>
       <section className="gh__hero" aria-labelledby="h-gh">
-        <Crate charge={charge} open={open} full={!!top} prize={top?.prizeImage} />
+        <Crate charge={charge} open={open} full={!!top} prize={top?.prizeImage} name={top?.prize} />
         <div className="wrap gh__in">
           <nav className="crumbs" aria-label="Breadcrumb"><a href="/">TechPlay</a><span>Giveaways</span></nav>
           <div className="gh__txt">
             <h1 id="h-gh">Giveaways</h1>
-            <p className="gh__dek">Win gaming prizes, collector rewards and exclusive keys.{hub.sample && <span className="gvp is-sample">Sample giveaways, not real</span>}</p>
+            <p className="gh__dek">Win gaming prizes, collector rewards and exclusive keys.</p>
             <dl className="gh__st">
               <div><dt>Active</dt><dd>{nf(s.active)}</dd></div>
               <div><dt>In prizes</dt><dd>{s.prize_value > 0 ? money(s.prize_value) : "—"}</dd></div>
@@ -52,7 +54,7 @@ export function Hub({ hub, list }: { hub: H; list: Gv[] }) {
                 <p className="gd__eb">{open ? "The crate is open" : "The next drop"}</p>
                 <p className="gh__ftt">{open ? "Empty. For now." : "No giveaways running right now"}</p>
                 <p className="gd__say">When the next one opens, it lands here first.</p>
-                <div className="gd__cta"><Remind />{open ? <button type="button" className="lnk" onClick={() => setOpen(false)}>Shut the crate</button> : <HoldBtn pct={pct} bind={bind} idle="Hold to open" />}</div>
+                <div className="gd__cta">{open ? <button type="button" className="lnk" onClick={() => setOpen(false)}>Shut the crate</button> : <HoldBtn pct={pct} bind={bind} idle="Hold to open" />}</div>
               </div>
             )}
           </div>
@@ -99,16 +101,16 @@ export function Hub({ hub, list }: { hub: H; list: Gv[] }) {
           </section>
           <section className="gvr" aria-labelledby="h-rw">
             <h2 id="h-rw">Recent winners</h2>
-            {hub.winners.length ? <ul className="gvr__w">{hub.winners.map((w) => <li key={w.slug}><img src={w.winner.avatar} alt="" referrerPolicy="no-referrer" /><span><b>{w.winner.username}</b><a href={`/giveaway/${w.slug}`}>{w.prize}</a></span></li>)}</ul>
+            {hub.winners.length ? <ul className="gvr__w">{hub.winners.map((w) => <li key={w.slug}><Face who={w.winner} /><span><b>{w.winner.username}</b><a href={`/giveaway/${w.slug}`}>{w.prize}</a></span></li>)}</ul>
               : <p className="gvr__0">No draws have been settled yet. The first winner shows up here.</p>}
           </section>
           <section className="gvr" aria-labelledby="h-ye">
             <h2 id="h-ye">Your entries</h2>
-            {!member ? <p className="gvr__0"><a href="/login?redirect=/giveaways">Sign in</a> to keep track of what you have entered.</p>
-              : hub.sample ? <dl className="gvr__me"><div><dt>Total</dt><dd>4</dd></div><div><dt>Active</dt><dd>2</dd></div><div><dt>Won</dt><dd>0</dd></div><div><dt>Ended</dt><dd>2</dd></div></dl>
+            {!member ? <p className="gvr__0"><a href="/login">Sign in</a> to keep track of what you have entered.</p>
+              : mine && mine.total > 0 ? <dl className="gvr__me"><div><dt>Total</dt><dd>{nf(mine.total)}</dd></div><div><dt>Active</dt><dd>{nf(mine.active)}</dd></div><div><dt>Won</dt><dd>{nf(mine.won)}</dd></div><div><dt>Ended</dt><dd>{nf(mine.ended)}</dd></div></dl>
+              : own.error ? <p className="gvr__0">Your entries did not load. <button type="button" onClick={() => void own.reload()}>Try again</button></p>
               : <p className="gvr__0">Giveaways you enter show up here, with how many are still running and any you won.</p>}
           </section>
-          {hub.sample && <p className="gvr__fine">Sample: these giveaways, numbers and winners are made up to show the page. <a href="/giveaways">See the real state</a>.</p>}
         </aside>
       </div>
     </main>

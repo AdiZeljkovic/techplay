@@ -20,6 +20,9 @@ use Illuminate\Support\Facades\DB;
  */
 class PlayerChoices
 {
+    /** Where tonight's ticks are kept: one row per account, dated in its note. */
+    public const TONIGHT = 'tonight';
+
     /**
      * Goals this account is working on, highest priority first.
      *
@@ -154,6 +157,31 @@ class PlayerChoices
         );
 
         return true;
+    }
+
+    /**
+     * The steps of tonight's plan this player has ticked off by hand.
+     *
+     * The note holds `YYYY-MM-DD|key,key`, with the date in UTC because that
+     * is the day the game resets by. A tick from yesterday is not a tick:
+     * the same objective is open again after the reset.
+     *
+     * @return array<int, string>
+     */
+    public function doneTonight(int $gw2AccountId): array
+    {
+        $note = (string) DB::table('gw2_confirmations')
+            ->where('gw2_account_id', $gw2AccountId)
+            ->where('subject', self::TONIGHT)
+            ->value('note');
+
+        [$day, $keys] = array_pad(explode('|', $note, 2), 2, '');
+
+        if ($day !== now('UTC')->toDateString()) {
+            return [];
+        }
+
+        return array_values(array_filter(explode(',', $keys), fn (string $key) => $key !== ''));
     }
 
     /**

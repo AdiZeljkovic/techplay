@@ -98,6 +98,7 @@ class GiveawayController extends Controller
                 'region' => $giveaway->region,
                 'entry_type' => $giveaway->entry_type,
 
+                'drawn' => $giveaway->winner_announced_at !== null,
                 'winner' => $giveaway->winner ? [
                     'id' => $giveaway->winner->id,
                     'username' => $giveaway->winner->username,
@@ -125,6 +126,7 @@ class GiveawayController extends Controller
             ->with([
                 'tasks' => fn ($q) => $q->orderBy('sort_order'),
                 'prizeTiers' => fn ($q) => $q->orderBy('sort_order'),
+                'prizeTiers.winners:id,username,avatar_url',
             ])
             ->firstOrFail();
 
@@ -179,7 +181,18 @@ class GiveawayController extends Controller
                 'stats' => [
                     'total_entries' => $giveaway->getEntryCount(),
                     'total_points_pool' => $giveaway->getTotalEntryPool(),
+                    'entry_goal' => $giveaway->entry_goal,
                 ],
+
+                // The most points one person can hold in this draw.
+                'max_points' => $giveaway->max_entries_per_user,
+
+                // The raw values, as index() sends them; `facts` above is the
+                // same four already put into words.
+                'platform' => $giveaway->platform,
+                'prize_type' => $giveaway->prize_type,
+                'region' => $giveaway->region,
+                'entry_type' => $giveaway->entry_type,
 
                 'tasks' => $giveaway->tasks->map(fn ($task) => [
                     'id' => $task->id,
@@ -199,7 +212,15 @@ class GiveawayController extends Controller
                     'prize_description' => $tier->prize_description,
                     'winner_count' => $tier->winner_count,
                     'min_points' => $tier->min_points,
+                    'winners' => $tier->winners->map(fn ($winner) => [
+                        'username' => $winner->username,
+                        'avatar' => $winner->avatar_url,
+                    ]),
                 ]),
+
+                // A tiered draw leaves `winner` empty, so that alone cannot
+                // tell a finished one from one still waiting to be drawn.
+                'drawn' => $giveaway->winner_announced_at !== null,
 
                 'winner' => $giveaway->winner ? [
                     'id' => $giveaway->winner->id,
@@ -273,8 +294,10 @@ class GiveawayController extends Controller
             }
         }
 
+        // A row just created knows only what it was given; the zeros are the
+        // database's, and without this a new entry answered null points.
         return response()->json([
-            'data' => $this->formatEntry($entry),
+            'data' => $this->formatEntry($entry->refresh()),
             'message' => 'Successfully entered the giveaway!',
         ]);
     }
@@ -529,6 +552,7 @@ class GiveawayController extends Controller
             'streak_days' => $entry->streak_days,
             'last_visit_date' => $entry->last_visit_date?->toDateString(),
             'can_claim_daily_bonus' => $entry->canClaimDailyBonus(),
+            'won_prize' => $entry->wonPrize(),
             'created_at' => $entry->created_at->toISOString(),
         ];
     }

@@ -35,12 +35,14 @@ class GiveawayPrizeTier extends Model
     }
 
     /**
-     * Get the winners for this prize tier
+     * Get the winners for this prize tier.
+     *
+     * No withTimestamps(): the pivot table only has selected_at, so asking for
+     * created_at failed on the first tier a draw tried to fill, and on reading.
      */
     public function winners(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'giveaway_tier_winners', 'prize_tier_id', 'user_id')
-            ->withTimestamps()
             ->withPivot('selected_at');
     }
 

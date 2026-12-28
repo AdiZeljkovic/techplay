@@ -12,7 +12,7 @@ function wear(T: typeof import("three")) {
 
 /* The portal's loot crate as a real object. It turns under the pointer, strains when held, unlocks, and its lid opens on a hinge.
    three.js loads only here, and a device without WebGL gets the portal's picture. */
-export function Crate({ charge, open, full, prize }: { charge: RefObject<number>; open: boolean; full: boolean; prize?: string }) {
+export function Crate({ charge, open, full, prize, name = "" }: { charge: RefObject<number>; open: boolean; full: boolean; prize?: string; name?: string }) {
   const box = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null);
   const live = useRef({ open, full }); live.current = { open, full };
   const [bad, setBad] = useState(false);
@@ -85,14 +85,14 @@ export function Crate({ charge, open, full, prize }: { charge: RefObject<number>
       const logo = new T.Mesh(new T.PlaneGeometry(.9, .9), new T.MeshStandardMaterial({ transparent: true, emissive: 0xff1f4b, emissiveIntensity: .55, metalness: .4, roughness: .3 }));
       logo.rotation.x = -Math.PI / 2; logo.position.set(0, LH + .09, lz); lid.add(logo);
 
-      /* What rises out: the prize, or a plain ticket holding the place for the next one */
+      /* What rises out: the prize, a ticket with its name when there is no picture of it, or one holding the place for the next */
       const face = new T.MeshBasicMaterial({ color: 0xd8d8d8, toneMapped: false });
       const card = new T.Mesh(new T.BoxGeometry(1.92, 1.08, .03), [steel, steel, steel, steel, face, steel]); card.visible = false; crate.add(card);
       const ticket = (pic?: HTMLImageElement) => {
         const c = document.createElement("canvas"); c.width = 768; c.height = 432; const g = c.getContext("2d")!, f = getComputedStyle(document.documentElement).getPropertyValue("--head") || "sans-serif";
         g.fillStyle = "#15121B"; g.fillRect(0, 0, 768, 432); g.fillStyle = "#DC143C"; g.fillRect(0, 0, 768, 10); g.fillRect(0, 422, 768, 10);
         if (pic) g.drawImage(pic, 0, 0, pic.height * 1.04, pic.height, 56, 62, 66, 62);
-        g.fillStyle = "#fff"; g.font = `600 104px ${f}`; g.fillText("Reserved", 52, 262); g.font = `500 46px ${f}`; g.fillStyle = "#F2F0F4"; g.fillText("for the next giveaway", 56, 336);
+        g.fillStyle = "#fff"; g.font = `600 104px ${f}`; g.fillText(full ? "The prize" : "Reserved", 52, 262); g.font = `500 46px ${f}`; g.fillStyle = "#F2F0F4"; g.fillText(full ? name : "for the next giveaway", 56, 336, 660);
         const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; face.map = t; face.needsUpdate = true;
       };
       const pic = new Image(); pic.onload = () => {
@@ -103,7 +103,8 @@ export function Crate({ charge, open, full, prize }: { charge: RefObject<number>
         const wt = new T.Texture(pic); wt.colorSpace = T.SRGBColorSpace; wt.anisotropy = 8; wt.needsUpdate = true; word.material.map = wt; word.material.needsUpdate = true;
         if (!prize) ticket(pic);
       }; pic.src = "/brand/logo.png";
-      if (prize) new T.TextureLoader().setCrossOrigin("anonymous").load(prize, (t) => { t.colorSpace = T.SRGBColorSpace; face.map = t; face.needsUpdate = true; }, undefined, () => ticket());
+      /* A canvas can only wear a picture from this origin, so ours comes through the site */
+      if (prize) new T.TextureLoader().setCrossOrigin("anonymous").load(/^https:\/\/api-beta\.techplay\.gg\//.test(prize) ? `/api/img?u=${encodeURIComponent(prize)}` : prize, (t) => { t.colorSpace = T.SRGBColorSpace; face.map = t; face.needsUpdate = true; }, undefined, () => ticket());
 
       /* The stage */
       const base = new T.Mesh(new T.CylinderGeometry(2.3, 2.42, .16, 96), new T.MeshStandardMaterial({ color: 0x17161d, metalness: .95, roughness: .5, roughnessMap: scratch })); base.position.y = -.08; base.receiveShadow = true; scene.add(base);
@@ -140,7 +141,8 @@ export function Crate({ charge, open, full, prize }: { charge: RefObject<number>
       const bloom = new UnrealBloomPass(new T.Vector2(256, 256), .38, .7, .92); composer.addPass(bloom);
       composer.addPass(new OutputPass());
 
-      let px_ = 0, py = 0, tx = 0, ty = 0, drag = 0, spin = 0, down = false, lastX = 0, o = 0, was = false, burst = 0, kick = 0, run = true, raf = 0, t0 = performance.now(), prev = t0, lastLid = 0;
+      const t0 = performance.now();
+      let prev = t0, px_ = 0, py = 0, tx = 0, ty = 0, drag = 0, spin = 0, down = false, lastX = 0, o = 0, was = false, burst = 0, kick = 0, run = true, raf = 0, lastLid = 0;
       const size = () => {
         const w = wrap.clientWidth, h = wrap.clientHeight, wide = w / h > 1.25;
         r.setSize(w, h, false); composer.setPixelRatio(px); composer.setSize(w, h);
@@ -205,6 +207,6 @@ export function Crate({ charge, open, full, prize }: { charge: RefObject<number>
       stop = () => { cancelAnimationFrame(raf); run = false; ro.disconnect(); io.disconnect(); removeEventListener("pointermove", move); pm.dispose(); composer.dispose(); r.dispose(); };
     })().catch(() => setBad(true));
     return () => { gone = true; stop(); };
-  }, [charge, prize]);
+  }, [charge, prize, full, name]);
   return <div className="cr" ref={box} aria-hidden="true">{bad ? <img className="cr__f" src="/community/loot.webp" alt="" /> : <canvas ref={cv} />}</div>;
 }

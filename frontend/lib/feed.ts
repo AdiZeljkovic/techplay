@@ -1,11 +1,9 @@
 import { api, SITE } from "./api";
 import { clean, dayKey, daysBetween, shortDate } from "./format";
 import { tone, word } from "./article";
-import seed from "./article-seed.json";
 import { vivid } from "./game";
 import { ground } from "./premiere";
 
-const A = seed as Record<string, any>;
 export const TYPES: [string, string][] = [["", "Everything"], ["news", "News"], ["reviews", "Reviews"], ["tech", "Hardware"], ["guides", "Guides"]];
 const LABEL: Record<string, string> = { news: "News", reviews: "Review", tech: "Hardware", guides: "Guide" };
 const PER = 24;
@@ -14,14 +12,14 @@ const tidy = (t: string) => (!t || /[.!?…"”]$/.test(t) ? t : `${t.replace(/\
 
 function card(x: any, today: string) {
   const score = x.review_score ? Number(x.review_score) : undefined;
-  const day = String(x.published_at).slice(0, 10), time = String(x.published_at).slice(11, 16);
-  const age = daysBetween(day, today), s = A[x.slug];
+  /* the feed writes UTC without saying so ("2026-12-28 00:27:13"); the site's clock is Sarajevo's */
+  const raw = String(x.published_at), d = new Date(/[Z+]/.test(raw) ? raw : `${raw.replace(" ", "T")}Z`), day = dayKey(d);
+  const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Sarajevo" }).format(d), age = daysBetween(day, today);
   const when = age === 0 ? `Today, ${time}` : age === 1 ? `Yesterday, ${time}` : age < 300 ? shortDate(day) : `${shortDate(day)} ${day.slice(0, 4)}`;
   return {
     id: String(x.id), slug: x.slug as string, title: clean(x.title).replace(/\s*[-–]\s*review$/i, "").replace(/\s*\(FULL GUIDE\)/i, ""), dek: tidy(clean(x.excerpt ?? "")),
-    img: (s?.art ?? x.featured_image_url) as string | undefined, label: LABEL[x.section] ?? "News", cat: clean(x.category?.name ?? ""), when, href: `/${x.section === "tech" ? "hardware" : x.section}/${x.slug}`,
+    img: (x.featured_image_url ?? undefined) as string | undefined, label: LABEL[x.section] ?? "News", cat: clean(x.category?.name ?? ""), when, href: `/${x.section === "tech" ? "hardware" : x.section}/${x.slug}`,
     author: clean(x.author?.name ?? ""), avatar: x.author?.avatar as string | undefined, score, tone: score != null ? tone(score) : undefined, word: score != null ? word(score) : undefined,
-    difficulty: (s?.difficulty ?? undefined) as string | undefined,
     /* the story's own colour, filled by paint(): amb is the field a hero stands on, field the ground of its card */
     amb: "", field: "",
   };

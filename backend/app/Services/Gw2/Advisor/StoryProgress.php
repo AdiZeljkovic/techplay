@@ -126,6 +126,7 @@ class StoryProgress
                 $rows[] = [
                     'id' => (int) $storyId,
                     'name' => $story['name'] ?? '',
+                    'order' => $story['order'] ?? 0,
                     'timeline' => $story['timeline'] ?? null,
                     'level' => $story['level'] ?? null,
                     // Races, where the story is race-specific. Shown so nobody
@@ -139,6 +140,9 @@ class StoryProgress
             if ($rows === []) {
                 continue;
             }
+
+            // The season lists its chapters in no order; the story says which is first.
+            usort($rows, fn ($a, $b) => [$a['order'], $a['id']] <=> [$b['order'], $b['id']]);
 
             /*
              * Whether a fraction would lie here.

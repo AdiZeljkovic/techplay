@@ -1,6 +1,7 @@
+import { once } from "./colour";
+
 /* The API stores no image sizes, so the wall reads them from the first bytes of each cover.
    Prototype stand-in: once dimensions are stored with the game, this file goes away. */
-const seen = new Map<string, number>();
 const MIN = 0.62, MAX = 2.4;
 
 function read(b: Buffer): [number, number] | null {
@@ -23,14 +24,11 @@ function read(b: Buffer): [number, number] | null {
   return null;
 }
 
-export async function ratio(url?: string): Promise<number> {
-  if (!url) return 0.75;
-  const hit = seen.get(url);
-  if (hit) return hit;
-  try {
-    const r = await fetch(url, { headers: { Range: "bytes=0-65535" }, cache: "no-store", signal: AbortSignal.timeout(4000) });
-    const s = read(Buffer.from(await r.arrayBuffer()));
-    if (s && s[0] > 0 && s[1] > 0) { const v = Math.min(MAX, Math.max(MIN, Math.round((s[0] / s[1]) * 1000) / 1000)); seen.set(url, v); return v; }
-  } catch { /* a slow host only costs this cover its exact shape */ }
-  return url.includes("igdb.com") ? 0.75 : 1.6;
-}
+const wide = once("ratio", 0, async (url) => {
+  const r = await fetch(url, { headers: { Range: "bytes=0-65535" }, cache: "no-store", signal: AbortSignal.timeout(4000) });
+  const s = read(Buffer.from(await r.arrayBuffer()));
+  if (!s || !(s[0] > 0 && s[1] > 0)) throw new Error(url);
+  return Math.min(MAX, Math.max(MIN, Math.round((s[0] / s[1]) * 1000) / 1000));
+});
+/* a slow host only costs this cover its exact shape */
+export const ratio = async (url?: string): Promise<number> => (!url ? 0.75 : (await wide(url)) || (url.includes("igdb.com") ? 0.75 : 1.6));

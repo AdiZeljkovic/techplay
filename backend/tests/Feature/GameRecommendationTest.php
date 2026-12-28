@@ -81,6 +81,22 @@ class GameRecommendationTest extends TestCase
         $this->assertTrue($names->contains('Fresh Blood'));
     }
 
+    public function test_each_part_of_the_shelf_is_dealt_only_when_it_is_asked_for(): void
+    {
+        $user = User::factory()->create();
+        $this->own($user, $this->game(['name' => 'Waiting', 'genres' => ['Action']]), 'backlog');
+        $this->own($user, $this->game(['name' => 'Finished', 'genres' => ['Action']]), 'completed');
+        $this->own($user, $this->game(['name' => 'Running', 'genres' => ['Action']]), 'playing');
+
+        $dealt = fn (bool $backlog, bool $played) => collect(app(GameRecommendationService::class)
+            ->recommend($user, ['exclude_backlog' => ! $backlog, 'exclude_played' => ! $played]))->pluck('name')->sort()->values()->all();
+
+        $this->assertSame([], $dealt(false, false));
+        $this->assertSame(['Waiting'], $dealt(true, false));
+        $this->assertSame(['Finished'], $dealt(false, true));
+        $this->assertSame(['Finished', 'Waiting'], $dealt(true, true), 'a game already being played is never dealt');
+    }
+
     public function test_the_match_score_is_the_sum_of_its_published_breakdown(): void
     {
         $user = User::factory()->create();

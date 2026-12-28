@@ -75,9 +75,9 @@ class TasteMatchService
             'score' => $score,
             'verdict' => $this->verdict($score),
             'breakdown' => [
-                ['key' => 'genres', 'label' => 'Taste in genres', 'percent' => (int) round($genreScore * 100)],
-                ['key' => 'library', 'label' => 'Games in common', 'percent' => (int) round($libraryScore * 100)],
-                ['key' => 'platforms', 'label' => 'Where you play', 'percent' => (int) round($platformScore * 100)],
+                ['key' => 'genres', 'label' => 'Taste in genres', 'weight' => (int) (self::WEIGHTS['genres'] * 100), 'percent' => (int) round($genreScore * 100)],
+                ['key' => 'library', 'label' => 'Games in common', 'weight' => (int) (self::WEIGHTS['library'] * 100), 'percent' => (int) round($libraryScore * 100)],
+                ['key' => 'platforms', 'label' => 'Where you play', 'weight' => (int) (self::WEIGHTS['platforms'] * 100), 'percent' => (int) round($platformScore * 100)],
             ],
             'shared_games' => $this->presentGames($sharedGames),
             'shared_genres' => $this->topShared($mine['genres'], $theirs['genres']),
@@ -102,8 +102,12 @@ class TasteMatchService
     {
         // Wishlist is intent, not taste — somebody's wishlist is who they would
         // like to be. The shelf is who they are.
+        //
+        // Everything but the wishlist, said that way round: the list of what
+        // counts was written before `played` existed, and left out the bucket
+        // most of an imported library lands in (208 of 377 games on one shelf).
         $rows = UserGame::where('user_id', $userId)
-            ->whereIn('status', [...UserGame::ACTIVE, 'completed', 'backlog', 'dropped'])
+            ->where('status', '!=', 'wishlist')
             ->pluck('game_id')
             ->all();
 

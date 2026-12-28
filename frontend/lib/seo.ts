@@ -104,7 +104,8 @@ export async function fetchPageSeo(path: string): Promise<PageSeoData | null> {
             // a working site: the page still renders, still has a title, and
             // nothing anywhere says the database was never consulted. That is
             // how forty-four SEO records went unused without anybody noticing.
-            console.error(`[seo] page-seo for "${path}" answered ${res.status} — falling back to code defaults`);
+            // A page without a row is ordinary; anything else is a fault.
+            if (res.status !== 404) console.error(`[seo] page-seo for "${path}" answered ${res.status} — falling back to code defaults`);
 
             return null;
         }

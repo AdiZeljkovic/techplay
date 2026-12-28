@@ -1,14 +1,17 @@
 import "../gw2.css";
-import { Legendary, type Leg, type Source } from "../Legendary";
-import all from "../legendary.json";
-import sources from "../forge-sources.json";
-import { getTracks } from "@/lib/gw2";
+import type { Metadata } from "next";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
+import { Legendary } from "../Legendary";
 
-export const metadata = { title: "Legendary: GW2 Advisor" };
+/* Somebody's own account. A search engine would only ever see the sign-in. */
+export const metadata: Metadata = {
+  title: "Guild Wars 2 legendary planner",
+  description: "Every Guild Wars 2 legendary, what your armory already holds, and a plan for the ones whose recipe we have checked, counted against your bank and wallet.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: "/gw2/legendary" },
+};
 
-export default async function Page() {
-  const tracks = await getTracks();
-  return <Shell><AccountHost tracks={tracks}><Legendary all={all as Leg[]} sources={sources as Source[]} /></AccountHost></Shell>;
+export default function Page() {
+  return <Shell><AccountHost><Legendary /></AccountHost></Shell>;
 }

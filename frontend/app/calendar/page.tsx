@@ -15,16 +15,17 @@ import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
 import { getCalendar, getDay, type CalQ } from "@/lib/calendar";
-import { getPremiere, PNAV } from "@/lib/premiere";
+import { getMenus, PNAV } from "@/lib/premiere";
+import { generatePageMetadata } from "@/lib/seo";
 import { PeekHost } from "../games/Game";
 import { Almanac } from "./Almanac";
 import { tones } from "./tones";
 
-export const metadata = { title: "Release Calendar: TechPlay" };
+export const generateMetadata = () => generatePageMetadata("/calendar", { title: "Game Release Calendar", description: "Every game launch in one place. Browse upcoming and past game releases by month and platform — PC, PlayStation, Xbox and Nintendo." });
 
-export default async function CalendarPage({ searchParams }: { searchParams: Promise<CalQ> }) {
-  const q = await searchParams;
-  const [d, c] = await Promise.all([getPremiere(), getCalendar({ month: q.month, platform: q.platform, genre: q.genre })]);
+export default async function CalendarPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams, one = (k: string) => [sp[k]].flat()[0], q: CalQ = { month: one("month"), platform: one("platform"), genre: one("genre") };
+  const [d, c] = await Promise.all([getMenus(), getCalendar({ month: q.month, platform: q.platform, genre: q.genre })]);
   /* The Release Calendar: "Kalendar" (chosen 2026-12-24): the front page's frame on top, one bar in one row, and one desk
      calendar in the chosen day's colour. It reads the same live data as production. */
   if (c) {
@@ -36,7 +37,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     for (let k = 0; picked.length < 5 && k < rels.length; k++) for (const on of dates) { const g = rels.filter((r) => r.on === on)[k]; if (g && picked.length < 5) picked.push(g); }
     const stage = picked.sort((a, b) => a.on.localeCompare(b.on)).map((x) => ({ slug: x.slug, name: x.name, src: x.art, pos: x.pos, field: x.field, on: x.on, plats: x.plats }));
     /* the frame opens on the game the calendar says most people follow */
-    const lead = Math.max(0, stage.findIndex((x) => x.slug === c.next[0]?.slug));
+    const lead = Math.max(0, stage.findIndex((x) => x.slug === c.led));
     const sel = c.days.find((x) => x.date >= c.today && x.games.length)?.date ?? c.days.find((x) => x.games.length)?.date ?? "";
     /* the chosen day arrives with the page: its first games, and the colour the day stands on (its first game's) */
     const top = sel ? (await getDay(sel, { platform: q.platform, genre: q.genre }))?.games.slice(0, 12) ?? null : null;

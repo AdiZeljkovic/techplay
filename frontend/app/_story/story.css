@@ -15,6 +15,7 @@
 .syh__stage > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .syh__stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); pointer-events: none; }
 .syvid { position: absolute; left: 16px; bottom: 16px; z-index: 1; }
+.syfilm { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; border: 0; background: #000; }
 .syh__list, .syh__card { display: none; }
 
 /* a story without a game: the stories to read next beside the picture, the hero's rows */
@@ -188,7 +189,7 @@
 .sty .hp h2 { color: #fff; font: 600 22px/28px var(--head); font-stretch: 116%; }
 .sty .hp .btn[aria-pressed="true"] { background: #fff; box-shadow: none; color: #0C0B11 !important; }
 .sty .hp p { color: rgba(255,255,255,.84); }
-.sty .sx h2 { color: #fff; font-stretch: 116%; }
+.sty .sstp h2 { color: #fff; font-stretch: 116%; }
 
 /* ---------- who wrote it: a card on the colour of the author's own picture, in the plate's shape ---------- */
 .syau { margin-top: 48px; padding: 10px; border-radius: 24px; background: var(--c, #1B1823); color: #fff; }
@@ -225,8 +226,9 @@
 .sty .cp textarea::placeholder { color: rgba(255,255,255,.8); }
 .sty .cp textarea:focus-visible { outline: 0; box-shadow: inset 0 0 0 1.5px #fff; }
 .sty .cp .cth__row { min-height: 68px; padding: 10px 6px 10px 20px; }
-.sty .cp .cth__sp { color: #fff; font-size: 14px; line-height: 20px; }
-.sty .cp .cth__sp input { width: 18px; height: 18px; }
+.sty .cp .cth__n { color: #fff; font-size: 14px; line-height: 20px; }
+.sty .cp .cth__er, .sty .cp .cth__sd { margin: 0 10px 10px; }
+.sty .cth__more { grid-column: 1 / -1; margin: 10px 10px 6px; }
 .sty .cp .cmd { gap: 14px; height: 48px; padding: 0 6px 0 22px; border: 0; border-radius: 24px; background: #fff; color: #0C0B11 !important; cursor: pointer; }
 .sty .cp .cmd::after { content: ""; width: 36px; height: 36px; border-radius: 50%; background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M15 11l7 7-7 7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center / 36px 36px no-repeat; transition: transform var(--t2) var(--ease); }
 .sty .cp .cmd:hover { background: #E6E3EE; }
@@ -252,7 +254,6 @@
 .sty .cm__r { color: #fff; font-weight: 600; }
 .sty .cm__r:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .sty .cth__a .cth__rp { color: rgba(255,255,255,.8); font-weight: 500; }
-.sty .cth__hid { margin-top: 6px; }
 /* a reply: a lighter sheet inside the comment it answers */
 .sty .cm li ul { display: grid; gap: 6px; margin: 6px 0 8px; padding-left: 0; }
 .sty .cm li li { position: relative; padding: 12px 16px 6px 62px; border-radius: 12px; background: rgba(255,255,255,.07); }

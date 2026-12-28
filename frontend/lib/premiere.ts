@@ -1,74 +1,68 @@
-import { trophyArt } from "./trophies";
+import { cache } from "react";
 import { api, SITE, STORAGE } from "./api";
+import { ground, look, tint, vivid } from "./colour";
 import { clean, dayKey, daysBetween, families, shortDate } from "./format";
-import { S } from "./v5";
-import legacy from "./seed.json";
+import { backdrop } from "./game";
 import { rankTitle } from "./ranks";
-import { backdrop, look, tint, vivid } from "./game";
-import { getCast, getPlaces, getThings } from "./gta6";
-import { asset, xpForLevel } from "./profile";
+import { shot } from "./shot";
+import { S } from "./v5";
 
-export type PSlide = { id: string; type: string; when?: string; by?: string; avatar?: string; read?: string; title: string; lines?: string; short: string; dek: string; art: string; pos: string; tall?: string; color: string; field?: string; href: string; cta: string; logo?: string; slug?: string; game?: string; score?: number; word?: string; tone?: string };
+/* What the front page draws, and the smaller part every other page needs: the menus under the header.
+   Nothing here is typed in. The one hand-made part is which picture stands for a genre and for a game's guides (v5-seed.json). */
+export type PSlide = { id: string; type: string; when?: string; by?: string; avatar?: string; read?: string; title: string; short: string; art: string; thumb: string; pos: string; tall?: string; color: string; field?: string; href: string; cta: string; score?: number; word?: string; tone?: string };
 
-const plat = (p: string[] = []) => {
-  const s = p.join(" ");
-  const out = families(p).map((f) => ({ pc: "PC", playstation: "PS", xbox: "Xbox", nintendo: /Switch 2/.test(s) ? "Switch 2" : "Switch" }[f]));
-  return out.join(" · ") || "TBC";
-};
-const rel = (day: string, today: string) => { const n = daysBetween(day, today); return n === 0 ? "Today" : n === 1 ? "Yesterday" : shortDate(day); };
-
-
-/* Editorial choices. In production an editor makes these, and the game link is Article.game_id. */
 const arr = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const img = (s?: string | null) => (!s ? "" : /^https?:|^\//.test(s) ? s : STORAGE + s);
 const word = (v: number) => (v >= 9 ? "Masterpiece" : v >= 8 ? "Great" : v >= 7 ? "Good" : v >= 6 ? "Fair" : "Poor");
 const tone = (v: number) => (v >= 8 ? "hi" : v >= 6 ? "mid" : "lo");
+const plat = (p: string[] = []) => {
+  const s = p.join(" ");
+  return families(p).map((f) => ({ pc: "PC", playstation: "PS", xbox: "Xbox", nintendo: /Switch 2/.test(s) ? "Switch 2" : "Switch" }[f])).join(" · ") || "TBC";
+};
 const gameOf = (t: string) => clean(t).replace(/\s*[-–:]\s*(early access )?review.*$/i, "").replace(/\s+early access$/i, "").replace(/, a relaxing.*$/i, "");
-const GTA = "grand-theft-auto-vi";
+const link = (a: any) => `${SITE}/${a.category?.type === "tech" ? "hardware" : a.review_score || a.category?.type === "reviews" ? "reviews" : "news"}/${a.slug}`;
+/* The feed writes Sarajevo time without a zone, /home writes UTC. Both are said in Sarajevo time. */
+const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Sarajevo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const at = (s?: string | null): [string, string] => { const v = String(s ?? ""); if (!v) return ["", ""]; if (!/T.*(Z|[+-]\d\d:?\d\d)$/.test(v)) return [v.slice(0, 10), v.slice(11, 16)]; const d = new Date(v); return [dayKey(d), clock.format(d)]; };
+const day = (d: string, today: string) => { if (!d) return ""; const n = daysBetween(d, today); return n === 0 ? "Today" : n === 1 ? "Yesterday" : n > 300 ? `${shortDate(d)} ${d.slice(0, 4)}` : shortDate(d); };
+
 export async function discord() {
   try {
     const r = await fetch("https://discord.com/api/v10/invites/wPQG9gUMXH?with_counts=true", { next: { revalidate: 600 }, signal: AbortSignal.timeout(6000) });
     const j = r.ok ? await r.json() : null;
-    return j ? { members: j.approximate_member_count, online: j.approximate_presence_count } : null;
+    return j ? { members: j.approximate_member_count as number, online: j.approximate_presence_count as number } : null;
   } catch { return null; }
 }
 
-/* Owner's rule: hours appear only for public profiles. A profile that goes private leaves the wall.
-   No answer counts as private: the wall would rather be one short. */
-export function showable(players: any[], profiles: any[]) {
-  return players.flatMap((p, i) => {
-    const u = profiles[i];
-    if (!u || u.is_private === true || u.can_view === false) return [];
-    const deep = u?.player_card?.deepest;
-    return [deep?.slug === p.slug ? { ...p, hours: deep.hours } : p];
-  });
-}
-
-/* A card's ground: the hue of its picture, with the strength chosen per hue, so warm tones come out copper and not mud */
-export const ground = (c: string) => { const h = Number(/hsl\((\d+)/.exec(c)?.[1] ?? 262); const [sat, lum] = h < 42 || h >= 340 ? [62, 29] : h < 100 ? [38, 21] : h < 170 ? [44, 23] : h < 262 ? [50, 30] : [42, 30]; return `hsl(${h} ${sat}% ${lum}%)`; };
-
 /* Coming up: the calendar's own "most anticipated" for this month and the next two, the games still ahead, in date order.
+   The months are asked one after the other and only as far as needed: the menus want three games, the front page ten.
    The picture is the game's own wide art when it has one, as on the calendar. */
-async function comingUp(today: string) {
-  const t = new Date(`${today}T12:00:00Z`), months = [0, 1, 2].map((i) => new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + i, 1)).toISOString().slice(0, 7));
-  const cals = await Promise.all(months.map((m) => api(`/calendar?month=${m}`, 900)));
-  const seen = new Set<string>();
-  const list = cals.flatMap((c: any) => arr(c?.data?.most_anticipated)).filter((g) => String(g.released) >= today && g.cover_url && !/(?<!standard )edition|bundle|upgrade|soundtrack|\bdlc\b|demo/i.test(g.name) && !seen.has(g.slug) && !!seen.add(g.slug))
-    .sort((a, b) => String(a.released).localeCompare(String(b.released))).slice(0, 10);
-  return Promise.all(list.map(async (g) => {
+async function coming(want: number) {
+  const today = dayKey(new Date()), t = new Date(`${today}T12:00:00Z`), seen = new Set<string>(), ahead: any[] = [];
+  for (let i = 0; i < 3 && ahead.length < want; i++) {
+    const month = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + i, 1)).toISOString().slice(0, 7);
+    const got = arr((await api(`/calendar?month=${month}`, 900))?.data?.most_anticipated).filter((g) => String(g.released) >= today && g.cover_url && !/(?<!standard )edition|bundle|upgrade|soundtrack|\bdlc\b|demo/i.test(g.name) && !seen.has(g.slug) && !!seen.add(g.slug));
+    ahead.push(...got.sort((a, b) => String(a.released).localeCompare(String(b.released))));
+  }
+  return Promise.all(ahead.slice(0, want).map(async (g) => {
     const b = await api(`/games/${encodeURIComponent(g.slug)}/bundle`, 3600), shots = arr(b?.screenshots).map((x) => (typeof x === "string" ? x : x?.image)).filter(Boolean) as string[], own = backdrop(g.slug, arr(b?.game?.artworks), arr(b?.screenshots).filter((s) => typeof s !== "string"));
-    const on = String(g.released).slice(0, 10), days = daysBetween(today, on), d = new Date(`${on}T12:00:00Z`);
-    const platforms = arr(g.platforms).map(String);
-    /* A store banner (460 by 215) falls apart when it fills a card: the game's own full-size screenshot does that, and the banner stays whole beside the title */
-    const banner = /\/header[^/]*\.jpg/.test(String(g.cover_url)), wide = (own?.src ?? (banner ? shots[0] : null) ?? g.cover_url) as string, slice = shots[0] ?? wide;
+    const on = String(g.released).slice(0, 10), platforms = arr(g.platforms).map(String);
+    /* A store banner (460 by 215) falls apart when it fills a card: the game's own full-size screenshot does that */
+    const banner = /\/header[^/]*\.jpg/.test(String(g.cover_url)), wide = (own?.src ?? (banner ? shots[0] : null) ?? g.cover_url) as string;
     return {
-      slice: { src: slice, pos: await look(slice) }, banner: banner && wide !== g.cover_url ? (g.cover_url as string) : null, full: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(d),
-      slug: g.slug as string, name: clean(g.name).replace(/\s+standard edition$/i, ""), url: `${SITE}/games/${g.slug}`, cover: { src: g.cover_url }, art: { src: wide }, pos: own?.pos ?? "50% 30%",
-      day: on.slice(8), mon: new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(d), yr: on.slice(0, 4), precise: true, when: shortDate(on),
-      fam: families(platforms), platforms: plat(platforms), big: false, days, field: ground(await vivid(wide)),
+      slug: g.slug as string, name: clean(g.name).replace(/\s+standard edition$/i, ""), url: `${SITE}/games/${g.slug}`, art: { src: wide }, pos: own?.pos ?? "50% 30%", slice: shots[0] ?? wide,
+      on, day: on.slice(8), mon: new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(`${on}T12:00:00Z`)), when: shortDate(on), days: daysBetween(today, on), fam: families(platforms), platforms: plat(platforms),
     };
   }));
 }
+/* The front page's list, also what leads the days of the calendar */
+export const getReleases = cache(() => coming(10));
+
+/* The portal's latest reviews, the best of them first */
+export const getReviews = cache(async () => arr((await api("/home", 600))?.data?.reviews).filter((a) => a.review_score && a.featured_image_url).map((a) => {
+  const score = Number(a.review_score);
+  return { title: clean(a.title), game: gameOf(a.title), url: link(a), art: { src: a.featured_image_url as string }, score, word: word(score), tone: tone(score), excerpt: clean(a.excerpt ?? ""), author: clean(a.author?.display_name ?? ""), avatar: (a.author?.avatar_url ?? undefined) as string | undefined, label: (a.published_at_human ?? "") as string };
+}).sort((a, b) => b.score - a.score));
 
 /* The hub and the tools the front page points at. field: a deep tone taken from the entry's own picture (sampled 2026-12-22) */
 const TOOLS = [
@@ -78,109 +72,90 @@ const TOOLS = [
   { key: "lists", href: "/lists", name: "Game Lists", line: "Rankings and tier lists", field: "hsl(196 30% 25%)" },
 ];
 
-/* The GTA 6 Hub's own data: the game's date, and the first of each list with its real count */
-async function gtaHub(today: string) {
-  const [g, cast, vehicles, weapons, places] = await Promise.all([api(`/games/${GTA}`, 3600), getCast(), getThings("vehicles"), getThings("weapons"), getPlaces()]);
-  const on = String((g?.data ?? g)?.released ?? "").slice(0, 10);
-  return {
-    on, days: on ? daysBetween(today, on) : null, when: on ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${on}T12:00:00Z`)) : "",
-    counts: { cast: cast.length, vehicles: vehicles.length, weapons: weapons.length, places: places.length, maybe: places.filter((p) => p.maybe).length },
-    cast: [...cast].sort((a, b) => Number(b.role === "protagonist") - Number(a.role === "protagonist")).slice(0, 6).map((c) => ({ name: c.name, slug: c.slug, src: c.image, role: c.role })),
-    vehicles: vehicles.slice(0, 6).map((v) => ({ name: v.name, slug: v.slug, src: v.image })),
-    weapons: weapons.slice(0, 6).map((v) => ({ name: v.name, slug: v.slug, src: v.image })),
-  };
-}
+/* The genres: a picture for each is ours, the number of games is the catalogue's own */
+const genres = (hub: any) => Promise.all((S.browse.genres as { facet: string; name: string; url: string; src: string; pos: string }[]).map(async (g) => ({ ...g, count: (arr(hub?.data?.facets?.genres).find((f) => f.name === g.facet)?.count ?? null) as number | null, field: ground(await vivid(g.src)) })));
 
-/* The guides, each with the game it belongs to (the guide's own page names it) */
-async function guideList() {
-  const r = await api("/guides?per_page=12", 300), items = arr(r?.data);
-  return Promise.all(items.map(async (x) => {
-    const s = await api(`/guides/${encodeURIComponent(x.slug)}`, 3600);
-    return { title: clean(x.title), url: `${SITE}/guides/${x.slug}`, difficulty: x.difficulty as string | undefined, game: clean(s?.game?.name ?? ""), art: img(x.featured_image_url) };
+/* The menus under the header, on every page. Nine reads, all of them shared by the whole site and kept, so a page adds none of its
+   own: the front page's /home (news, reviews, hardware), the guides, the categories, the catalogue's counts, the studios, and three
+   releases with their pictures. menusX() draws them. */
+export const getMenus = cache(async () => {
+  const today = dayKey(new Date());
+  const [home, guides, hub, tree, studios, next] = await Promise.all([api("/home", 600), api("/guides", 600), api("/games/hub", 3600), api("/navigation/tree", 3600), api("/studios?per_page=8", 86400), coming(3)]);
+  const H = home?.data;
+  const three = (l: unknown, kind: string) => Promise.all(arr(l).filter((a) => a.featured_image_url).slice(0, 3).map(async (a) => {
+    const src = img(a.featured_image_url);
+    return { title: clean(a.title), url: kind === "guides" ? `${SITE}/guides/${a.slug}` : link(a), img: shot(src, 640), label: clean(a.category?.name ?? (kind === "guides" ? a.game?.name ?? "Guide" : "")), score: a.review_score ? Number(a.review_score) : undefined, stamp: day(at(a.published_at)[0], today), field: ground(await vivid(src)) };
   }));
+  const [news, reviews, tech, how] = await Promise.all([three(H?.news, "news"), three(H?.reviews, "reviews"), three(H?.tech, "tech"), three(guides?.data, "guides")]);
+  /* What stands in for a section with nothing to show: the newest story there is, and when not one came back, the way to all of them */
+  const any = [news, reviews, tech, how].flat()[0];
+  const slides = [any ? { type: any.label, short: any.title, href: any.url, art: any.img, color: any.field } : { type: "Stories", short: "Everything new, in the Feed", href: `${SITE}/latest`, art: "/tools/lists.webp", color: ground("") }] as (Pick<PSlide, "type" | "short" | "href" | "art" | "color"> & { score?: number; field?: string })[];
+  return {
+    slides, latest: { news, reviews, tech, guides: how }, tools: TOOLS,
+    nav: { news: arr(tree?.news), reviews: arr(tree?.reviews), tech: arr(tree?.tech) } as Record<"news" | "reviews" | "tech", { name: string; href: string }[]>,
+    count: Number(hub?.data?.stats?.games ?? 0), genres: await genres(hub), studios: { total: Number(studios?.pagination?.total ?? 0), top: arr(studios?.data) },
+    releases: await Promise.all(next.map(async (r) => ({ ...r, field: ground(await vivid(r.art.src)) }))),
+  };
+});
+export type Menus = Awaited<ReturnType<typeof getMenus>>;
+
+/* Community: members from the public ranking who have games, each with the one they have played the most. Owner's rule: hours appear
+   only for a public profile, and a profile that goes private leaves the wall; no answer counts as private, so the wall would rather
+   be short. The picture is the game's, never the player's. */
+async function players() {
+  const top = arr((await api("/leaderboard", 600))?.data?.entries).filter((e) => e.games > 0 && !/^deleted_user_/.test(e.username)).slice(0, 10);
+  const read = await Promise.all(top.map(async (e) => {
+    const u = await api(`/users/${encodeURIComponent(e.username)}`, 600), deep = u?.player_card?.deepest;
+    return !u || u.is_private === true || u.can_view === false || !deep?.slug || !(deep.hours > 0) ? null : { username: e.username as string, name: clean(e.name || e.username), avatar: (e.avatar_url || undefined) as string | undefined, rank: rankTitle(e.rank_title ?? "Newcomer"), level: Number(e.level ?? 1), slug: deep.slug as string, game: clean(deep.name), hours: Number(deep.hours), cover: deep.cover_url as string | null };
+  }));
+  const five = await Promise.all(read.filter((x) => x !== null).slice(0, 5).map(async (p) => {
+    const b = await api(`/games/${encodeURIComponent(p.slug)}/bundle`, 3600), own = b ? backdrop(p.slug, arr(b.game?.artworks), arr(b.screenshots).filter((s) => typeof s !== "string")) : null, src = own?.src ?? p.cover;
+    return src ? { ...p, src, pos: own?.pos ?? "50% 30%", field: ground(await vivid(src)) } : null;
+  }));
+  return five.filter((x) => x !== null);
 }
 
 export async function getPremiere() {
   const today = dayKey(new Date());
-  const av = (n?: string) => (n ? S.authors?.[n] : undefined);
+  const [menus, feed, home, soon, guideApi, all, folk, invite] = await Promise.all([getMenus(), api("/feed/latest?limit=12", 300), api("/home", 600), getReleases(), api("/guides", 600), getReviews(), players(), discord()]);
 
-  const [feed, home, releases, hub, guides] = await Promise.all([api("/feed/latest?limit=12", 120), api("/home", 120), comingUp(today), gtaHub(today), guideList()]);
-  const items: any[] = (feed?.data?.items ?? []).filter((a: any) => a.kind === "article");
-  const wire = items.map((a: any) => ({ title: clean(a.title), url: SITE + a.url, img: a.featured_image_url, label: a.category?.name ?? a.section, dek: clean(a.excerpt ?? ""), author: a.author?.name, avatar: a.author?.avatar, score: a.review_score ? Number(a.review_score) : undefined, day: String(a.published_at).slice(0, 10), time: String(a.published_at).slice(11, 16) }))
-    .slice(0, 7).map((a: any) => ({ ...a, stamp: `${rel(a.day, today)}, ${a.time}`, tone: a.score == null ? undefined : tone(a.score) }));
-/* the colour of each story's own picture, as the hero has it */
-const wireFields = await Promise.all(wire.map((a: any) => vivid(a.img ?? "")));
-wire.forEach((a: any, k: number) => { a.field = ground(wireFields[k]); });
+  const wire = await Promise.all(arr(feed?.data?.items).filter((a) => a.kind === "article").slice(0, 7).map(async (a, k) => {
+    const score = a.review_score ? Number(a.review_score) : undefined, src = img(a.featured_image_url), [d, time] = at(a.published_at);
+    return { title: clean(a.title), url: SITE + a.url, img: shot(src, k < 3 ? 828 : 640), src, label: clean(a.category?.name ?? a.section), author: clean(a.author?.name ?? ""), avatar: shot(a.author?.avatar, 64), score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}`, field: ground(await vivid(src)) };
+  }));
 
-  /* The hero is the portal's own: the stories editors flag is_featured_in_hero, in their order */
-  const H = home?.data ?? null;
-  const flagged: any[] = (H?.hero ?? []).slice(0, 5);
-  const link = (a: any) => { const score = a.review_score ? Number(a.review_score) : undefined; return `${SITE}/${score != null ? "reviews" : a.category?.type === "tech" ? "hardware" : "news"}/${a.slug}`; };
-  const slides: PSlide[] = flagged.map((a: any): PSlide => {
-    const art = S.heroArt?.[a.featured_image_url], score = a.review_score ? Number(a.review_score) : undefined;
-    const name = gameOf(a.title), first = clean(a.excerpt).split(/(?<=[.!?])\s/)[0];
-    return { id: `a${a.id}`, type: score != null ? "Review" : a.category?.name ?? "Story", when: a.published_at_human, by: a.author?.display_name, avatar: a.author?.avatar_url ?? av(a.author?.display_name), read: a.reading_time, title: score != null ? name : clean(a.title), short: score != null ? name : clean(a.title), dek: first.length > 150 ? first.slice(0, 147).replace(/\s\S*$/, "") + "…" : first, art: art?.src ?? a.featured_image_url, pos: "50% 30%", color: art?.color ?? "#1A1420", href: link(a), cta: score != null ? "Read the review" : "Read the story", ...(score != null ? { score, word: word(score), tone: tone(score) } : {}) };
-  });
+  /* The hero is the portal's own: the stories editors flag for it, in their order. field: the story's own colour, for type on a flat
+     ground; tall: where to look when a phone cuts the wide picture to a poster (HeroPhone). */
+  const slides = await Promise.all(arr(home?.data?.hero).filter((a) => a.featured_image_url).slice(0, 5).map(async (a, k): Promise<PSlide> => {
+    const src = img(a.featured_image_url), score = a.review_score ? Number(a.review_score) : undefined, title = score != null ? gameOf(a.title) : clean(a.title), [field, tall] = await Promise.all([vivid(src), look(src, 180, 220)]);
+    return { id: `a${a.id}`, type: score != null ? "Review" : clean(a.category?.name ?? "Story"), when: a.published_at_human, by: clean(a.author?.display_name ?? "") || undefined, avatar: shot(a.author?.avatar_url, 64), read: a.reading_time, title, short: title, art: shot(src, k ? 1080 : 1200), thumb: shot(src, 384), pos: "50% 30%", tall, color: "#1A1420", field, href: link(a), cta: score != null ? "Read the review" : "Read the story", ...(score != null ? { score, word: word(score), tone: tone(score) } : {}) };
+  }));
 
-  /* Each story's own colour, for the hero designs that stand type on a flat field */
-  const fields = await Promise.all(slides.map((x) => vivid(x.art)));
-  slides.forEach((x, k) => { x.field = fields[k]; });
-  /* and where to look when a phone cuts the wide picture to a tall poster (HeroPhone, candidate a) */
-  const talls = await Promise.all(slides.map((x) => look(x.art, 180, 220)));
-  slides.forEach((x, k) => { x.tall = talls[k]; });
+  const hardware = await Promise.all(arr(home?.data?.tech).filter((a) => a.featured_image_url).slice(0, 4).map(async (a) => {
+    const score = a.review_score ? Number(a.review_score) : undefined, src = img(a.featured_image_url), [d, time] = at(a.published_at);
+    return { title: clean(a.title), url: link(a), img: shot(src, 640), label: clean(a.category?.name ?? ""), author: "", avatar: undefined, score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}`, field: ground(await vivid(src)) };
+  }));
 
-  /* Reviews: the portal's own latest reviews, the best of them first */
-  const reviews = arr(H?.reviews).filter((a) => a.review_score).map((a) => {
-    const score = Number(a.review_score);
-    return { title: clean(a.title), game: gameOf(a.title), url: link(a), art: { src: a.featured_image_url }, score, word: word(score), tone: tone(score), excerpt: clean(a.excerpt ?? ""), author: a.author?.display_name ?? "", avatar: a.author?.avatar_url ?? av(a.author?.display_name), label: a.published_at_human ?? "", ratings: [] as [string, number][], field: "" };
-  }).sort((a, b) => b.score - a.score);
-  /* The five part scores only come with the full review, so the lead asks for its own */
-  const top5 = reviews.slice(0, 5), fulls = await Promise.all(top5.map((r) => api(`/reviews/${encodeURIComponent(r.url.split("/").pop() ?? "")}`, 3600))), reviewTint = reviews[0] ? await tint(reviews[0].art.src, 0.3) : null;
-  const rvFields = await Promise.all(top5.map((r) => vivid(r.art.src)));
-  top5.forEach((r, i) => { r.field = ground(rvFields[i]); r.ratings = Object.entries(((fulls[i] as any)?.data ?? fulls[i])?.review_data?.ratings ?? {}).map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " "), Number(v)] as [string, number]).filter(([, v]) => v > 0).slice(0, 5); });
+  /* The guides, in a folder for each game they belong to */
+  const sets = new Map<string, { title: string; url: string; difficulty?: string; art: string }[]>();
+  for (const g of arr(guideApi?.data)) { const game = clean(g.game?.name ?? ""); if (game) sets.set(game, [...(sets.get(game) ?? []), { title: clean(g.title), url: `${SITE}/guides/${g.slug}`, difficulty: g.difficulty ?? undefined, art: img(g.featured_image_url) }]); }
+  const guideSets = await Promise.all([...sets].map(async ([game, guides]) => {
+    const low = game.toLowerCase(), own = Object.entries(S.guidePanels as Record<string, { art: string }>).find(([k]) => low === k.toLowerCase() || low.startsWith(`${k.toLowerCase()}:`))?.[1], art = own?.art ?? guides[0].art;
+    return { game, art: shot(art, 640), field: ground(await vivid(art)), guides };
+  }));
 
-  /* Hardware: the portal's own hardware block on /home, drawn like Latest (a lead and two pairs) */
-  const hardware = arr(H?.tech).filter((a) => a.featured_image_url).slice(0, 6).map((a: any) => {
-    const score = a.review_score ? Number(a.review_score) : undefined, iso = String(a.published_at ?? "");
-    return { title: clean(a.title), url: link(a), img: a.featured_image_url, label: a.category?.name ?? "", dek: clean(a.excerpt ?? ""), author: a.author?.display_name ?? "", avatar: a.author?.avatar_url ?? av(a.author?.display_name), score, tone: score == null ? undefined : tone(score), stamp: `${rel(iso.slice(0, 10), today)}, ${iso.slice(11, 16)}` };
-  });
-
-  /* Browse and Community read live, and fall back to the last good snapshot. */
-  const C = S.community;
-  const SECS = ["news", "reviews", "tech", "guides"];
-  const [hubApi, lb, stats, seasonApi, invite, tree, studioApi, ...secs] = await Promise.all([api("/games/hub", 3600), api("/leaderboard", 300), api("/forum/stats", 300), api("/seasons/active", 3600), discord(), api("/navigation/tree", 3600), api("/studios?per_page=8", 86400), ...SECS.map((k) => api(`/feed/latest?type=${k}&limit=4`, 300))]);
-  /* The newest stories of each section, for the Discover menu */
-  const latest: Record<string, any[]> = Object.fromEntries(SECS.map((k, i) => [k, (((secs[i] as any)?.data?.items ?? []) as any[]).filter((a) => a.featured_image_url).slice(0, 3).map((a) => ({ title: clean(a.title), url: SITE + a.url, img: a.featured_image_url, label: a.category?.name ?? (k === "guides" ? "Guide" : ""), score: a.review_score ? Number(a.review_score) : undefined, stamp: a.published_at ? rel(String(a.published_at).slice(0, 10), today) : "" }))]));
-  const profiles = await Promise.all(C.players.map((p: any) => api(`/users/${p.username}`, 3600)));
-  const fac = hubApi?.data?.facets;
-  const count = Number(hubApi?.data?.stats?.games ?? S.count);
-  const facet = (name: string) => fac?.genres?.find((f: any) => f.name === name)?.count as number | undefined;
-  /* The stage shows the pictured game's own full-size art from its page; the small local picture stays as the fallback and the phone tile */
-  const GART: Record<string, string> = { "Hollow Knight": "hollow-knight", Firewatch: "firewatch", "Devil May Cry 5": "devil-may-cry-5", "Portal 2": "portal-2", "Elden Ring": "elden-ring", "Civilization VI": "sid-meiers-civilization-vi", "Cities: Skylines": "cities-skylines", "Halo Infinite": "halo-infinite" };
-  const tiles = await Promise.all(S.browse.genres.map(async (x: any) => { const slug = GART[x.game], b = slug ? await api(`/games/${slug}/bundle`, 86400) : null, own = b ? backdrop(slug, arr(b?.game?.artworks), arr(b?.screenshots).filter((q) => typeof q !== "string")) : null; return { ...x, count: facet(x.facet) ?? x.count, big: (own?.src ?? x.src) as string, bigPos: (own ? own.pos : x.pos) as string, field: ground(await vivid(x.src)) }; }));
-  /* The menu's genres, with the catalogue's own counts (the facet is named in full where the menu shortens it) */
-  const FACET: Record<string, string> = { RPG: "Role-playing (RPG)" };
-  const menuGenres = (legacy.genres as any[]).map((x) => ({ ...x, img: x.art.replace("t_1080p", "t_720p"), url: `${SITE}/games/genre/${x.slug}`, count: facet(FACET[x.name] ?? x.name) ?? null }));
-  /* The menus draw every picture on a colour of its own: the newest stories of each section and the six genres */
-  await Promise.all([...Object.values(latest).flat(), ...menuGenres].map(async (x: any) => { x.field = ground(await vivid(x.img)); }));
-  const eras = await Promise.all([...(fac?.eras ?? S.browse.eras)].reverse().map(async (e: any) => { const m = { ...e, ...S.browse.eraArt[e.key], label: e.key === "earlier" ? "Pre-1980" : e.label }; return { ...m, field: ground(await vivid(m.src)) }; }));
-  const real = (e: any) => !String(e.username).startsWith("deleted_user_");
-  const entries: any[] = (lb?.data?.entries ?? C.entries).filter(real);
-  const sn = seasonApi?.data ?? { name: C.season.name, description: C.season.description, start_date: C.season.start, end_date: C.season.end };
-  const [label, title] = String(sn.name).split(/:\s*/);
-  const seasonDays = sn.end_date ? Math.max(0, daysBetween(today, String(sn.end_date).slice(0, 10))) : null;
-  const guideGames = [...new Set(guides.map((g) => g.game).filter(Boolean))];
+  const best = all.slice(0, 5);
   return {
-    nav: tree?.news ? tree : S.navTree, studios: studioApi?.data?.length ? { total: studioApi.pagination.total, top: studioApi.data } : S.studios,
-    today, wire, seasonFrom: sn.start_date ? shortDate(String(sn.start_date).slice(0, 10)) : null, seasonTo: sn.end_date ? shortDate(String(sn.end_date).slice(0, 10)) : null, slides, releases, gta: hub, tools: TOOLS, gtaDays: hub.days, seasonDays, genres: tiles, menuGenres, eras, count, reviews, reviewTint, wireTint: wire[0]?.img ? await tint(wire[0].img) : null, hardwareTint: hardware[0]?.img ? await tint(hardware[0].img) : null, seasonPct: sn.start_date && sn.end_date ? Math.min(100, Math.max(0, Math.round((100 * daysBetween(String(sn.start_date).slice(0, 10), today)) / Math.max(1, daysBetween(String(sn.start_date).slice(0, 10), String(sn.end_date).slice(0, 10)))))) : null, hardware: await Promise.all(hardware.map(async (a) => ({ ...a, field: ground(await vivid(a.img)) }))), guides, guideGames, guideSets: await Promise.all(guideGames.map(async (game) => { const mine = guides.filter((g) => g.game === game), p = Object.entries((S as any).guidePanels ?? {}).find(([k]) => { const a = game.toLowerCase(), b = k.toLowerCase(); return a === b || a.startsWith(`${b}:`); })?.[1] as any, art = (p?.art ?? mine[0]?.art ?? "") as string; return { game, art, field: ground(await vivid(art)), guides: mine }; })),
-    players: await Promise.all(showable(C.players, profiles).map(async (p: any) => { const e = entries.find((x) => x.username === p.username), m = { ...p, ...(e ? { pos: e.position, rank: e.rank_title, level: e.level, xp: e.value } : {}) }; return { ...m, rank: rankTitle(m.rank ?? "Newcomer"), field: ground(await vivid(m.src)) }; })),
-    members: (stats?.members ?? C.members).toLocaleString("en-GB"), discord: invite ?? C.discord,
-    season: { label, title }, latest,
-    board: entries.slice(0, 8).map((e: any, i: number) => ({ pos: i + 1, username: e.username as string, name: clean(e.name || e.username), avatar: (e.avatar_url || undefined) as string | undefined, rank: rankTitle(e.rank_title ?? "Newcomer"), level: Number(e.level ?? 1), xp: Number(e.value ?? 0) })),
+    ...menus, slides, wire, hardware, guideSets, players: folk, discord: invite,
+    releases: await Promise.all(soon.map(async (r) => ({ ...r, slicePos: await look(r.slice) }))),
+    reviews: await Promise.all(best.map(async (r) => ({ ...r, art: { src: shot(r.art.src, 1080) }, thumb: shot(r.art.src, 640), avatar: shot(r.avatar, 64), field: ground(await vivid(r.art.src)) }))),
+    reviewTint: best[0] ? await tint(best[0].art.src, 0.3) : null,
+    /* the menus keep their own three releases and their own stand-in story */
+    menus,
   };
 }
 
-export { S, SITE };
+export { ground, S, SITE };
 /* The same bar as the live portal */
 export const PNAV = [["p-disc", "Discover", "/news"], ["", "Feed", "/latest"], ["p-games", "Games", "/games"], ["p-studios", "Studios", "/studios"], ["p-tools", "Tools", ""], ["", "Shop", "/shop"]].map(([id, label, h]) => ({ id: id || undefined, label, href: h ? SITE + h : undefined }));
 export const FOOT = [

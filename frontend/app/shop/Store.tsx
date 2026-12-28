@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { Icon } from "@/components/ui";
 import { km, stockOf, useCart } from "@/lib/cart";
 import type { Product } from "./data";
-import { Add, Added, Money, paint, Photo, Promises, SampleNote, Tile, to } from "./bits";
+import { Add, Added, Money, paint, Photo, Promises, Tile, to } from "./bits";
 
 /* The Shop, "Okvir" (chosen 2026-12-24), in the site's own language. One thought: a product stands on the colour of its own
    photograph.
      The frame    the front page's frame holding the products, the list beside it ("U boji"), the plate under it.
      The bar      one row: the page's name, the search field, the order (three chips) and "In stock", as on Studios and the
                   Game Database. The live shop has no categories, so nothing pretends it has. The catalogue's name is kept
-                  for screen readers only; the note about the samples stands under the cards.
+                  for screen readers only.
      The card     the front page's Latest card holding a product: closed, on the colour of the photo's backdrop, the photo
                   framed and square (a live product has one square picture), stock, name, price and the way in.
    Data as on production: name, price in KM, stock, one picture; search by name. The cart is the live site's cart (lib/cart).
@@ -50,7 +50,7 @@ function Stage({ items, onAdd }: { items: Product[]; onAdd: (p: Product) => void
         </div>
         <div className="hxa__copy" id="sho-panel" role="tabpanel" aria-labelledby={`sho-${s.slug}`} key={s.slug} {...hold}>
           <h2 className={s.name.length <= 24 ? "short" : undefined}><a href={to(s)}>{s.name}</a></h2>
-          <p className="hero__by"><span>{stockOf(s.stock)}</span>{s.sample && <span>Sample</span>}</p>
+          <p className="hero__by"><span>{stockOf(s.stock)}</span></p>
           <div className="hero__act">
             <Money n={s.price} lg />
             <Add p={s} onAdd={onAdd} />
@@ -62,7 +62,7 @@ function Stage({ items, onAdd }: { items: Product[]; onAdd: (p: Product) => void
   );
 }
 
-export function Store({ products, sample }: { products: Product[]; sample: boolean }) {
+export function Store({ products }: { products: Product[] }) {
   const { add } = useCart();
   const [typed, setTyped] = useState(""), [sort, setSort] = useState("new"), [inOnly, setInOnly] = useState(false), [added, setAdded] = useState<Product | null>(null);
   const sec = useRef<HTMLElement>(null);
@@ -80,6 +80,12 @@ export function Store({ products, sample }: { products: Product[]; sample: boole
   const top = products.filter((p) => p.stock > 0 && p.image).slice(0, 5);
   const title = q ? `Products matching \u201C${q}\u201D` : inOnly ? "In stock now" : "All products";
 
+  if (!products.length) return (
+    <div className="shp">
+      <div className="fbar fbar--top"><div className="wrap fbar__in shp__bar"><h1>Shop</h1></div></div>
+      <div className="wrap fbody shp__body"><div className="shp__e"><b>Nothing for sale right now</b><p>The shop has no products at the moment. What we sell shows up here as soon as it is added.</p></div></div>
+    </div>
+  );
   return (
     <div className="shp">
       <Stage items={top} onAdd={put} />
@@ -105,7 +111,6 @@ export function Store({ products, sample }: { products: Product[]; sample: boole
           ) : (
             <div className="shp__e"><b>No products found</b><p>{q ? `Nothing matches \u201C${q}\u201D.` : "Nothing is in stock right now."}</p><button type="button" className="btn" onClick={() => { setTyped(""); setInOnly(false); }}>Show everything</button></div>
           )}
-          {sample && <SampleNote />}
         </section>
         <Promises className="shp__pr" />
       </div>

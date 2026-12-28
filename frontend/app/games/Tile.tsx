@@ -3,7 +3,6 @@ import { createContext, useContext, useEffect, useRef, useState, type MouseEvent
 import { Icon } from "@/components/ui";
 import { type Seed } from "./Shelf";
 
-export const SITE = "https://techplay.gg";
 export type Opt = { value: string; label: string; count?: number };
 export const PeekCtx = createContext<(g: Seed, list?: Seed[]) => void>(() => {});
 

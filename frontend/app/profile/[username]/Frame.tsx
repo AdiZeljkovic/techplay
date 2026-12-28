@@ -2,16 +2,30 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useSession } from "@/components/Session";
 import { SITE } from "@/lib/api";
-import { OWNER } from "./owner";
+import { refresh, say, send, useApi, why } from "@/lib/client";
+import { profilePath } from "@/lib/profile";
 
 export const nf = (n: number) => n.toLocaleString("en-GB");
 export { rankImg as rankArt, rankTitle } from "@/lib/ranks";
-export const useOwner = (u: string) => useSession().user === "member" && u === OWNER;
 export const firstName = (p: any) => p.user.display_name?.split(" ")[0] ?? p.user.username;
 
-/* What the whole game shares: the sound, and the sample wallet that a claim or a cleared quest pays into */
-export type Run = { play: (f: number, loud?: number) => void; xp: number; pay: (xp: number, label: string) => void };
-export const RunCtx = createContext<Run>({ play: () => {}, xp: 0, pay: () => {} });
+/* The member whose session this is; null for a guest and until it is known */
+export function useViewer(): string | null { const s = useSession(); return s.user === "member" ? s.account?.username ?? s.me?.username ?? null : null; }
+export const useOwner = (u: string) => useViewer()?.toLowerCase() === u.toLowerCase();
+
+/* True when this browser must read the profile itself: the owner, whose shelf changes under them, and anyone let into a
+   friends-only profile, which the server cannot open. */
+export const LiveCtx = createContext(false);
+export function useRead<T = any>(path: string, seed: T | undefined, pick: (r: any) => T = (r) => r?.data) {
+  const live = useContext(LiveCtx), r = useApi<any>(live ? path : null);
+  return { data: r.data !== undefined ? pick(r.data) : seed, wait: live && r.loading && seed === undefined, reload: r.reload };
+}
+/* A part that is not here yet, or did not come */
+export const Blank = ({ wait, reload }: { wait: boolean; reload: () => unknown }) => <p className="sv__none" role="status">{wait ? "Loading." : <>This part did not load. <button type="button" className="sv__tx" onClick={() => void reload()}>Try again</button></>}</p>;
+
+/* What the whole game shares: the sound */
+export type Run = { play: (f: number, loud?: number) => void };
+export const RunCtx = createContext<Run>({ play: () => {} });
 export const useRun = () => useContext(RunCtx);
 
 /* Keys for one screen. Inputs keep their keys, and an open dialog owns the keyboard. */
@@ -59,12 +73,30 @@ export function Shot({ src, tag, name }: { src?: string | null; tag: ReactNode; 
   );
 }
 
-export function Actions({ p, onShare, slim }: { p: any; onShare: () => void; slim?: boolean }) {
-  const u = p.user.username, own = useOwner(u), { user } = useSession(), [asked, setAsked] = useState(p.friend_status === "pending");
-  const link = <button type="button" className="pill" onClick={onShare}>Share<span className="disc" aria-hidden="true" /></button>;
-  if (own) return <div className="sv__do"><a className="pill" href={`${SITE}/settings`}>Edit profile<span className="disc" aria-hidden="true" /></a>{!slim && <><a className="btn sv__b" href={`${SITE}/settings?section=privacy`}>Privacy</a><a className="btn sv__b" href={`${SITE}/settings?section=connections`}>Connect</a></>}{link}</div>;
-  if (user === "member") return <div className="sv__do"><button type="button" className="pill" disabled={asked} onClick={() => setAsked(true)}>{asked ? "Request sent" : "Add friend"}<span className="disc" aria-hidden="true" /></button><a className="pill" href={`#chat=${encodeURIComponent(p.user.display_name || p.user.name || u)}`}>Message<span className="disc" aria-hidden="true" /></a>{link}</div>;
-  return <div className="sv__do"><a className="pill" href={`${SITE}/login`}>Sign in to connect<span className="disc" aria-hidden="true" /></a>{link}</div>;
+/* What stands between the viewer and this player, and the one thing to do about it: ask, wait, or answer. A friend needs nothing here. */
+export function useFriend(p: any) {
+  const u = p.user, is = String(p.friend_status ?? "none"), [at, setAt] = useState<string | null>(null), [busy, setBusy] = useState(false), state = at ?? is;
+  useEffect(() => setAt(null), [is]);
+  const run = async (path: string, to: string, done: string, body?: unknown) => {
+    setBusy(true);
+    try { await send(path, { method: "POST", body }); setAt(to); say(done); }
+    /* a refusal usually means the other side moved first; the read below says how things stand */
+    catch (e) { say(why(e), "bad"); }
+    finally { setBusy(false); void refresh(profilePath(u.username)); void refresh("/social"); void refresh("/friends"); }
+  };
+  return { state, busy, ask: () => run("/friends/request", "pending", "Friend request sent.", { username: u.username }), accept: () => run(`/friends/accept/${u.id}`, "accepted", `You and ${firstName(p)} are friends now.`), decline: () => run(`/friends/decline/${u.id}`, "none", "Request declined.") };
+}
+export function Friend({ f }: { f: ReturnType<typeof useFriend> }) {
+  const disc = <span className="disc" aria-hidden="true" />;
+  if (f.state === "accepted" || f.state === "self") return null;
+  if (f.state === "incoming") return <><button type="button" className="pill" disabled={f.busy} onClick={f.accept}>Accept request{disc}</button><button type="button" className="btn sv__b" disabled={f.busy} onClick={f.decline}>Decline</button></>;
+  return <button type="button" className="pill" disabled={f.busy || f.state === "pending"} onClick={f.ask}>{f.state === "pending" ? "Request sent" : f.busy ? "Sending" : "Add friend"}{disc}</button>;
 }
 
-export const SampleNote = ({ u }: { u: string }) => useOwner(u) ? <p className="sv__note">Streak and quests need your sign-in, so here they are a sample. Everything else is your real account.</p> : null;
+export function Actions({ p, onShare }: { p: any; onShare: () => void }) {
+  const u = p.user.username, own = useOwner(u), { user } = useSession(), f = useFriend(p);
+  const link = <button type="button" className="pill" onClick={onShare}>Share<span className="disc" aria-hidden="true" /></button>;
+  if (own) return <div className="sv__do"><a className="pill" href={`${SITE}/settings`}>Edit profile<span className="disc" aria-hidden="true" /></a>{link}</div>;
+  if (user === "member") return <div className="sv__do"><Friend f={f} /><a className="pill" href={`#chat=${encodeURIComponent(u)}`}>Message<span className="disc" aria-hidden="true" /></a>{link}</div>;
+  return <div className="sv__do"><a className="pill for-guest" href={`${SITE}/login`}>Sign in to connect<span className="disc" aria-hidden="true" /></a>{link}</div>;
+}

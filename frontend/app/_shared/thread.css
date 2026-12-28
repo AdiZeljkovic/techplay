@@ -4,8 +4,10 @@
 .cth > ul { margin-top: 20px; }
 .cth .cm__h a { color: inherit; } .cth .cm__h a:hover b { color: var(--pink); }
 .cth__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
-.cth__sp { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--mid); font: 500 13px/16px var(--body); cursor: pointer; }
-.cth__sp input { width: 16px; height: 16px; accent-color: var(--red); }
+.cth__n { color: var(--mid); font: 500 13px/16px var(--body); }
+.cth__er { justify-self: stretch; margin-top: 8px; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px rgba(255,59,71,.7); color: #fff; font: 500 14px/20px var(--body); }
+.cth__sd { justify-self: start; margin-top: 6px; color: rgba(255,255,255,.86); font: 500 13px/18px var(--body); }
+.cth__more { justify-self: start; margin-top: 16px; }
 .cth__cp--r { margin-top: 12px; }
 .cth__a { display: flex; align-items: center; gap: 20px; margin-top: 4px; }
 .cth__v { display: inline-flex; align-items: center; gap: 2px; margin-left: -6px; }
@@ -20,9 +22,6 @@
 .cth__a .cth__rp { color: var(--mid); }
 .cth__a .cth__rp:hover { color: #fff; }
 .cth__a .cth__rp[disabled] { color: var(--mid); cursor: default; }
-.cth__hid { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; padding: 14px 16px; border: 0; border-radius: 12px; background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 8px, rgba(255,255,255,.08) 8px 16px); color: rgba(255,255,255,.85); font: 500 14px/20px var(--body); text-align: left; cursor: pointer; }
-.cth__hid span { padding: 2px 8px; border-radius: 6px; background: var(--red); color: #fff; font: 600 11px/16px var(--body); letter-spacing: .06em; text-transform: uppercase; }
-.cth__hid:hover { color: #fff; }
 .cth__off { margin-top: 12px; padding: 16px 20px; border-radius: 12px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); color: var(--mid); font-size: 15px; line-height: 22px; }
 @media (max-width: 760px) {
   .cth__row { flex-wrap: wrap; }

@@ -1,13 +1,17 @@
 import "../gw2.css";
-import { Ascended } from "../Ascended";
-import armour from "../armour.json";
-import { getTracks } from "@/lib/gw2";
+import type { Metadata } from "next";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
+import { Ascended } from "../Ascended";
 
-export const metadata = { title: "Ascended armour: GW2 Advisor" };
+/* Somebody's own characters. The guide to the same subject is /gw2/goals/first-ascended-set, and that one is for everybody. */
+export const metadata: Metadata = {
+  title: "Guild Wars 2 Ascended Armour Planner — Your Set, Piece by Piece",
+  description: "Your character's ascended armour: which pieces are done, what the rest take out of everything you already own, what is left to buy, and the way there.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: "/gw2/ascended" },
+};
 
-export default async function Page() {
-  const tracks = await getTracks();
-  return <Shell><AccountHost tracks={tracks}><Ascended armour={armour as any} /></AccountHost></Shell>;
+export default function Page() {
+  return <Shell><AccountHost><Ascended /></AccountHost></Shell>;
 }

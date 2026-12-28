@@ -1,15 +1,14 @@
 /* ============ The phone layer (2026-12-28) ============
    Everything here is for screens up to 760px. The wide design is the standard; on a phone its objects (the framed picture, the
    poster, the cartridge, the disc, the console, the folder) are shown large, close to the size of the thing itself, one or two
-   at a time, and a row is swiped instead of shrunk until it fits.
-   The first screen has three candidates (HeroPhone.tsx), one shown at a time by html[data-mh]. */
+   at a time, and a row is swiped instead of shrunk until it fits. */
 
 .mh { display: none; }
 
 @media (max-width: 760px) {
   /* ---------- First screen ---------- */
   .P .top > .hxa { display: none; }
-  html[data-mh="a"] .P .mh--a, html:not([data-mh]) .P .mh--a, html[data-mh="b"] .P .mh--b, html[data-mh="c"] .P .mh--c { display: block; }
+  .P .mh { display: block; }
 
   .P .mh { position: relative; background: var(--amb); transition: background 360ms var(--ease); }
   .P .mh h2 { font-size: 30px; line-height: 34px; font-stretch: 108%; letter-spacing: -.014em; text-wrap: balance; }
@@ -46,48 +45,6 @@
   .P .mha__sc { position: absolute; left: 10px; top: -36px; z-index: 2; width: 72px; height: 72px; box-shadow: 0 10px 24px rgba(0,0,0,.4); }
   .P .mha__sc b { font-size: 25px; line-height: 30px; }
   .P .mha__w { position: absolute; left: 94px; top: 9px; color: #fff; font: 600 16px/24px var(--head); font-stretch: 112%; }
-
-  /* b "Spil": closed colour cards in a row */
-  .P .mh--b { padding-top: 14px; background: color-mix(in srgb, var(--amb) 30%, #0B0A10); }
-  .P .mhb { position: relative; display: flex; gap: 12px; margin: 0; padding: 0 16px 6px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
-  .P .mhb::-webkit-scrollbar { display: none; }
-  .P .mhb__c { display: flex; flex: 0 0 calc(100% - 46px); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-  .P .mhb__c > a { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 8px 8px 0; border-radius: 26px; background: var(--c); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.18), 0 18px 30px -20px rgba(0,0,0,.85); color: #fff; }
-  .P .mhb__p { position: relative; display: block; flex: none; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 18px; background: rgba(0,0,0,.3); }
-  .P .mhb__p > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .P .mhb__p::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); pointer-events: none; }
-  .P .mhb__p > .sc { position: absolute; top: 10px; right: 10px; width: 54px; height: 54px; font-style: normal; box-shadow: 0 8px 18px rgba(0,0,0,.4); }
-  .P .mhb__p > .sc b { font-size: 19px; line-height: 24px; }
-  .P .mhb__x { display: flex; flex: 1 1 auto; flex-direction: column; padding: 16px 10px 14px; }
-  .P .mhb__k { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: rgba(255,255,255,.8); font: 400 13px/18px var(--body); }
-  .P .mhb__k strong { color: #fff; font: 600 14px/18px var(--body); }
-  .P .mhb__x > b { display: -webkit-box; overflow: hidden; margin-top: 8px; color: #fff; font: 700 26px/30px var(--head); font-stretch: 104%; letter-spacing: -.016em; text-wrap: balance; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
-  .P .mhb__x > b.long { font-size: 22px; line-height: 27px; }
-  .P .mhb__x > b.short { font-size: 30px; line-height: 34px; }
-  .P .mhb__f { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
-  .P .mhb__by { display: flex; align-items: center; gap: 10px; min-width: 0; color: #fff; font: 600 14px/18px var(--body); }
-  .P .mhb__by img { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
-  .P .mhb__by small { display: block; color: rgba(255,255,255,.8); font-weight: 400; font-size: 13px; }
-  .P .mhb__f .disc { flex: none; width: 44px; height: 44px; }
-  .P .mhb__f .disc::before { left: 14px; top: 17px; }
-  .P .mh--b .mh__seg { padding-top: 6px; }
-
-  /* c "Naslovna": the first story whole, the rest as an index */
-  .P .mh--c { padding: 10px 10px 12px; border-radius: 0 0 28px 28px; }
-  .P .mhc__pic { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 20px; background: rgba(0,0,0,.3); box-shadow: 0 22px 40px -22px rgba(0,0,0,.8); }
-  .P .mhc__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .P .mhc__pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); pointer-events: none; }
-  .P .mhc__x { padding: 16px 6px 0; }
-  .P .mhc__act { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
-  .P .mhc__act .mh__go { flex: 1; width: auto; margin-top: 0; }
-  .P .mhc__act .sc--lg { flex: none; gap: 10px; }
-  .P .mhc__act .sc--lg b { width: 56px; height: 56px; font-size: 20px; }
-  .P .mhc__list { display: grid; gap: 6px; margin: 16px 0 0; padding: 6px; border-radius: 22px; background: rgba(8,7,12,.32); list-style: none; }
-  .P .mhc__list a { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; padding: 6px 12px 6px 6px; border-radius: 16px; background: rgba(255,255,255,.1); color: #fff; }
-  .P .mhc__list a:active { background: #fff; color: #0C0B11; }
-  .P .mhc__list img { display: block; width: 112px; height: 63px; border-radius: 11px; object-fit: cover; }
-  .P .mhc__list small { display: flex; align-items: center; gap: 8px; color: inherit; opacity: .86; font: 500 12px/18px var(--body); }
-  .P .mhc__list b { display: -webkit-box; overflow: hidden; margin-top: 2px; font: 600 15px/19px var(--head); font-stretch: 100%; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 
   /* ---------- The sections ---------- */
   .P .col { margin-top: 28px; }

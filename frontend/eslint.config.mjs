@@ -9,6 +9,9 @@ const eslintConfig = defineConfig([
     rules: {
       // An apostrophe in prose is not a defect; React escapes it correctly.
       "react/no-unescaped-entities": "off",
+      // The redesign navigates with plain anchors everywhere: every page is a full load, drawn before any script.
+      "@next/next/no-html-link-for-pages": "off",
+      "@next/next/no-img-element": "off",
       // A real signal, but not one worth failing a deploy over while the API
       // surface is still hand-typed. Visible, not blocking.
       "@typescript-eslint/no-explicit-any": "warn",
@@ -19,6 +22,7 @@ const eslintConfig = defineConfig([
       "react-hooks/set-state-in-effect": "warn",
       "react-hooks/purity": "warn",
       "react-hooks/immutability": "warn",
+      "react-hooks/refs": "warn",
       "react-hooks/preserve-manual-memoization": "warn",
       // rules-of-hooks stays an error — that one is a crash, not a smell.
       "react-hooks/rules-of-hooks": "error",
@@ -58,7 +62,9 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
-    ".next/**",
+    ".next*/**",
+    // The Draco decoder, as its authors ship it.
+    "public/draco/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

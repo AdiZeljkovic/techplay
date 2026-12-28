@@ -5,7 +5,7 @@
    Checkout still wears shop.css. */
 .shp { color: #fff; }
 .shp__ph { display: grid; width: 100%; height: 100%; place-items: center; background: #1B1823; }
-.shp__ph img { width: 34%; height: auto; }
+.shp__ph.shp__ph img { width: 34%; height: auto; border-radius: 0; object-fit: contain; }
 
 /* ---------- a price: the number in the display face, the currency small beside it ---------- */
 .shp__m { display: inline-flex; flex: none; align-items: baseline; gap: 5px; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -46,7 +46,7 @@
 .shp__qx:hover { background: rgba(128,128,128,.24); }
 .shp__qx svg { width: 16px; height: 16px; }
 
-/* ---------- the catalogue: every product as a card on the colour of its photo, the note about the samples under them ---------- */
+/* ---------- the catalogue: every product as a card on the colour of its photo ---------- */
 .shp__body { padding-bottom: 72px; }
 .shp__sec { min-width: 0; scroll-margin-top: 164px; }
 .shp__f { display: flex; flex: none; align-items: center; gap: 8px 20px; min-width: 0; margin-left: auto; }
@@ -55,8 +55,7 @@
 .shp__ch button:hover, .shp__in:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
 .shp__ch button[aria-pressed="true"], .shp__in[aria-pressed="true"] { background: #fff; box-shadow: none; color: #100E17; font-weight: 600; }
 .shp__note { max-width: 880px; margin-bottom: 20px; color: rgba(255,255,255,.86); font: 400 14px/20px var(--body); text-wrap: pretty; }
-.shp .shp__note b { color: #fff; font-weight: 600; }
-.shp__sec > .shp__note { margin: 28px 0 0; }
+.shp__note button { color: #fff; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 .shp__g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .shp__g > li { display: grid; min-width: 0; }
@@ -145,7 +144,6 @@
 .shv .shv__d h2 { max-width: none; font: 600 22px/28px var(--head); font-stretch: 116%; letter-spacing: -.01em; }
 .shv__d p { max-width: 760px; margin-top: 6px; color: rgba(255,255,255,.92); font: 400 17px/26px var(--body); text-wrap: pretty; }
 .shv__body { padding-block: 8px 72px; }
-.shv__body .shp__note { margin-bottom: 28px; }
 /* four in a row; a fifth joins them on the widest screens */
 .shv__g > li:nth-child(n+5) { display: none; }
 
@@ -179,7 +177,6 @@
 .shk__rm:hover { background: rgba(12,11,17,.4); }
 .shk__rm svg { width: 18px; height: 18px; }
 .shk__more { margin-top: 20px; }
-.shk__two > .shp__note { grid-column: 1 / -1; margin: 16px 0 0; }
 .shk__side { position: sticky; top: 96px; min-width: 0; }
 .shk__sum { --c: hsl(252 14% 24%); padding: 20px 24px 24px; border-radius: 24px; background: var(--c); }
 .shk .shk__sum h2 { font: 600 24px/30px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
@@ -263,7 +260,6 @@
   .shp .shp__bar h1 { flex: none; }
   .shp__q { flex: 1 1 0; min-width: 0; height: 44px; }
   .shp__f { gap: 8px; }
-  .shp__sec > .shp__note { margin-top: 20px; }
   .shp__g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .shv__g > li:nth-child(4) { display: grid; }
   .shc { padding: 6px 6px 0; border-radius: 18px; } .shc__p { border-radius: 12px; }

@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
 import { vivid } from "@/lib/game";
 import { ground } from "@/lib/premiere";
+import { allowed } from "@/app/api/img/hosts";
 
-/* A list wears the colour of its first game. The cover is read here, from the named picture hosts only. */
-const HOSTS = new Set(["api-beta.techplay.gg", "cdn.mobygames.com", "images.igdb.com", "assets.nintendo.eu", "store-images.s-microsoft.com"]);
-
+/* A list wears the colour of its first game, an advisor's card the colour of its cover. The picture is read here, from the named hosts only. */
 export async function GET(req: Request) {
-  const raw = new URL(req.url).searchParams.get("u") ?? "";
-  let at: URL;
-  try { at = new URL(raw); } catch { return NextResponse.json({ error: "bad" }, { status: 400 }); }
-  if (at.protocol !== "https:" || !HOSTS.has(at.hostname)) return NextResponse.json({ error: "host" }, { status: 403 });
+  const at = allowed(new URL(req.url).searchParams.get("u") ?? "");
+  if (!at) return NextResponse.json({ error: "host" }, { status: 403 });
   return NextResponse.json({ tone: ground(await vivid(at.href)) }, { headers: { "cache-control": "public, max-age=86400" } });
 }

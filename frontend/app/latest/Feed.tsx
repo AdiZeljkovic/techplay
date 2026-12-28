@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Card } from "@/lib/feed";
 import type { PSlide } from "@/lib/premiere";
+import { shot } from "@/lib/shot";
 import { HeroFrame } from "../premiere/HeroFrame";
 
 /* The Feed ("Okvir", chosen 2026-12-23 out of three whole-page candidates), built from the front page's own parts.
@@ -14,17 +15,17 @@ function Story({ a, cls, by, fresh }: { a: Card; cls?: string; by?: boolean; fre
   const cat = a.cat && a.cat !== a.label ? a.cat : "";
   return (
     <a className={`lte__c${cls ? ` ${cls}` : ""}${fresh ? " is-new" : ""}`} href={a.href} style={{ ["--c" as string]: a.field } as CSSProperties}>
-      <span className="lte__p">{a.img && <img src={a.img} alt="" loading="lazy" />}{a.score != null && <i className="sc"><b>{a.score.toFixed(1)}</b></i>}</span>
+      <span className="lte__p">{a.img && <img src={shot(a.img, 640)} alt="" loading="lazy" />}{a.score != null && <i className="sc"><b>{a.score.toFixed(1)}</b></i>}</span>
       <span className="lte__x">
         <small className="lte__k"><strong>{a.label}{cat && <i>{cat}</i>}</strong><span>{a.when}</span></small>
         <b>{a.title}</b>
-        {by && a.author && <small className="lte__by">{a.avatar && <img src={a.avatar} alt="" width={24} height={24} loading="lazy" />}{a.author}</small>}
+        {by && a.author && <small className="lte__by">{a.avatar && <img src={shot(a.avatar, 64)} alt="" width={24} height={24} loading="lazy" />}{a.author}</small>}
       </span>
     </a>
   );
 }
 
-export function FeedPage({ first, last, total, type, who, counts }: { first: Card[]; last: number; total: number; type: string; who: string; counts: (number | undefined)[] }) {
+export function FeedPage({ first, last, total, type, counts }: { first: Card[]; last: number; total: number; type: string; counts: (number | undefined)[] }) {
   const [items, setItems] = useState(first);
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -51,20 +52,14 @@ export function FeedPage({ first, last, total, type, who, counts }: { first: Car
     return () => o.disconnect();
   }, [done, miss, more]);
 
-  const url = (t: string) => {
-    const q = new URLSearchParams();
-    if (t) q.set("type", t);
-    if (who === "member") q.set("as", "member");
-    const s = q.toString();
-    return `/latest${s ? `?${s}` : ""}`;
-  };
+  const url = (t: string) => `/latest${t ? `?type=${t}` : ""}`;
 
   if (items.length === 0) return <div className="wrap fnone"><h1>The Feed</h1><p>The feed did not load. <a href="/latest">Try again</a></p></div>;
 
   /* The front page's hero holds the five newest, the bar under it stays while the stream moves, rows of three and four */
   const pick = items.filter((x) => x.img).slice(0, 5);
   const rest = items.filter((x) => !pick.includes(x));
-  const slides: PSlide[] = pick.map((x) => ({ id: x.slug, type: x.label, when: x.when, by: x.author || undefined, avatar: x.avatar, title: x.title, short: x.title, dek: x.dek, art: x.img as string, pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: x.label === "Review" ? "Read the review" : x.label === "Guide" ? "Read the guide" : "Read the story", ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
+  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.label, when: x.when, by: x.author || undefined, avatar: shot(x.avatar, 64), title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: x.label === "Review" ? "Read the review" : x.label === "Guide" ? "Read the guide" : "Read the story", ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
   const fresh = (a: Card) => !old.current.has(a.id);
   return (
     <>

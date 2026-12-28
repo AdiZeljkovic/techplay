@@ -1,8 +1,7 @@
 """TechPlay icon set, drawn by hand on a 32 grid. White silhouette, one crimson part (class a).
-Writes lib/icons.json and a contact sheet to shots/premiere/_icons.jpg."""
+Writes lib/icons.json. Usage: python icons.py [folder for a contact sheet]"""
 import json, pathlib, sys
-from playwright.sync_api import sync_playwright
-W = pathlib.Path(r"E:\Projekti\Redizajn\web")
+W = pathlib.Path(__file__).resolve().parents[1]
 
 I = {
 "games": '''<path fill-rule="evenodd" d="M9.500 7h13c3.600 0 6.400 2.600 7 6.200l1.300 8.200c.5 3.200-1.900 6.100-5.100 6.100-1.800 0-3.400-.9-4.300-2.400L19.800 23h-7.600l-1.600 2.100c-.9 1.500-2.500 2.400-4.300 2.400-3.200 0-5.600-2.900-5.100-6.100l1.300-8.200C3.100 9.600 5.900 7 9.500 7zm-.2 4.200v2.700H6.600v2.600h2.700v2.700h2.600v-2.700h2.700v-2.600h-2.700v-2.700z"/><circle class="a" cx="21" cy="17.200" r="2"/><circle class="a" cx="24.600" cy="12.600" r="2"/>''',
@@ -27,13 +26,8 @@ I = {
 }
 (W/"lib/icons.json").write_text(json.dumps(I, indent=0), encoding="utf-8")
 
-svg = lambda n, s: f'<svg class="ic" width="{s}" height="{s}" viewBox="0 0 32 32" fill="currentColor">{I[n]}</svg>'
-old = {"games": "ql-games", "releases": "ql-calendar", "guides": "backlog", "community": "forum", "library": "ql-mygames", "leaderboard": "leaderboard", "social": "social", "giveaways": "giveaways", "frontiers": "ql-community"}
-rows = "".join(f'<div class=c><div class=big>{svg(n, 128)}</div><div class=sm>{svg(n, 32)}{svg(n, 24)}' + (f'<img src="http://127.0.0.1:3210/menu/{old[n]}.webp" width=32 height=32>' if n in old else '') + f'</div><p>{n}</p></div>' for n in I)
-strip = "".join(f'<span>{svg(n, 32)}</span>' for n in I)
-html = f'''<!doctype html><style>*{{box-sizing:border-box}}body{{margin:0;padding:24px;background:#191722;color:#fff;font:13px sans-serif;width:1200px}}
-.ic .a{{fill:#DC143C}}.ic .as{{stroke:#DC143C}}.g{{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}}.c{{background:#100E17;border-radius:12px;padding:16px}}.big{{height:136px}}.sm{{display:flex;gap:16px;align-items:center;margin-top:8px}}p{{margin:8px 0 0;opacity:.7}}.st{{display:flex;gap:32px;margin-top:24px}}</style><div class=g>{rows}</div><div class=st>{strip}</div>'''
-sheet = pathlib.Path(sys.argv[1]) / "icons.html"; sheet.write_text(html, encoding="utf-8")
-with sync_playwright() as p:
-    b = p.chromium.launch(channel="msedge", headless=True); pg = b.new_page(viewport={"width": 1200, "height": 700})
-    pg.goto(sheet.as_uri()); pg.wait_for_timeout(500); pg.screenshot(path=str(W/"shots/premiere/_icons.jpg"), type="jpeg", quality=92, full_page=True); b.close()
+# With a folder as argument, also a sheet of every icon at 128, 32 and 24 px to look at in a browser
+if len(sys.argv) > 1:
+    svg = lambda n, s: f'<svg class="ic" width="{s}" height="{s}" viewBox="0 0 32 32" fill="currentColor">{I[n]}</svg>'
+    rows = "".join(f'<div class=c><div class=big>{svg(n, 128)}</div>{svg(n, 32)} {svg(n, 24)}<p>{n}</p></div>' for n in I)
+    (pathlib.Path(sys.argv[1]) / "icons.html").write_text(f'<!doctype html><style>body{{margin:0;padding:24px;background:#191722;color:#fff;font:13px sans-serif}}.ic .a{{fill:#DC143C}}.ic .as{{stroke:#DC143C}}.g{{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}}.c{{background:#100E17;border-radius:12px;padding:16px}}.big{{height:136px}}</style><div class=g>{rows}</div>', encoding="utf-8")

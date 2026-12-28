@@ -294,6 +294,8 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 /* ================= Help centre ================= */
 .cpg__find { display: flex; gap: 10px; width: min(100%, 660px); margin-top: clamp(22px, 2.3vw, 36px); }
 .cpg__find input { flex: 1; min-width: 0; height: 56px; padding: 0 24px; border: 0; border-radius: 28px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.26); color: #fff; font: 400 17px/24px var(--body); transition: box-shadow var(--t1), background var(--t1); }
+.cpg__find:has(.cpg__err) { flex-wrap: wrap; } .cpg__find .cpg__err { flex: 1 1 100%; } .cpg__find .pill:disabled, .cpg__form .pill:disabled { opacity: .6; cursor: default; }
+.cpg__fe { color: #FF6B75; font: 500 14px/20px var(--body); }
 .cpg__find input::placeholder { color: rgba(255,255,255,.5); }
 .cpg__find input:hover { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.44); }
 .cpg__find input:focus-visible { outline: 0; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px #fff; }

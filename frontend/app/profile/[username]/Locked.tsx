@@ -1,8 +1,6 @@
 "use client";
-import { useState } from "react";
-import { useSession } from "@/components/Session";
 import { SITE } from "@/lib/api";
-import { nf } from "./Frame";
+import { Friend, nf, useFriend } from "./Frame";
 import { sinceOf } from "./Front";
 import { Face, Rank } from "./FrontV";
 
@@ -11,15 +9,17 @@ const Lock = ({ s = 16 }: { s?: number }) => <svg viewBox="0 0 16 16" width={s} 
 
 /* A friends-only profile is the Overview's console with its screen off. What the portal publishes for a locked profile stays
    on show: the pass, the name, the rank and level, and three totals. The screen says why it is dark and holds the one thing
-   to do; the d-pad has nothing to turn and the three keys do not press. */
-export function Locked({ p, face }: { p: any; face: string }) {
-  const u = p.user, st = p.stats, { user } = useSession(), [asked, setAsked] = useState(p.friend_status === "pending");
+   to do; the d-pad has nothing to turn and the three keys do not press.
+   wait: a member is signed in and their own read is not back yet, so this may still turn out to be an open door. */
+export function Locked({ p, face, wait }: { p: any; face: string; wait: boolean }) {
+  const u = p.user, st = p.stats, f = useFriend(p);
   const name = u.display_name ?? u.username, since = sinceOf(u) ?? (st.joined_at || null);
-  const incoming = p.friend_status === "incoming", member = user === "member";
-  const cta = !member ? <a className="pill" href={`${SITE}/login`}>Sign in to send a request<span className="disc" aria-hidden="true" /></a>
-    : incoming ? <a className="pill" href={`${SITE}/friends`}>Respond to their request<span className="disc" aria-hidden="true" /></a>
-    : <button type="button" className="pill" disabled={asked} onClick={() => setAsked(true)}>{asked ? "Request sent" : "Add friend"}<span className="disc" aria-hidden="true" /></button>;
-  const state = !member ? null : incoming ? "They already asked you." : asked ? "Waiting for them to accept." : null;
+  const state = f.state === "incoming" ? "They already asked you." : f.state === "pending" ? "Waiting for them to accept." : null;
+  const says = <>
+    <span className="pvl__lock" aria-hidden="true"><Lock s={30} /></span>
+    <h2>This profile is friends only</h2>
+    <p>{name.split(" ")[0]} shares their games with friends. Their name, level and rank stay public; everything they own, play or wrote opens at once when a request is accepted.</p>
+  </>;
   const tiles: [string, string, string][] = [["Games", nf(st.games_count ?? 0), "Titles stay friends only"], ["Hours", nf(st.hours_played ?? 0), "Which games, friends only"], ["Trophies", nf(st.achievements_count ?? 0), "Which ones, friends only"]];
 
   return (
@@ -45,13 +45,8 @@ export function Locked({ p, face }: { p: any; face: string }) {
             <div className="pvc__pad" aria-hidden="true"><button type="button" className="is-l" disabled tabIndex={-1} /><button type="button" className="is-r" disabled tabIndex={-1} /></div>
           </div>
           <div className="pvc__scr">
-            <div className="pvc__off pvl__off">
-              <span className="pvl__lock" aria-hidden="true"><Lock s={30} /></span>
-              <h2>This profile is friends only</h2>
-              <p>{name.split(" ")[0]} shares their games with friends. Their name, level and rank stay public; everything they own, play or wrote opens at once when a request is accepted.</p>
-              {cta}
-              {state && <small>{state}</small>}
-            </div>
+            <div className="pvc__off pvl__off for-guest">{says}<a className="pill" href={`${SITE}/login`}>Sign in to send a request<span className="disc" aria-hidden="true" /></a></div>
+            <div className="pvc__off pvl__off for-member">{wait ? <p role="status">Opening the profile.</p> : <>{says}<Friend f={f} />{state && <small>{state}</small>}</>}</div>
           </div>
           <div className="pvc__r">
             <Rank xp={st.xp ?? u.xp ?? 0} level={st.level} />

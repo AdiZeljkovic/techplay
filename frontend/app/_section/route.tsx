@@ -4,6 +4,7 @@ import { SectionView } from "./SectionView";
 import { StoryView } from "../_story/StoryView";
 import { storyMeta } from "../_story/meta";
 import { SECTIONS, getSection } from "@/lib/section";
+import { ORIGIN } from "@/lib/api";
 import { generatePageMetadata, ROBOTS_NOINDEX } from "@/lib/seo";
 
 /* /news, /reviews, /hardware and /guides are the same four addresses each:
@@ -31,7 +32,7 @@ export async function sectionMeta(section: string, { params }: P): Promise<Metad
   const meta = await generatePageMetadata(`/${section}${x.cat ? `/${x.cat}` : ""}`, { title: d?.name ? `${d.name} - ${c.title}` : c.title, description: c.line });
   /* an empty category is an empty archive, and a deep page is not a landing page of its own */
   if (d && d.pages.total === 0) return { ...meta, robots: ROBOTS_NOINDEX };
-  return x.page > 1 ? { ...meta, title: `${d?.name ?? c.title}, page ${x.page}`, alternates: { canonical: `/${section}${x.cat ? `/${x.cat}` : ""}/page/${x.page}` } } : meta;
+  return x.page > 1 ? { ...meta, title: `${d?.name ?? c.title}, page ${x.page}`, alternates: { canonical: `${ORIGIN}/${section}${x.cat ? `/${x.cat}` : ""}/page/${x.page}` } } : meta;
 }
 
 export async function SectionRoute({ section, params }: P & { section: string }) {

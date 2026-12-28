@@ -239,10 +239,18 @@ class SearchController extends Controller
         $cacheKey = 'search.users.'.md5($query);
 
         $result = Cache::remember($cacheKey, 60, function () use ($query) {
+            $like = DB::getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+
             $results = User::query()
-                ->where(function ($q) use ($query) {
-                    $q->byUsername('ILIKE', "%{$query}%")
-                        ->orWhere('display_name', 'ILIKE', "%{$query}%");
+                /*
+                 * This read `byUsername('ILIKE', …)`. That scope takes a name,
+                 * not an operator, so it looked for a member called "ilike" and
+                 * nobody could be found by their username, only by the display
+                 * name they may never have set.
+                 */
+                ->where(function ($q) use ($query, $like) {
+                    $q->where('username', $like, "%{$query}%")
+                        ->orWhere('display_name', $like, "%{$query}%");
                 })
                 // Friends-only profiles aren't browsable. A direct link still
                 // works — it lands on the locked teaser with "Add Friend".

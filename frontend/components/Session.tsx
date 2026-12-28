@@ -192,5 +192,5 @@ export function Members({ children, title = "Sign in to see this", text = "It ta
   const { user, ready } = useSession();
   if (!ready) return null;
   if (user === "member") return <>{children}</>;
-  return <section className="door"><h2>{title}</h2><p>{text}</p><p><a className="cmd" href="/register">Join TechPlay</a><a className="btn" href="/login">Sign in</a></p></section>;
+  return <section className="mdoor"><h2>{title}</h2><p>{text}</p><p><a className="cmd" href="/register">Join TechPlay</a><a className="btn" href="/login">Sign in</a></p></section>;
 }

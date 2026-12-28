@@ -63,6 +63,10 @@ class JournalController extends Controller
             ->limit($limit)
             ->get();
 
+        // How many finishes to send. Twenty is a list; a timeline of years
+        // needs them all, and asks.
+        $finished = min(1000, max(20, (int) $request->integer('finished', 20)));
+
         $visible = $sessions;
 
         return $this->success([
@@ -72,7 +76,7 @@ class JournalController extends Controller
             'summary' => $journal->summary($user, $sessions),
             'calendar' => $journal->calendar($sessions),
             'per_game' => $journal->perGame($sessions),
-            'completed_timeline' => $journal->completedTimeline($user),
+            'completed_timeline' => $journal->completedTimeline($user, $finished),
             // The years behind them, from dates rather than from logged
             // sessions — so a reader who imported a library and never wrote a
             // diary entry still has a history to look at.

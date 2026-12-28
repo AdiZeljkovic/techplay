@@ -10,7 +10,7 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
-import { getPremiere, ground, PNAV } from "@/lib/premiere";
+import { getMenus, ground, PNAV } from "@/lib/premiere";
 import { vivid } from "@/lib/game";
 import { getSection, paint } from "@/lib/section";
 import { Folders, SectionPage, type GuideSet, type SectionData } from "./Section";
@@ -23,7 +23,7 @@ export async function SectionView({ section, cat, page }: Q) {
   const d = await getSection(section, cat, page);
   if (!d) notFound();
   if (page > 1 && page > d.pages.last) redirect(d.base);
-  const p = await getPremiere();
+  const p = await getMenus();
   await paint([d.lead, ...d.rows]);
   const at = (cat?: string) => `/${d.section}${cat ? `/${cat}` : ""}`;
   const guides = d.section === "guides", reviews = d.section === "reviews";
@@ -32,8 +32,8 @@ export async function SectionView({ section, cat, page }: Q) {
     tabs: [{ name: "Everything", count: d.total, href: at(), on: !d.cat }, ...d.tabs.map((t: any) => ({ name: t.name as string, count: t.count as number, href: at(t.path), on: d.cat === t.path }))],
     lead: d.lead, rest: d.rows.filter((r) => r.slug !== d.lead?.slug), pages: d.pages,
   };
-  /* a game's folder wears the colour of its picture: the game's own art where the site has it, else its newest guide's */
-  const sets: GuideSet[] = guides ? await Promise.all(d.games.map(async (g) => { const art = (g.art as string | undefined) ?? g.items.find((x) => x.img)?.img; return { game: g.game, art, field: ground(await vivid(art ?? "")), items: g.items }; })) : [];
+  /* a game's folder wears the picture of its newest guide, and that picture's colour */
+  const sets: GuideSet[] = guides ? await Promise.all(d.games.map(async (g) => { const art = g.items.find((x) => x.img)?.img; return { game: g.game, art, field: ground(await vivid(art ?? "")), items: g.items }; })) : [];
   return (
     <Session>
       <div className="P feed hbn">

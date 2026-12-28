@@ -11,17 +11,16 @@ import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
 import { Glyph } from "@/components/Glyph";
-import { Icon } from "@/components/ui";
-import { ReaderCard } from "@/components/ReaderCard";
-import { getGame, vivid } from "@/lib/game";
-import { getAlbum } from "@/lib/games";
-import { getPremiere, ground, PNAV, SITE } from "@/lib/premiere";
-import { sampleFor, sampleHref } from "@/lib/readers";
+import { ORIGIN } from "@/lib/api";
+import { getGame, vivid, type Game } from "@/lib/game";
+import { getMenus, ground, PNAV } from "@/lib/premiere";
 import { ratio } from "@/lib/shape";
-import { OWNER } from "@/app/profile/[username]/owner";
 import { Media, Pace, PeekHost, Story } from "./Game";
-import { GameLayer } from "./Loot";
+import { Keys } from "./Keys";
+import { crumbs, Ld } from "./Ld";
+import { Readers } from "./Readers";
 import { Reel } from "./Reel";
+import { SaveTo } from "./SaveTo";
 import { ShelfBtn } from "./Shelf";
 import { Verdict } from "./Verdict";
 
@@ -63,10 +62,22 @@ function Store({ name, url }: { name: string; url: string }) {
 const AGE: Record<string, string> = { E: "Everyone", "E10+": "Everyone 10+", T: "Teen", M: "Mature 17+", AO: "Adults only 18+", RP: "Rating pending" };
 type Fact = { k: string; x: ReactNode; wide?: boolean };
 
+/* The game as a search engine reads it. The rating goes out only with the number of votes behind it, and a company points at its
+   own page here where it has one. */
+const firm = (f: Firm) => ({ "@type": "Organization", ...(f.href ? { "@id": `${ORIGIN}${f.href}#organization`, url: ORIGIN + f.href } : {}), name: f.name });
+const facts = (g: Game) => ({
+  "@context": "https://schema.org", "@type": "VideoGame", name: g.name, url: `${ORIGIN}/games/${g.slug}`, applicationCategory: "Game",
+  ...(g.facts.plain ? { description: g.facts.plain.slice(0, 500) } : {}), ...(g.cover ? { image: g.cover } : {}), ...(g.day ? { datePublished: g.exact ? g.day : g.year } : {}), ...(g.age ? { contentRating: g.age } : {}),
+  ...(g.facts.votes > 0 && Number(g.rating) > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: g.rating, ratingCount: g.facts.votes, bestRating: "10", worstRating: "1" } } : {}),
+  ...(g.facts.shots.length ? { screenshot: g.facts.shots } : {}), ...(g.facts.alt.length ? { alternateName: g.facts.alt } : {}),
+  ...(g.facts.trailer ? { trailer: { "@type": "VideoObject", name: `${g.name} trailer`, embedUrl: `https://www.youtube-nocookie.com/embed/${g.facts.trailer}` } } : {}),
+  genre: g.facts.genres, gamePlatform: g.facts.platforms, developer: g.facts.devs.map(firm), publisher: g.facts.pubs.map(firm),
+});
+
 export async function GameFile({ slug }: { slug: string }) {
-  const [d, g, album] = await Promise.all([getPremiere(), getGame(slug), getAlbum(OWNER)]);
+  const [d, g] = await Promise.all([getMenus(), getGame(slug)]);
   if (!g) notFound();
-  const seed = { slug: g.slug, name: g.name, cover: g.cover };
+  const seed = { slug: g.slug, name: g.name, cover: g.cover, soon: g.soon };
   const [hue, shape] = await Promise.all([vivid(g.hero?.src ?? g.cover ?? ""), ratio(g.cover)]);
   const field = ground(hue);
   const news = await Promise.all(g.articles.filter((a) => a.img).slice(0, 4).map(async (a) => ({ ...a, field: ground(await vivid(a.img as string)) })));
@@ -81,7 +92,7 @@ export async function GameFile({ slug }: { slug: string }) {
   if (g.genres.length) top.push(["Genre", g.genres.join(", ")]);
   if (g.devs.length) top.push(["Developer", <Line key="d" l={g.devs} />]);
   if (g.pubs.length) top.push(["Publisher", <Line key="p" l={g.pubs} />]);
-  if (g.seriesSlug) top.push(["Series", <a key="s" href={`${SITE}/games/series/${g.seriesSlug}`}>{g.seriesName || g.seriesSlug}</a>]);
+  if (g.seriesSlug) top.push(["Series", <a key="s" href={`/games/series/${g.seriesSlug}`}>{g.seriesName || g.seriesSlug}</a>]);
   /* a short fact shares its row with the next one, a long one takes the row */
   const rest: Fact[] = [];
   const say = (k: string, s: string) => { if (s) rest.push({ k, x: s, wide: s.length > 30 }); };
@@ -113,8 +124,8 @@ export async function GameFile({ slug }: { slug: string }) {
       {g.website && <a href={g.website} rel="noopener noreferrer nofollow"><Globe />Official site</a>}
     </div>
   ) : null;
-  const Buttons = <div className="gmf__go"><ShelfBtn g={seed} kind="pill" />{g.soon && !(g.days > 0) && <Track slug={g.slug} name={g.name} />}<a className="track" href={`${SITE}/lists`}><Icon n="plus" /><span>Save to a list</span></a></div>;
-  const When = <><small>{g.soon ? "Coming" : "Released"}</small><b>{g.when || "To be announced"}</b>{plats.length > 0 && <span className="gmf__pl">{plats.map((p) => <i key={p}>{p}</i>)}</span>}</>;
+  const Buttons = <div className="gmf__go"><ShelfBtn g={seed} kind="pill" />{g.soon && !(g.days > 0) && <Track slug={g.slug} name={g.name} />}<SaveTo g={seed} /></div>;
+  const When = <><small>{!g.when ? "Release date" : g.soon ? "Coming" : "Released"}</small><b>{g.when || "Not known"}</b>{plats.length > 0 && <span className="gmf__pl">{plats.map((p) => <i key={p}>{p}</i>)}</span>}</>;
 
   /* the plate beside the name, over the pictures' column: the rating in the site's red disc and the way to the reader's own
      score; with no rating the site's own review score takes its place; a game still ahead shows the days to go on a white disc and
@@ -149,7 +160,7 @@ export async function GameFile({ slug }: { slug: string }) {
   const Title = (
     <div className={`gyk${plate ? "" : " is-solo"}`}>
       <div className="gyk__say">
-        <nav className="sycr" aria-label="Breadcrumb"><a href={`${SITE}/games`}>Game Database</a>{g.genres[0] && <span>{g.genres[0]}</span>}</nav>
+        <nav className="sycr" aria-label="Breadcrumb"><a href="/games">Game Database</a>{g.genres[0] && <span>{g.genres[0]}</span>}</nav>
         <h1 className={g.name.length > 34 ? "long" : undefined}>{g.name}</h1>
         {(maker || (!g.soon && g.year)) && (
           <p className="gyk__by">
@@ -186,43 +197,34 @@ export async function GameFile({ slug }: { slug: string }) {
   ) : null;
 
   /* the play: how long it takes and the reader's own score in one row, on one card; under them, on the card's darker bar,
-     what players wrote. With no review yet a member preview shows the sample where there is one, and everyone is asked to
-     write the first. A game still ahead has no score to give. */
-  const r = g.readers, sample = r.reviews.length || g.soon ? undefined : sampleFor(g.slug);
-  const count = (x: any[]): number => x.reduce((k, y) => k + 1 + count(y.replies ?? []), 0);
+     what players wrote (Readers.tsx). With no review yet everyone is asked to write the first. A game still ahead has no
+     score to give. */
+  const r = g.readers;
   const note = r.count === 0 ? "Nobody has rated this yet. Be the first." : r.count < 5 ? "Only a few readers have rated this so far." : `Readers say ${r.word}, ${r.avg} out of 5.`;
   const Hours = g.beat.length > 0 ? <div className="gyq__h"><Pace beat={g.beat} thin={g.thin} /></div> : null;
   const Rate = !g.soon ? (
     <div className="gpg__r gyq__r" id="rate" role="group" aria-labelledby="gy-rate">
       <h3 id="gy-rate">Played it?</h3>
-      <p className="pt__sub">Score it out of ten. A few words are optional.</p>
+      <p className="pt__sub">Score it out of five. A few words are optional.</p>
       <Verdict g={seed} note={note} />
-    </div>
-  ) : null;
-  const all = r.total > 3 ? <a className="btn" href={`/reader-reviews?game=${g.slug}`}>All reader reviews</a> : sample ? <a className="btn for-member" href={`/reader-reviews?game=${g.slug}&preview=sample`}>All reader reviews</a> : null;
-  const Readers = !g.soon ? (
-    <div className={`gyq__bar${r.reviews.length ? "" : " is-none"}`} id="readers" role="group" aria-labelledby="gy-rd">
-      <div className="gyq__bh"><h3 id="gy-rd">Player reviews</h3>{all}</div>
-      {r.reviews.length > 0 && <div className={`gyq__l n${r.reviews.length}`}>{r.reviews.map((x) => <ReaderCard key={x.id} showGame={false} c={{ href: `/profile/${x.username}/review/${g.slug}`, who: x.name, pic: x.avatar, rating: x.rating, when: x.when, text: x.text }} />)}</div>}
-      {sample && <div className="gyq__l for-member"><p className="gyq__s">Sample: nobody has reviewed {g.name} in words yet, so this one is made up, to show the way in.</p><ReaderCard showGame={false} c={{ href: sampleHref(sample), who: sample.who, pic: sample.pic, rating: sample.rating, when: sample.when, text: sample.text, replies: count(sample.replies) }} /></div>}
-      {r.reviews.length === 0 && <p className={`gyq__0${sample ? " for-guest" : ""}`}>Nobody has reviewed {g.name} in words yet. Score it and say why in a few words: your review gets its own page, and other players can reply to it.</p>}
     </div>
   ) : null;
   const Play = Hours || Rate ? (
     <section className={`gyq${Hours && Rate ? "" : " is-solo"}`} style={css({ "--c": field })} aria-labelledby="gy-pt">
       <h2 className="sr" id="gy-pt">Your playthrough</h2>
       <div className="gyq__top">{Hours}{Rate}</div>
-      {Readers}
+      {!g.soon && <Readers g={seed} reviews={r.reviews} total={r.total} />}
     </section>
   ) : null;
 
   return (
     <Session>
+      <Ld d={facts(g)} /><Ld d={crumbs(ORIGIN, [["Home", "/"], ["Games", "/games"], [g.name, `/games/${g.slug}`]])} />
       <div className="P sty gmf gy gy--a">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />
         <PeekHost>
-        <GameLayer base={album} g={seed}>
+        <Keys g={seed} />
           <main id="main" style={css({ "--c": field })}>
             <div className="gyband">
               <header className="wrap gya">
@@ -265,7 +267,6 @@ export async function GameFile({ slug }: { slug: string }) {
 
             <p className="wrap gmf__da">Game and studio data from <a href="https://www.igdb.com" rel="noopener noreferrer">IGDB</a>, with release information from Steam, PlayStation, Xbox and Nintendo.</p>
           </main>
-        </GameLayer>
         </PeekHost>
         <Foot wide />
         <TabBar on="games" />

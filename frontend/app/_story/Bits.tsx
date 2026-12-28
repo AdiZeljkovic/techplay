@@ -1,9 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { InArticleAd } from "@/components/ads/AdSense";
 import { Gate, useSession } from "@/components/Session";
 import { Icon } from "@/components/ui";
+import { say, send, useApi, why } from "@/lib/client";
 
-const STATUS = ["Playing", "Completed", "Backlog", "Wishlist"];
+const STATUS: [string, string][] = [["playing", "Playing"], ["completed", "Completed"], ["backlog", "Backlog"], ["wishlist", "Wishlist"]];
 const away = (el: HTMLElement | null, off: () => void) => {
   const c = (e: MouseEvent) => { if (!el?.contains(e.target as Node)) off(); };
   const k = (e: KeyboardEvent) => { if (e.key === "Escape") off(); };
@@ -11,23 +14,20 @@ const away = (el: HTMLElement | null, off: () => void) => {
   return () => { document.removeEventListener("click", c); document.removeEventListener("keydown", k); };
 };
 
-/* The real statuses of the portal's library. Prototype: the choice stays on this page. */
-export function Library({ name }: { name: string }) {
-  const { user } = useSession();
+/* The game on the member's own shelf. Pressing the status it has takes it off. */
+export function Library({ slug, name }: { slug: string; name: string }) {
+  const { user, lib, shelve } = useSession();
   const [open, setOpen] = useState(false);
   const [gate, setGate] = useState(false);
-  const [st, setRaw] = useState<string | null>(null);
+  const st = lib[slug], word = STATUS.find(([k]) => k === st)?.[1] ?? (st ? st[0].toUpperCase() + st.slice(1) : null);
   const box = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => (open ? away(box.current, () => setOpen(false)) : undefined), [open]);
-  /* The bar and the side card show the same choice */
-  useEffect(() => { const f = (e: Event) => setRaw((e as CustomEvent).detail); addEventListener("tp:lib", f); return () => removeEventListener("tp:lib", f); }, []);
-  const setSt = (s: string | null) => dispatchEvent(new CustomEvent("tp:lib", { detail: s }));
   const shut = useCallback((refocus: boolean) => { setGate(false); if (refocus) btn.current?.focus({ preventScroll: true }); }, []);
   return (
     <div className="lm" ref={box}>
-      <button ref={btn} className="pill" type="button" aria-expanded={user === "member" ? open : undefined} aria-haspopup={user === "member" ? "true" : "dialog"} onClick={() => (user === "member" ? setOpen(!open) : setGate(true))}>{st ?? "Add to library"}<span className="disc" aria-hidden="true" /></button>
-      {open && <div className="lm__p">{STATUS.map((s) => <button key={s} type="button" aria-pressed={st === s} onClick={() => { setSt(st === s ? null : s); setOpen(false); btn.current?.focus(); }}>{s}</button>)}</div>}
+      <button ref={btn} className="pill" type="button" aria-expanded={user === "member" ? open : undefined} aria-haspopup={user === "member" ? "true" : "dialog"} onClick={() => (user === "member" ? setOpen(!open) : setGate(true))}>{word ?? "Add to library"}<span className="disc" aria-hidden="true" /></button>
+      {open && <div className="lm__p">{STATUS.map(([k, l]) => <button key={k} type="button" aria-pressed={st === k} onClick={() => { void shelve(slug, st === k ? null : { status: k }, name); setOpen(false); btn.current?.focus(); }}>{l}</button>)}</div>}
       {gate && btn.current && <Gate name={name} from={btn.current} onClose={shut} title={`Add ${name} to your library`} text="Track what you play, what you finished and what you thought of it. It takes a free account." />}
     </div>
   );
@@ -43,15 +43,33 @@ function Share({ url, title }: { url: string; title: string }) {
   return (
     <div className="lm" ref={box}>
       <button className="ax__b" type="button" aria-expanded={open} onClick={() => setOpen(!open)}><Icon n="share" /><span>Share</span></button>
-      {open && <div className="lm__p">{L.map(([n, h]) => <a key={n} href={h} target="_blank" rel="noopener noreferrer">{n}</a>)}<button type="button" onClick={() => { navigator.clipboard?.writeText(url); setDone(true); setTimeout(() => setDone(false), 1600); }}>{done ? "Copied" : "Copy link"}</button></div>}
+      {open && <div className="lm__p">{L.map(([n, h]) => <a key={n} href={h} target="_blank" rel="noopener noreferrer">{n}</a>)}<button type="button" onClick={async () => { try { await navigator.clipboard.writeText(url); setDone(true); setTimeout(() => setDone(false), 1600); } catch { say(`Copying is blocked here. The address is ${url}`, "bad"); } }}>{done ? "Copied" : "Copy link"}</button></div>}
     </div>
   );
 }
 
-/* Beside the byline: save and share. A thin line under the header shows how far the reader is. */
-export function Tools({ url, title }: { url: string; title: string }) {
-  const fill = useRef<HTMLElement>(null);
-  const [saved, setSaved] = useState(false);
+/* Beside the byline: save and share. A thin line under the header shows how far the reader is.
+   For a member the API keeps both: the reading list, and how far down the page they got, which is what "Continue reading" goes by.
+   A guide has neither (they are kept for articles), so it only gets Share. */
+export function Tools({ slug, url, title, save }: { slug: string; url: string; title: string; save: boolean }) {
+  const { user, ready } = useSession(), member = ready && user === "member" && save, at = `/articles/${encodeURIComponent(slug)}`;
+  const fill = useRef<HTMLElement>(null), sent = useRef(0), [busy, setBusy] = useState(false);
+  const { data, put } = useApi<{ data: { bookmarked: boolean; progress?: number } }>(member ? `${at}/bookmark` : null), saved = !!data?.data?.bookmarked;
+  const flip = async () => {
+    setBusy(true); put((d) => ({ data: { ...d?.data, bookmarked: !saved } }));
+    try { const r = await send(`${at}/bookmark`, { method: "POST" }); put((d) => ({ data: { ...d?.data, bookmarked: !!r?.data?.bookmarked } })); say(r?.message ?? (r?.data?.bookmarked ? "Saved to your reading list" : "Removed from your reading list")); }
+    catch (e) { put((d) => ({ data: { ...d?.data, bookmarked: saved } })); say(why(e), "bad"); }
+    setBusy(false);
+  };
+  /* Sent once for every ten per cent gained. The API only ever moves it forward, and a miss is not worth a word to somebody reading */
+  useEffect(() => {
+    if (!member) return;
+    let f = 0;
+    const read = () => { f = 0; const h = document.documentElement.scrollHeight - innerHeight, p = h > 0 ? Math.min(100, Math.round((scrollY / h) * 100)) : 0; if (p < 5 || p < sent.current + 10) return; sent.current = p; send(`${at}/progress`, { method: "PUT", body: { progress: p }, quiet: true }).catch(() => {}); };
+    const on = () => { f ||= requestAnimationFrame(read); };
+    addEventListener("scroll", on, { passive: true });
+    return () => { removeEventListener("scroll", on); cancelAnimationFrame(f); };
+  }, [member, at]);
   useEffect(() => {
     const hdr = document.getElementById("hdr"), body = document.querySelector<HTMLElement>(".prose");
     const on = () => {
@@ -65,31 +83,63 @@ export function Tools({ url, title }: { url: string; title: string }) {
   }, []);
   return (
     <div className="ax__t">
-      <button className="ax__b for-member" type="button" aria-pressed={saved} onClick={() => setSaved(!saved)}><Icon n="save" /><span>{saved ? "Saved" : "Save"}</span></button>
+      {save && <button className="ax__b for-member" type="button" aria-pressed={saved} disabled={busy || !data} onClick={() => void flip()}><Icon n="save" /><span>{saved ? "Saved" : "Save"}</span></button>}
       <Share url={url} title={title} />
       <span className="ax__p" aria-hidden="true"><i ref={fill} /></span>
     </div>
   );
 }
 
-export function Helpful() {
-  const { user } = useSession();
-  const [v, setV] = useState<boolean | null>(null);
+/* The answer is kept per member (GuideController::vote). The same answer twice takes it back */
+export function Helpful({ slug }: { slug: string }) {
+  const { user, ready } = useSession(), path = `/guides/${encodeURIComponent(slug)}/vote`;
+  const { data, put } = useApi<{ data: { user_vote: boolean | null } }>(ready && user === "member" ? path : null), v = data?.data?.user_vote ?? null, [busy, setBusy] = useState(false);
+  const vote = async (x: boolean) => {
+    setBusy(true); put({ data: { user_vote: v === x ? null : x } });
+    try { const r = await send(path, { method: "POST", body: { is_helpful: x } }); put({ data: { user_vote: r?.data?.user_vote ?? null } }); } catch (e) { put({ data: { user_vote: v } }); say(why(e), "bad"); }
+    setBusy(false);
+  };
   const [gate, setGate] = useState(false);
   const last = useRef<HTMLButtonElement | null>(null);
   const shut = useCallback((refocus: boolean) => { setGate(false); if (refocus) last.current?.focus({ preventScroll: true }); }, []);
-  const cast = (x: boolean, b: HTMLButtonElement) => { last.current = b; if (user === "member") setV(v === x ? null : x); else setGate(true); };
+  const cast = (x: boolean, b: HTMLButtonElement) => { last.current = b; if (user === "member") void vote(x); else setGate(true); };
   return (
     <section className="hp" aria-labelledby="h-hp">
       <h2 id="h-hp">Was this guide helpful?</h2>
       <div>
-        <button className="btn" type="button" aria-pressed={v === true} onClick={(e) => cast(true, e.currentTarget)}>Yes</button>
-        <button className="btn" type="button" aria-pressed={v === false} onClick={(e) => cast(false, e.currentTarget)}>No</button>
+        <button className="btn" type="button" aria-pressed={v === true} disabled={busy} onClick={(e) => cast(true, e.currentTarget)}>Yes</button>
+        <button className="btn" type="button" aria-pressed={v === false} disabled={busy} onClick={(e) => cast(false, e.currentTarget)}>No</button>
       </div>
       <p aria-live="polite">{v === null ? "It tells the editors which guides to keep up to date." : "Thanks. Press it again to take it back."}</p>
       {gate && last.current && <Gate name="this guide" from={last.current} onClose={shut} title="Rate this guide" text="It tells the editors which guides to keep up to date. It takes a free account." />}
     </section>
   );
+}
+
+/* The article's own video plays in the frame its picture stands in. A host that cannot be framed here opens beside it. */
+export function Film({ href, src, title }: { href: string; src: string | null; title: string }) {
+  const [on, setOn] = useState(false), disc = <span className="disc" aria-hidden="true" />;
+  if (!src) return <a className="pill syvid" href={href} target="_blank" rel="noopener noreferrer">Watch video{disc}</a>;
+  return on ? <iframe className="syfilm" src={src} title={`Video: ${title}`} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen /> : <button type="button" className="pill syvid" onClick={() => setOn(true)}>Watch video{disc}</button>;
+}
+
+/* What the stored text cannot do for itself: the ad units go into the places lib/article.ts left for them, and a post from X says
+   how tall it is once it has drawn itself */
+export function InText() {
+  const [at, setAt] = useState<Element[]>([]);
+  useEffect(() => {
+    setAt([...document.querySelectorAll(".prose [data-ad]")]);
+    const size = (e: MessageEvent) => {
+      if (e.origin !== "https://platform.twitter.com") return;
+      try {
+        const m = (typeof e.data === "string" ? JSON.parse(e.data) : e.data)?.["twttr.embed"], h = Number(m?.params?.[0]?.height);
+        if (h > 0) document.querySelectorAll<HTMLIFrameElement>(".prose .em--x iframe").forEach((f) => { if (f.contentWindow === e.source) f.style.height = `${h}px`; });
+      } catch { /* somebody else's message */ }
+    };
+    addEventListener("message", size);
+    return () => removeEventListener("message", size);
+  }, []);
+  return <>{at.map((el, i) => createPortal(<InArticleAd />, el, i))}</>;
 }
 
 /* One viewer for pictures in the text and in the gallery */

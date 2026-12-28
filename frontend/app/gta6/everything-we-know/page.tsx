@@ -1,10 +1,17 @@
 import "../gta.css";
+import { Ld } from "@/components/Ld";
 import { SITE } from "@/lib/api";
 import { BUY, getReview, ROAD, TRAILERS } from "@/lib/gta6";
 import { Shell } from "../../studios/Shell";
-import { PhaseHost, Tabs } from "../Phase";
+import { DoneHost, Tabs } from "../Done";
+import { crumbs, gtaMeta } from "../meta";
 
-export const metadata = { title: "GTA 6: Facts and FAQ: TechPlay" };
+export const revalidate = 3600;
+export const generateMetadata = () => gtaMeta("/gta6/everything-we-know", "everything-we-know", {
+  title: "GTA 6: Everything We Know About Release, Platforms, Price, Map and Cast",
+  description: "GTA 6 facts, each marked confirmed or reported: the November 19, 2026 release, platforms, price, storage, the PC version, Vice City and Leonida, Jason and Lucia, trailers and awards.",
+  keywords: ["GTA 6 everything we know", "GTA 6 confirmed details", "GTA 6", "Grand Theft Auto VI", "GTA 6 PC", "GTA 6 price", "Vice City", "Leonida", "Jason Duval", "Lucia Caminos"],
+}, "article");
 
 const day = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 
@@ -34,7 +41,7 @@ export default async function Know() {
   const r = await getReview();
   const faq: [string, string][] = r ? [...FAQ.slice(0, 4), ["Is GTA 6 good?", `TechPlay scored it ${r.score.toFixed(1)}, ${r.word.toLowerCase()}. ${r.conclusion}`], ...FAQ.slice(4)] : FAQ;
   return (
-    <Shell><PhaseHost>
+    <Shell><Ld of={[{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, crumbs(["Facts and FAQ", "/gta6/everything-we-know"])]} /><DoneHost>
       <main id="main" className="vc">
         <Tabs at="/gta6/everything-we-know" />
         <section className="vck">
@@ -55,6 +62,6 @@ export default async function Know() {
           {faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </section>
       </main>
-    </PhaseHost></Shell>
+    </DoneHost></Shell>
   );
 }

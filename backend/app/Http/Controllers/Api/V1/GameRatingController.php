@@ -12,12 +12,15 @@ use App\Services\Chronicle\TasteProfileService;
 use App\Services\QuestService;
 use App\Services\XpService;
 use App\Support\TechplayScore;
+use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class GameRatingController extends Controller
 {
+    use ApiResponse;
+
     /**
      * GET /games/{slug}/ratings
      * Public — returns aggregate + paginated reviews
@@ -97,6 +100,43 @@ class GameRatingController extends Controller
             'editorial' => $editorial,
             'community' => $community,
         ];
+    }
+
+    /**
+     * GET /ratings/recent
+     * Public — the newest reviews with words, across every game
+     *
+     * Ratings were only ever listed per game, so the reviews readers write had
+     * no page of their own. Same rule as that list: what stands here already
+     * stands under its game with the author's name on it.
+     */
+    public function recent(Request $request)
+    {
+        $page = GameRating::where('is_draft', false)
+            ->whereNotNull('review')
+            ->where('review', '<>', '')
+            ->has('game')
+            ->has('user')
+            ->with(['user:id,name,display_name,username,avatar_url', 'game:id,slug,name,cover_url'])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(min(50, max(1, (int) $request->query('limit', 20))));
+
+        return $this->success([
+            'items' => $page->getCollection()->map(fn (GameRating $r) => [
+                'id' => $r->id,
+                'rating' => (int) $r->rating,
+                'review' => $r->review,
+                'created_at' => $r->created_at?->toIso8601String(),
+                'user' => [
+                    'username' => $r->user->username,
+                    'name' => $r->user->display_name ?: ($r->user->name ?: $r->user->username),
+                    'avatar_url' => $r->user->avatar_url,
+                ],
+                'game' => $r->game->only(['slug', 'name', 'cover_url']),
+            ])->all(),
+            'pagination' => $this->paginationMeta($page),
+        ]);
     }
 
     /**

@@ -119,9 +119,39 @@ class GiveawayEntry extends Model
         return round(($this->total_points / $totalPool) * 100, 2);
     }
 
+    /**
+     * What is done right now.
+     *
+     * A one-off task has no date on its completion; a daily one has the day it
+     * was done. Yesterday's check-in counted here as well, so a daily task
+     * looked finished for good after its first day and the page never offered
+     * it again, although completeTask() would have taken it.
+     */
     public function getCompletedTaskIds(): array
     {
-        return $this->completions()->pluck('task_id')->toArray();
+        return $this->completions()
+            ->where(fn ($q) => $q->whereNull('completed_date')->orWhereDate('completed_date', today()))
+            ->pluck('task_id')
+            ->toArray();
+    }
+
+    /**
+     * The prize this entry won, by name, or null.
+     *
+     * A plain draw writes the winner on the giveaway; a tiered one writes them
+     * on the tiers and leaves that column empty.
+     */
+    public function wonPrize(): ?string
+    {
+        if ($this->giveaway->winner_id === $this->user_id) {
+            return $this->giveaway->prize_name;
+        }
+
+        $tier = GiveawayPrizeTier::where('giveaway_id', $this->giveaway_id)
+            ->whereHas('winners', fn ($q) => $q->whereKey($this->user_id))
+            ->first();
+
+        return $tier ? ($tier->prize_description ?: $tier->tier_name) : null;
     }
 
     public function getReferralUrl(): string

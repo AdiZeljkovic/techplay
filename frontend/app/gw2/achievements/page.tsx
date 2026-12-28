@@ -1,12 +1,17 @@
 import "../gw2.css";
-import { Trophies } from "../Trophies";
-import { getTracks } from "@/lib/gw2";
+import type { Metadata } from "next";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
+import { Trophies } from "../Trophies";
 
-export const metadata = { title: "Achievements: GW2 Advisor" };
+/* Somebody's own account. A search engine would only ever see the sign-in. */
+export const metadata: Metadata = {
+  title: "Guild Wars 2 Achievements — Your Points, Groups and Nearest Finishes",
+  description: "Your achievement points added up, the game's groups and categories with how far along each is, what is closest to done, and what you finished lately.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: "/gw2/achievements" },
+};
 
-export default async function Page() {
-  const tracks = await getTracks();
-  return <Shell><AccountHost tracks={tracks}><Trophies /></AccountHost></Shell>;
+export default function Page() {
+  return <Shell><AccountHost><Trophies /></AccountHost></Shell>;
 }

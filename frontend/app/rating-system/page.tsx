@@ -1,9 +1,10 @@
+import { generatePageMetadata } from "@/lib/seo";
 import { Shell } from "../studios/Shell";
-import { getPremiere } from "@/lib/premiere";
+import { getReviews } from "@/lib/premiere";
 import { RULES } from "../_company/copy";
 import { Btn, Chip, Head, Hero, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
 
-export const metadata = { title: "Our Rating System: TechPlay" };
+export const generateMetadata = () => generatePageMetadata("/rating-system", { title: "Rating System", description: "How TechPlay rates games and hardware — our scoring criteria explained." });
 
 /* How we score, in the About page's language. The scale's six bands, the five pillars, the paragraph and the note are the live
    page's words (RatingSystemClient.tsx). Each band is drawn with the site's red score disc and a ruler of ten cells that lights
@@ -29,9 +30,9 @@ const band = (s: number) => (s >= 10 ? "Masterpiece" : s >= 9 ? "Amazing" : s >=
 const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export default async function Page() {
-  const d = await getPremiere();
+  const d = await getReviews();
   /* the portal's latest reviews, best score first, as the front page orders them */
-  const latest = (d.reviews ?? []).filter((r) => r.art?.src).slice(0, 4);
+  const latest = d.filter((r) => r.art?.src).slice(0, 4);
   return (
     <Shell wide>
       <main id="main" className="co abt cpg">

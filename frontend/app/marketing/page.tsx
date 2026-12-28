@@ -1,10 +1,11 @@
+import { generatePageMetadata } from "@/lib/seo";
 import type { CSSProperties } from "react";
 import { Shell } from "../studios/Shell";
 import { getStaff } from "../legal/data";
 import { RULES } from "../_company/copy";
 import { Btn, Chip, Head, Hero, Motion, Nav, Pill, Touch, amp, nf, rv } from "../_company/Kit";
 
-export const metadata = { title: "Advertising & Partnerships: TechPlay" };
+export const generateMetadata = () => generatePageMetadata("/marketing", { title: "Advertise with us", description: "Advertise on TechPlay — display units, sponsored coverage and giveaways, with editorial kept independent. Rates and formats on request." });
 
 /* Advertise, in the About page's language. Every claim is the live page's own (MarketingClient.tsx): the two paragraphs, the four
    audience cards (which say only what is known, since the live page dropped figures nobody could source), the four units with

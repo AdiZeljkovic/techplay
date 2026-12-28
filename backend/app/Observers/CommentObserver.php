@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Events\CommentPosted;
 use App\Events\NotificationReceived;
 use App\Models\Comment;
+use App\Models\GameRating;
 use App\Models\User;
 use App\Services\QuestService;
 use App\Services\SanitizationService;
@@ -93,7 +94,7 @@ class CommentObserver
         }
 
         $contentType = class_basename($comment->commentable_type);
-        $contentTitle = $commentable->title ?? $commentable->name ?? 'your content';
+        $contentTitle = $commentable instanceof GameRating ? 'your review' : ($commentable->title ?? $commentable->name ?? 'your content');
 
         broadcast(new NotificationReceived(
             $owner,
@@ -115,6 +116,12 @@ class CommentObserver
     private function getContentUrl(Comment $comment): string
     {
         $commentable = $comment->commentable;
+
+        // A review has no slug: it is found by its writer and its game.
+        if ($commentable instanceof GameRating) {
+            return $commentable->path()."#comment-{$comment->id}";
+        }
+
         $slug = $commentable->slug ?? $comment->commentable_id;
 
         $section = match (strtolower(class_basename($comment->commentable_type))) {

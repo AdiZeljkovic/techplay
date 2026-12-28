@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { DisplayAd } from "@/components/ads/AdSense";
 import type { Item } from "@/lib/section";
 import type { PSlide } from "@/lib/premiere";
+import { shot } from "@/lib/shot";
 import { HeroFrame } from "../premiere/HeroFrame";
 import { Pager } from "./Parts";
 
@@ -36,12 +37,12 @@ export function Story({ a, span, first, kind, solo }: { a: Item; span: number; f
   const label = a.score != null && a.word ? <>{a.word}{a.label && <i>{a.label}</i>}</> : a.label || KIND[kind];
   return (
     <a className={`lte__c${size ? ` ${size}` : ""}${first ? " is-f" : ""}`} href={a.href} style={{ ["--c" as string]: a.field } as CSSProperties}>
-      <span className="lte__p">{a.img && <img src={a.img} alt="" loading="lazy" />}{a.score != null && <i className="sc"><b>{a.score.toFixed(1)}</b></i>}</span>
+      <span className="lte__p">{a.img && <img src={shot(a.img, span >= 6 ? 1080 : 640)} alt="" loading="lazy" />}{a.score != null && <i className="sc"><b>{a.score.toFixed(1)}</b></i>}</span>
       <span className="lte__x">
         <small className="lte__k"><strong>{label}</strong><span>{a.when}</span></small>
         <b>{a.title}</b>
         {span >= 6 && a.dek && <em className="hdk">{a.dek}</em>}
-        {!solo && span >= 4 && a.author && <small className="lte__by">{a.avatar && <img src={a.avatar} alt="" width={24} height={24} loading="lazy" />}<span>{a.author}</span>{span >= 6 && a.read && <i>{a.read}</i>}</small>}
+        {!solo && span >= 4 && a.author && <small className="lte__by">{a.avatar && <img src={shot(a.avatar, 64)} alt="" width={24} height={24} loading="lazy" />}<span>{a.author}</span>{span >= 6 && a.read && <i>{a.read}</i>}</small>}
       </span>
     </a>
   );
@@ -66,7 +67,7 @@ export function Folders({ sets }: { sets: GuideSet[] }) {
           <h3 className="fd__t"><b>{s.game}</b><small>{s.items.length === 1 ? "1 guide" : `${s.items.length} guides`}</small></h3>
           <div className="fd__b">
             <div className="fd__f">
-              <span className="fd__p">{s.art && <img src={s.art} alt="" loading="lazy" />}</span>
+              <span className="fd__p">{s.art && <img src={shot(s.art, 640)} alt="" loading="lazy" />}</span>
               <ul>{s.items.map((g) => <li key={g.slug}><a href={g.href}><b>{g.title}</b><Lv d={g.difficulty} /></a></li>)}</ul>
             </div>
           </div>
@@ -83,7 +84,7 @@ export function SectionPage({ d, children, after }: { d: SectionData; children?:
   const five = d.lead?.img ? all.filter((x) => x.img).slice(0, 5) : [];
   const pick = five.length >= 4 ? five : [];
   const rest = all.filter((x) => !pick.includes(x));
-  const slides: PSlide[] = pick.map((x) => ({ id: x.slug, type: x.score != null ? "Review" : x.label || KIND[d.kind], when: x.when, by: x.author || undefined, avatar: x.avatar, read: x.read, title: x.title, short: x.title, dek: x.dek, art: x.img as string, pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: d.cta, ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
+  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.score != null ? "Review" : x.label || KIND[d.kind], when: x.when, by: x.author || undefined, avatar: shot(x.avatar, 64), read: x.read, title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: d.cta, ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
   const sp = spans(rest.length);
   const none = all.length === 0;
   return (

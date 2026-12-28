@@ -114,6 +114,12 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   pamti stanje između zahtjeva, pa to pokreni prije deploya veće izmjene na
   backendu. Izmjena u `backend/` tada sama restartuje Octane. Kad se produkcija
   nadogradi, promijeni verzije u `setup.sh` i pokreni ga opet.
+- **Baza je UTF8** kao na produkciji. `createdb` bez toga naslijedi SQL_ASCII iz kontejnera, i
+  tada pukne upis obavijesti s emojijem ili našim slovima.
+- **`techplay-next` ima `Restart=always`.** Turbopack zna pasti i izaći s kodom 0, što
+  `on-failure` ne računa kao pad, pa bi sajt ostao ugašen.
+- **Redizajn** je na grani `redizajn` u `E:\Projekti\TechPlay-redizajn`. `dev.ps1` pokrenut odatle
+  postavi redizajn, a pokrenut iz `E:\Projekti\TechPlay` vrati stari sajt.
 - **Limiti su produkcijski u oba načina:** 128 MB po zahtjevu i 2 MB po fajlu.
 
 ---
@@ -333,6 +339,21 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
    **Pažnja:** `user_games.sources` je `json`, ne `text[]` — isti pojam, drugi tip,
    i `@>` upit koji radi nad `games` puca nad `user_games`.
 
+### Dodano uz redizajn (28. 12. 2026.)
+
+| Ruta | Čemu služi |
+|---|---|
+| `GET /users/{u}/ratings`, `/users/{u}/ratings/{slug}` | ocjene i recenzije jednog člana, i jedna po adresi |
+| `GET /ratings/recent` | najnovije recenzije čitalaca iz svih igara |
+| `GET /articles/{slug}/bookmark`, `GET /guides/{slug}/vote` | je li član već sačuvao, odnosno glasao |
+| `PUT /game-lists/{id}/items` | cijela lista odjednom, s redoslijedom i tierovima |
+| `GET /collection/reminders` | podsjetnici za izlazak igara |
+
+- Komentari primaju i tip `rating`, a prijave tipove `comment` i `list_comment`.
+- **`throttle` bez imena dijeli jedan brojač po posjetiocu na cijelom API-ju.** Pet neuspjelih
+  prijava potrošilo bi i „zaboravljena lozinka”, a lajkovi učešće u giveawayu. Zato strogi limiti
+  imaju ime kao treći parametar (`throttle:3,10,contact`). Novi strogi limit dobija svoje ime.
+
 ### Statusi police (`user_games.status`)
 
 Sedam vrijednosti, od 4. 9. 2026:
@@ -355,62 +376,75 @@ ledger a ne za status — inače bi petlja završi → ponovi → završi bila f
 
 ## 6. Frontend
 
-Next.js 16, App Router, React 19, TypeScript. **84 stranice**, 5 route handlera.
+Next.js 16, App Router, React 19, TypeScript. **Redizajn (grana `redizajn`, od 28. 12. 2026.)**:
+79 stranica, čist CSS bez Tailwinda. Produkcija je na staroj verziji dok se grana ne spoji.
+Šta stari sajt ima, a redizajn nema: [`redizajn-sta-fali.md`](redizajn-sta-fali.md).
 
 ### Rute
 
 ```
 /                       naslovna
-/news /reviews /guides /hardware        + /[slug] i /page/[n]
-/games                  /[slug] /genre/[g] /platform/[p] /series/[s] /tag/[t] /year/[y]
+/news /reviews /guides /hardware        [[...path]]: indeks, kategorija, /page/[n] i članak
+/latest                 Feed
+/games                  [[...facet]]: /genre /platform /series /tag /year, ili /[slug] za igru
 /studios                /[slug] /country/[iso]
-/calendar               /[slug]
-/forum                  /[category] /thread/[slug] /search /rules /create
-/profile/[username]     /settings /friends /messages /social
-/lists                  /[username]/[slug] /tag/[t]
+/calendar               /[slug] → trajno na /games/[slug]
+/profile/[username]     /review/[game]; ekrani: overview library achievements progression timeline reviews taste
+/reader-reviews         recenzije čitalaca, ?game=
+/lists                  /[user]/[slug] /tag/[t]
 /giveaways /giveaway/[slug]
 /shop /shop/[slug] /shop/checkout /cart
-/support /support/checkout      ← donacije, NE help
-/help /help/[topic]/[slug]      ← help centar, služi se s help.techplay.gg
+/support /support/checkout?tier=ID      ← donacije, NE help
+/help /help/[topic]/[slug] /help/search ← help centar, služi se s help.techplay.gg
 /gta6                   /characters /vehicles /weapons /map /everything-we-know
-/wow-analyzer /backlog-advisor /leaderboard /last-disc /tools /frontiers
-/about /contact /privacy /terms /cookies /impressum /marketing /roadmap /rating-system
-(auth)/login /register /forgot-password /reset-password /verify-email
+/gw2/*                  vidi §21
+/backlog-advisor
+/about /contact /privacy /terms /cookies /impressum /marketing /rating-system
+/login /register /forgot-password /reset-password /verify-email /auth/callback
+/messages /friends      samo otvaraju karticu chata na naslovnoj (/#chats, /#friends)
 ```
+
+**Nema:** `/settings`, `/forum`, `/leaderboard`, `/wow-analyzer`, `/last-disc`, `/tools`,
+`/frontiers`, `/roadmap`, `/social`. Sitemap ih još nabraja, pa prije puštanja uživo treba
+odlučiti o preusmjerenjima.
 
 **Zamka u imenima:** `techplay.gg/support` su **donacije**, a
 `help.techplay.gg` je **pomoć**. U navigaciji: „Support us” i „Help centre”.
 
 ### Route handleri
 
-`/api/revalidate` · `/rss` · `/feed` · `/proxy/gtag` · `/proxy/ga/[...path]`
+`/api/revalidate` · `/rss` · `/feed` · `/proxy/gtag` · `/proxy/ga/[...path]` · `/og/{list,profile,studio}`
+(slike za dijeljenje) · `/api/{calendar,feed,game,games,search,studios,…}` (učitavanje dalje na
+listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove iz `app/api/img/hosts.ts`).
 
-Zadnja dva su prvostrani relej za Google Analytics — vidi §12.
+`/proxy/*` je prvostrani relej za Google Analytics, vidi §12.
 
 ### Dohvat podataka
 
-Server komponente zovu backend direktno, ISR je primarni keš
-(`next: { revalidate: N }`). Optimizacija slika je **uključena**, a `unoptimized`
-se postavlja **po slici** za sve što nije naše (naslovnice igara, Steam ikone,
-Discord avatari — sve to već servira tuđi CDN). Globalno gašenje je skidalo
-`srcset` i `sizes` i s naših uploada, pa je telefon od 412 px vukao hero od
-1170 px.
+- **Stranica je ista za sve** i kešira se (ISR). Ono što pripada članu dohvata pregledač poslije
+  `useSession()`; `for-guest` i `for-member` u CSS-u odlučuju šta se vidi do tada.
+- `lib/api.ts` na serveru: `need()` za ono o čemu stranica jeste (API ne odgovara → greška, ne
+  lažni 404), `api()` za dio koji smije izostati. Tag za čišćenje izvodi iz putanje.
+- `lib/client.ts` u pregledaču: `send()`, `useApi()`, `say()`, i `why()`, koji pokazuje serverovu
+  poruku o grešci.
+- **`getMenus()` ili `getPremiere()`:** svaka stranica zove `getMenus()` (podaci za meni,
+  zajednički i keširani). `getPremiere()` je samo za naslovnu i čita dvadesetak adresa više.
+- **Boja iz slike** (`lib/colour.ts`): sve što se čita sa slike ide kroz `once()`, jer se slika ne
+  smije keširati (megabajti), a obični `no-store` fetch u stranici tu stranicu pretvori u
+  dinamičku. Ne pisati novi `fetch(slika, { cache: "no-store" })` u stranici.
+- **Naše slike** idu kroz `lib/shot.ts` u veličini u kojoj se prikazuju; naslovnice igara idu
+  pravo s tuđeg CDN-a.
 
-### Konteksti
+### Sesija
 
-`AuthContext` · `CartContext` · `SiteSettingsContext` · `MobileMenuContext` —
-svi omotavaju aplikaciju u `layout.tsx`. **Nema `ThemeContext`**; sajt je samo
-taman i `globals.css` nema svijetlu paletu.
+`components/Session.tsx`: token je i dalje u `localStorage`, pa prijava sa starog sajta važi i
+poslije prelaska. Nema `middleware.ts`. `LIVE` (`lib/api.ts`) je tačan samo na techplay.gg: tek
+tada se učitavaju GA, Consent Mode, Clarity i oglasi.
 
-### Obrazac stranica
+### CSP
 
-`page.tsx` (server, dohvat + metapodaci) → `Client.tsx` (interakcija). Prati ga
-kad dodaješ stranicu.
-
-### Prose tokeni
-
-`lib/prose.ts` drži `DOC_SHARED` (zajedničko), pa `DOC_PROSE` (pravni tekstovi)
-i `HELP_PROSE` (help). Ne dodaj treći skup — dva su već jednom bila razišla.
+`next.config.ts`. PayPal mora biti u `script-src`, `connect-src` i `frame-src`, inače se dugme ne
+pojavi. 3D sova traži `'wasm-unsafe-eval'` i `blob:`.
 
 ---
 
@@ -468,6 +502,8 @@ nisu puštene (`products`, `orders`, `support_tiers`), dio je mrtav ostatak
   jednokratni uvoz 20–21. 8. 2026, ne izvor. Staging tabele (`igdb_raw`, 8,16 M
   redova) obrisane 29. 8.; arhiva je na
   `/var/backups/igdb-archive/igdb-staging-2026-08-29.dump`
+- `messages.receiver_id` je nullable (migracija `2026_12_28_090000`): poruka u grupi nema
+  jednog primaoca, a stara kolona ju je odbijala, pa grupni chat nije mogao primiti nijednu
 - API **nikad** ne proksira živi zahtjev prema prodavnici
 - `gw2_*` tabele su opisane u §21. Promjene šeme od 28. 10. 2026:
   - `gw2_sources.subject` (nullable, unique) — red je wiki link za raid, krilo,
@@ -2183,6 +2219,18 @@ napiše `sitemap-gw2.xml` ali **ne osvježi indeks koji ga imenuje**; treba i
 
 ### Frontend — `/gw2`
 
+> **Na grani `redizajn` (28. 12. 2026.)** ekrani su novi (`app/gw2`, bez `components/gw2`), pa ostatak ovog
+> odjeljka opisuje sajt koji je na produkciji. Stanja i pravila su ista. Razlike:
+>
+> - `/gw2` je Tonight, a `/gw2/tonight` preusmjerava na njega; lik i oprema su na `/gw2/hero`.
+>   `/gw2/database/crafting` preusmjerava na `/gw2/database` (sitemap ga još nabraja).
+> - Ključ ide samo u `POST /gw2/connect` i ne ostaje u pregledaču. Nijedna stranica ne zove ArenaNet.
+> - Kvačice na Tonight su `POST /gw2/confirm` sa subjektom `tonight`, i traju do dnevnog reseta.
+> - Nova polja: `done_tonight` (`/gw2/tonight`), `featured_character` (`/gw2/connection`),
+>   `continent_rect` po mapi, `order` po poglavlju priče, ikona po nivou masteryja (javni paket je verzija 4).
+> - Oglasi su u `app/gw2/Ads.tsx`, najviše dva po stranici.
+> - Devet vodiča za mountove ima `personalise_as` kao `guide:mounts/x`, a API traži `guide:mounts:x`;
+>   frontend to prevodi.
 Klijentski, i to namjerno: sve na stranici je nečiji vlastiti nalog pročitan
 ključem koji je samo on dao. Nema šta da se server-renderuje za pretraživač i
 nema šta da se keširа između posjetilaca, pa je stranica `noindex`. **Javne,

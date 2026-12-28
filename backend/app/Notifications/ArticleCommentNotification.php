@@ -16,7 +16,8 @@ class ArticleCommentNotification extends Notification
         protected Comment $comment,
         protected User $commenter,
         protected string $contentTitle,
-        protected string $contentLink
+        protected string $contentLink,
+        protected string $what = 'your article'
     ) {}
 
     public function via(object $notifiable): array
@@ -30,7 +31,7 @@ class ArticleCommentNotification extends Notification
 
         return [
             'type' => 'article_comment',
-            'title' => "{$name} commented on your article",
+            'title' => "{$name} commented on {$this->what}",
             'message' => Str::limit($this->comment->content, 100),
             'content_title' => $this->contentTitle,
             'sender_username' => $this->commenter->username,

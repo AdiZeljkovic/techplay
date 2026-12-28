@@ -1,0 +1,2 @@
+/* Which picture stands for which guide family */
+export const ART: Record<string, string> = { fractals: "fractals", masteries: "masteries", achievements: "achievements", mounts: "mounts", legendary: "legendary", goals: "ascended", "wizards-vault": "vault", progression: "dashboard", "level-80": "next" };

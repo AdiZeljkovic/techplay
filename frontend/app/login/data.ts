@@ -1,5 +1,4 @@
 import { api } from "@/lib/api";
-import { getLobby } from "@/lib/community";
 
 export type Mode = "login" | "register" | "forgot" | "reset" | "verify";
 
@@ -11,10 +10,10 @@ async function covers() {
 }
 
 export async function gateProps(mode: Mode, q: Record<string, string | undefined>) {
-  const [l, wall] = await Promise.all([getLobby().catch(() => null), covers()]);
+  const [s, wall] = await Promise.all([api<{ members?: number }>("/forum/stats", 3600), covers()]);
   return {
     mode, q: Object.fromEntries(Object.entries(q).filter(([, v]) => typeof v === "string")) as Record<string, string>,
-    members: l?.forum.members ?? 0,
+    members: s?.members ?? 0,
     wall,
   };
 }

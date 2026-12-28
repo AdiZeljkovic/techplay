@@ -26,7 +26,6 @@
 
 /* A block of them: heading, cards, and the honest empty state */
 .rcs { display: grid; gap: 10px; }
-.rcs__s { color: var(--mid); font-size: 13px; line-height: 18px; }
 
 /* The reader reviews page: a calm column, the game's cover beside the title */
 .rdp .rdp__in { max-width: calc(820px + 2 * var(--g)); padding-top: 120px; padding-bottom: 112px; }
@@ -35,6 +34,7 @@
 .rdp__h { display: flex; align-items: center; gap: 20px; margin: 16px 0 32px; }
 .rdp__h img { flex: none; width: 72px; height: 96px; border-radius: 8px; object-fit: cover; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
 .rdp__h h1 { color: #fff; font: 600 clamp(32px, 4vw, 48px)/1.1 var(--head); font-stretch: 112%; text-wrap: balance; }
+.rdp__pg { display: flex; justify-content: center; gap: 12px; margin-top: 28px; }
 .rdp__h p { max-width: 600px; margin-top: 8px; color: var(--mid); font-size: 16px; line-height: 24px; text-wrap: pretty; }
 @media (max-width: 760px) { .rdp .rdp__in { padding-top: 88px; } .rdp__h { align-items: flex-start; gap: 14px; } .rdp__h img { width: 56px; height: 75px; } }
 

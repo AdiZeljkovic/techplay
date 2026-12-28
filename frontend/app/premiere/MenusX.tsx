@@ -5,7 +5,7 @@ import { SITE } from "@/lib/premiere";
 /* The four folders under the navigation (2026-12-22, redrawn after the coloured folders were refused).
    Same links and data as Menus.tsx. One anatomy: an index with a cursor on the left; on the right closed cards with a
    framed picture, the card the site's stories already wear (Latest), on the folder's dark ground.
-   Nothing here is typed in: stories, counts, releases and studios all come from getPremiere(). */
+   Nothing here is typed in: stories, counts, releases and studios all come from getMenus(). */
 const PLATFORMS: [string, string][] = [["PC", "/games/platform/pc"], ["PlayStation", "/games/platform/playstation"], ["Xbox", "/games/platform/xbox"], ["Nintendo", "/games/platform/nintendo"], ["Mobile", "/games/platform/mobile"]];
 const COUNTRIES: [string, string][] = [["United States", "us"], ["Japan", "jp"], ["United Kingdom", "gb"], ["Germany", "de"], ["France", "fr"], ["Canada", "ca"]];
 const nf = (n: number) => n.toLocaleString("en-GB");
@@ -62,7 +62,7 @@ export function menusX(d: any): Record<string, ReactNode> {
     ),
     "p-games": (
       <Mx kind="games"
-        rows={[{ label: "All Games", href: `${SITE}/games`, sub: `${nf(d.count)} games on record` }, { label: "Release Calendar", href: `${SITE}/calendar`, sub: next ? `Next: ${next.name}` : undefined }]}
+        rows={[{ label: "All Games", href: `${SITE}/games`, sub: d.count ? `${nf(d.count)} games on record` : undefined }, { label: "Release Calendar", href: `${SITE}/calendar`, sub: next ? `Next: ${next.name}` : undefined }]}
         aside={<Side title="Platforms" links={PLATFORMS.map(([l, h]) => [l, SITE + h])} />}
         panes={[
           <div className="mx__st" key="g">
@@ -84,7 +84,7 @@ export function menusX(d: any): Record<string, ReactNode> {
     ),
     "p-studios": (
       <Mx kind="st"
-        rows={[{ label: "All Studios", href: `${SITE}/studios`, sub: `${nf(d.studios.total)} studios on record` }]}
+        rows={[{ label: "All Studios", href: `${SITE}/studios`, sub: d.studios.total ? `${nf(d.studios.total)} studios on record` : undefined }]}
         aside={<Side title="By country" links={COUNTRIES.map(([l, c]) => [l, `${SITE}/studios/country/${c}`])} />}
         panes={[
           <div className="mx__st" key="s">

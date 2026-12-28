@@ -1,12 +1,17 @@
 import "../gw2.css";
-import { getTracks } from "@/lib/gw2";
+import type { Metadata } from "next";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
 import { Next } from "../Next";
 
-export const metadata = { title: "What should I do next? GW2 Advisor: TechPlay" };
+/* Somebody's own account. A search engine would only ever see the sign-in. */
+export const metadata: Metadata = {
+  title: "What should I do next in Guild Wars 2? — Your recommendations",
+  description: "Every recommendation for your own Guild Wars 2 account, re-weighed for the goal you pick, with how sure each one is and what stands in the way.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: "/gw2/next" },
+};
 
-export default async function NextPage() {
-  const tracks = await getTracks();
-  return <Shell><AccountHost tracks={tracks}><Next /></AccountHost></Shell>;
+export default function Page() {
+  return <Shell><AccountHost><Next /></AccountHost></Shell>;
 }

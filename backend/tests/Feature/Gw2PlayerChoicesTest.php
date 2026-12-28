@@ -92,6 +92,7 @@ class Gw2PlayerChoicesTest extends TestCase
             ->assertOk();
 
         $this->assertSame('Little Alt', app(SnapshotReader::class)->for($this->accountId)->primaryCharacter()->name);
+        $this->actingAs($this->user)->getJson('/api/v1/gw2/connection')->assertJsonPath('data.featured_character', 'Little Alt');
 
         // And clearing it hands the choice back, which somebody has to be able
         // to do.
@@ -183,6 +184,38 @@ class Gw2PlayerChoicesTest extends TestCase
             ->getJson('/api/v1/gw2/dashboard')
             ->assertOk()
             ->assertJsonPath('data.open_questions.0.answer', 'yes');
+    }
+
+    /**
+     * A tick belongs to one game day. The walk is resumed on another device
+     * until the daily reset and starts clean after it.
+     */
+    public function test_ticks_on_tonights_plan_come_back_until_the_daily_reset(): void
+    {
+        $this->travelTo(now('UTC')->setTime(20, 0));
+        $day = now('UTC')->toDateString();
+
+        $this->actingAs($this->user)
+            ->getJson('/api/v1/gw2/tonight')
+            ->assertOk()
+            ->assertJsonPath('data.done_tonight', []);
+
+        $this->actingAs($this->user)
+            ->postJson('/api/v1/gw2/confirm', [
+                'subject' => PlayerChoices::TONIGHT,
+                'answer' => 'yes',
+                'note' => "{$day}|vault:daily:12,insight:408",
+            ])
+            ->assertOk();
+
+        $this->actingAs($this->user)
+            ->getJson('/api/v1/gw2/tonight')
+            ->assertOk()
+            ->assertJsonPath('data.done_tonight', ['vault:daily:12', 'insight:408']);
+
+        $this->travelTo(now('UTC')->addHours(5));
+
+        $this->assertSame([], app(PlayerChoices::class)->doneTonight($this->accountId));
     }
 
     public function test_the_story_page_is_offered_the_characters_and_refuses_one_not_on_the_account(): void

@@ -115,5 +115,25 @@ class QuestBoardTest extends TestCase
         // The board shows the day's work, not just the part still outstanding.
         $this->assertSame(['Check In'], $board->pluck('name')->all());
         $this->assertTrue($board->first()['completed']);
+        $this->assertSame('forum_post', $board->first()['criteria_type']);
+    }
+
+    public function test_a_daily_finished_yesterday_starts_again_from_nothing(): void
+    {
+        $user = User::factory()->create();
+        $quest = $this->quest('Check In', 'daily');
+
+        QuestProgress::create([
+            'user_id' => $user->id,
+            'quest_id' => $quest->id,
+            'progress' => 1,
+            'completed_at' => now()->subDay(),
+        ]);
+
+        $board = $this->board($user);
+
+        // It read "1 of 1" and not completed, which is two answers at once.
+        $this->assertFalse($board[0]['completed']);
+        $this->assertSame(0, $board[0]['progress']);
     }
 }

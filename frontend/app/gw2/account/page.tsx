@@ -1,14 +1,17 @@
 import "../gw2.css";
-import { Ledger } from "../Ledger";
-import type { Leg } from "../Legendary";
-import legendary from "../legendary.json";
-import { getTracks } from "@/lib/gw2";
+import type { Metadata } from "next";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
+import { Ledger } from "../Ledger";
 
-export const metadata = { title: "Account: GW2 Advisor" };
+/* Somebody's own account. A search engine would only ever see the sign-in. */
+export const metadata: Metadata = {
+  title: "Your Guild Wars 2 account — ownership, armory, collections",
+  description: "What your Guild Wars 2 account owns and what came with it, your legendary armory, collections and what is waiting at the trading post.",
+  robots: { index: false, follow: true },
+  alternates: { canonical: "/gw2/account" },
+};
 
-export default async function Page() {
-  const tracks = await getTracks();
-  return <Shell><AccountHost tracks={tracks}><Ledger legendary={legendary as Leg[]} /></AccountHost></Shell>;
+export default function Page() {
+  return <Shell><AccountHost><Ledger /></AccountHost></Shell>;
 }

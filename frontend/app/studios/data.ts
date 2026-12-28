@@ -1,8 +1,8 @@
 import sharp from "sharp";
 import { api } from "@/lib/api";
 import { clean } from "@/lib/format";
-import { backdrop, vivid } from "@/lib/game";
-import { ground } from "@/lib/premiere";
+import { ground, once, open, vivid } from "@/lib/colour";
+import { backdrop } from "@/lib/game";
 import { getHouses, getStudios, getWorld, landName, type Crest } from "@/lib/studios";
 
 /* What the Studios page shows of a house (2026-12-23, second round). Everything is read from the API as production reads it:
@@ -42,25 +42,16 @@ async function wide(slug: string) {
 
 /* One reading of a picture: how bright it is, 0 to 1 (-1 when it could not be read, so nothing is ever swapped on a guess),
    and whether it is a logo on a plain black ground, which is not a picture of the game: most of its edge is pure black. */
-const seen = new Map<string, { l: number; logo: boolean }>();
-async function read(src: string) {
-  const hit = seen.get(src);
-  if (hit) return hit;
-  try {
-    const data = Buffer.from(await (await fetch(src, { cache: "no-store", signal: AbortSignal.timeout(5000) })).arrayBuffer());
-    const n = 24, px = await sharp(data).resize(n, n, { fit: "fill" }).removeAlpha().raw().toBuffer();
-    let t = 0, edge = 0, black = 0;
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const i = (y * n + x) * 3;
-      t += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
-      if (x < 2 || x >= n - 2 || y < 2 || y >= n - 2) { edge++; if (px[i] < 6 && px[i + 1] < 6 && px[i + 2] < 6) black++; }
-    }
-    const v = { l: t / (n * n) / 255, logo: black / edge >= 0.6 };
-    seen.set(src, v);
-    return v;
-  } catch { return { l: -1, logo: false }; }
-}
-export const bare = async (src: string) => (await read(src)).logo;
+const read = once("bright", { l: -1, logo: false }, async (src) => {
+  const n = 24, px = await sharp(await open(src)).resize(n, n, { fit: "fill" }).removeAlpha().raw().toBuffer();
+  let t = 0, edge = 0, black = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = (y * n + x) * 3;
+    t += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+    if (x < 2 || x >= n - 2 || y < 2 || y >= n - 2) { edge++; if (px[i] < 6 && px[i + 1] < 6 && px[i + 2] < 6) black++; }
+  }
+  return { l: t / (n * n) / 255, logo: black / edge >= 0.6 };
+});export const bare = async (src: string) => (await read(src)).logo;
 /* A picture too dark to read on a cartridge's label, or a logo on black, gives way to another one of the same game: its key
    art first, then its screenshots. Only the game's own pictures from the record are used. */
 export async function lit(slug: string, cur: { art: string; pos: string }) {

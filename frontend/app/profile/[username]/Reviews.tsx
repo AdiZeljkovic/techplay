@@ -1,6 +1,9 @@
 "use client";
+import { useState } from "react";
 import { SITE } from "@/lib/api";
-import { firstName, nf, useOwner } from "./Frame";
+import { say, send, why } from "@/lib/client";
+import { ratingsPath } from "@/lib/profile";
+import { Blank, firstName, nf, useOwner, useRead } from "./Frame";
 
 const day = (d: string) => new Date(`${d.slice(0, 10)}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const STAR = "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z";
@@ -11,15 +14,19 @@ function Stars({ v }: { v: number }) {
   return <span className="prv__stars" role="img" aria-label={`${v} out of 5`}>{row("is-off")}<span className="is-on" style={{ width: `${v / 5 * 100}%` }}>{row("")}</span></span>;
 }
 
-/* A member's scores with words, from the journal production already serves (rating, text, date and the game).
+/* A member's scores, with and without words (GET /users/{u}/ratings, fifty at a time, with the totals over all of them).
    Each card is the game as a disc, its name and the words, the score as the red disc with the stars under it, and a darker
    bar with the date and the way in; it opens the review's own page with its replies. The owner also sees the finished games still waiting for a verdict. */
-export function Reviews({ p, journal }: { p: any; journal: any }) {
+export function Reviews({ p, ratings }: { p: any; ratings: any }) {
   const u = p.user.username, own = useOwner(u), name = firstName(p);
-  const rv: any[] = [...(journal?.reviews ?? [])].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""));
-  const said = new Set(rv.map((r) => r.game?.slug)), done: any[] = journal?.completed_timeline ?? [];
-  const waiting = done.filter((g) => !said.has(g.slug));
-  const avg = rv.length ? rv.reduce((s, r) => s + Number(r.rating ?? 0), 0) / rv.length : 0, worded = rv.filter((r) => r.review?.trim()).length, last = rv[0];
+  const { data, wait, reload } = useRead<any>(ratingsPath(u), ratings), [more, setMore] = useState<any[]>([]), [busy, setBusy] = useState(false);
+  if (!data) return <div className="wrap sv__body pcl prv"><div className="pdk"><header className="pcl__head"><h1>{own ? "Reviews" : `${name}'s reviews`}</h1></header></div><Blank wait={wait} reload={reload} /></div>;
+  const seen = new Set<number>(), rv = ([...data.items, ...more] as any[]).filter((r) => !seen.has(r.id) && !!seen.add(r.id)), waiting: any[] = data.waiting ?? [], s = data.summary, avg = Number(s.average ?? 0), last = rv[0];
+  const next = async () => {
+    setBusy(true);
+    try { const r = await send(ratingsPath(u, Math.floor(rv.length / 50) + 1)); setMore((m) => [...m, ...(r?.data?.items ?? [])]); } catch (e) { say(why(e), "bad"); }
+    setBusy(false);
+  };
 
   return (
     <div className="wrap sv__body pcl prv">
@@ -30,9 +37,9 @@ export function Reviews({ p, journal }: { p: any; journal: any }) {
       </header>
 
       {(own || rv.length > 0) && <ul className="pcl__tiles prv__tiles">
-        <li><small>Reviews</small><b>{nf(rv.length)}</b><em>{rv.length ? `${nf(worded)} with words` : own ? "Score a finished game to start" : "None yet"}</em></li>
+        <li><small>Reviews</small><b>{nf(s.count)}</b><em>{rv.length ? `${nf(s.with_words)} with words` : own ? "Score a finished game to start" : "None yet"}</em></li>
         <li><small>Average score</small><b>{rv.length ? avg.toFixed(1) : "–"}<span>/5</span></b><span className="pcl__tb"><u style={{ width: `${Math.max(avg / 5 * 100, 1)}%` }} /></span><em>{rv.length ? (avg >= 4 ? "Generous with the stars" : avg >= 3 ? "Fair, middle of the road" : "A tough crowd of one") : "Nothing scored yet"}</em></li>
-        <li><small>{own ? "Waiting for a verdict" : "Finished"}</small><b>{nf(own ? waiting.length : done.length)}</b><span className="pcl__tb"><u style={{ width: `${done.length ? Math.max((done.length - waiting.length) / done.length * 100, 1) : 1}%` }} /></span><em>{done.length ? `${nf(done.length - waiting.length)} of ${nf(done.length)} finished games reviewed` : "No finished games yet"}</em></li>
+        <li><small>{own ? "Waiting for a verdict" : "Finished"}</small><b>{nf(own ? s.waiting : s.finished)}</b><span className="pcl__tb"><u style={{ width: `${s.finished ? Math.max((s.finished - s.waiting) / s.finished * 100, 1) : 1}%` }} /></span><em>{s.finished ? `${nf(s.finished - s.waiting)} of ${nf(s.finished)} finished games scored` : "No finished games yet"}</em></li>
         {last ? (
           <li className="pcl__tl"><small>Latest</small>
             <a href={`/profile/${u}/review/${last.game.slug}`}>{last.game.cover_url ? <img src={last.game.cover_url} alt="" referrerPolicy="no-referrer" /> : <i />}<span><b>{last.game.name}</b><em>{day(last.created_at)}, {Number(last.rating).toFixed(1)}/5</em></span></a>
@@ -61,9 +68,10 @@ export function Reviews({ p, journal }: { p: any; journal: any }) {
             <section className="prv__empty">
               <h2>{own ? "Nothing written yet" : `${name} has not written one yet`}</h2>
               <p>{own ? "Score a game you finished and add a few words. It shows here, under the game, and in From readers on the Reviews page." : `When ${name} reviews a game, it shows here, and anyone can reply to it.`}</p>
-              <p className="prv__ea">{own && <a className="btn sv__b" href="?tab=library">Open the collection</a>}<a className="sv__tx" href="/profile/raven/review/elden-ring?preview=sample">See a sample review</a></p>
+              {own && <p className="prv__ea"><a className="btn sv__b" href="?tab=library">Open the collection</a></p>}
             </section>
           )}
+          {rv.length < s.count && <button type="button" className="btn sv__b pcl__more" disabled={busy} onClick={() => void next()}>Load more<small>{nf(rv.length)} of {nf(s.count)}</small></button>}
         </div>
 
         {own && waiting.length > 0 && (
@@ -71,10 +79,10 @@ export function Reviews({ p, journal }: { p: any; journal: any }) {
             <div className="prv__wait">
               <h2>Waiting for your verdict</h2>
               <p>You finished these and never said what you thought.</p>
-              <ul>{waiting.slice(0, 6).map((g) => (
+              <ul>{waiting.map((g) => (
                 <li key={g.slug}><a href={`${SITE}/games/${g.slug}#rate`}>{g.cover_url ? <img src={g.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <i />}<span><strong>{g.name}</strong><small>{g.completed_at ? `Finished ${day(g.completed_at)}` : "Finished"}</small></span><em>Review</em></a></li>
               ))}</ul>
-              {waiting.length > 6 && <a className="sv__tx" href="?tab=library&status=completed">{nf(waiting.length - 6)} more in the collection</a>}
+              {s.waiting > waiting.length && <a className="sv__tx" href="?tab=library&status=completed">{nf(s.waiting - waiting.length)} more in the collection</a>}
             </div>
           </aside>
         )}

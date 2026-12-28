@@ -4,10 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Map as LMap, LatLngBoundsExpression, Marker } from "leaflet";
 import { KINDS, SPOTS, type Place } from "@/lib/gta6";
 import { Compare } from "./Compare";
-import { usePhase } from "./Phase";
+import { useDone } from "./Done";
 
-/* The community's current map, Yanis V17, in the game's own coordinates. Its legend sits east of the island and is masked out. */
-const TILES = "https://raw.githubusercontent.com/rolux/gtadb.org/main/maps/tiles/6/yanis%2C17/{z}/{z}%2C{y}%2C{x}.jpg";
+/* The community's current map, Yanis V18, in the game's own coordinates. Its legend sits east of the island and is masked out.
+   The project deletes a version when a newer one is out (17 is gone), so the next numbers are tried when this one has no tiles. */
+const VERSIONS = [18, 19, 20, 21];
+const tiles = (v: number) => `https://raw.githubusercontent.com/rolux/gtadb.org/main/maps/tiles/6/yanis%2C${v}/{z}/{z}%2C{y}%2C{x}.jpg`;
 const ZERO = 16384, FULL = 32768, SIZE = 1024;
 const toMap = (x: number, y: number): [number, number] => [(y + ZERO) / FULL * SIZE, (x + ZERO) / FULL * SIZE];
 const ISLAND: [[number, number], [number, number]] = [toMap(-10600, -8700), toMap(3500, 8900)];
@@ -15,7 +17,7 @@ const COLOUR = Object.fromEntries(KINDS.map(([k, , c]) => [k, c])), LABEL = Obje
 const nf = (n: number) => n.toLocaleString("en-GB");
 
 export function Leonida({ places, hero, open }: { places: Place[]; hero?: boolean; open?: string }) {
-  const { live, done, flip } = usePhase();
+  const { done, flip } = useDone();
   const box = useRef<HTMLDivElement>(null), root = useRef<HTMLDivElement>(null), map = useRef<LMap | null>(null), group = useRef<any>(null), pins = useRef<Map<string, Marker>>(new Map()), Lf = useRef<any>(null), xy = useRef<HTMLSpanElement>(null);
   const [q, setQ] = useState(""), [kind, setKind] = useState("all"), [sure, setSure] = useState(false), [todo, setTodo] = useState(false), [sel, setSel] = useState<string | null>(open ?? null), [ready, setReady] = useState(false), [copied, setCopied] = useState(false), [drawer, setDrawer] = useState(false), [more, setMore] = useState(false);
   const auto = useRef(!!hero);
@@ -42,7 +44,12 @@ export function Leonida({ places, hero, open }: { places: Place[]; hero?: boolea
       const m = L.map(box.current, { crs, zoomControl: false, attributionControl: false, zoomSnap: .25, zoomDelta: .5, wheelPxPerZoomLevel: 110, maxZoom: 7, minZoom: 0, maxBounds: [[ISLAND[0][0] - 90, ISLAND[0][1] - 240], [ISLAND[1][0] + 90, ISLAND[1][1] + 120]], maxBoundsViscosity: .85, scrollWheelZoom: !hero });
       m.createPane("mask", m.getPane("tilePane")).style.zIndex = "5";
       m.createPane("under", m.getPane("tilePane")).style.zIndex = "0";
-      L.tileLayer(TILES, { tileSize: 256, minNativeZoom: 0, maxNativeZoom: 5, noWrap: true, bounds: [[0, 0], [SIZE, SIZE]], errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" }).addTo(m);
+      let v = 0, missed = 0, drawn = false;
+      const base = L.tileLayer(tiles(VERSIONS[0]), { tileSize: 256, minNativeZoom: 0, maxNativeZoom: 5, noWrap: true, bounds: [[0, 0], [SIZE, SIZE]], errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" }).addTo(m);
+      /* leaflet has already put the blank picture in a failed tile by the time it says so, hence the mark on the tile */
+      base.on("tileloadstart", (e: any) => { e.tile.dataset.v = v; });
+      base.on("tileload", (e: any) => { if (!e.tile.src.startsWith("data:")) drawn = true; });
+      base.on("tileerror", (e: any) => { if (!drawn && Number(e.tile.dataset.v) === v && ++missed >= 4 && v + 1 < VERSIONS.length) { missed = 0; base.setUrl(tiles(VERSIONS[++v])); } });
       const sea = { pane: "mask", stroke: false, fillColor: "#2C66A5", fillOpacity: 1, interactive: false };
       L.rectangle([[0, toMap(3650, 0)[1]], [SIZE, SIZE]], sea).addTo(m);
       L.rectangle([[-4000, -4000], [5000, 5000]], { ...sea, pane: "under" }).addTo(m);
@@ -129,7 +136,7 @@ export function Leonida({ places, hero, open }: { places: Place[]; hero?: boolea
         {cur.address && <small>{cur.address}</small>}
         {cur.x === null && <small className="is-off">Not placed on the map yet.</small>}
         <div className="vcm__do">
-          {live && <button type="button" className="vcm__been" aria-pressed={done.has(`p:${cur.key}`)} onClick={() => flip(`p:${cur.key}`)}>{done.has(`p:${cur.key}`) ? "Been here" : "Mark as visited"}</button>}
+          <button type="button" className="vcm__been" aria-pressed={done.has(`p:${cur.key}`)} onClick={() => flip(`p:${cur.key}`)}>{done.has(`p:${cur.key}`) ? "Been here" : "Mark as visited"}</button>
           {cur.lat != null && <a href={`https://www.google.com/maps?q=${cur.lat},${cur.lng}`} target="_blank" rel="noopener noreferrer">Google Maps</a>}
           {!hero && <button type="button" onClick={share}>{copied ? "Link copied" : "Copy link"}</button>}
           {hero && <a href={`/gta6/map?loc=${cur.key}`}>Open on the map</a>}
@@ -154,11 +161,11 @@ export function Leonida({ places, hero, open }: { places: Place[]; hero?: boolea
       <aside className={`vcm__p${drawer ? " is-open" : ""}`} aria-label="Locations">
         <h1>Interactive map</h1>
         <p className="vcm__n">{shown.length === places.length ? `${nf(places.length)} locations` : `${nf(shown.length)} of ${nf(places.length)} locations`}</p>
-        {live && <p className="vcm__pr"><b>{nf(been)} of {nf(placed)} visited</b><i><u style={{ width: `${been / Math.max(1, placed) * 100}%` }} /></i></p>}
+        {placed > 0 && <p className="vcm__pr"><b>{nf(been)} of {nf(placed)} visited</b><i><u style={{ width: `${been / placed * 100}%` }} /></i></p>}
         <label className="vcm__q"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search names and real addresses" aria-label="Search locations" /></label>
         <div className="vcm__tg">
           <label><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />Confirmed only</label>
-          {live && <label><input type="checkbox" checked={todo} onChange={(e) => setTodo(e.target.checked)} />Not visited</label>}
+          <label><input type="checkbox" checked={todo} onChange={(e) => setTodo(e.target.checked)} />Not visited</label>
         </div>
         <div className="vcm__k" role="group" aria-label="Kind of place">
           <button type="button" aria-pressed={kind === "all"} onClick={() => setKind("all")}>All</button>
@@ -168,7 +175,7 @@ export function Leonida({ places, hero, open }: { places: Place[]; hero?: boolea
         <ul className="vcm__l">
           {shown.slice(0, 200).map((p) => (
             <li key={p.key}><button type="button" aria-current={p.key === sel} onClick={() => choose(p.key)}>
-              <i style={{ background: COLOUR[p.kind] ?? "#fff" }} /><span><b>{p.name}</b><small>{LABEL[p.kind] ?? "Location"}{p.maybe ? ", unconfirmed" : ""}{p.x === null ? ", not on the map yet" : ""}</small></span>{live && done.has(`p:${p.key}`) && <em>Been</em>}
+              <i style={{ background: COLOUR[p.kind] ?? "#fff" }} /><span><b>{p.name}</b><small>{LABEL[p.kind] ?? "Location"}{p.maybe ? ", unconfirmed" : ""}{p.x === null ? ", not on the map yet" : ""}</small></span>{done.has(`p:${p.key}`) && <em>Been</em>}
             </button></li>
           ))}
           {shown.length > 200 && <li className="vcm__more">Search or pick a kind to see the other {nf(shown.length - 200)}.</li>}
@@ -184,7 +191,7 @@ export function Leonida({ places, hero, open }: { places: Place[]; hero?: boolea
         <button type="button" onClick={() => fit()}>All of Leonida</button>
         <button type="button" onClick={() => { if (document.fullscreenElement) document.exitFullscreen(); else root.current?.requestFullscreen?.(); }}>Full screen</button>
       </div>
-      <p className="vcm__cr"><span ref={xy}>X  Y</span> Map: Yanis V17, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">GTADB.org</a> (CC BY 4.0). A community map, made before launch.</p>
+      <p className="vcm__cr"><span ref={xy}>X  Y</span> Map: Yanis, <a href="https://gtadb.org" target="_blank" rel="noopener noreferrer">GTADB.org</a> (CC BY 4.0). A community map.</p>
     </div>
   );
 }

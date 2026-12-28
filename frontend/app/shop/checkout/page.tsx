@@ -1,10 +1,11 @@
 import "../../read/read.css";
 import "../shop.css";
+import { ROBOTS_NOINDEX } from "@/lib/seo";
 import { Shell } from "../../studios/Shell";
 import { Head } from "../Head";
 import { Pay } from "./Pay";
 
-export const metadata = { title: "Checkout: TechPlay", robots: { index: false, follow: false } };
+export const metadata = { title: "Checkout", robots: ROBOTS_NOINDEX };
 
 export default function Checkout() {
   return (

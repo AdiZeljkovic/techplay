@@ -1,31 +1,31 @@
-import { api } from "@/lib/api";
+import { api, ORIGIN } from "@/lib/api";
 import { clean } from "@/lib/format";
 import { vivid } from "@/lib/game";
+import { picture } from "@/lib/picture";
 import { ground } from "@/lib/premiere";
-import { ME } from "../community/rules";
 import type { CardData } from "./Made";
 
-export type Shelf = { slug: string; name: string; cover: string; year: string; tone: string };
-
-const KIND: Record<string, string> = { top10: "Top 10", top25: "Top 25", top100: "Top 100", genre: "Genre list", tier: "Tier list", custom: "Ranking", ranked: "Ranking" };
+export const KIND: Record<string, string> = { top10: "Top 10", top25: "Top 25", top100: "Top 100", genre: "Genre list", tier: "Tier list", custom: "Ranking" };
 
 /* What people have published. A removed account keeps its list, but not its old handle.
    Each card stands on the colour of the list's first cover. */
 export async function getMade(tag?: string): Promise<CardData[]> {
-  const r = await api(`/game-lists/discover${tag ? `?limit=20&tag=${encodeURIComponent(tag)}` : ""}`, 900);
+  const r = await api(`/game-lists/discover?limit=20${tag ? `&tag=${encodeURIComponent(tag)}` : ""}`, 300);
   return Promise.all(((r?.data ?? []) as any[]).filter((l) => l.slug && l.user?.username).map(async (l) => {
     const u = String(l.user.username), gone = u.startsWith("deleted_user_"), covers = ((l.covers ?? []) as string[]).filter(Boolean).slice(0, 4);
     return {
-      name: clean(l.name), kind: KIND[String(l.list_type)] ?? "List", by: gone ? "a removed account" : clean(l.user.display_name || u), covers,
+      name: clean(l.name), kind: KIND[String(l.list_type)] ?? "List", by: gone ? "a removed account" : clean(l.user.display_name || u), covers, cover: picture(l.cover_image),
       field: ground(await vivid(covers[0] ?? "")), href: `/lists/${encodeURIComponent(u)}/${encodeURIComponent(l.slug)}`,
       tags: (Array.isArray(l.tags) ? l.tags : []).map((x: any) => clean(String(x))).filter(Boolean) as string[],
     };
   }));
 }
 
-/* The member view reads a real public shelf, the most played first. The live page reads the signed-in player's own. */
-export async function getShelf(): Promise<Shelf[]> {
-  const r = await api(`/users/${ME}/collection?page_size=60&sort=hours`, 900), seen = new Set<string>();
-  const rows = ((r?.data ?? []) as any[]).filter((x) => x.status !== "wishlist" && x.game?.slug && x.game.cover_url && !seen.has(x.game.slug) && seen.add(x.game.slug)).slice(0, 40);
-  return Promise.all(rows.map(async (x) => ({ slug: x.game.slug as string, name: clean(x.game.name), cover: x.game.cover_url as string, year: String(x.game.released ?? "").slice(0, 4), tone: ground(await vivid(x.game.cover_url)) })));
-}
+/* For search engines: the way here, and the lists on the page by name */
+export const ldLists = (name: string, path: string, description: string, lists: CardData[]) => {
+  const url = ORIGIN + path, trail = [["Home", ORIGIN], ["Game Lists", `${ORIGIN}/lists`], ...(path === "/lists" ? [] : [[name, url]])];
+  return [
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: trail.map(([n, item], i) => ({ "@type": "ListItem", position: i + 1, name: n, item })) },
+    { "@context": "https://schema.org", "@type": "CollectionPage", name, url, description, mainEntity: { "@type": "ItemList", numberOfItems: lists.length, itemListElement: lists.map((l, i) => ({ "@type": "ListItem", position: i + 1, name: l.name, url: ORIGIN + l.href })) } },
+  ];
+};

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Comment;
+use App\Models\GameListComment;
 use App\Models\Post;
 use App\Models\Report;
 use App\Models\Thread;
@@ -16,7 +18,7 @@ class ReportController extends Controller
     public function store(Request $request, SanitizationService $sanitizer)
     {
         $request->validate([
-            'reportable_type' => ['required', 'string', Rule::in(['thread', 'post'])],
+            'reportable_type' => ['required', 'string', Rule::in(['thread', 'post', 'comment', 'list_comment'])],
             'reportable_id' => 'required|integer',
             'reason' => 'nullable|string|max:500',
         ]);
@@ -29,6 +31,12 @@ class ReportController extends Controller
                 break;
             case 'post':
                 $modelClass = Post::class;
+                break;
+            case 'comment':
+                $modelClass = Comment::class;
+                break;
+            case 'list_comment':
+                $modelClass = GameListComment::class;
                 break;
         }
 

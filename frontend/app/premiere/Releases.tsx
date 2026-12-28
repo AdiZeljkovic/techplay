@@ -6,12 +6,12 @@ import { Track, useSession } from "@/components/Session";
 const FILTERS = [["all", "All"], ["pc", "PC"], ["playstation", "PlayStation"], ["xbox", "Xbox"], ["nintendo", "Nintendo"]] as const;
 const ALL = 8;
 
-const away = (g: any) => (!g.precise ? "Exact day not set" : g.days === 0 ? "Out today" : g.days === 1 ? "Out tomorrow" : `In ${g.days} days`);
+const away = (g: { days: number }) => (g.days === 0 ? "Out today" : g.days === 1 ? "Out tomorrow" : `In ${g.days} days`);
 
 /* Coming up, "Plakati" (chosen 2026-12-22): every date as a poster in one low row. The poster is a tall slice of the game itself,
-   the calendar leaf with the date stands on it, the name is written on the poster and the bell sets a reminder.
-   The earlier candidates are in _obrisano/2026-12-22/coming-varijante-1 and -2. */
-export function Releases({ items }: { items: any[] }) {
+   the calendar leaf with the date stands on it, the name is written on the poster and the bell sets a reminder. */
+export type Rel = { slug: string; name: string; url: string; slice: string; slicePos: string; mon: string; day: string; days: number; fam: string[] };
+export function Releases({ items }: { items: Rel[] }) {
   const { user, list } = useSession();
   const [f, setF] = useState("all");
   const row = useRef<HTMLOListElement>(null);
@@ -21,7 +21,7 @@ export function Releases({ items }: { items: any[] }) {
   const reduce = () => document.documentElement.dataset.motion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const filter = (k: string) => { setF(k); if (row.current) row.current.scrollLeft = 0; };
   const move = (d: number) => row.current?.scrollBy({ left: d * 336, behavior: reduce() ? "auto" : "smooth" });
-  const isMine = (g: any) => user === "member" && list.has(g.slug);
+  const isMine = (g: Rel) => user === "member" && list.has(g.slug);
 
   return (
     <section className="rel rel--row" id="next" aria-labelledby="h-rel">
@@ -42,8 +42,8 @@ export function Releases({ items }: { items: any[] }) {
           {shown.map((g) => (
             <li key={g.slug} className={`rj__c${isMine(g) ? " is-mine" : ""}`}>
               <a className="rj__hit" href={g.url}>
-                <img src={g.slice.src} alt="" loading="lazy" style={{ objectPosition: g.slice.pos }} />
-                <span className="rp__lf" aria-hidden="true"><i>{g.mon}</i><b>{g.precise ? Number(g.day) : "?"}</b></span>
+                <img src={g.slice} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: g.slicePos }} />
+                <span className="rp__lf" aria-hidden="true"><i>{g.mon}</i><b>{Number(g.day)}</b></span>
                 <span className="rj__x"><b>{g.name}</b><small>{away(g)}</small></span>
               </a>
               <div className="rj__act"><Track slug={g.slug} name={g.name} kind="row" /></div>

@@ -2,86 +2,74 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useSession } from "@/components/Session";
 import { Icon } from "@/components/ui";
-import { SITE } from "@/lib/api";
-import raw from "./pool.json";
-import tones from "./tones.json";
+import { useApi, why as sentence } from "@/lib/client";
+import { clean } from "@/lib/format";
+import { statusOf } from "../games/Shelf";
 
-type Game = { slug: string; name: string; cover: string; year: number | null; rating: number; genres: string[]; art?: string | null; card?: string | null; wide?: boolean; field?: string; status?: string };
-export type Owned = Game & { status: string; hours: number };
-type Part = { key: string; label: string; value: number; max: number; why: string };
-type Pick = Game & { match: number; reasons: string[]; parts: Part[]; grade: string };
-type Shelf = { games: Owned[]; backlog: number; playing: number; done: number; library: number };
+/* What the advisor answers (GameRecommendationService): twelve games scored against the member's own shelf, each with the four
+   parts of its match and the reasons that earned a place, and how the shelf stands. */
+type Part = { key: string; label: string; value: number; max: number };
+type Got = {
+  summary: { backlog: number; library: number; completed: number; health: number; health_note: string };
+  genres: string[];
+  recommendations: { slug: string; name: string; cover_url: string; released: string | null; genres: string[]; match_score: number; reasons: string[]; breakdown: Part[] }[];
+};
+type Pick = { slug: string; name: string; cover: string; year: string; genres: string[]; match: number; reasons: string[]; parts: (Part & { why: string })[]; rest: string[]; grade: string };
 
-const POOL = raw as Game[];
-const TONES = tones as Record<string, string>;
-const MOODS: [string, string, string[]][] = [
-  ["any", "Any", []], ["action", "Action", ["Action", "Shooter", "Fighting", "Racing / Driving"]], ["story", "Story", ["Role-playing (RPG)", "Adventure", "Visual novel", "Graphic adventure"]],
-  ["chill", "Chill", ["Simulation", "Puzzle", "Idle", "Educational"]], ["competitive", "Competitive", ["Sports", "Strategy / tactics", "Racing / Driving", "Fighting"]],
-];
-const GENRES = [...new Set(POOL.flatMap((g) => g.genres))].sort();
-const WEIGHT: Record<string, number> = { completed: 3, played: 2, playing: 2, backlog: .5 };
-const SAMPLE = ["the-witcher-3-wild-hunt", "hades", "stardew-valley", "portal-2", "disco-elysium"];
+const MOODS: [string, string][] = [["any", "Any"], ["action", "Action"], ["story", "Story"], ["chill", "Chill"], ["competitive", "Competitive"]];
+const NAME: Record<string, string> = { genre: "Genre", peers: "Players", quality: "Quality", era: "Era" };
+/* the advisor sends its reasons as one list; on the card each stands under the part it speaks for */
+const WHY: Record<string, RegExp> = { genre: /^(Matches your taste|Fits the genres)/, peers: /with your taste owns? it$/, quality: /^Rated highly/, era: /^From the era/ };
+/* The best card comes first, so every new deal is a real gamble */
+const gradeOf = (i: number) => (i === 0 ? "Legendary" : i < 4 ? "Epic" : i < 8 ? "Rare" : "Common");
+const NONE: Pick[] = [];
 
-/* A card stands on the colour of its own cover: read ahead of time for the pool, on the server for a member's shelf */
-const toneOf = (g: Game) => g.field ?? TONES[g.slug] ?? "hsl(262 42% 30%)";
-/* A card is tall. Where the catalogue's cover is a wide store banner the pool carries the game's artwork instead ("card").
-   Large artwork is cut to the frame. A small wide picture, met on a member's shelf, is shown whole instead of blown up. */
+/* A card is tall. Large artwork is cut to the frame; a small wide picture, as some stores give, is shown whole instead of blown up. */
 function Cover({ src }: { src: string }) {
   const [wide, setWide] = useState(false);
   const see = (im: HTMLImageElement | null) => { if (im && im.naturalWidth > im.naturalHeight * 1.15 && im.naturalHeight < 360) setWide(true); };
-  return <div className={`adv__pic${wide ? " is-wide" : ""}`}><img src={src} alt="" ref={see} onLoad={(e) => see(e.currentTarget)} /></div>;
+  return <div className={`adv__pic${wide ? " is-wide" : ""}`}><img src={src} alt="" referrerPolicy="no-referrer" ref={see} onLoad={(e) => see(e.currentTarget)} /></div>;
 }
 const still = () => document.documentElement.dataset.motion === "off" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* A card stands on the colour of its own cover, which the server reads (/api/tone) */
+const read = new Map<string, string>();
+const DULL = "hsl(262 42% 30%)";
 
-/* The portal's own weights: genre 42, quality 18, era 14. Its fourth part, players like you, needs the live advisor, so a preview scores out of 74. */
-function taste(shelf: Game[], weigh: (g: Game) => number) {
-  const genres: Record<string, number> = {}; let total = 0, years = 0, n = 0;
-  for (const g of shelf) { const w = weigh(g); for (const x of g.genres) { genres[x] = (genres[x] ?? 0) + w; total += w; } if (g.year) { years += g.year * w; n += w; } }
-  for (const k in genres) genres[k] /= total || 1;
-  return { genres, year: n ? years / n : null, top: Object.entries(genres).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k) };
-}
-/* How much of your taste a game's genres cover. Scored against the best fit on offer, so a broad shelf still tells cards apart. */
-const affinity = (g: Game, t: ReturnType<typeof taste>) => g.genres.reduce((s, x) => s + (t.genres[x] ?? 0), 0);
-function score(g: Game, t: ReturnType<typeof taste>, best: number): Omit<Pick, "grade"> {
-  const genre = Math.pow(Math.min(1, affinity(g, t) / (best || 1)), .9) * 42;
-  const quality = Math.max(0, Math.min(1, (g.rating - 5) / 4.5)) * 18;
-  const era = t.year && g.year ? Math.max(0, 1 - Math.abs(g.year - t.year) / 25) * 14 : 7;
-  const shared = g.genres.filter((x) => t.top.includes(x)).slice(0, 2);
-  /* each part of the match says its reason only where it earned one */
-  const whyGenre = genre >= 42 * .45 ? (shared.length ? `Matches your taste for ${shared.join(" and ")}` : "Fits the genres you play most") : "";
-  const whyQuality = quality >= 18 * .6 ? "Rated highly by players" : "", whyEra = era >= 14 * .7 ? "From the era your collection lives in" : "";
-  return { ...g, match: Math.round((genre + quality + era) / 74 * 100), reasons: [whyGenre, whyQuality, whyEra].filter(Boolean), parts: [{ key: "genre", label: "Genre", value: Math.round(genre), max: 42, why: whyGenre }, { key: "quality", label: "Quality", value: Math.round(quality), max: 18, why: whyQuality }, { key: "era", label: "Era", value: Math.round(era), max: 14, why: whyEra }] };
-}
-/* The best card comes first, so every new deal is a real gamble */
-const gradeOf = (i: number) => (i === 0 ? "Legendary" : i < 4 ? "Epic" : i < 8 ? "Rare" : "Common");
-
-/* The portal's own backlog health, read from the public shelf counts */
-function health(s: Shelf) {
-  const rate = s.library ? s.done / s.library * 100 : 0, pressure = Math.min(1, s.backlog / Math.max(8, s.library * .6));
-  const h = Math.round(Math.max(0, Math.min(100, rate * .7 + (1 - pressure) * 30)));
-  return { h, note: h >= 70 ? "Looking good. You're making progress." : h >= 40 ? "Holding steady. Finish one before adding three." : "The pile is winning. Pick something short and clear it." };
-}
-
-export function Deal({ shelf }: { shelf: Shelf }) {
-  const { user } = useSession(), member = user === "member";
+export function Deal() {
+  const { user, ready, lib, shelve } = useSession(), member = user === "member";
   const [mood, setMood] = useState("any"), [genre, setGenre] = useState(""), [withBacklog, setWithBacklog] = useState(false), [withPlayed, setWithPlayed] = useState(false);
   const [deal, setDeal] = useState(0), [round, setRound] = useState(0), [at, setAt] = useState(1), [shown, setShown] = useState(false), [set, setSet] = useState(false), [why, setWhy] = useState<string | null>(null);
-  const [chosen, setChosen] = useState<string | null>(null), [added, setAdded] = useState<Set<string>>(new Set()), [toast, setToast] = useState("");
-  const timer = useRef(0), landed = useRef(false), row = useRef<HTMLOListElement>(null), panel = useRef<HTMLElement>(null), from = useRef<{ slug: string; box: DOMRect } | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null), [busy, setBusy] = useState(false), [tones, setTones] = useState<Record<string, string>>({});
+  const landed = useRef(false), row = useRef<HTMLOListElement>(null), panel = useRef<HTMLElement>(null), from = useRef<{ slug: string; box: DOMRect } | null>(null);
 
-  const picks = useMemo<Pick[]>(() => {
-    const mine: Game[] = member ? shelf.games : POOL.filter((g) => SAMPLE.includes(g.slug));
-    const t = member ? taste(shelf.games, (g) => (WEIGHT[(g as Owned).status] ?? 1) + Math.log1p((g as Owned).hours) / 3) : taste(mine, () => 1);
-    const has = new Set(mine.map((g) => g.slug)), wanted = genre ? [genre] : MOODS.find(([k]) => k === mood)?.[2] ?? [];
-    const open = POOL.filter((g) => !has.has(g.slug));
-    const own = member ? shelf.games.filter((g) => (withBacklog && g.status === "backlog") || (withPlayed && g.status !== "backlog")) : [];
-    const best = Math.max(...open.map((g) => affinity(g, t)), ...own.map((g) => affinity(g, t)), 0);
-    return [...open, ...own].filter((g) => g.cover && !(g.wide && !g.card) && (!wanted.length || g.genres.some((x) => wanted.includes(x)))).map((g) => score(g, t, best)).sort((a, b) => b.match - a.match || b.rating - a.rating).slice(0, 12).map((g, i) => ({ ...g, grade: gradeOf(i) }));
-  }, [member, shelf, mood, genre, withBacklog, withPlayed]);
+  const ask = useMemo(() => { const q = new URLSearchParams(); if (genre) q.append("genres[]", genre); else if (mood !== "any") q.set("mood", mood); q.set("exclude_backlog", withBacklog ? "0" : "1"); q.set("exclude_played", withPlayed ? "0" : "1"); return `/backlog/recommendations?${q}`; }, [mood, genre, withBacklog, withPlayed]);
+  const { data, error, loading, reload } = useApi<{ data: Got }>(ready && member ? ask : null, { fresh: 6e5 });
+  const got = data?.data;
+  /* the genres and the shelf stay on screen while another mood is asked for */
+  const [kept, setKept] = useState<Got | null>(null);
+  useEffect(() => { if (got) setKept(got); }, [got]);
+  const seen = member ? got ?? kept : null, genres = seen?.genres ?? [], shelf = seen?.summary;
+
+  const picks = useMemo<Pick[]>(() => got?.recommendations?.length ? got.recommendations.map((g, i) => {
+    const parts = g.breakdown.map((p) => ({ ...p, label: NAME[p.key] ?? p.label, why: g.reasons.find((r) => WHY[p.key]?.test(r)) ?? "" }));
+    return { slug: g.slug, name: clean(g.name), cover: g.cover_url, year: g.released ? g.released.slice(0, 4) : "", genres: g.genres, match: g.match_score, reasons: g.reasons, parts, rest: g.reasons.filter((r) => !parts.some((p) => p.why === r)), grade: gradeOf(i) };
+  }) : NONE, [got]);
+  const toneOf = (g: Pick) => tones[g.slug] ?? DULL;
+  useEffect(() => {
+    let live = true;
+    for (const g of picks) {
+      const hit = read.get(g.slug);
+      if (hit) { setTones((t) => (t[g.slug] ? t : { ...t, [g.slug]: hit })); continue; }
+      /* a cover whose colour cannot be read leaves the card on the plain one */
+      fetch(`/api/tone?u=${encodeURIComponent(g.cover)}`).then((r) => (r.ok ? r.json() : null)).then((r) => { if (!r?.tone) return; read.set(g.slug, r.tone); if (live) setTones((t) => ({ ...t, [g.slug]: r.tone })); }).catch(() => {});
+    }
+    return () => { live = false; };
+  }, [picks]);
 
   const deals = Math.max(1, Math.ceil(picks.length / 3));
   const hand = useMemo(() => { const h = picks.slice(deal * 3, deal * 3 + 3); return h.length === 3 ? [h[1], h[0], h[2]] : h; }, [picks, deal]);
   const cur = hand[at] ?? hand[0], left = Math.max(0, picks.length - (deal + 1) * 3), used = deal * 3, pick = hand.find((g) => g.slug === chosen);
+  const dealt = got ? ask : "";
 
   /* A new hand lands face down, then the cards turn one after another. On a narrow screen the row starts on the best card.
      Once the hand has landed ("set") the back of each card stops being the deck's back and becomes its "why" side. */
@@ -94,24 +82,31 @@ export function Deal({ shelf }: { shelf: Shelf }) {
     /* the cards fly in from the deck, under the pointer that pressed it; the hand answers the pointer only once it has landed */
     const a = window.setTimeout(() => setShown(true), 620), b = window.setTimeout(() => setSet(true), 1900), c = window.setTimeout(() => { landed.current = true; }, 800);
     return () => { clearTimeout(a); clearTimeout(b); clearTimeout(c); };
-  }, [deal, round, mood, genre, withBacklog, withPlayed, member]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [deal, round, dealt]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { setDeal(0); }, [mood, genre, withBacklog, withPlayed, member]);
+  useEffect(() => { setDeal(0); }, [ask, member]);
 
-  const say = (t: string) => { setToast(t); clearTimeout(timer.current); timer.current = window.setTimeout(() => setToast(""), 2600); };
   const again = () => { setRound((r) => r + 1); setDeal((d) => (d + 1) % deals); };
   const cardOf = (slug: string) => row.current?.querySelector<HTMLElement>(`[data-slug="${CSS.escape(slug)}"]`) ?? null;
   const note = (slug: string) => { const el = cardOf(slug); if (el) from.current = { slug, box: el.getBoundingClientRect() }; };
-  const choose = (g: Pick) => { note(g.slug); setChosen(g.slug); setWhy(null); };
   const back = () => { if (chosen) note(chosen); setChosen(null); };
+  /* "Play this tonight" puts the game on the shelf as Playing; one already finished goes on as Replaying, which keeps the day it
+     was finished. If the server says no the card goes back into the hand, and the session says why. */
+  const done = (slug: string) => lib[slug] === "completed" || lib[slug] === "played" || lib[slug] === "replaying";
+  const choose = async (g: Pick) => {
+    if (busy) return;
+    note(g.slug); setChosen(g.slug); setWhy(null);
+    if (lib[g.slug] === "playing" || lib[g.slug] === "replaying") return;
+    setBusy(true);
+    const ok = await shelve(g.slug, { status: done(g.slug) ? "replaying" : "playing" }, g.name);
+    setBusy(false);
+    if (!ok) { note(g.slug); setChosen(null); }
+  };
+  const later = async (g: Pick) => { setBusy(true); await shelve(g.slug, { status: "backlog" }, g.name); setBusy(false); };
   /* "Why" turns a card over, "Back" turns it face up again; one card at a time, and the focus goes with it */
   const turn = (g: Pick, over: boolean) => {
     setSet(true); setWhy(over ? g.slug : null);
     requestAnimationFrame(() => cardOf(g.slug)?.querySelector<HTMLElement>(over ? ".adv__back .adv__w" : ".adv__front .adv__w")?.focus({ preventScroll: true }));
-  };
-  const add = (g: Pick) => {
-    if (!member) { window.open(`${SITE}/login`, "_blank", "noopener"); return; }
-    setAdded((s) => new Set(s).add(g.slug)); say(`${g.name} is on your backlog. Nothing is sent in this preview.`);
   };
 
   /* The picked card glides from its place in the hand to its place beside the verdict, and back */
@@ -126,7 +121,7 @@ export function Deal({ shelf }: { shelf: Shelf }) {
     const to = el.getBoundingClientRect(), dx = f.box.left - to.left, dy = f.box.top - to.top;
     if (Math.abs(dx) + Math.abs(dy) < 2) return;
     el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }], { duration: 460, easing: "cubic-bezier(.22,1,.36,1)" });
-  }, [chosen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [chosen]);
 
   useEffect(() => {
     if (!chosen && !why) return;
@@ -138,36 +133,43 @@ export function Deal({ shelf }: { shelf: Shelf }) {
     return () => window.removeEventListener("keydown", key);
   }, [chosen, why]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const hp = member ? health(shelf) : null, front = pick ?? cur;
+  const front = pick ?? cur, playing = Object.values(lib).filter((s) => s === "playing" || s === "replaying").length, now = pick ? statusOf(lib[pick.slug]) : undefined;
   /* the last hand you passed, its best card on top */
   const passed = used ? [picks[used - 2], picks[used - 1], picks[used - 3]].filter(Boolean) : [];
   const var_ = (o: Record<string, string | number>) => o as CSSProperties;
+  const guest = ready && !member, pile = guest ? 6 : Math.min(6, Math.ceil(left / 2));
 
   return (
-    <div className={`adv${chosen ? " is-pick" : ""}`} style={var_({ "--amb": front ? toneOf(front) : "hsl(262 42% 30%)" })}>
+    <div className={`adv${chosen ? " is-pick" : ""}`} style={var_({ "--amb": front ? toneOf(front) : DULL })}>
       <div className="wrap adv__bar">
         <h1>What to play next</h1>
-        <div className="adv__flt">
+        {!guest && <div className="adv__flt">
           <div className="adv__moods" role="group" aria-label="Mood">
             {MOODS.map(([k, l]) => <button key={k} type="button" className="adv__ch" aria-pressed={!genre && mood === k} onClick={() => { setGenre(""); setMood(k); }}>{l}</button>)}
           </div>
           <label className={`adv__sel${genre ? " is-on" : ""}`}>
             <span className="sr">Genre</span>
-            <select value={genre} onChange={(e) => setGenre(e.target.value)}><option value="">Any genre</option>{GENRES.map((g) => <option key={g}>{g}</option>)}</select>
+            <select value={genre} onChange={(e) => setGenre(e.target.value)}><option value="">Any genre</option>{genres.map((g) => <option key={g}>{g}</option>)}</select>
             <Icon n="chev" />
           </label>
-        </div>
+        </div>}
       </div>
 
       <div className="wrap adv__table">
-        <button type="button" className="adv__deck" onClick={again} disabled={!hand.length} aria-label={left ? `Deal again. ${left} cards left in the deck` : "Reshuffle and deal again"}>
-          <span className="adv__pile" aria-hidden="true">{Array.from({ length: Math.min(6, Math.ceil(left / 2)) }, (_, i) => <i key={i} style={var_({ "--n": i })} />)}</span>
-          <em>{left ? `${left} left` : "Reshuffle"}</em>
+        <button type="button" className="adv__deck" onClick={again} disabled={!hand.length || busy} aria-label={guest ? "Your deck" : left ? `Deal again. ${left} cards left in the deck` : "Reshuffle and deal again"}>
+          <span className="adv__pile" aria-hidden="true">{Array.from({ length: pile }, (_, i) => <i key={i} style={var_({ "--n": i })} />)}</span>
+          <em>{guest ? "Your deck" : left ? `${left} left` : "Reshuffle"}</em>
         </button>
 
         <div className="adv__hand">
-          {hand.length ? (
-            <ol className="adv__row" ref={row} key={`${round}.${deal}.${mood}.${genre}.${withBacklog}.${withPlayed}.${member}`}>
+          {guest ? (
+            <section className="adv__tn">
+              <h2><span>Sign in and it deals</span>from your own shelf</h2>
+              <ul><li>Every card is scored against the genres you play and finish</li><li>Players with a shelf like yours, the rating and the era weigh in too</li><li>Pick one and it goes on your shelf as Playing</li></ul>
+              <div className="adv__tv"><a className="pill" href="/login">Sign in<span className="disc" aria-hidden="true" /></a><a className="lnk" href="/register">Make a free account</a></div>
+            </section>
+          ) : hand.length ? (
+            <ol className="adv__row" ref={row} key={`${round}.${deal}.${dealt}`}>
               {hand.map((g, i) => {
                 const turned = why === g.slug, mine = g.slug === chosen, face = shown && !turned ? 0 : -1, rear = turned ? 0 : -1;
                 return (
@@ -179,9 +181,9 @@ export function Deal({ shelf }: { shelf: Shelf }) {
                             <h3>Why this card</h3>
                             <p className="adv__yn">{g.name}</p>
                             <dl className="adv__ym">{g.parts.map((p) => <div key={p.key}><dt>{p.label}</dt><dd><span className="sr">{p.value} of {p.max}. </span><i aria-hidden="true"><u style={{ width: `${Math.round(p.value / p.max * 100)}%` }} /></i>{p.why && <em>{p.why}</em>}</dd></div>)}</dl>
-                            <p className="adv__yl">{g.reasons.length ? "" : "A wildcard for this shelf. "}The live tool also weighs players like you.</p>
+                            {(g.rest.length > 0 || g.reasons.length === 0) && <p className="adv__yl">{g.rest.length ? `${g.rest.join(". ")}.` : "A wildcard for this shelf."}</p>}
                             <div className="adv__do">
-                              {!chosen && <button type="button" className="pill adv__go" tabIndex={rear} onClick={() => choose(g)}>Play this tonight<span className="disc" aria-hidden="true" /></button>}
+                              {!chosen && <button type="button" className="pill adv__go" tabIndex={rear} disabled={busy} onClick={() => choose(g)}>Play this tonight<span className="disc" aria-hidden="true" /></button>}
                               <button type="button" className="adv__w" tabIndex={rear} aria-label={`Back to ${g.name}`} onClick={() => turn(g, false)}>Back</button>
                             </div>
                           </>
@@ -192,14 +194,14 @@ export function Deal({ shelf }: { shelf: Shelf }) {
                           <p className="adv__gr">{g.grade}</p>
                           <p className="adv__m"><b>{g.match}%</b> match</p>
                         </header>
-                        <Cover src={g.card ?? g.cover} />
+                        <Cover src={g.cover} />
                         <div className="adv__t">
                           <h2 className="adv__n"><a href={`/games/${g.slug}`} tabIndex={face}>{g.name}</a></h2>
                           <p className="adv__k">{[g.year, g.genres[0]].filter(Boolean).join(" \u00B7 ")}</p>
                         </div>
                         {!chosen && (
                           <div className="adv__do">
-                            <button type="button" className="pill adv__go" tabIndex={face} onClick={() => choose(g)}>Play this tonight<span className="disc" aria-hidden="true" /></button>
+                            <button type="button" className="pill adv__go" tabIndex={face} disabled={busy} onClick={() => choose(g)}>Play this tonight<span className="disc" aria-hidden="true" /></button>
                             <button type="button" className="adv__w" tabIndex={face} aria-label={`Why ${g.name}`} onClick={() => turn(g, true)}>Why</button>
                           </div>
                         )}
@@ -209,17 +211,17 @@ export function Deal({ shelf }: { shelf: Shelf }) {
                 );
               })}
             </ol>
-          ) : <p className="adv__0">Nothing fits that on this shelf. Try another mood.</p>}
+          ) : error && !got ? <p className="adv__0" role="alert">{sentence(error)} <button className="lnk" type="button" onClick={() => void reload()}>Try again</button></p>
+            : !ready || loading ? <p className="adv__0" role="status">Reading your shelf</p>
+            : <p className="adv__0">Nothing fits that on this shelf. Try another mood.</p>}
 
           {pick && (
             <section className="adv__tn" ref={panel} aria-live="polite">
               <h2><span>Tonight you play</span>{pick.name}</h2>
-              <ul>{(pick.reasons.length ? pick.reasons : ["A wildcard for this shelf"]).map((r) => <li key={r}>{r}</li>)}</ul>
+              <ul>{now && <li>{busy ? "Saving it to your shelf" : `On your shelf as ${now[1]}`}</li>}{(pick.reasons.length ? pick.reasons : ["A wildcard for this shelf"]).map((r) => <li key={r}>{r}</li>)}</ul>
               <div className="adv__tv">
-                {pick.status ? <a className="pill" href={`/games/${pick.slug}`}>Open the game<span className="disc" aria-hidden="true" /></a>
-                  : added.has(pick.slug) ? <button type="button" className="pill adv__done" disabled>On your backlog</button>
-                    : <button type="button" className="pill" onClick={() => add(pick)}>{member ? "Add to backlog" : "Sign in to add"}<span className="disc is-plus" aria-hidden="true" /></button>}
-                {!pick.status && <a className="lnk" href={`/games/${pick.slug}`}>Open the game</a>}
+                <a className="pill" href={`/games/${pick.slug}`}>Open the game<span className="disc" aria-hidden="true" /></a>
+                {now?.[0] === "playing" && <button type="button" className="lnk" disabled={busy} onClick={() => later(pick)}>Move it to my backlog</button>}
                 <button type="button" className="adv__bk" onClick={back}>Back to the hand</button>
               </div>
             </section>
@@ -227,26 +229,23 @@ export function Deal({ shelf }: { shelf: Shelf }) {
         </div>
 
         <div className={`adv__past${used ? "" : " is-0"}`} aria-hidden="true">
-          <span className="adv__pile" key={`${round}.${used}`}>{passed.map((g, i) => <i key={g.slug} style={var_({ "--n": i, "--c": toneOf(g) })}><img src={g.card ?? g.cover} alt="" /></i>)}</span>
+          <span className="adv__pile" key={`${round}.${used}`}>{passed.map((g, i) => <i key={g.slug} style={var_({ "--n": i, "--c": toneOf(g) })}><img src={g.cover} alt="" referrerPolicy="no-referrer" /></i>)}</span>
           <em>Passed</em>
         </div>
       </div>
 
-      <div className="wrap adv__under">
+      {!guest && <div className="wrap adv__under">
         <div className="adv__sh">
-          {hp ? <><p className="adv__hp"><b>Shelf health {hp.h}</b><i aria-hidden="true"><u style={{ width: `${hp.h}%` }} /></i></p><p>{hp.note} {shelf.backlog} to play, {shelf.playing} playing, {shelf.done} finished.</p></>
-            : <p>Sample shelf. <a href={`${SITE}/login`}>Sign in</a> and it reads yours.</p>}
+          {shelf && (shelf.library > 0 ? <><p className="adv__hp"><b>Shelf health {shelf.health}</b><i aria-hidden="true"><u style={{ width: `${shelf.health}%` }} /></i></p><p>{shelf.health_note} {shelf.backlog} to play, {playing} playing, {shelf.completed} finished.</p></>
+            : <p>Your shelf is empty, so these are simply well rated. <a href="/games">Add a few games</a> and the cards follow your taste.</p>)}
         </div>
-        <button type="button" className="pill adv__again" onClick={again} disabled={!hand.length}>Deal again<span className="disc" aria-hidden="true" /></button>
+        <button type="button" className="pill adv__again" onClick={again} disabled={!hand.length || busy}>Deal again<span className="disc" aria-hidden="true" /></button>
         <div className="adv__src" role="group" aria-label="Also deal from your shelf">
-          {member && <>
-            <span>Also deal from</span>
-            <button type="button" className="adv__ch" aria-pressed={withBacklog} onClick={() => setWithBacklog((x) => !x)}>My backlog</button>
-            <button type="button" className="adv__ch" aria-pressed={withPlayed} onClick={() => setWithPlayed((x) => !x)}>Played</button>
-          </>}
+          <span>Also deal from</span>
+          <button type="button" className="adv__ch" aria-pressed={withBacklog} onClick={() => setWithBacklog((x) => !x)}>My backlog</button>
+          <button type="button" className="adv__ch" aria-pressed={withPlayed} onClick={() => setWithPlayed((x) => !x)}>Played</button>
         </div>
-      </div>
-      {toast && <p className="adv__toast" role="status">{toast}</p>}
+      </div>}
     </div>
   );
 }

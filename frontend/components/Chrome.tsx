@@ -6,7 +6,7 @@ import { FOOTER, NAV } from "@/lib/nav";
 import { SITE } from "@/lib/api";
 
 export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "none" }) {
-  const [open, setOpen] = useState(false), { me, account } = useSession(), who = me?.username ?? account?.username;
+  const [open, setOpen] = useState(false), { me, account, user, ready, signOut } = useSession(), who = me?.username ?? account?.username;
   const btn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const shut = () => { setOpen(false); btn.current?.focus(); };
@@ -46,6 +46,13 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
           else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         }}>
           <div className="sheet__h"><h2>Everything on TechPlay</h2><button className="iconbtn" type="button" aria-label="Close" onClick={shut}><Icon n="x" /></button></div>
+          {/* The account menu hangs under the header, which a small screen does not have: this is the only way out there */}
+          {ready && user === "member" && who && (
+            <section><p className="label">Your account</p><div className="links">
+              {[["Profile", ""], ["Collection", "?tab=library"], ["Trophies", "?tab=achievements"], ["Quests", "?tab=progression"]].map(([l, q]) => <a key={l} href={`${SITE}/profile/${encodeURIComponent(who)}${q}`}>{l}</a>)}
+              <button type="button" onClick={() => { shut(); void signOut(); }}>Sign out</button>
+            </div></section>
+          )}
           {groups.map((g) => (
             <section key={g.title}><p className="label">{g.title}</p><div className="links">{g.links.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}</div></section>
           ))}

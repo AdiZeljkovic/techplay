@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
+use App\Observers\ProductObserver;
 use App\Services\CacheService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,10 +50,13 @@ class ShopController extends Controller
             'payment_method' => 'required|string|in:cod',
         ]);
 
+        $short = null;
+
         try {
             DB::beginTransaction();
 
             $totalPrice = 0;
+            $products = [];
             $orderItemsData = [];
 
             // Calculate total and prepare items
@@ -77,8 +81,11 @@ class ShopController extends Controller
                     ->decrement('stock', $item['quantity']);
 
                 if ($taken === 0) {
+                    $short = $product->name;
                     throw new \Exception("Insufficient stock for {$product->name}");
                 }
+
+                $products[] = $product;
             }
 
             // Create Order
@@ -98,10 +105,19 @@ class ShopController extends Controller
 
             DB::commit();
 
+            foreach ($products as $product) {
+                app(ProductObserver::class)->invalidateCache($product);
+            }
+
             return response()->json(['message' => 'Order placed successfully', 'order_id' => $order->id], 201);
 
         } catch (\Exception $e) {
             DB::rollBack();
+
+            // The one reason a buyer can do something about is worth naming.
+            if ($short !== null) {
+                return response()->json(['message' => "There are not enough of {$short} left for this order. Nothing was charged."], 400);
+            }
 
             // This one is worse than the others: a failed order is a place a
             // buyer will deliberately poke at, and the message carried whatever

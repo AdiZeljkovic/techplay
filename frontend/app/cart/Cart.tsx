@@ -1,7 +1,7 @@
 "use client";
 import { Icon } from "@/components/ui";
-import { km, useCart } from "@/lib/cart";
-import { paint, Promises, Qty, SampleNote, to } from "../shop/bits";
+import { km, useCart, useRecheck } from "@/lib/cart";
+import { Changed, paint, Promises, Qty, to } from "../shop/bits";
 
 /* The cart (2026-12-24), a calm page in the Shop's language. Every line is a row on the colour of its product, as the rows
    beside the Shop's frame are; the order's sum is one card with the total on its darker bar and the way to checkout.
@@ -9,7 +9,7 @@ import { paint, Promises, Qty, SampleNote, to } from "../shop/bits";
    worked out at checkout, total). `tones` gives each product's colour by its slug. */
 export function Cart({ tones }: { tones: Record<string, string> }) {
   const { items, ready, count, total, setQty, remove, clear } = useCart();
-  const sample = items.some((l) => l.id < 0);
+  const { state, said, again } = useRecheck();
   return (
     <div className="shp shk">
       <div className="wrap">
@@ -18,6 +18,7 @@ export function Cart({ tones }: { tones: Record<string, string> }) {
           {ready && count > 0 && <button type="button" className="shk__clr" onClick={clear}>Clear the cart</button>}
         </header>
 
+        <Changed said={said} bad={state === "bad" && count > 0} again={() => void again()} />
         {!ready ? <div className="shk__wait" aria-busy="true" /> : count === 0 ? (
           <div className="shk__0">
             <h2>Your cart is empty</h2>
@@ -31,7 +32,7 @@ export function Cart({ tones }: { tones: Record<string, string> }) {
                 {items.map((l) => (
                   <li key={l.id} style={paint(tones[l.slug])}>
                     <a className="shk__t" href={to(l)} tabIndex={-1} aria-hidden="true">{l.image_url ? <img src={l.image_url} alt="" /> : <span className="shp__ph"><img src="/brand/mark.png" alt="" /></span>}</a>
-                    <div className="shk__n"><a href={to(l)}>{l.name}</a><small>{l.id < 0 && <span>Sample</span>}<span>{km(Number(l.price))} each</span></small></div>
+                    <div className="shk__n"><a href={to(l)}>{l.name}</a><small><span>{km(Number(l.price))} each</span></small></div>
                     <Qty bin={false} value={l.quantity} max={l.stock ?? 99} onChange={(n) => setQty(l.id, n)} label={`Quantity of ${l.name}`} />
                     <b className="shk__p">{km(Number(l.price) * l.quantity)}</b>
                     <button type="button" className="shk__rm" aria-label={`Remove ${l.name}`} onClick={() => remove(l.id)}><Icon n="trash" /></button>
@@ -53,7 +54,6 @@ export function Cart({ tones }: { tones: Record<string, string> }) {
               </section>
               <Promises className="shk__pr" />
             </aside>
-            {sample && <SampleNote />}
           </div>
         )}
       </div>

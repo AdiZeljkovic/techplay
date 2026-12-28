@@ -59,7 +59,7 @@ export function Rank({ xp, level }: { xp: number; level: number }) {
   );
 }
 
-export function FrontV({ go, p, plays, xp, at, setAt }: { go: (s: string) => void; p: any; top: any[]; plays: Play[]; flip: boolean; onFlip: () => void; xp: number; at: number; setAt: (i: number) => void }) {
+export function FrontV({ go, p, plays, at, setAt }: { go: (s: string) => void; p: any; plays: Play[]; at: number; setAt: (i: number) => void }) {
   const u = p.user, st = p.stats, own = useOwner(u.username), open = useContext(PeekCtx);
   const name = u.display_name ?? u.username, since = sinceOf(u), game = p.presence?.game_name, online = !!(game || p.is_online || own);
   const n = plays.length, g: Play | null = plays[at] ?? null, seeds = plays.map((x) => ({ slug: x.slug, name: x.name, cover: x.cover_url ?? undefined }));
@@ -103,7 +103,7 @@ export function FrontV({ go, p, plays, xp, at, setAt }: { go: (s: string) => voi
           )}
         </div>
         <div className="pvc__r">
-          <Rank xp={xp} level={st.level} />
+          <Rank xp={st.xp ?? 0} level={st.level} />
           <ul className="pvf">{figs.map((t) => <li key={t.id}><button type="button" onClick={() => go(t.id)} aria-label={`${t.label}: ${t.say}. ${t.note}. Open ${t.to}`}><small>{t.label}</small><b>{t.value}</b><em>{t.note}</em></button></li>)}</ul>
           <span className="pvc__m" aria-hidden="true"><i className={online ? "is-on" : undefined} /><u /><u /></span>
         </div>

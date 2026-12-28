@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\CommentResource;
 use App\Models\Article;
 use App\Models\Comment;
+use App\Models\GameRating;
 use App\Models\Guide;
 use App\Models\User;
 use App\Notifications\ArticleCommentNotification;
@@ -108,7 +109,7 @@ class CommentController extends Controller
                 // Custom rule could go here, but doing manual check for now
             ],
             'commentable_id' => 'required|integer',
-            'commentable_type' => 'required|string|in:article,review,guide,tech,profile',
+            'commentable_type' => 'required|string|in:article,review,guide,tech,profile,rating',
             'parent_id' => 'nullable|exists:comments,id',
         ]);
 
@@ -118,7 +119,10 @@ class CommentController extends Controller
         }
 
         // Verify existance
-        if (! $modelClass::where('id', $request->commentable_id)->exists()) {
+        // A draft review is its author's own business until it is published.
+        if (! $modelClass::where('id', $request->commentable_id)
+            ->when($modelClass === GameRating::class, fn ($q) => $q->where('is_draft', false))
+            ->exists()) {
             return response()->json(['message' => 'Target content not found'], 404);
         }
 
@@ -358,6 +362,13 @@ class CommentController extends Controller
                     return;
                 }
                 $owner->notify(new ArticleCommentNotification($comment, $commenter, 'your profile', "/profile/{$owner->username}"));
+            } elseif ($commentableType === 'rating') {
+                // A player's review of a game → its writer. It has a `user`, not an `author`.
+                $rating = GameRating::with('user', 'game:id,slug,name')->find($comment->commentable_id);
+                if (! $rating || ! $rating->user || $rating->user->id === $commenter->id) {
+                    return;
+                }
+                $rating->user->notify(new ArticleCommentNotification($comment, $commenter, $rating->game?->name ?? $rating->game_slug, $rating->path(), 'your review'));
             } else {
                 // Top-level comment → notify content author
                 $modelClass = $this->getModelClass($commentableType);
@@ -385,6 +396,10 @@ class CommentController extends Controller
             $username = User::find($contentId)?->username ?? '';
 
             return "/profile/{$username}";
+        }
+
+        if ($commentableType === 'rating') {
+            return GameRating::with('user', 'game:id,slug')->find($contentId)?->path() ?? '/';
         }
 
         if (! $slug) {
@@ -419,6 +434,7 @@ class CommentController extends Controller
             'guide' => Guide::class,
             'tech' => Article::class,
             'profile' => User::class, // profile wall (V3)
+            'rating' => GameRating::class, // a player's review of a game, on its own page
             default => null,
         };
     }

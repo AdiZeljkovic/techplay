@@ -624,6 +624,10 @@ class Gw2Controller extends Controller
             return $this->success(null, 'We have not finished reading your account yet.');
         }
 
+        // What the player ticked off since the daily reset, so a walk begun on
+        // a phone is still half done on the desktop. Written by /gw2/confirm.
+        $payload['done_tonight'] = $this->choices->doneTonight($accountId);
+
         return $this->success($payload);
     }
 
@@ -851,6 +855,8 @@ class Gw2Controller extends Controller
                 : null,
             'world' => $account->world ?? null,
             'fractal_level' => $account->fractal_level ?? null,
+            // The player's own pick, so any page can offer the way back to ours.
+            'featured_character' => $account->featured_character ?? null,
             'access' => $account && $account->access ? json_decode($account->access, true) : [],
             'characters' => $account
                 ? DB::table('gw2_characters')->where('gw2_account_id', $account->id)->count()

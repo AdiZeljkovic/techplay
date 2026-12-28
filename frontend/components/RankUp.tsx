@@ -2,14 +2,22 @@
 import "./rankup.css";
 import { useEffect, useRef, useState } from "react";
 import { RANK_LIST, rankColor, rankImg, rankOf } from "@/lib/ranks";
+import type { Me } from "@/lib/me";
+import { RANKS } from "@/lib/profile";
 import { mountOwl } from "./owlStage";
 
 export type RankMe = { username: string; xp: number; rank: string; rankMin: number; next: string | null; nextMin: number };
+/* The screen for the rank a notification names. The current rank has its figures on the member; an older one takes them from the ladder */
+export function rankMe(me: Me, name?: string | null): RankMe {
+  const r = rankOf(name ?? me.rank), up = RANK_LIST[r.step + 1];
+  return r.step === rankOf(me.rank).step ? { username: me.username, xp: me.xp, rank: me.rank, rankMin: me.rankMin, next: me.next, nextMin: me.nextMin }
+    : { username: me.username, xp: me.xp, rank: r.live, rankMin: RANKS[r.step][1], next: up?.live ?? null, nextMin: up ? RANKS[up.step][1] : 0 };
+}
 const n = (x: number) => x.toLocaleString("en-GB");
 
 /* The rank-up moment. The portal already sends it (RankUpNotification: "You reached {rank}!"); here it gets its screen.
    Buffy drops in spinning and lands in the era's light; then the ladder lights the new step, the bar shows the way to the next rank,
-   and the owl can be turned by hand. Every figure is the member's live profile: rank, its XP floor, the next rank and its XP. */
+   and the owl can be turned by hand. It opens by itself once, on the first visit after the rank was reached, and again from the bell's row. */
 export function RankUp({ me, onClose }: { me: RankMe; onClose: () => void }) {
   const box = useRef<HTMLDialogElement>(null), stage = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "falling" | "landed" | "failed">("loading");
@@ -23,7 +31,11 @@ export function RankUp({ me, onClose }: { me: RankMe; onClose: () => void }) {
   }, []);
   useEffect(() => {
     const host = stage.current; if (!host) return;
-    return mountOwl(host, me.rank, { intro: true, distance: 8.2, lift: .17, zoom: false, onReady: () => setState("falling"), onLanded: () => setState("landed"), onFail: () => setState("failed") });
+    /* a blocked or very slow 3D file never says it failed: after 12 seconds the words come with the picture */
+    let late: ReturnType<typeof setTimeout> | undefined = undefined;
+    const stop = mountOwl(host, me.rank, { intro: true, distance: 8.2, lift: .17, zoom: false, onReady: () => { clearTimeout(late); setState("falling"); }, onLanded: () => setState("landed"), onFail: () => { clearTimeout(late); setState("failed"); } });
+    late = setTimeout(() => { stop(); setState("failed"); }, 12000);
+    return () => { clearTimeout(late); stop(); };
   }, [me.rank]);
 
   return (
@@ -51,7 +63,7 @@ export function RankUp({ me, onClose }: { me: RankMe; onClose: () => void }) {
           <a className="btn ru__go" href={`/profile/${me.username}`}>See it on your profile</a>
           <button type="button" className="ru__x" onClick={() => box.current?.close()}>Continue<kbd className="kb">Esc</kbd></button>
         </p>
-        <p className="ru__fine">{state === "failed" ? "The 3D owl did not load here, so this is the picture." : "Drag the owl to turn it."} Preview: on the live site this screen opens once, the first visit after the rank-up notification arrives.</p>
+        <p className="ru__fine">{state === "failed" ? "The 3D owl did not load here, so this is the picture." : "Drag the owl to turn it."}</p>
       </div>
     </dialog>
   );

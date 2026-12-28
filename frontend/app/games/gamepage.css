@@ -171,7 +171,6 @@
 .gyq__bar.is-none > .gyq__l { flex: 1 0 100%; }
 .gyq__0 { flex: 1 1 320px; margin: 0; color: rgba(255,255,255,.94); font: 400 15px/22px var(--body); }
 .gyq__l { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin-top: 4px; }
-.gyq__s { padding: 6px 0 0; color: rgba(255,255,255,.88); font: 400 13px/18px var(--body); }
 .gy .gyq .rc { padding: 14px 0 8px; border-radius: 0; background: none; box-shadow: none; }
 .gy .gyq .rc:hover { background: none; box-shadow: none; }
 .gy .gyq .rc + .rc { border-top: 1px solid rgba(255,255,255,.16); }

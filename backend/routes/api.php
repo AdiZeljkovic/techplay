@@ -89,6 +89,7 @@ use App\Http\Controllers\Api\V1\TasteMatchController;
 use App\Http\Controllers\Api\V1\TechController;
 use App\Http\Controllers\Api\V1\TrackingController;
 use App\Http\Controllers\Api\V1\TrophyCaseController;
+use App\Http\Controllers\Api\V1\UserRatingController;
 use App\Http\Controllers\Api\V1\UserWowCharactersController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Controllers\Api\V1\WebhookController;
@@ -128,13 +129,16 @@ Route::prefix('v1')->group(function () {
         // Forgotten passwords. The login page has linked to /forgot-password
         // since launch with nothing behind it, so a forgotten password meant a
         // lost account. Throttled hard: this endpoint sends mail.
+        // The last word is the counter's own name. Without one, every numeric
+        // throttle on the site shares a single counter per visitor, so five
+        // failed sign-ins used up the "forgot password" allowance.
         Route::post('/auth/forgot-password', [PasswordResetController::class, 'sendLink'])
-            ->middleware('throttle:5,10');
+            ->middleware('throttle:5,10,forgot');
         Route::post('/auth/reset-password', [PasswordResetController::class, 'reset'])
-            ->middleware('throttle:5,10');
+            ->middleware('throttle:5,10,reset');
 
         Route::post('/email/resend-public', [VerificationController::class, 'resendPublic'])
-            ->middleware('throttle:5,10');
+            ->middleware('throttle:5,10,resend');
         Route::get('/auth/discord/redirect', [SocialAuthController::class, 'redirect']);
         // Says "this is me" before the browser leaves for Discord. Authenticated,
         // because that is the whole point: the callback has no other way to know
@@ -218,6 +222,7 @@ Route::prefix('v1')->group(function () {
         // shipped and was never routed, so every guide printed "0 found
         // helpful" beside a counter nothing could reach.
         Route::middleware('throttle:30,1')->post('/guides/{slug}/vote', [GuideController::class, 'vote']);
+        Route::get('/guides/{slug}/vote', [GuideController::class, 'myVote']);
         Route::get('/last-disc/export', [LastDiscController::class, 'export']);
         Route::delete('/user/account', [AuthController::class, 'deleteAccount']);
         Route::get('/user/notifications/counts', [NotificationController::class, 'counts']);
@@ -395,8 +400,9 @@ Route::prefix('v1')->group(function () {
 
         // Reading list, progress and search history
         Route::get('/me/reading', [ReadingController::class, 'index']);
+        Route::get('/articles/{slug}/bookmark', [ReadingController::class, 'showBookmark']);
         Route::post('/articles/{slug}/bookmark', [ReadingController::class, 'toggleBookmark'])->middleware('throttle:60,1');
-        Route::put('/articles/{slug}/progress', [ReadingController::class, 'updateProgress'])->middleware('throttle:120,1');
+        Route::put('/articles/{slug}/progress', [ReadingController::class, 'updateProgress'])->middleware('throttle:120,1,progress');
 
         // AI Backlog Advisor
         Route::get('/backlog/recommendations', [BacklogAdvisorController::class, 'recommendations']);
@@ -466,6 +472,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/game-lists/{id}', [GameListController::class, 'destroy']);
             Route::post('/game-lists/{id}/cover', [GameListController::class, 'uploadCover']);
             Route::post('/game-lists/{id}/items', [GameListController::class, 'addItem']);
+            Route::put('/game-lists/{id}/items', [GameListController::class, 'syncItems']);
             Route::post('/game-lists/{id}/items/bulk', [GameListController::class, 'addItems']);
             Route::delete('/game-lists/{id}/items/{itemId}', [GameListController::class, 'removeItem']);
             Route::put('/game-lists/{id}/reorder', [GameListController::class, 'reorder']);
@@ -494,12 +501,12 @@ Route::prefix('v1')->group(function () {
 
         // Newsletter (Rate limited to prevent email bombing)
         // 5 subscribes per 10 minutes per IP
-        Route::middleware('throttle:5,10')->group(function () {
+        Route::middleware('throttle:5,10,subscribe')->group(function () {
             Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
         });
 
         // Newsletter verification - separate limit (stricter)
-        Route::middleware('throttle:5,60')->group(function () {
+        Route::middleware('throttle:5,60,confirm')->group(function () {
             Route::post('/newsletter/verify', [NewsletterController::class, 'verify']);
         });
 
@@ -546,7 +553,9 @@ Route::prefix('v1')->group(function () {
         Route::middleware('throttle:10,10')->post('/last-disc/vote', [LastDiscController::class, 'vote']);
 
         // Contact Form (Rate limited - 3 per 10 minutes to prevent spam)
-        Route::middleware('throttle:3,10')->group(function () {
+        // Counted by its own name: on the shared counter the group above and
+        // every other read from this address had used the three up already.
+        Route::middleware('throttle:3,10,contact')->group(function () {
             Route::post('/contact', [ContactController::class, 'store']);
         });
 
@@ -574,7 +583,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/help/answers/{slug}', [HelpController::class, 'answer']);
         // Ten a minute is far above reading a page and pressing a button, and
         // far below what it takes to move a counter that nothing else guards.
-        Route::middleware('throttle:10,1')
+        // Its own counter: unnamed ones are one counter per reader across the API.
+        Route::middleware('throttle:10,1,help-vote')
             ->post('/help/answers/{slug}/helpful', [HelpController::class, 'helpful']);
 
         // Latest across the editorial sections, for the dashboard strip
@@ -672,6 +682,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/users/{username}/lists/{slug}', [GameListController::class, 'showBySlug']);
         Route::get('/users/{username}/activity', [ActivityController::class, 'index']);
         Route::get('/users/{username}/recognitions', [RecognitionController::class, 'index']);
+        // A member's scores and reviews, and one of them by its address
+        Route::get('/users/{username}/ratings', [UserRatingController::class, 'index']);
+        Route::get('/users/{username}/ratings/{slug}', [UserRatingController::class, 'show']);
         Route::get('/users/{username}/steam-achievements', [SteamAchievementController::class, 'index']);
         Route::get('/users/{username}/trophy-case', [TrophyCaseController::class, 'show']);
         Route::get('/users/{username}', [AuthController::class, 'show']);
@@ -770,6 +783,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/games/{slug}/series', [GameController::class, 'series']);
         Route::get('/games/{slug}/suggested', [GameController::class, 'suggested']);
         Route::get('/games/{slug}/ratings', [GameRatingController::class, 'index']);
+        // The newest reader reviews from every game
+        Route::get('/ratings/recent', [GameRatingController::class, 'recent']);
         Route::get('/games/{slug}/threads', [ForumController::class, 'gameThreads']);
         Route::get('/games/{slug}', [GameController::class, 'show']);
 
@@ -782,7 +797,7 @@ Route::prefix('v1')->group(function () {
     // Rate-limited authenticated actions
     Route::middleware(['auth:sanctum', 'throttle:30,1'])->post('/comments', [CommentController::class, 'store']);
     Route::middleware(['auth:sanctum', 'throttle:30,1'])->post('/comments/{id}/vote', [CommentController::class, 'vote']);
-    Route::middleware(['auth:sanctum', 'throttle:5,1'])->post('/reports', [ReportController::class, 'store']);
+    Route::middleware(['auth:sanctum', 'throttle:5,1,reports'])->post('/reports', [ReportController::class, 'store']);
 
     // Journal screenshots — same signed-URL treatment as DM attachments.
     Route::get('/journal/moments/{moment}/image', [JournalController::class, 'momentImage'])
@@ -819,8 +834,9 @@ Route::prefix('v1')->group(function () {
 
     // Authenticated routes (rate-limited to prevent abuse)
     Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
-        // Entry actions - stricter limits
-        Route::middleware('throttle:10,1')->group(function () {
+        // Entry actions - stricter limits, on their own counter: without the name
+        // a member's likes and ratings used these ten up before they entered
+        Route::middleware('throttle:10,1,giveaway')->group(function () {
             Route::post('/giveaways/{slug}/enter', [GiveawayController::class, 'enter']);
             Route::post('/giveaways/{slug}/tasks/{taskId}/complete', [GiveawayController::class, 'completeTask']);
             Route::post('/giveaways/{slug}/daily-bonus', [GiveawayController::class, 'claimDailyBonus']);

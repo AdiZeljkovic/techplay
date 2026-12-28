@@ -1,100 +1,59 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
+import type Echo from "laravel-echo";
+import { API, store } from "./client";
 
-import Echo from 'laravel-echo';
-import Pusher from 'pusher-js';
+/* The live line to Reverb, over which the server says that a chat message has arrived.
+   It is opened only while something listens (the chat card), and its libraries are loaded only then, so a page nobody chats on
+   carries neither. Where there is no Reverb (no key in the environment, or a server that broadcasts nowhere) getEcho answers
+   null and useLive stays false: whoever listens asks the API on a timer instead. */
+type Line = Echo<"reverb">;
+let line: Promise<Line | null> | null = null, bearer: string | null = null, users = 0;
 
-// Make Pusher available globally for Echo
-if (typeof window !== 'undefined') {
-    (window as unknown as { Pusher: typeof Pusher }).Pusher = Pusher;
-}
-
-let echoInstance: Echo<'reverb'> | null = null;
-let echoToken: string | null = null;
-
-/**
- * `broadcasting/auth` lives at the application root, not under the API
- * version prefix — Broadcast::routes() registers it there.
- */
-function authEndpoint(): string {
-    const api = process.env.NEXT_PUBLIC_API_URL || '';
-    return `${api.replace(/\/api\/v1\/?$/, '')}/broadcasting/auth`;
-}
-
-export function getEcho(): Echo<'reverb'> | null {
-    if (typeof window === 'undefined') {
-        return null; // SSR guard
-    }
-
-    const token = localStorage.getItem('token');
-
-    // The bearer used to be captured once, at first construction. A visitor
-    // who browsed signed-out and then logged in kept an empty token forever,
-    // and every private subscription was refused. Rebuild when it changes.
-    if (echoInstance && echoToken !== token) {
-        disconnectEcho();
-    }
-
-    if (!echoInstance) {
-        const key = process.env.NEXT_PUBLIC_REVERB_APP_KEY;
-        const host = process.env.NEXT_PUBLIC_REVERB_HOST;
-        const scheme = process.env.NEXT_PUBLIC_REVERB_SCHEME || 'https';
-
-        // Over TLS the port is 443 and nothing else.
-        //
-        // Production pointed this at 8080 and every socket failed with a
-        // connection error. Cloudflare proxies 8080 as plaintext HTTP — its
-        // HTTPS ports are 443, 2053, 2083, 2087, 2096 and 8443 — so a wss://
-        // handshake there can never complete, whatever Reverb is doing behind
-        // it. nginx now carries /app and /apps to Reverb on 443 with the rest
-        // of the site, so the port variable only has a say when the connection
-        // is plaintext, which in practice means a developer's own machine.
-        const rawPort = process.env.NEXT_PUBLIC_REVERB_PORT;
-        const port = scheme === 'https' ? '443' : rawPort;
-
-        if (scheme === 'https' && rawPort && rawPort !== '443') {
-            console.warn(
-                `[echo] NEXT_PUBLIC_REVERB_PORT=${rawPort} ignored: wss runs on 443. ` +
-                'Reverb is proxied at /app by nginx.'
-            );
-        }
-
-        if (!key || !host) {
-            return null;
-        }
-
-        echoToken = token;
-        echoInstance = new Echo({
-            broadcaster: 'reverb',
-            key: key,
-            wsHost: host,
-            wsPort: port ? parseInt(port, 10) : 443,
-            wssPort: port ? parseInt(port, 10) : 443,
-            forceTLS: scheme === 'https',
-            enabledTransports: ['ws', 'wss'],
-            authEndpoint: authEndpoint(),
-            auth: {
-                headers: {
-                    Authorization: `Bearer ${token || ''}`,
-                },
-            },
-        });
-    }
-
-    return echoInstance;
-}
-
-/** Called on logout, so the socket does not keep the old identity. */
-export function disconnectEcho(): void {
+export function getEcho(): Promise<Line | null> {
+  const token = store.get("token"), key = process.env.NEXT_PUBLIC_REVERB_APP_KEY, host = process.env.NEXT_PUBLIC_REVERB_HOST;
+  if (!token || !key || !host) return Promise.resolve(null);
+  /* The token is captured when the line is made, so another member needs another line */
+  if (line && bearer !== token) disconnectEcho();
+  bearer = token;
+  return (line ??= (async () => {
     try {
-        echoInstance?.disconnect();
-    } catch {
-        // a socket that is already gone is not a problem
-    }
-    echoInstance = null;
-    echoToken = null;
+      const [{ default: E }, { default: Pusher }] = await Promise.all([import("laravel-echo"), import("pusher-js")]);
+      (window as unknown as { Pusher: typeof Pusher }).Pusher = Pusher;
+      const tls = (process.env.NEXT_PUBLIC_REVERB_SCHEME || "https") === "https";
+      /* Over TLS the port is 443 and nothing else: nginx carries /app to Reverb there, and Cloudflare serves 8080 as plain HTTP, so
+         a wss:// handshake on it never completes. The variable has a say only on a developer's own machine. */
+      const port = tls ? 443 : Number(process.env.NEXT_PUBLIC_REVERB_PORT) || 8080;
+      return new E({
+        broadcaster: "reverb", key, wsHost: host, wsPort: port, wssPort: port, forceTLS: tls, enabledTransports: ["ws", "wss"],
+        /* Broadcast::routes() registers it at the root, not under the API version */
+        authEndpoint: `${API.replace(/\/api\/v\d+$/, "")}/broadcasting/auth`, auth: { headers: { Authorization: `Bearer ${token}` } },
+      });
+    } catch { line = null; return null; }
+  })());
 }
 
-// Convenience hook for components
-export function useEcho() {
-    return getEcho();
+export function disconnectEcho() {
+  void line?.then((e) => { try { e?.disconnect(); } catch { /* already gone */ } });
+  line = null; bearer = null;
+}
+
+/* Listen on a private channel. True while the channel is really open: the socket is up and the server let this member in */
+export function useLive<T = any>(channel: string | null, event: string, run: (d: T) => void) {
+  const [on, setOn] = useState(false), f = useRef(run);
+  useEffect(() => { f.current = run; });
+  useEffect(() => {
+    if (!channel) return;
+    let gone = false, off = () => {};
+    users++;
+    void getEcho().then((e) => {
+      if (!e || gone) return;
+      const hear = (d: T) => f.current(d), net = e.connector.pusher.connection, state = () => { if (net.state !== "connected") setOn(false); };
+      e.private(channel).listen(`.${event}`, hear).subscribed(() => { if (!gone) setOn(true); });
+      net.bind("state_change", state);
+      off = () => { net.unbind("state_change", state); e.leave(channel); };
+    });
+    return () => { gone = true; off(); setOn(false); if (--users === 0) disconnectEcho(); };
+  }, [channel, event]);
+  return on;
 }

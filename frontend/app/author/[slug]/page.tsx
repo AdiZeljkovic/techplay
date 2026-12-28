@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { shot } from "@/lib/shot";
 import { DisplayAd } from "@/components/ads/AdSense";
 import type { CSSProperties } from "react";
 import "../../premiere/premiere.css";
@@ -13,16 +14,25 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
-import { getPremiere, ground, PNAV } from "@/lib/premiere";
+import { getMenus, ground, PNAV } from "@/lib/premiere";
 import { vivid } from "@/lib/game";
 import { getAuthor, paint } from "@/lib/section";
+import { Ld } from "@/components/Ld";
+import { ORIGIN } from "@/lib/api";
+import { ROBOTS_INDEX, ROBOTS_NOINDEX } from "@/lib/seo";
+import type { Metadata } from "next";
 import { spans, Story, type SectionData } from "../../_section/Section";
 import { Pager } from "../../_section/Parts";
 
 type Q = { params: Promise<{ slug: string }>; searchParams: Promise<{ type?: string; page?: string }> };
 const KINDS = ["news", "reviews", "tech", "guides"];
 const read = async ({ params, searchParams }: Q) => { const { slug } = await params, s = await searchParams; return getAuthor(slug, KINDS.includes(s.type ?? "") ? s.type! : "all", Math.max(1, parseInt(s.page ?? "1") || 1)); };
-export async function generateMetadata(q: Q) { const d = await read(q); return { title: d ? `Articles by ${d.author.name}: TechPlay` : "Author: TechPlay" }; }
+export async function generateMetadata(q: Q): Promise<Metadata> {
+  const d = await read(q); if (!d) return { title: "Author not found", robots: ROBOTS_NOINDEX };
+  const a = d.author, title = `Articles by ${a.name}`, url = ORIGIN + d.base;
+  const description = a.bio ? (a.bio.length > 155 ? `${a.bio.slice(0, 155).replace(/\s+\S*$/, "")}…` : a.bio) : `Read all articles by ${a.name}, ${a.role || "writer"} at TechPlay.`;
+  return { title, description, alternates: { canonical: url }, robots: ROBOTS_INDEX, openGraph: { title, description, url, siteName: "TechPlay", type: "profile", images: a.avatar ? [{ url: a.avatar, alt: a.name }] : [] }, twitter: { card: "summary", title, description, images: a.avatar ? [a.avatar] : [] } };
+}
 
 const HEAD: Record<string, string> = { all: "Latest articles", news: "News", reviews: "Reviews", tech: "Hardware", guides: "Guides" };
 const css = (v: Record<string, string>) => v as CSSProperties;
@@ -36,7 +46,7 @@ export default async function Author(q: Q) {
   const d = await read(q);
   if (!d) notFound();
   const sp = await q.searchParams, type = KINDS.includes(sp.type ?? "") ? sp.type! : "all", a = d.author;
-  const [p, tone] = await Promise.all([getPremiere(), a.avatar ? vivid(a.avatar) : Promise.resolve(""), paint(d.rows)]);
+  const [p, tone] = await Promise.all([getMenus(), a.avatar ? vivid(a.avatar) : Promise.resolve(""), paint(d.rows)]);
   const field = tone ? ground(tone) : "";
   const url = (t: string, n = 1) => `${d.base}${t !== "all" || n > 1 ? "?" : ""}${t !== "all" ? `type=${t}` : ""}${t !== "all" && n > 1 ? "&" : ""}${n > 1 ? `page=${n}` : ""}`;
   const initials = a.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
@@ -44,8 +54,10 @@ export default async function Author(q: Q) {
   const lead = d.pages.current === 1 && d.rows.length >= 5 ? 2 : 0;
   const cols = [...Array(lead).fill(6), ...spans(d.rows.length - lead)];
   const kind = (href: string) => { const k = href.split("?k=")[1] ?? "news"; return (k === "tech" ? "hardware" : k) as SectionData["kind"]; };
+  const person = { "@context": "https://schema.org", "@type": "Person", name: a.name, url: ORIGIN + d.base, ...(a.avatar ? { image: a.avatar } : {}), ...(a.bio ? { description: a.bio } : {}), jobTitle: a.role || "Writer", worksFor: { "@type": "Organization", "@id": `${ORIGIN}/#organization`, name: "TechPlay" }, sameAs: [`${ORIGIN}/profile/${a.username}`, ...a.links] };
   return (
     <Session>
+      <Ld of={person} />
       <div className="P feed hbn aut">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(p)} />
@@ -53,7 +65,7 @@ export default async function Author(q: Q) {
           <div className="wrap">
             <header className="aup" style={field ? css({ "--c": field }) : undefined}>
               <div className="aup__top">
-                <span className="aup__p">{a.avatar ? <img src={a.avatar} alt="" width={224} height={224} fetchPriority="high" /> : <i aria-hidden="true">{initials}</i>}</span>
+                <span className="aup__p">{a.avatar ? <img src={shot(a.avatar, 256)} alt="" width={224} height={224} fetchPriority="high" /> : <i aria-hidden="true">{initials}</i>}</span>
                 <div className="aup__x">
                   <div className="aup__hd">
                     {(a.role || a.joined) && <p className="aup__r">{a.role && <b>{a.role}</b>}{a.joined && <span>At TechPlay since {a.joined}</span>}</p>}

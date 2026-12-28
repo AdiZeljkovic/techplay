@@ -1,7 +1,9 @@
-import { api, SITE } from "./api";
+import { cache } from "react";
+import { api, need } from "./api";
 import { clean, dayKey, shortDate } from "./format";
 import { backdrop, tint } from "./game";
 import { card, type GameCard } from "./games";
+import { picture } from "./picture";
 import { ratio } from "./shape";
 import v5 from "./v5-seed.json";
 
@@ -18,7 +20,8 @@ export async function getStudios(q: StudioQ) {
   const p = new URLSearchParams({ sort: q.sort || "games", page: q.page || "1" });
   if (q.search) p.set("search", q.search);
   if (q.country) p.set("country", q.country.toUpperCase());
-  const d = await api(`/studios?${p}`, 3600);
+  /* what a reader types is asked for and not kept */
+  const d = await api(`/studios?${p}`, q.search ? 0 : 3600);
   return d ? { items: arr(d.data).map(crest), total: Number(d.pagination?.total ?? 0), last: Number(d.pagination?.last_page ?? 1), ok: true } : { items: [] as Crest[], total: 0, last: 1, ok: false };
 }
 
@@ -65,8 +68,11 @@ const member = (x: any): Member => ({ slug: x.slug as string, name: clean(x.name
 const sized = async (l: GameCard[]) => { await Promise.all(l.map(async (g) => { g.r = await ratio(g.cover); })); return l; };
 const once = (l: any[]) => { const s = new Set<string>(); return l.filter((g) => g.slug && !s.has(g.slug) && !!s.add(g.slug)); };
 
+/* The studio's own record, asked for once a render: the page and its metadata share it. null only when there is no such studio. */
+export const studioRecord = cache(async (slug: string) => (await need(`/studios/${encodeURIComponent(slug)}`, 3600))?.data ?? null);
+
 export async function getStudio(slug: string, full = true) {
-  const d = (await api(`/studios/${encodeURIComponent(slug)}`, 3600))?.data;
+  const d = await studioRecord(slug);
   if (!d?.slug) return null;
   const today = dayKey(new Date());
   const dev = once(arr(d.developed)), pub = once(arr(d.published)).filter((g) => !dev.some((x) => x.slug === g.slug));
@@ -105,7 +111,7 @@ export async function getStudio(slug: string, full = true) {
     await pool(all.map((g, i) => [g, i] as const), 5, async ([g, i]) => {
       const pic = await look(g.slug, g.cover_url), b = await api(`/games/${encodeURIComponent(g.slug)}/bundle`, 3600);
       signature[i] = { ...card(g), rating: g.rating ? Number(g.rating).toFixed(1) : undefined, art: pic.art, pos: pic.pos, amb: pic.amb };
-      for (const a of arr(b?.articles).slice(0, 2)) if (!news.some((x) => x.href.endsWith(`/${a.slug}`))) news.push({ title: clean(a.title), href: `${SITE}/${a.path}/${a.slug}`, img: a.image ?? undefined, when: a.published_at ? shortDate(dayKey(new Date(a.published_at))) : "" });
+      for (const a of arr(b?.articles).slice(0, 2)) if (!news.some((x) => x.href.endsWith(`/${a.slug}`))) news.push({ title: clean(a.title), href: `/${a.path}/${a.slug}`, img: picture(a.image) ?? undefined, when: a.published_at ? shortDate(dayKey(new Date(a.published_at))) : "" });
     });
   }
   return {

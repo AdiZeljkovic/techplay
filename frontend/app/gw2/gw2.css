@@ -1,5 +1,7 @@
 /* GW2 Advisor. The evening is a route on the game's own map, so the map is the page and everything else sits on it. */
-.tyr { --ink: #0C0B11; --cream: #F3E9D2; background: var(--ink); color: #fff; }
+/* The key dialog is drawn beside the page, not in it, and the site's own --ink is white */
+.tyr, .tyr__dlg { --ink: #0C0B11; --cream: #F3E9D2; }
+.tyr { background: var(--ink); color: #fff; }
 .P .tyr::before, .P .tyr::after { content: none; display: none; }
 .tyr__st { position: relative; height: 100svh; min-height: 720px; overflow: hidden; background: #0E1A24; }
 .tyr__map { position: absolute; inset: 0; z-index: 0; background: #0E1A24; }
@@ -7,6 +9,8 @@
 .tyr__top { position: absolute; inset: 88px 0 auto; z-index: 3; pointer-events: none; }
 .tyr__top > * { pointer-events: auto; }
 .P .tyr__top.wrap { max-width: none; padding-inline: 40px; }
+/* The key form is longer than an evening's plan, and its button may not end up under the edge */
+@media (min-width: 1100px) { .tyr__st:has(.tyr__key) { height: auto; min-height: max(100svh, 1100px); } }
 .tyr__st::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; height: 168px; background: linear-gradient(180deg, rgba(12,11,17,.9), rgba(12,11,17,.62) 52%, transparent); pointer-events: none; }
 .tyr__cr { position: absolute; right: 16px; bottom: 10px; z-index: 3; color: rgba(255,255,255,.76); font: 500 12px/16px var(--body); text-shadow: 0 1px 2px #000; }
 
@@ -84,6 +88,7 @@
 .tyr__ticks .is-on { background: #fff; }
 .tyr__sum { display: flex; flex-wrap: wrap; gap: 14px 28px; list-style: none; margin: 0; padding: 0; }
 .tyr__sum b { display: block; color: #F2CF7E; font: 700 28px/32px var(--head); }
+.tyr__sum .is-names b { font: 600 17px/24px var(--head); }
 .tyr__sum span { color: rgba(255,255,255,.76); font: 400 13px/18px var(--body); }
 
 /* The route on the map */
@@ -106,6 +111,15 @@
 
 /* Below the map */
 .tyr__below { padding-block: 40px 72px; }
+.tyr__ad { padding-top: 32px; }
+.tyr__findgo { grid-column: 1 / -1; margin: 0; }
+.tyr__mine { margin-bottom: 32px; }
+.tyr__side small { display: block; color: rgba(255,255,255,.72); font: 400 13px/18px var(--body); }
+.ins__l[hidden] { display: none; }
+.tyr__scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+.tyr__gate { max-width: 620px; color: rgba(255,255,255,.88); font: 400 16px/25px var(--body); }
+.tyr__gate > p { margin: 0 0 14px; }
+.tyr__in { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .tyr__note { margin: 0 0 32px; padding: 12px 16px; background: rgba(255,255,255,.07); color: rgba(255,255,255,.9); font: 400 15px/22px var(--body); }
 .tyr__note button { color: var(--pink); font: 600 15px/22px var(--body); text-decoration: underline; text-underline-offset: 3px; }
 .tyr__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
@@ -114,6 +128,7 @@
 .tyr__sec > p { margin: 0 0 10px; color: rgba(255,255,255,.84); font: 400 15px/22px var(--body); }
 .tyr__sub { color: #F2CF7E !important; font-weight: 500 !important; }
 .tyr__fine { margin: 8px 0 0; color: rgba(255,255,255,.72); font: 400 13px/18px var(--body); }
+.tyr__fine + :is(ul, ol, div, p:not(.tyr__fine)), :is(ul, ol) + .tyr__lk, .tyr__sec :is(ul, ol) + p, .tyr__sec > .tyr__fine + p, .P .tyr__coin dl + h3 { margin-top: 12px; }
 .tyr__vault, .tyr__pr, .tyr__ex { display: grid; gap: 14px; list-style: none; margin: 0; padding: 0; }
 .tyr__vault li, .tyr__pr li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; color: #fff; font: 500 15px/21px var(--body); }
 .tyr__vault small, .tyr__pr small, .tyr__ex small { display: block; color: rgba(255,255,255,.72); font: 400 13px/18px var(--body); }
@@ -126,10 +141,14 @@
 .tyr__dlg { width: min(560px, calc(100vw - 32px)); padding: 28px; border: 0; background: var(--ink); color: rgba(255,255,255,.9); font: 400 15px/23px var(--body); }
 .tyr__dlg::backdrop { background: rgba(5,4,8,.76); }
 .P .tyr__dlg h2 { margin: 0 0 12px; color: #fff; font: 700 26px/32px var(--head); }
-.tyr__dlg ol { margin: 0 0 16px; padding-left: 20px; }
-.tyr__dlg a { color: var(--pink); }
-.tyr__dlg label { display: block; margin-bottom: 4px; color: #fff; font: 600 14px/20px var(--head); }
-.tyr__dlg input { width: 100%; min-height: 46px; padding: 0 12px; border: 0; background: rgba(255,255,255,.1); color: #fff; font: 500 15px/20px ui-monospace, Consolas, monospace; }
+.tyr__key { margin-top: 12px; font: 400 15px/23px var(--body); }
+.tyr__key ol { margin: 0 0 16px; padding-left: 20px; }
+.tyr__key ul { margin: 4px 0 0; padding: 0; list-style: none; color: rgba(255,255,255,.76); font: 400 14px/21px var(--body); }
+.tyr__key ul b { color: #fff; }
+.tyr__key a { color: var(--pink); }
+.tyr__key label { display: block; }
+.tyr__key label span { display: block; margin-bottom: 4px; color: #fff; font: 600 14px/20px var(--head); }
+.tyr__key input { width: 100%; min-height: 46px; padding: 0 12px; border: 0; background: rgba(255,255,255,.1); color: #fff; font: 500 15px/20px ui-monospace, Consolas, monospace; }
 .tyr__err { margin: 10px 0 0; color: var(--pink); font-weight: 500; }
 .tyr__dlgdo { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
 
@@ -304,7 +323,7 @@
 .tyr__who2 > img { margin: 0 auto 6px; display: block; filter: drop-shadow(0 2px 8px rgba(0,0,0,.7)); }
 .P .tyr__who2 h1, .P .tyr__noc h1 { margin: 0; color: #fff; font: 700 48px/54px var(--head); letter-spacing: 0; }
 .tyr__who2 > p { margin: 2px 0 12px; }
-.tyr__pick { display: grid; justify-items: center; gap: 2px; margin-bottom: 14px; font: 500 13px/18px var(--body); }
+.tyr__pick label { display: grid; justify-items: center; gap: 2px; margin-bottom: 14px; font: 500 13px/18px var(--body); }
 .tyr__pick select { min-height: 40px; max-width: 100%; padding: 0 10px; border: 0; background: rgba(255,255,255,.1); color: #fff; font: 500 14px/20px var(--body); }
 .tyr__pick option { background: #16141D; }
 .tyr__sheet { list-style: none; margin: 0; padding: 0; text-align: left; }
@@ -317,6 +336,7 @@
 .tyr__it small { display: block; color: rgba(255,255,255,.76); font: 500 14px/20px var(--body); }
 .tyr__it b { display: block; margin: 4px 0; font: 700 26px/32px var(--head); }
 .tyr__it span { color: rgba(255,255,255,.84); }
+.tyr__noc .tyr__go { margin-top: 14px; }
 .tyr__noc { padding-top: 90px; color: rgba(255,255,255,.9); font: 400 17px/26px var(--body); }
 .tyr__craft { margin: 0 0 28px; color: rgba(255,255,255,.86); font: 500 15px/22px var(--body); }
 .tyr__win { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
@@ -382,6 +402,7 @@
 .tyr__wc b { color: #F2CF7E; font: 700 17px/22px var(--head); }
 .tyr__wk { display: flex; align-items: flex-end; gap: 8px; min-height: 110px; list-style: none; margin: 0; padding: 0; }
 .tyr__wk li { flex: 1; display: flex; align-items: flex-end; justify-content: center; height: var(--h); background: #E0A92E; }
+.tyr__wk + .tyr__ex { margin-top: 12px; }
 .tyr__wk b { padding-bottom: 2px; color: #16141D; font: 700 13px/1 var(--head); }
 
 /* Achievements */
@@ -450,6 +471,7 @@
 .tyr__rs { margin-top: 40px; color: rgba(255,255,255,.86); font: 400 15px/22px var(--body); }
 .P .tyr__rs h2 { margin: 0 0 6px; color: #fff; font: 700 24px/30px var(--head); }
 .tyr__rs > p { margin: 0 0 12px; }
+.tyr__rs > .tyr__fine { margin: 12px 0 0; }
 .tyr__rs > p b { color: #F2CF7E; }
 .tyr__rs ul { display: flex; flex-wrap: wrap; gap: 12px 40px; list-style: none; margin: 0; padding: 0; }
 .tyr__rs li b { display: block; color: #F2CF7E; font: 700 24px/30px var(--head); }
@@ -543,7 +565,7 @@
   .tyr__log::after { display: none; }
   .tyr__plan { overflow: visible; padding: 0; }
   .tyr__keys { display: none; }
-  .tyr__cr { bottom: auto; top: 50%; }
+  .tyr__st > .tyr__cr { position: relative; bottom: auto; order: 1; align-self: flex-end; margin-top: -26px; margin-bottom: 10px; }
 }
 @media (max-width: 760px) {
   .tyr__bar { flex-wrap: wrap; gap: 4px; }
@@ -558,6 +580,7 @@
   .tyr__sub3 kbd { display: none; }
   .tyr__sub3 { overflow-x: auto; scrollbar-width: none; }
   .tyr__sub3 ul { flex-wrap: nowrap; width: max-content; }
+  .tyr__sub3 a { white-space: nowrap; }
   .tyr__hs { padding-top: 84px; min-height: 0; }
   .tyr__doll { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .tyr__who2 { grid-row: 1; }
