@@ -1,21 +1,29 @@
 /* What to play next, for a guest: what the tool does, how a match is made, and the way in. Root .adp.
    The hand on the right is the tool's own card at two thirds of its size, with the match left as a question. */
-.adp { --amb: hsl(262 42% 30%); --cw: clamp(184px, 14.6vw, 248px); padding: var(--hdb) 0 24px; background: linear-gradient(180deg, color-mix(in srgb, var(--amb) 60%, var(--bg)) 0, color-mix(in srgb, var(--amb) 34%, var(--bg)) 380px, var(--bg) 760px); color: #fff; }
+.adp { --amb: hsl(262 42% 30%); --cw: clamp(172px, 14vw, 246px); padding: var(--hdb) 0 24px; background: linear-gradient(180deg, color-mix(in srgb, var(--amb) 60%, var(--bg)) 0, color-mix(in srgb, var(--amb) 34%, var(--bg)) 380px, var(--bg) 760px); color: #fff; }
 
 /* The promise on the left, a hand of today's cards on the right */
-.adp__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 56px; min-height: 540px; padding-block: 28px 44px; }
+.adp__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 56px; min-height: 580px; padding-block: 20px 96px; }
 .adp__top.is-bare { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 56px; }
 .adp__tool { color: rgba(255,255,255,.84); font: 600 16px/24px var(--body); }
 .adp h1 { max-width: 640px; margin-top: 10px; color: #fff; font: 600 56px/60px var(--head); font-stretch: 116%; letter-spacing: -.016em; text-wrap: balance; }
 .adp__lead { max-width: 540px; margin-top: 18px; color: rgba(255,255,255,.92); font: 400 18px/28px var(--body); }
 .adp__go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
-.adp__hand { padding: 0 16px; }
-.adp__hand ul { display: flex; }
-.adp__hand li { position: relative; width: var(--cw); padding: 8px 8px 14px; border-radius: 22px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 28px 44px -24px rgba(0,0,0,.9); transform: translateY(calc(var(--off) * var(--off) * 12px)) rotate(calc(var(--off) * 3deg)); animation: adp-in 540ms var(--ease) backwards; animation-delay: calc(var(--i) * 90ms); }
-.adp__hand li + li { margin-left: 10px; }
-.adp__hand li:nth-child(2) { z-index: 1; }
-@keyframes adp-in { from { opacity: 0; transform: translateY(40px) rotate(0); } }
+/* A hand held open: every card turns a little further than the one before it and lies over its edge, so the names stay readable,
+   and two more wait face down behind. The one under the pointer comes up. */
+.adp__hand { position: relative; padding: 0 calc(var(--cw) * .36); }
+.adp__hand ul { position: relative; display: flex; }
+.adp__card { position: relative; width: var(--cw); padding: 8px 8px 14px; border-radius: 22px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 28px 44px -24px rgba(0,0,0,.9); }
+.adp__hand .adp__card { transform: translateY(calc(var(--off) * var(--off) * var(--cw) * .11)) rotate(calc(var(--off) * 8deg)); transition: transform var(--t2) var(--ease); animation: adp-in 620ms var(--ease) backwards; animation-delay: calc(120ms + var(--i) * 110ms); }
+.adp__hand .adp__card:hover { transform: translateY(calc(var(--off) * var(--off) * var(--cw) * .11 - 16px)) rotate(calc(var(--off) * 5deg)); }
+.adp__hand .adp__card + .adp__card { margin-left: -6px; }
+@keyframes adp-in { from { opacity: 0; transform: translateY(60px) rotate(0); } }
+.adp__bk { position: absolute; border-radius: 22px; background: #1A1724; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 28px 44px -24px rgba(0,0,0,.9); }
+.adp__bk::before { content: ""; position: absolute; inset: 8px; border-radius: 15px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.16); }
+.adp__bk::after { content: ""; position: absolute; inset: 0; background: url(/brand/mark.png) center / 34% auto no-repeat; opacity: .85; }
+.adp__hand > .adp__bk { top: 0; bottom: 0; left: calc(var(--cw) * .36); width: var(--cw); transform: translate(calc(var(--cw) * -.22), calc(var(--cw) * .27)) rotate(-15deg); }
+.adp__hand > .adp__bk + .adp__bk { left: auto; right: calc(var(--cw) * .36); transform: translate(calc(var(--cw) * .22), calc(var(--cw) * .27)) rotate(15deg); }
 .adp__m { display: flex; justify-content: flex-end; height: 36px; padding: 2px 8px 0; color: rgba(255,255,255,.88); font: 500 13px/28px var(--body); }
 .adp .adp__m b { margin-right: 2px; color: #fff; font: 600 20px/28px var(--head); font-stretch: 112%; }
 .adp__pic { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 4; border-radius: 15px; background: rgba(8,6,14,.34); }
@@ -24,63 +32,96 @@
 .adp .adp__n { display: -webkit-box; margin: 12px 8px 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: #fff; font: 600 17px/22px var(--head); font-stretch: 112%; }
 .adp__hand small { display: block; margin: 2px 8px 0; overflow: hidden; color: rgba(255,255,255,.84); font: 500 13px/20px var(--body); text-overflow: ellipsis; white-space: nowrap; }
 
-/* Three steps, one plate each, with the words the tool itself uses on its buttons */
-.adp h2 { color: #fff; font: 600 28px/34px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
-.adp__how > ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
-.adp__how > ol > li { display: flex; flex-direction: column; padding: 24px; border-radius: 20px; background: var(--s1); }
-.adp h3 { color: #fff; font: 600 20px/26px var(--head); font-stretch: 112%; letter-spacing: -.006em; }
-.adp__how p { margin: 6px 0 20px; color: rgba(255,255,255,.84); font: 400 16px/24px var(--body); }
-.adp__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
-.adp__chips li { height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.9); font: 500 14px/32px var(--body); }
-.adp__chips .is-on { background: #fff; color: #100E17; font-weight: 600; }
+.adp h2 { color: #fff; font: 600 32px/38px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
 
-/* The four parts of a match and what each is worth */
-.adp__why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px 48px; margin-top: 56px; }
-.adp__why > div > p { max-width: 400px; margin-top: 10px; color: rgba(255,255,255,.84); font: 400 16px/24px var(--body); }
-.adp__why dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.adp__why dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; padding: 20px 24px; border-radius: 20px; background: var(--s1); }
-.adp__why dt { color: #fff; font: 600 17px/24px var(--body); }
-.adp__why dd { display: contents; }
-.adp .adp__why dd b { grid-area: 1 / 2; color: #fff; font: 600 20px/24px var(--head); font-variant-numeric: tabular-nums; }
-.adp__why i { grid-column: 1 / -1; display: block; height: 6px; margin-top: 12px; overflow: hidden; border-radius: 3px; background: rgba(255,255,255,.16); }
-.adp__why u { display: block; height: 100%; border-radius: 3px; background: #fff; text-decoration: none; }
-.adp__why dd p { grid-column: 1 / -1; margin-top: 12px; color: rgba(255,255,255,.84); font: 400 15px/22px var(--body); }
+/* Three steps, in words alone: what it comes to on the left, the steps on ruled lines on the right */
+.adp__how { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; }
+.adp .adp__how h2 { max-width: 520px; font-size: 48px; line-height: 52px; letter-spacing: -.016em; text-wrap: balance; }
+.adp__how ol { counter-reset: s; }
+.adp__how li { counter-increment: s; display: grid; grid-template-columns: 64px minmax(0, 5fr) minmax(0, 6fr); align-items: baseline; padding: 26px 0; border-top: 1px solid rgba(255,255,255,.18); }
+.adp__how li:first-child { padding-top: 4px; border-top: 0; }
+.adp__how li:last-child { padding-bottom: 0; }
+.adp__how li::before { content: counter(s); color: rgba(255,255,255,.6); font: 600 28px/36px var(--head); font-stretch: 114%; }
+.adp__how h3 { padding-right: 24px; color: #fff; font: 600 28px/36px var(--head); font-stretch: 114%; letter-spacing: -.012em; }
+.adp__how p { color: rgba(255,255,255,.88); font: 400 17px/26px var(--body); text-wrap: pretty; }
+/* A match is 100 points: four blocks as wide as what they are worth */
+.adp__why { margin-top: 64px; }
+.adp__why header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; }
+.adp__why header p { color: rgba(255,255,255,.88); font: 400 16px/24px var(--body); }
+.adp__why dl { display: flex; gap: 6px; margin-top: 22px; }
+.adp__why dl > div { flex: var(--w) 1 0; display: flex; flex-direction: column; min-width: 0; min-height: 236px; padding: 22px 24px 24px; border-radius: 10px; background: color-mix(in srgb, var(--amb) 58%, var(--bg)); }
+.adp__why dl > div:first-child { border-radius: 24px 10px 10px 24px; background: #fff; }
+.adp__why dl > div:nth-child(2) { background: var(--amb); }
+.adp__why dl > div:last-child { border-radius: 10px 24px 24px 10px; background: color-mix(in srgb, var(--amb) 34%, var(--bg)); }
+.adp__why dt { color: #fff; font: 600 18px/24px var(--body); }
+.adp__why dd { display: flex; flex: 1; flex-direction: column; }
+.adp .adp__why dd b { color: #fff; font: 600 72px/76px var(--head); font-stretch: 116%; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.adp__why dd p { max-width: 420px; margin-top: auto; padding-top: 20px; color: rgba(255,255,255,.92); font: 400 16px/22px var(--body); text-wrap: pretty; }
+.adp__why dl > div:first-child :is(dt, b) { color: #100E17; }
+.adp__why dl > div:first-child p { color: rgba(16,14,23,.78); }
 
 /* The way in, once more */
-.adp__end { display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; margin-top: 56px; padding: 32px 36px; border-radius: 24px; background: color-mix(in srgb, var(--amb) 72%, var(--bg)); }
+.adp__end { display: flex; align-items: center; justify-content: space-between; gap: 24px 48px; margin-top: 64px; padding: 32px 36px; border-radius: 24px; background: color-mix(in srgb, var(--amb) 72%, var(--bg)); }
 .adp__end p { max-width: 640px; margin-top: 6px; color: rgba(255,255,255,.92); font: 400 16px/24px var(--body); }
 .adp__end .adp__go { flex: none; margin-top: 0; }
 
+@media (max-width: 1439px) {
+  .adp .adp__how h2 { font-size: 40px; line-height: 44px; }
+  .adp__how { gap: 40px; }
+  .adp__how li { grid-template-columns: 44px minmax(0, 5fr) minmax(0, 6fr); padding: 22px 0; }
+  .adp__how li::before, .adp__how h3 { font-size: 23px; line-height: 30px; }
+  .adp__how p { font-size: 16px; line-height: 24px; }
+  .adp__why dl > div { padding: 18px 18px 20px; }
+  .adp .adp__why dd b { font-size: 56px; line-height: 62px; }
+  .adp__why dd p { font-size: 15px; line-height: 20px; }
+}
 @media (max-width: 1279px) {
   .adp h1 { font-size: 44px; line-height: 48px; }
   .adp__top { gap: 32px; min-height: 0; }
-  .adp__how > ol > li { padding: 20px; }
 }
 @media (max-width: 1099px) {
-  .adp__top { grid-template-columns: minmax(0, 1fr); padding-block: 20px 48px; }
-  .adp__hand { --cw: min(28vw, 240px); justify-self: center; }
-  .adp__how > ol { grid-template-columns: minmax(0, 1fr); }
-  .adp__why { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
-  .adp__why > div > p { max-width: 560px; margin-bottom: 8px; }
+  .adp__top { grid-template-columns: minmax(0, 1fr); padding-block: 20px 116px; }
+  .adp__hand { --cw: min(24vw, 220px); justify-self: center; }
+  .adp__how { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .adp .adp__how h2 { max-width: none; }
+  .adp__why dl { flex-direction: column; }
+  .adp__why dl > div { flex: none; min-height: calc(var(--w) * 3.4px); }
+  .adp__why dl > div:first-child { border-radius: 24px 24px 10px 10px; }
+  .adp__why dl > div:last-child { border-radius: 10px 10px 24px 24px; }
+  .adp__why dl > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; }
+  .adp__why dt { grid-area: 1 / 2; align-self: end; }
+  .adp__why dd { display: contents; }
+  .adp .adp__why dd b { grid-area: 1 / 1 / 3 / 2; }
+  .adp__why dd p { grid-area: 2 / 2; align-self: start; max-width: none; margin: 0; padding: 2px 0 0; }
 }
 @media (max-width: 760px) {
   .adp h1 { font-size: 34px; line-height: 38px; }
   .adp__lead { margin-top: 14px; font-size: 16px; line-height: 24px; }
   .adp__go { margin-top: 22px; }
   .adp__go > * { flex: 1 0 auto; justify-content: space-between; }
-  .adp__top { gap: 28px; padding-block: 12px 40px; }
-  .adp__hand { --cw: calc((100vw - 2 * var(--g) - 12px) / 3); padding: 0; }
-  .adp__hand li { padding: 5px 5px 10px; border-radius: 16px; }
-  .adp__hand li + li { margin-left: 6px; }
-  .adp__m { height: 28px; padding: 0 5px; font-size: 12px; line-height: 24px; }
-  .adp .adp__m b { font-size: 16px; line-height: 24px; }
-  .adp__pic { border-radius: 11px; }
-  .adp .adp__n { margin: 8px 5px 0; font-size: 13px; line-height: 18px; }
+  .adp__top { gap: 30px; padding-block: 12px 76px; }
+  .adp__hand { --cw: calc((100vw - 2 * var(--g)) / 3.36); padding: 0 calc(var(--cw) * .2); }
+  .adp__hand > .adp__bk { left: calc(var(--cw) * .2); }
+  .adp__hand > .adp__bk + .adp__bk { right: calc(var(--cw) * .2); }
+  .adp__hand .adp__card { padding: 5px 5px 10px; border-radius: 16px; }
+  .adp__hand .adp__card + .adp__card { margin-left: -3px; }
+  .adp__hand .adp__bk { border-radius: 16px; }
+  .adp__hand .adp__m { height: 28px; padding: 0 5px; font-size: 12px; line-height: 24px; }
+  .adp .adp__hand .adp__m b { font-size: 16px; line-height: 24px; }
+  .adp__hand .adp__pic { border-radius: 11px; }
+  .adp .adp__n { margin: 8px 5px 0; -webkit-line-clamp: 3; font-size: 13px; line-height: 18px; }
   .adp__hand small { margin-inline: 5px; font-size: 12px; line-height: 16px; }
-  .adp h2 { font-size: 24px; line-height: 30px; }
-  .adp__why dl { grid-template-columns: minmax(0, 1fr); }
-  .adp__why dl > div { padding: 18px 20px; }
+  .adp h2 { font-size: 26px; line-height: 32px; }
+  .adp .adp__how h2 { font-size: 28px; line-height: 33px; }
+  .adp__how { gap: 22px; }
+  .adp__how li { grid-template-columns: 34px minmax(0, 1fr); padding: 16px 0; }
+  .adp__how li::before, .adp__how h3 { font-size: 20px; line-height: 26px; }
+  .adp__how h3 { padding-right: 0; }
+  .adp__how p { grid-column: 2; margin-top: 4px; }
+  .adp__why { margin-top: 48px; }
+  .adp__why dl > div { grid-template-columns: 84px minmax(0, 1fr); padding: 14px 18px; }
+  .adp .adp__why dd b { font-size: 46px; line-height: 50px; }
   .adp__end { flex-direction: column; align-items: stretch; margin-top: 40px; padding: 24px 20px 20px; }
 }
-html[data-motion="off"] .adp__hand li { animation: none; }
-@media (prefers-reduced-motion: reduce) { .adp__hand li { animation: none; } }
+html[data-motion="off"] .adp__hand .adp__card { animation: none; }
+@media (prefers-reduced-motion: reduce) { .adp__hand .adp__card { animation: none; } }
