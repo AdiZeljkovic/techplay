@@ -51,7 +51,8 @@ npm start               # node dist/index.js (production)
 ### Dev environment
 
 LXC 107 `techplay-dev` on the owner's homelab, `192.168.0.32`, off unless started;
-from outside, `techplay.adizeljkovic.com` behind Cloudflare Access. Code is edited here and copied there; never edit on the
+from outside, `techplay.adizeljkovic.com` behind its own password.
+Code is edited here and copied there; never edit on the
 box. Run checks there, not in `/tmp` on production.
 
 ```powershell

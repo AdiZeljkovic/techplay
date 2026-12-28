@@ -15,7 +15,7 @@ set -euo pipefail
 
 IP="$(hostname -I | awk '{print $1}')"
 ROOT=/srv/techplay
-PUBLIC_HOST=techplay.adizeljkovic.com   # behind Cloudflare Access; see the public entrance below
+PUBLIC_HOST=techplay.adizeljkovic.com   # behind its own password; see the public entrance below
 PROXY_HOST=192.168.0.27                 # Caddy, the only machine that may use that entrance
 export DEBIAN_FRONTEND=noninteractive
 
@@ -218,20 +218,32 @@ CONF
 [ -L /etc/nginx/techplay/current.conf ] || ln -s fpm.conf /etc/nginx/techplay/current.conf
 
 # https://techplay.adizeljkovic.com, for looking at dev from outside the house.
-# Cloudflare Access -> tunnel -> Caddy (LXC 101) -> here. Access lets a browser
-# through to one hostname, so the site, the API and the admin share it, and the
-# home addresses in what they send are rewritten to it on the way out. The apps
-# go on believing they are at home; Next only has to know the name to accept it
-# (NEXT_DEV_HOST).
+# Cloudflare tunnel -> Caddy (LXC 101) -> here. A browser signs in once, for one
+# hostname, so the site, the API and the admin share it, and the home addresses in
+# what they send are rewritten to it on the way out. The apps go on believing they
+# are at home; Next only has to know the name to accept it (NEXT_DEV_HOST).
 #
 # /_next/image is the exception, because its ?url= is fetched from in here, where
-# the public name leads out to Cloudflare and stops at Access. That one address is
-# turned back into the home one on the way in.
+# the public name leads out to Cloudflare and back to the login. That one address
+# is turned back into the home one on the way in.
 #
-# Two locks besides Access: only Caddy may connect, and a request that has not
-# been through Access carries no assertion and gets 403. The second is for the
-# day somebody deletes the Access application, not a check of the signature.
+# One password for all of it. Not plain basic auth: that and the site's own Bearer
+# token are the same header, so every signed-in API call would be refused. Basic
+# auth guards /__dev/login alone, which hands out a cookie the rest asks for. The
+# cookie is a long random value; to sign every device out, delete GATE_COOKIE from
+# /root/dev-secrets and run this again. Only Caddy may connect at all.
+GATE_USER=techplay
+grep -q '^GATE_PASS='   /root/dev-secrets || echo "GATE_PASS=$(openssl rand -hex 8 | sed 's/..../&-/g; s/-$//')" >> /root/dev-secrets
+grep -q '^GATE_COOKIE=' /root/dev-secrets || echo "GATE_COOKIE=$(openssl rand -hex 32)" >> /root/dev-secrets
+. /root/dev-secrets
+echo "$GATE_USER:$(openssl passwd -6 "$GATE_PASS")" > /etc/nginx/techplay/gate.htpasswd
+chown root:www-data /etc/nginx/techplay/gate.htpasswd
+chmod 640 /etc/nginx/techplay/gate.htpasswd
+install -m 600 /dev/null /etc/nginx/sites-available/techplay-public
 cat > /etc/nginx/sites-available/techplay-public <<CONF
+map_hash_bucket_size 128;   # the cookie does not fit the usual 64
+map \$cookie_tp_dev \$tp_signed_in { default 0; "$GATE_COOKIE" 1; }
+limit_req_zone \$http_cf_connecting_ip zone=tp_gate:1m rate=10r/m;
 map \$http_upgrade \$tp_connection { default upgrade; '' ''; }
 map \$args \$tp_image {
     default \$args;
@@ -241,7 +253,10 @@ server {
     listen 8080;
     allow $PROXY_HOST;
     deny all;
-    if (\$http_cf_access_jwt_assertion = '') { return 403; }
+
+    # Caddy replaces X-Forwarded-Proto; this header is Cloudflare's own. The
+    # password must not be asked for over plain http.
+    if (\$http_cf_visitor ~ '"scheme":"http"') { return 301 https://$PUBLIC_HOST\$request_uri; }
 
     client_max_body_size 40m;
     add_header X-Robots-Tag "noindex, nofollow" always;
@@ -262,7 +277,23 @@ server {
     sub_filter 'http:\\/\\/$IP:3000' 'https:\\/\\/$PUBLIC_HOST';
     sub_filter 'http%3A%2F%2F$IP%3A8000' 'https%3A%2F%2F$PUBLIC_HOST';
 
+    # try_files and not return: nginx runs return before it asks for the password.
+    location = /__dev/login {
+        limit_req zone=tp_gate burst=8 nodelay;
+        limit_req_status 429;
+        auth_basic "TechPlay dev";
+        auth_basic_user_file /etc/nginx/techplay/gate.htpasswd;
+        try_files /nothing-here @signed_in;
+    }
+    location @signed_in {
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header Cache-Control "no-store" always;
+        add_header Set-Cookie "tp_dev=$GATE_COOKIE; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax" always;
+        return 302 /;
+    }
+
     location = /_next/image {
+        if (\$tp_signed_in = 0) { return 302 /__dev/login; }
         proxy_set_header Host $IP:3000;
         proxy_pass http://127.0.0.1:3000/_next/image?\$tp_image;
     }
@@ -270,21 +301,21 @@ server {
     # nginx drops the outer proxy_set_header lines as soon as a location has one
     # of its own, so each location states the full set.
     location ~ ^/(api/v1|admin|admin-preview|livewire[^/]*|filament|sanctum|storage|build|css|js|fonts)(/|\$) {
+        if (\$tp_signed_in = 0) { return 302 /__dev/login; }
         proxy_set_header Host $IP:8000;
         proxy_set_header Origin http://$IP:3000;
         proxy_set_header Accept-Encoding '';
         proxy_set_header X-Real-IP \$http_cf_connecting_ip;
-        proxy_set_header Cf-Access-Jwt-Assertion '';
         proxy_pass http://127.0.0.1:8000;
     }
     location / {
+        if (\$tp_signed_in = 0) { return 302 /__dev/login; }
         proxy_set_header Host $IP:3000;
         proxy_set_header Origin http://$IP:3000;
         proxy_set_header Referer http://$IP:3000/;
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection \$tp_connection;
         proxy_set_header Accept-Encoding '';
-        proxy_set_header Cf-Access-Jwt-Assertion '';
         proxy_pass http://127.0.0.1:3000;
     }
 }

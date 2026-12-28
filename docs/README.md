@@ -93,11 +93,12 @@ Sajt je na `http://192.168.0.32:3000`, admin na `http://192.168.0.32:8000/admin`
 Kod i git ostaju na računaru; na kontejneru se ništa ne uređuje, jer ga sljedeće
 slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
 
-- **Spolja:** `https://techplay.adizeljkovic.com`, iza Cloudflare Accessa. Access
-  pušta pregledač na jedno ime, pa su sajt, API i admin (`/admin`) tu na istoj
-  adresi. Nginx na kontejneru (port 8080) usput prevodi kućne adrese u tu, pa kod
-  sajta o domeni ne zna ništa. Prima samo Caddy s homelaba i samo zahtjev koji je
-  prošao Access; ostalo je 403.
+- **Spolja:** `https://techplay.adizeljkovic.com`, iza jedne lozinke (korisnik
+  `techplay`, `GATE_PASS` u `/root/dev-secrets` na kontejneru). Pregledač je upiše
+  jednom i dobije kolačić na 30 dana, pa su sajt, API i admin (`/admin`) tu na
+  istoj adresi. Nginx na kontejneru (port 8080) usput prevodi kućne adrese u tu, pa
+  kod sajta o domeni ne zna ništa. Prima samo Caddy s homelaba. Obični basic auth
+  preko cijelog sajta ne može: dijeli zaglavlje `Authorization` s prijavom na sajt.
 - **U bazi nema ljudi.** Čisti se na produkciji, u samim SELECT-ima
   (`export-clean-db.sh`), pa lični podaci ne napuštaju server. Spisak je
   *dozvoljenih* tabela: nova tabela dolazi prazna dok je neko ne upiše. Uvoz sam
