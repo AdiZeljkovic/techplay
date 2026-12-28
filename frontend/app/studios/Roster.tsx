@@ -214,7 +214,6 @@ export function Roster(p: Props) {
         </section>
 
         <aside className="ad stu__ad" aria-label="Advertisement"><DisplayAd /></aside>
-        <p className="stu__da">Studio data from <a href="https://www.igdb.com" rel="noopener noreferrer">IGDB</a> and MobyGames.</p>
       </div>
     </div>
   );

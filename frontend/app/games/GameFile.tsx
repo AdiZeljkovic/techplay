@@ -264,8 +264,6 @@ export async function GameFile({ slug }: { slug: string }) {
                 </div>
               </section>
             )}
-
-            <p className="wrap gmf__da">Game and studio data from <a href="https://www.igdb.com" rel="noopener noreferrer">IGDB</a>, with release information from Steam, PlayStation, Xbox and Nintendo.</p>
           </main>
         </PeekHost>
         <Foot wide />

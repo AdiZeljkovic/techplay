@@ -128,8 +128,6 @@
 .gmf .gmf__news.n2 .lte__c .lte__p, .gmf .gmf__news.n1 .lte__c .lte__p { flex: 0 0 46%; }
 .gmf .gmf__news.n2 .lte__c .lte__x, .gmf .gmf__news.n1 .lte__c .lte__x { padding: 6px 14px; }
 .gmf .gmf__news.n2 .lte__c .lte__x > b, .gmf .gmf__news.n1 .lte__c .lte__x > b { font-size: 22px; line-height: 27px; }
-.gmf__da { padding-block: 40px 56px; color: rgba(255,255,255,.72); font: 400 13px/20px var(--body); }
-.gmf__da a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; }
 .gmf .pk a { min-height: 28px; padding: 6px 10px; color: #14161A; }
 .gmf .pk a[aria-current="true"] { background: #14161A; color: #F4F1E8; }
 .gmf .pk a:last-child { margin-left: 8px; text-decoration: underline; text-underline-offset: 3px; }
@@ -163,6 +161,5 @@
   .gmf__sec > h2 { margin-bottom: 12px; }
   .gmf .gmf__news.n2 .lte__c .lte__p, .gmf .gmf__news.n1 .lte__c .lte__p { flex: 0 0 116px; }
   .gmf .gmf__news.n2 .lte__c .lte__x > b, .gmf .gmf__news.n1 .lte__c .lte__x > b { font-size: 16px; line-height: 20px; }
-  .gmf__da { padding-block: 28px 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .gmf__play, .gmfb__th img, .gmfb__th button::after { transition: none; } .gmf__open:hover .gmf__play, .gmfb__th button:hover img { transform: none; } }

@@ -274,7 +274,6 @@ export function Almanac(p: Props) {
           )}
         </div>
         <aside className="ad ck__ad" aria-label="Advertisement"><DisplayAd /></aside>
-        <p className="ck__da">Release dates from Steam, PlayStation, Xbox and Nintendo, with game data from <a href="https://www.igdb.com" rel="noopener noreferrer">IGDB</a>. Dates can move.</p>
       </div>
 
       {day && <DaySheet on={day} q={q} tone={tone} when={near(day, d.today)} onClose={() => setDay("")} />}

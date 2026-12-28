@@ -83,8 +83,6 @@ html[data-motion="off"] .gdk__d { transition: none; }
 .gq__more { display: flex; justify-content: center; margin-top: 44px; }
 .gq__body { padding-bottom: 8px; }
 .gq__ad { margin-top: 64px; padding: 0; }
-.gq__da { padding-block: 28px 56px; color: rgba(255,255,255,.72); font: 400 13px/20px var(--body); }
-.gq__da a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; }
 
 /* ---------- the bar: one row. The page's name, the search, then what is shown: four filters and the order. ---------- */
 .gq__bar { flex-wrap: nowrap; }
@@ -178,6 +176,5 @@ a.gq__rs { display: inline-flex; align-items: center; }
   .gm__x small { font-size: 12px; line-height: 16px; }
   .gq__more { margin-top: 28px; }
   .gq__ad { margin-top: 40px; }
-  .gq__da { padding-block: 20px 32px; }
   .gq__sh { margin-top: 44px; } .gq__shh { margin-bottom: 12px; } .gq__shh h2 { font-size: 24px; line-height: 32px; }
 }

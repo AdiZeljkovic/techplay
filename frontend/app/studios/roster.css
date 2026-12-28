@@ -64,8 +64,6 @@
 .stu .em b { display: block; margin-bottom: 6px; color: #fff; font: 600 22px/28px var(--head); font-stretch: 116%; }
 .stu .em button { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .stu__ad { margin-top: 64px; padding: 0; }
-.stu__da { padding-block: 28px 56px; color: rgba(255,255,255,.72); font: 400 13px/20px var(--body); }
-.stu__da a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; }
 
 /* ---------- the pick: the front page's cartridges, one studio on each, standing in one slot right under the bar, with no
    heading of its own. Everything is home.css; here only what a studio's label needs: one line for where it works. ---------- */

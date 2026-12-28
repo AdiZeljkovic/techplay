@@ -267,7 +267,6 @@ export function Catalog(p: Props) {
             : <ol className={`gdk${busy ? " is-busy" : ""}`} aria-labelledby="h-res">{items.map((g, k) => <Disc key={g.slug} g={g} list={list} mark={mark} z={items.length - k} />)}</ol>}
           {more && ok && <div className="gq__more"><button className="btn" type="button" disabled={busy} onClick={load}>{busy ? "Loading" : stop ? "Try again" : "Load more games"}</button></div>}
           <aside className="ad gq__ad" aria-label="Advertisement"><DisplayAd /></aside>
-          <p className="gq__da">Game and studio data from <a href="https://www.igdb.com" rel="noopener noreferrer">IGDB</a>, with release information from Steam, PlayStation, Xbox and Nintendo.</p>
         </div>
 
         <dialog className="sf" ref={sheet} aria-label="Filters" onClick={(e) => { if (e.target === sheet.current) sheet.current?.close(); }}>

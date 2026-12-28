@@ -217,8 +217,6 @@ export default async function StudioPage({ params }: P) {
                 </div>
               </section>
             )}
-
-            <p className="wrap gmf__da">Studio data from <a href="https://www.igdb.com" rel="noopener noreferrer">IGDB</a> and MobyGames.</p>
           </main>
         </PeekHost>
         <Foot wide />
