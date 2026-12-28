@@ -1,5 +1,5 @@
-/* The header as one object, "Fascikla" (2026-12-22, third pass). Loaded by the front page only: html[data-hd] is set there,
-   so every other page keeps the header it has until this one is accepted.
+/* The header as one object, "Fascikla" (2026-12-22, third pass). html[data-hd] is written by the root layout,
+   not by a script: React drops what a script added when it has to draw a page again, and the old header came back.
    One idea carries every part: whatever opens from the bar is a folder, and the thing you pressed is its tab.
    - the bar is the shelf: navigation words are index tabs standing on its bottom edge
    - the search field is a slot cut into the bar, the round buttons are keys that stand out of it

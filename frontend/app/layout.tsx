@@ -40,7 +40,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, maxi
 
 /* Guest or member is decided before the first paint, from the token this browser holds, so the page never shows one and then the
    other. The server's HTML is the same for everyone. The scroll part turns the smooth glide off while Back restores a position. */
-const PREPAINT = `(function(){var d=document.documentElement,t,k=null;try{k=localStorage.getItem('token')}catch(e){}d.dataset.user=k?'member':'guest';d.dataset.hd='b';d.dataset.mh='a';addEventListener('popstate',function(){d.style.scrollBehavior='auto';clearTimeout(t);t=setTimeout(function(){d.style.scrollBehavior=''},400)})})()`;
+const PREPAINT = `(function(){var d=document.documentElement,t,k=null;try{k=localStorage.getItem('token')}catch(e){}d.dataset.user=k?'member':'guest';addEventListener('popstate',function(){d.style.scrollBehavior='auto';clearTimeout(t);t=setTimeout(function(){d.style.scrollBehavior=''},400)})})()`;
 
 /* Measuring is for the live site only: a visit to a dev box or a preview would otherwise be counted as a reader. */
 const GA = process.env.NEXT_PUBLIC_GA_ID || "G-0J974Y0X23";
@@ -70,7 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     },
   ];
   return (
-    <html lang="en" data-user="guest" className={`${archivo.variable} ${display.variable} ${body.variable} ${mono.variable} ${barlow.variable}`} suppressHydrationWarning>
+    <html lang="en" data-user="guest" data-hd="b" className={`${archivo.variable} ${display.variable} ${body.variable} ${mono.variable} ${barlow.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREPAINT }} />
         {graph.map((g) => <script key={g["@id"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(g).replace(/</g, "\\u003c") }} />)}
