@@ -2,12 +2,13 @@
 #
 #   .\deployment\dev\dev.ps1            start it, send the code, keep sending changes (Ctrl+C stops sending)
 #   .\deployment\dev\dev.ps1 -NoWatch   the same, once
+#   .\deployment\dev\dev.ps1 -Octane    the same, with the API on Octane as in production
 #   .\deployment\dev\dev.ps1 -Test      send the code, then run Pint, PHPUnit, tsc and ESLint there
 #   .\deployment\dev\dev.ps1 -Stop      switch the box off and give its memory back
 #
 # The code stays here and git stays here. The box holds a copy that is thrown
 # over what was there before, so nothing should be edited on it.
-param([switch]$Stop, [switch]$NoWatch, [switch]$Test)
+param([switch]$Stop, [switch]$NoWatch, [switch]$Test, [switch]$Octane)
 
 $ErrorActionPreference = 'Stop'
 $Key  = "$env:USERPROFILE\.ssh\homelab_ed25519"
@@ -75,6 +76,8 @@ if ($Test) {
 }
 
 $root = "root@$Box"
+$mode = if ($Octane) { 'octane' } else { 'fpm' }
+ssh @Opt $root "techplay-mode $mode"; Need "Switching the API to $mode"
 ssh @Opt $root 'systemctl start techplay-next'; Need 'Starting the frontend'
 
 Write-Host 'Waiting for the site (the first page compiles)...'
@@ -116,6 +119,8 @@ try {
                 Send-Files $files; $what = $files -join ', '
             }
             if ($paths -match 'composer\.lock$|package-lock\.json$|\\migrations\\|resources\\css\\') { Run-Script 'after-sync.sh' }
+            # Octane goes on running the code it started with until it is restarted.
+            if ($Octane -and ($lost -or $paths -match '\\backend\\')) { ssh @Opt $root 'techplay-mode octane' | Out-Null; Need 'Restarting Octane'; $what += '  (Octane restarted)' }
             Write-Host ("{0:HH:mm:ss}  {1}" -f (Get-Date), $what)
         } catch { Write-Host ("{0:HH:mm:ss}  not sent: {1}" -f (Get-Date), $_.Exception.Message) -ForegroundColor Yellow }
     }

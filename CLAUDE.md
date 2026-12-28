@@ -56,6 +56,7 @@ box. Run checks there, not in `/tmp` on production.
 
 ```powershell
 ./deployment/dev/dev.ps1            # start, send the code, keep sending changes
+./deployment/dev/dev.ps1 -Octane    # the same on Octane (default is PHP-FPM); use it before backend deploys
 ./deployment/dev/dev.ps1 -Test      # Pint, PHPUnit, tsc, ESLint
 ./deployment/dev/dev.ps1 -Stop      # switch it off
 ./deployment/dev/refresh-db.ps1     # fresh production copy with no personal data

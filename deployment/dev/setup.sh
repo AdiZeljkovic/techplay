@@ -31,6 +31,36 @@ if ! command -v php8.4 >/dev/null || ! command -v node >/dev/null || ! command -
     rm /tmp/composer-setup.php
 fi
 
+# FrankenPHP for `dev.ps1 -Octane`, from the repository production installs it
+# from. The key is pinned: whoever holds it can put a binary on this box.
+#
+# The versions are production's (`dpkg -l | grep zts` there). When production is
+# upgraded, change them here and run this script again.
+FRANKENPHP="frankenphp=1.13.3+php84.27-1 php-zts-cli=8.4.27-2 php-zts-embed=8.4.27-2
+    php-zts-apcu=5.1.28+php84.27+ext-1 php-zts-igbinary=3.2.17+php84.27+ext~rc1-1 php-zts-msgpack=3.0.1+php84.27+ext-1
+    php-zts-redis=6.3.0+php84.27+ext-1 php-zts-zip=1.22.8+php84.27+ext-1"
+for p in bcmath gd intl pdo pdo-pgsql pdo-sqlite pgsql sqlite3; do FRANKENPHP="$FRANKENPHP php-zts-$p=8.4.27-1"; done
+if [ "$(dpkg-query -W -f='${Version}' frankenphp 2>/dev/null)" != "$(sed -E 's/^frankenphp=([^ ]+).*/\1/;q' <<<"$FRANKENPHP")" ]; then    KEY=84C55642FCEBE5C81B8ECAF984A79E3970A7B254
+    install -d -m 755 /etc/apt/keyrings
+    curl -fsSL https://pkg.henderkes.com/api/packages/84/debian/repository.key -o /etc/apt/keyrings/static-php84.asc
+    [ "$(gpg --show-keys --with-colons /etc/apt/keyrings/static-php84.asc 2>/dev/null | awk -F: '/^fpr/{print $10; exit}')" = "$KEY" ] \
+        || { rm -f /etc/apt/keyrings/static-php84.asc; echo "FrankenPHP: unexpected signing key." >&2; exit 1; }
+    echo "deb [signed-by=/etc/apt/keyrings/static-php84.asc] https://pkg.henderkes.com/api/packages/84/debian php-zts main" \
+        > /etc/apt/sources.list.d/static-php84.list
+    apt-get update -q
+    apt-get purge -yq 'php-zts-*' frankenphp >/dev/null 2>&1 || true
+    # shellcheck disable=SC2086  # one word per package, on purpose
+    apt-get install -yq --allow-downgrades $FRANKENPHP
+fi
+cat > /etc/php-zts/conf.d/99-techplay.ini <<'CONF'
+; The same limits as /etc/php-zts/conf.d/99-techplay.ini on production.
+memory_limit = 128M
+post_max_size = 8M
+upload_max_filesize = 2M
+CONF
+# The package brings a web server of its own, on port 80, that nothing here uses.
+systemctl disable -q --now frankenphp 2>/dev/null || true
+
 # One ordinary user owns the code and runs all of it, unlike production's split:
 # here the same person edits, builds and serves.
 id dev >/dev/null 2>&1 || useradd -m -s /bin/bash dev
@@ -114,7 +144,9 @@ chown dev:dev "$ROOT/backend/.env" "$ROOT/frontend/.env.local"
 chmod 600 "$ROOT/backend/.env" "$ROOT/frontend/.env.local"
 
 # --- web --------------------------------------------------------------------
-# FPM rather than Octane: every request reads the code as it is on disk now.
+# FPM by default: every request reads the code as it is on disk now. Octane, as
+# in production, keeps the application in memory between requests; `dev.ps1
+# -Octane` switches to it, to see what only shows up there.
 cat > /etc/php/8.4/fpm/pool.d/www.conf <<'CONF'
 [www]
 user = dev
@@ -127,9 +159,10 @@ pm.max_children = 8
 pm.start_servers = 2
 pm.min_spare_servers = 1
 pm.max_spare_servers = 3
-php_admin_value[memory_limit] = 256M
-php_admin_value[upload_max_filesize] = 32M
-php_admin_value[post_max_size] = 40M
+; Production's limits. What needs more should fail here first.
+php_admin_value[memory_limit] = 128M
+php_admin_value[upload_max_filesize] = 2M
+php_admin_value[post_max_size] = 8M
 CONF
 
 cat > /etc/nginx/sites-available/techplay-dev <<'CONF'
@@ -148,17 +181,77 @@ server {
         return 302 https://api-beta.techplay.gg$request_uri;
     }
 
-    location / {
-        try_files $uri $uri/ /index.php?$query_string;
-    }
-    location = /index.php {
-        include fastcgi_params;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-        fastcgi_pass unix:/run/php/dev.sock;
-        fastcgi_read_timeout 120s;
-    }
+    # fpm.conf or octane.conf; techplay-mode moves the link.
+    include /etc/nginx/techplay/current.conf;
 }
 CONF
+install -d /etc/nginx/techplay
+cat > /etc/nginx/techplay/fpm.conf <<'CONF'
+location / {
+    try_files $uri $uri/ /index.php?$query_string;
+}
+location = /index.php {
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    fastcgi_pass unix:/run/php/dev.sock;
+    fastcgi_read_timeout 120s;
+}
+CONF
+cat > /etc/nginx/techplay/octane.conf <<'CONF'
+location / {
+    try_files $uri @octane;
+}
+location @octane {
+    proxy_pass http://127.0.0.1:8001;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 120s;
+}
+CONF
+[ -L /etc/nginx/techplay/current.conf ] || ln -s fpm.conf /etc/nginx/techplay/current.conf
+
+# Production's command with two workers instead of eight: enough to keep state
+# between requests, and few enough that the next request is likely to meet it.
+cat > /etc/systemd/system/techplay-octane.service <<CONF
+[Unit]
+Description=TechPlay API on Octane (only while dev.ps1 -Octane asks for it)
+After=network.target postgresql.service redis-server.service
+
+[Service]
+User=dev
+WorkingDirectory=$ROOT/backend
+ExecStart=/usr/bin/php artisan octane:start --server=frankenphp --host=127.0.0.1 --port=8001 --admin-port=2019 --workers=2 --max-requests=500
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=10
+CONF
+
+cat > /usr/local/bin/techplay-mode <<'MODE'
+#!/bin/bash
+# techplay-mode fpm|octane - which of the two answers on :8000.
+set -euo pipefail
+case "${1:-}" in
+    fpm) ;;
+    octane)
+        systemctl restart techplay-octane
+        for i in $(seq 40); do
+            curl -s -o /dev/null -m 5 http://127.0.0.1:8001/api/v1/system/status && break
+            [ "$i" = 40 ] && { journalctl -u techplay-octane -n 20 --no-pager >&2; exit 1; }
+            sleep 0.5
+        done ;;
+    *) echo "techplay-mode fpm|octane" >&2; exit 2 ;;
+esac
+ln -sfn "$1.conf" /etc/nginx/techplay/current.conf
+nginx -t -q && systemctl reload nginx
+# A reload returns before nginx has let go of the old configuration, so Octane
+# stays up a moment longer or the first requests find nobody there.
+[ "$1" = octane ] || { sleep 1; systemctl stop techplay-octane; }
+echo "API runs on $1."
+MODE
+chmod 755 /usr/local/bin/techplay-mode
 rm -f /etc/nginx/sites-enabled/default
 ln -sf ../sites-available/techplay-dev /etc/nginx/sites-enabled/techplay-dev
 

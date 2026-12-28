@@ -84,6 +84,7 @@ mreži. Ne pali se sam. Isti Ubuntu, PHP, PostgreSQL, Redis i Node kao na server
 
 ```powershell
 .\deployment\dev\dev.ps1            # upali, pošalji kod, šalji izmjene dok radiš
+.\deployment\dev\dev.ps1 -Octane    # isto, ali API na Octaneu kao na produkciji
 .\deployment\dev\dev.ps1 -Test      # Pint, PHPUnit, tsc i ESLint tamo
 .\deployment\dev\dev.ps1 -Stop      # ugasi, vrati memoriju homelabu
 .\deployment\dev\refresh-db.ps1     # svježa kopija baze, oko minute
@@ -102,9 +103,13 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   postoji, a ključevi za Discord, IndexNow, Telegram, Cloudflare i GA su prazni.
   PayPal je u sandboxu.
 - **Slike** kojih nema lokalno preusmjeravaju se na živi sajt; tvoje nove ostaju u devu.
-- **Razlika od produkcije:** dev je na PHP-FPM, ne na Octaneu. Greške koje nastaju
-  jer radnik pamti stanje između zahtjeva, ili kad ponestane 128 MB, ovdje se neće
-  vidjeti.
+- **PHP-FPM ili Octane.** Obično radi PHP-FPM, jer izmjenu koda vidi odmah.
+  `dev.ps1 -Octane` prebaci API na Octane, s istim verzijama FrankenPHP-a i PHP-a
+  kao na produkciji i dva radnika. Samo se tako vide greške koje nastaju jer radnik
+  pamti stanje između zahtjeva, pa to pokreni prije deploya veće izmjene na
+  backendu. Izmjena u `backend/` tada sama restartuje Octane. Kad se produkcija
+  nadogradi, promijeni verzije u `setup.sh` i pokreni ga opet.
+- **Limiti su produkcijski u oba načina:** 128 MB po zahtjevu i 2 MB po fajlu.
 
 ---
 
