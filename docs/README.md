@@ -77,6 +77,35 @@ Ono što korisnik dobija, poredano po težini:
 
 Nema staging okruženja. Svaki deploy ide pravo na živo.
 
+### Dev okruženje (od 28. 12. 2026.)
+
+Kontejner 107 `techplay-dev` na homelabu, `192.168.0.32`, vidljiv samo u kućnoj
+mreži. Ne pali se sam. Isti Ubuntu, PHP, PostgreSQL, Redis i Node kao na serveru.
+
+```powershell
+.\deployment\dev\dev.ps1            # upali, pošalji kod, šalji izmjene dok radiš
+.\deployment\dev\dev.ps1 -Test      # Pint, PHPUnit, tsc i ESLint tamo
+.\deployment\dev\dev.ps1 -Stop      # ugasi, vrati memoriju homelabu
+.\deployment\dev\refresh-db.ps1     # svježa kopija baze, oko minute
+```
+
+Sajt je na `http://192.168.0.32:3000`, admin na `http://192.168.0.32:8000/admin`.
+Kod i git ostaju na računaru; na kontejneru se ništa ne uređuje, jer ga sljedeće
+slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
+
+- **U bazi nema ljudi.** Čisti se na produkciji, u samim SELECT-ima
+  (`export-clean-db.sh`), pa lični podaci ne napuštaju server. Spisak je
+  *dozvoljenih* tabela: nova tabela dolazi prazna dok je neko ne upiše. Uvoz sam
+  provjeri kopiju i odbaci je ako nađe mail, token ili narudžbu, ili ako je
+  prekinuta na pola.
+- **Ništa ne ide van.** Mail ide u log, poslovi se izvrše u zahtjevu, scheduler ne
+  postoji, a ključevi za Discord, IndexNow, Telegram, Cloudflare i GA su prazni.
+  PayPal je u sandboxu.
+- **Slike** kojih nema lokalno preusmjeravaju se na živi sajt; tvoje nove ostaju u devu.
+- **Razlika od produkcije:** dev je na PHP-FPM, ne na Octaneu. Greške koje nastaju
+  jer radnik pamti stanje između zahtjeva, ili kad ponestane 128 MB, ovdje se neće
+  vidjeti.
+
 ---
 
 ## 2. Tri dijela i kako se drže

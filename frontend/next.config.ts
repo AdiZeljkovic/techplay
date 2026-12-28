@@ -8,7 +8,17 @@ const withBundleAnalyzer = bundleAnalyzer({
 
 const isDev = process.env.NODE_ENV !== 'production';
 
+/*
+ * The dev box is opened from other machines, by its address on the home
+ * network. Next refuses its own dev resources to any origin but localhost, and
+ * the policies below do not know the address either, so it is named once here.
+ * Empty in production and on a plain `npm run dev`; see deployment/dev/.
+ */
+const devHost = isDev ? (process.env.NEXT_DEV_HOST ?? '') : '';
+
 const nextConfig: NextConfig = {
+    ...(devHost ? { allowedDevOrigins: [devHost] } : {}),
+
     // Debug logging is for development; production keeps only errors.
     compiler: {
         removeConsole: process.env.NODE_ENV === "production" ? { exclude: ["error", "warn"] } : false,
@@ -94,7 +104,7 @@ const nextConfig: NextConfig = {
               // 443. Both were widening connect-src for destinations that cannot be
               // reached. The loopback and backend.test entries are the dev origins and
               // are gated the same way 'unsafe-eval' is above.
-              `connect-src 'self' https://api-beta.techplay.gg wss://api-beta.techplay.gg${isDev ? " http://backend.test https://backend.test http://127.0.0.1:8001 http://127.0.0.1:8000" : ""} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://www.facebook.com https://connect.facebook.net https://wow.zamimg.com https://accounts.google.com https://*.adtrafficquality.google https://www.google.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://38wzs9wt1a.execute-api.eu-central-1.amazonaws.com https://glitchtip.techplay.gg https://*.clarity.ms https://c.bing.com`,
+              `connect-src 'self' https://api-beta.techplay.gg wss://api-beta.techplay.gg${isDev ? " http://backend.test https://backend.test http://127.0.0.1:8001 http://127.0.0.1:8000" : ""}${devHost ? ` http://${devHost}:8000` : ""} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://www.facebook.com https://connect.facebook.net https://wow.zamimg.com https://accounts.google.com https://*.adtrafficquality.google https://www.google.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://38wzs9wt1a.execute-api.eu-central-1.amazonaws.com https://glitchtip.techplay.gg https://*.clarity.ms https://c.bing.com`,
               // iframes: YouTube, Twitter/X, Instagram, Facebook, Google Ads, Google Sign-In
               "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://twitter.com https://x.com https://platform.twitter.com https://www.instagram.com https://www.facebook.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com",
               "media-src 'self' blob: https://api-beta.techplay.gg",
@@ -219,7 +229,11 @@ const nextConfig: NextConfig = {
     // Next.js 16 requires every quality value used by <Image quality={...}> to be declared
     qualities: [60, 70, 75, 80, 90],
 
+    // Next will not fetch from a private address, which is where the dev API is.
+    ...(devHost ? { dangerouslyAllowLocalIP: true } : {}),
+
     remotePatterns: [
+      ...(devHost ? [{ protocol: 'http' as const, hostname: devHost }] : []),
       {
         protocol: 'http',
         hostname: 'localhost',

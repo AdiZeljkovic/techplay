@@ -48,6 +48,22 @@ npm run build           # tsc
 npm start               # node dist/index.js (production)
 ```
 
+### Dev environment
+
+LXC 107 `techplay-dev` on the owner's homelab, `192.168.0.32`, home network only
+and off unless started. Code is edited here and copied there; never edit on the
+box. Run checks there, not in `/tmp` on production.
+
+```powershell
+./deployment/dev/dev.ps1            # start, send the code, keep sending changes
+./deployment/dev/dev.ps1 -Test      # Pint, PHPUnit, tsc, ESLint
+./deployment/dev/dev.ps1 -Stop      # switch it off
+./deployment/dev/refresh-db.ps1     # fresh production copy with no personal data
+```
+
+A new table arrives empty until it is added to the allowlist in
+`deployment/dev/export-clean-db.sh`; add it only if no row describes a person.
+
 ### Deployment
 
 ```powershell
