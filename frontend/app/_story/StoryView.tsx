@@ -63,7 +63,7 @@ const Stamp = ({ a }: { a: A }) => (a.score == null ? null : (
 ));
 const size = (t: string) => (t.length > 60 ? "long" : t.length <= 28 ? "short" : undefined);
 
-/* the card that stands beside the picture in the frame; it keeps to the facts, the game's links stand beside the text */
+/* the card that stands beside the picture in the frame; it keeps to the facts and the way to the game's page */
 function Facts({ a, field }: { a: A; field: string }) {
   const g = a.game!;
   const dev = g.studios.find((x: any) => x.role === "developer") ?? g.studios[0], pub = g.studios.find((x: any) => x !== dev);
@@ -86,19 +86,6 @@ function Facts({ a, field }: { a: A; field: string }) {
     </section>
   );
 }
-/* when the game's card stands in the frame, its tool and its other stories keep their place beside the text */
-function More({ a }: { a: A }) {
-  const g = a.game!;
-  if (!g.tool && a.more.length === 0) return null;
-  return (
-    <section className="symo" aria-labelledby="h-mo">
-      <h2 id="h-mo">More on {g.name}</h2>
-      {g.tool && <a className="sygc__t" href={SITE + g.tool.href}><img src={g.tool.art} alt="" width={96} height={64} loading="lazy" /><span><b>{g.tool.name}</b><small>{g.tool.sub}</small></span></a>}
-      {a.more.length > 0 && <div className="sygc__m">{a.more.map((m: any) => <a key={m.href} href={m.href}>{m.title}</a>)}</div>}
-    </section>
-  );
-}
-
 const HW: [string, string, string][] = [["Tech News", "/hardware/news", "Tech News"], ["Reviews", "/hardware/reviews", "Reviews"], ["Benchmarks", "/hardware/benchmarks", ""], ["Hardware guides", "/hardware/guides", ""]];
 const Topic = ({ a }: { a: A }) => (
   <section className="sytp" aria-labelledby="h-tp">
@@ -239,7 +226,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
                   <aside className="ad syad" aria-label="Advertisement, after the article"><DisplayAd /></aside>
                 </div>
                 <aside className="syg__s" aria-label="About this article">
-                  {g ? <More a={a} /> : a.hw && <Topic a={a} />}
+                  {!g && a.hw && <Topic a={a} />}
                   <div className="syg__k">
                     {contents && <Contents items={a.toc} slug={a.slug} check={a.form === "guide"} />}
                     <div className="ad symp"><DisplayAd /></div>

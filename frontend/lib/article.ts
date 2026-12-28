@@ -6,10 +6,6 @@ import { noteOf } from "./notes";
 export const pretty = (d?: string | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Sarajevo" }).format(new Date(d)) : "");
 export const word = (s: number) => (s >= 9 ? "Masterpiece" : s >= 8 ? "Great" : s >= 7 ? "Good" : s >= 6 ? "Fair" : "Poor");
 export const tone = (s: number) => (s >= 8 ? "hi" : s >= 6 ? "mid" : "lo");
-const TOOLS: Record<string, { name: string; sub: string; href: string; art: string }> = {
-  "guild-wars-2": { name: "GW2 Advisor", sub: "What to do next in Guild Wars 2", href: "/gw2", art: "/art/article/guild-wars-2-taught-me-t.webp" },
-  "grand-theft-auto-vi": { name: "GTA 6 Hub", sub: "Map, characters, vehicles, weapons", href: "/gta6", art: "/brand/gta6-hub.webp" },
-};
 const PATH: Record<string, string> = { news: "news", reviews: "reviews", tech: "hardware", guides: "guides" };
 const SECTION: Record<string, string> = { news: "News", reviews: "Reviews", tech: "Hardware", guides: "Guides" };
 const LEVEL: Record<string, number> = { beginner: 1, intermediate: 2, advanced: 3 };
@@ -48,7 +44,7 @@ async function remote(slug: string, k?: string) {
     const doc = kind === "guides" ? live?.guide && { ...live.guide, game: live.game } : live?.data;
     if (!doc?.title) continue;
     const g = doc.game?.slug;
-    const [world, more, cm] = await Promise.all([g ? worldOf(g) : undefined, g ? api(`/games/${g}/articles`, 3600) : null, doc.comments ? null : api(`/comments/${kind === "guides" ? "guide" : "article"}/${doc.id}`, 300)]);
+    const [world, more, cm] = await Promise.all([g ? worldOf(g) : undefined, g && kind === "guides" ? api(`/games/${g}/articles`, 3600) : null, doc.comments ? null : api(`/comments/${kind === "guides" ? "guide" : "article"}/${doc.id}`, 300)]);
     const pics = [...String(doc.content).matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => [m[1], null]);
     return { ...doc, kind, art: abs(doc.featured_image_url), art_w: doc.featured_image_width ?? 1400, art_h: doc.featured_image_height ?? 788, tint: TINT[kind], imgs: Object.fromEntries(pics), more: rows(more), world, comments: doc.comments ?? rows(cm) };
   }
@@ -162,12 +158,11 @@ export async function getArticle(slug: string, k?: string) {
     date: pretty(a.published_at), iso: a.published_at, read: a.reading_time ?? `${Math.ceil(words / 200)} min read`, words,
     section: SECTION[s.kind], sectionHref: `/${PATH[s.kind]}`, category: s.kind === "guides" ? clean(g.name ?? "") : clean(a.category?.name ?? ""), url: `${ORIGIN}/${PATH[s.kind]}/${slug}`, kind: s.kind, hw, difficulty: a.difficulty as string | undefined, level: LEVEL[a.difficulty] ?? 0, steps: (a.steps ?? []).filter((x: any) => x?.title || x?.description).map((x: any) => ({ ...x, image: abs(x.image) })) as any[],
     author: { name, avatar: a.author?.avatar_url, bio: clean(a.author?.bio ?? ""), href: `/author/${a.author?.author_slug || a.author?.username}`, initials: name.split(" ").map((w: string) => w[0]).join("").slice(0, 2) },
-    game: g.slug ? { slug: g.slug, name: clean(g.name), cover: g.cover_url, released: pretty(released), upcoming: left != null && left > 0, plats, genres, world: w, media, still: w.screens[0]?.thumb, studios: w.studios, hours: w.hours, tool: TOOLS[g.slug], oc: g.critic_scores?.opencritic?.score ? { score: g.critic_scores.opencritic.score, tier: g.critic_scores.opencritic.tier } : null } : null,
+    game: g.slug ? { slug: g.slug, name: clean(g.name), cover: g.cover_url, released: pretty(released), upcoming: left != null && left > 0, plats, genres, world: w, media, still: w.screens[0]?.thumb, studios: w.studios, hours: w.hours, oc: g.critic_scores?.opencritic?.score ? { score: g.critic_scores.opencritic.score, tier: g.critic_scores.opencritic.tier } : null } : null,
     minutes: Math.max(1, parseInt(a.reading_time ?? "") || Math.ceil(words / 200)), video: a.featured_video_url ?? null,
     verdict: score != null ? { conclusion: clean(r.conclusion ?? ""), cta: r.cta ? String(r.cta).replace(/_/g, " ") : null, ratings: Object.entries(r.ratings ?? {}) as [string, number][], pros: (r.pros ?? []).filter(Boolean), cons: (r.cons ?? []).filter(Boolean) } : null,
     comments: ((a.comments ?? []) as any[]).map(noteOf),
     related: form === "guide" ? others.slice(0, 4).map((x: any) => ({ title: clean(x.title).replace(/\s*\(FULL GUIDE\)/i, ""), img: abs(x.featured_image_url ?? x.image) ?? "", href: href(x.slug, "guides") }))
       : (a.related_articles ?? []).slice(0, 4).map((x: any) => ({ title: clean(x.title), img: x.featured_image_url, href: href(x.slug, s.kind === "tech" ? "tech" : /\/reviews\//.test(x.featured_image_url ?? "") ? "reviews" : "news") })),
-    more: others.slice(form === "guide" ? 4 : 0, form === "guide" ? 8 : 4).map((x: any) => ({ title: clean(x.title), href: href(x.slug) })),
   };
 }

@@ -112,16 +112,6 @@
 .sygc__a .pill, .sygc__a .track { height: 44px; font-size: 14px; line-height: 20px; }
 .sygc__a .pill { gap: 12px; padding: 0 6px 0 20px; } .sygc__a .disc { width: 32px; height: 32px; } .sygc__a .disc::before { left: 8px; top: 11px; }
 .sygc__a .lm__p { left: 0; right: auto; }
-/* beside the text: the game's tool and its other stories */
-.symo { padding: 18px 12px 10px; border-radius: 22px; background: #1B1823; }
-.symo h2 { padding: 0 8px 10px; color: #fff; font: 600 18px/24px var(--head); font-stretch: 116%; }
-.sygc__t { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 0 6px; padding: 6px 12px 6px 6px; border-radius: 14px; background: rgba(255,255,255,.07); color: #fff; transition: background var(--t1); }
-.sygc__t:hover { background: rgba(255,255,255,.13); }
-.sygc__t img { width: 84px; height: 56px; border-radius: 9px; object-fit: cover; }
-.sygc__t b { display: block; font: 600 14px/20px var(--body); }
-.sygc__t small { display: block; color: rgba(255,255,255,.84); font: 400 13px/16px var(--body); }
-.sygc__m a { display: block; padding: 9px 8px; border-radius: 12px; color: rgba(255,255,255,.92); font: 400 14px/20px var(--body); transition: background var(--t1), color var(--t1); }
-.sygc__m a:hover { background: #fff; color: #0C0B11; }
 
 /* a hardware story has no game: the section's own corners instead */
 .sytp { padding: 20px 20px 22px; border-radius: 22px; background: #1B1823; }
@@ -340,6 +330,7 @@
   .syg__m, .syg__e { max-width: 760px; margin-inline: auto; }
   .syg__s { display: grid; gap: 20px; max-width: 760px; margin: 40px auto 0; }
   .syg__k .syct, .symp { display: none; }
+  .syg__s:not(:has(.sytp)) { display: none; }
 }
 /* ---------- phones ---------- */
 @media (max-width: 760px) {
