@@ -191,7 +191,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
             ))}
           </ul></nav>
           <div className="hdr__tools" onMouseEnter={leave} onClickCapture={() => { if (open) close(); }}>
-            <button className="hsearch" type="button" aria-label="Search TechPlay" onClick={() => setSearchOpen(true)}><Icon n="search" /><span className="hsearch__l">Search games, news, guides...</span><span className="hsearch__s">Search</span><kbd className="hsearch__k" aria-hidden="true"><i>Ctrl</i><i>K</i></kbd></button>
+            <button className="hsearch" type="button" aria-label="Search TechPlay" onClick={() => setSearchOpen(true)}><Icon n="search" /><span className="hsearch__l">Search games, news, guides...</span><span className="hsearch__s">Search</span></button>
             <CartBtn />
             <a className="signin for-guest" href={`${SITE}/login`}>Sign in</a>
             <a className="cmd cmd--sm for-guest" href={`${SITE}/register`}>Join TechPlay</a>

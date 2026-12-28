@@ -91,10 +91,6 @@ html[data-user="guest"] .for-member, html[data-user="member"] .for-guest { displ
 .hsearch svg { width: 18px; height: 18px; flex: none; }
 .hsearch span { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hsearch__s { display: none; }
-.hsearch__k i { font-style: normal; }
-.hsearch__k i + i { margin-left: 4px; }
-.hsearch__k { flex: none; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.86); font: 500 11px/16px var(--body); white-space: nowrap; }
-@media (max-width: 1439px) { .hsearch__k { display: none; } }
 /* A page whose sections run 1680 wide on large screens (the front page) gets a bar, a menu sheet and an account menu of that width */
 @media (min-width: 1680px) { .hdr--wide > .wrap { max-width: 1680px; } .hdr--wide .panel { width: min(1584px, calc(100% - 96px)); } .hdr--wide .menu { right: max(var(--g), calc((100% - 1680px) / 2 + var(--g))); } }
 .signin { display: inline-flex; align-items: center; height: 44px; color: #fff; font: 500 15px/20px var(--body); white-space: nowrap; }
@@ -283,7 +279,6 @@ html[data-motion="off"] .rt { transition: none !important; }
 .find:hover { background: rgba(255,255,255,.14); color: #fff; }
 .find svg { flex: none; width: 16px; height: 16px; }
 .find span { flex: 1; }
-.find::after { content: "Ctrl K"; color: var(--low); font-size: 12px; line-height: 16px; }
 
 .pill[disabled] { opacity: .72; }
 #rollout { min-width: 0; max-width: 280px; color: #fff; font-size: 15px; line-height: 20px; }
@@ -368,7 +363,7 @@ kbd { padding: 1px 6px; border-radius: 4px; background: var(--s3); font: 500 12p
   .lib { padding-block: 280px 40px; }
   .lib::before { background: linear-gradient(180deg, #2A0F1C 0, rgba(31,14,26,.3) 96px, rgba(31,14,26,.7) 200px, #1F0E1A 340px, #1F0E1A calc(100% - 200px), #151019 100%); }
   .card { grid-column: auto; }
-  .find { order: 5; flex: 1 0 100%; max-width: none; margin-left: 0; } .find::after { display: none; } .band--mix .hd { flex-wrap: wrap; row-gap: 4px; } .band--mix .hd h2 { flex: 1; }
+  .find { order: 5; flex: 1 0 100%; max-width: none; margin-left: 0; } .band--mix .hd { flex-wrap: wrap; row-gap: 4px; } .band--mix .hd h2 { flex: 1; }
   .pw { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--g) * -1); padding-inline: var(--g); } .pw::-webkit-scrollbar { display: none; }
   .pk { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 

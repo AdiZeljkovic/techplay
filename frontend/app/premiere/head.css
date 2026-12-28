@@ -35,15 +35,13 @@ html[data-hd] .nav__chev:focus-visible { width: 24px; overflow: visible; opacity
 
 /* ---------- The island's tools ---------- */
 html[data-hd] .hdr__tools { gap: 8px; }
-html[data-hd] .hsearch, html[data-hd] .hsearch:hover { flex: 0 1 348px; gap: 10px; min-width: 132px; height: 44px; padding: 0 12px 0 16px; border: 0; border-radius: 22px; background: var(--key); color: rgba(255,255,255,.82); font: 500 14px/20px var(--body); transition: background var(--t1), color var(--t1); }
+html[data-hd] .hsearch, html[data-hd] .hsearch:hover { flex: 0 1 348px; gap: 10px; min-width: 132px; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--key); color: rgba(255,255,255,.82); font: 500 14px/20px var(--body); transition: background var(--t1), color var(--t1); }
 html[data-hd] .hsearch:hover { background: var(--key-h); color: #fff; }
 html[data-hd] .hsearch svg { color: #fff; }
 html[data-hd] .hsearch__l { display: none; }
 html[data-hd] .hsearch__s { display: block; }
-html[data-hd] .hsearch__k { display: flex; gap: 4px; padding: 0; background: none; }
-html[data-hd] .hsearch__k i, html[data-hd] .sx__foot kbd { box-sizing: border-box; min-width: 22px; height: 20px; margin: 0; padding: 0 6px; border-radius: 6px; background: rgba(255,255,255,.12); color: #fff; font: 500 11px/20px var(--body); font-style: normal; text-align: center; }
+html[data-hd] .sx__foot kbd { box-sizing: border-box; min-width: 22px; height: 20px; margin: 0; padding: 0 6px; border-radius: 6px; background: rgba(255,255,255,.12); color: #fff; font: 500 11px/20px var(--body); font-style: normal; text-align: center; }
 @media (min-width: 1680px) { html[data-hd] .hsearch__l { display: block; } html[data-hd] .hsearch__s { display: none; } }
-@media (max-width: 1439px) { html[data-hd] .hsearch__k { display: none; } }
 
 html[data-hd] .hdr__tools .signin { height: 44px; padding: 0 16px; border-radius: 22px; font: 600 14px/20px var(--body); transition: background var(--t1); }
 html[data-hd] .hdr__tools .signin:hover { background: rgba(255,255,255,.1); color: #fff; }
