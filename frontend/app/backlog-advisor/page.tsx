@@ -3,9 +3,13 @@ import "../premiere/head.css";
 import "../premiere/home.css";
 import "../latest/feed.css";
 import "./advisor.css";
-import { ORIGIN } from "@/lib/api";
+import "./pitch.css";
+import { api, ORIGIN } from "@/lib/api";
+import { ground, vivid } from "@/lib/colour";
+import { clean } from "@/lib/format";
 import { getMenus, PNAV } from "@/lib/premiere";
 import { generatePageMetadata } from "@/lib/seo";
+import { ratio } from "@/lib/shape";
 import { Foot } from "../premiere/Foot";
 import { menusX } from "../premiere/MenusX";
 import { Session } from "@/components/Session";
@@ -14,6 +18,7 @@ import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
 import { crumbs, Ld } from "../games/Ld";
 import { Deal } from "./Deal";
+import { Pitch, type Shown } from "./Pitch";
 
 export const generateMetadata = () => generatePageMetadata("/backlog-advisor", { title: "Backlog Advisor", description: "Personalised game recommendations scored against your own collection — the genres you finish, the players who share your shelf, and how good the game actually is." });
 
@@ -24,16 +29,22 @@ const tool = {
   featureList: ["Reads your own game collection", "Scores games against the genres you finish", "Compares your shelf with players who share it", "Ranks by community score alongside personal fit"],
 };
 
-/* The page is the same for everyone; the cards come in the browser, from the signed-in member's own shelf (Deal.tsx) */
+/* Today's cards for the guest's page: the first three of the day's deck whose cover is as tall as a card */
+async function handOf(cards: any[]): Promise<Shown[]> {
+  const tall = await Promise.all(cards.map(async (g) => (await ratio(g.cover_url)) < .9)), three = cards.filter((_, i) => tall[i]).slice(0, 3);
+  return Promise.all(three.map(async (g) => ({ slug: g.slug, name: clean(g.name), cover: g.cover_url, year: String(g.released ?? "").slice(0, 4), genre: g.genres?.[0] ?? "", tone: ground(await vivid(g.cover_url)) })));
+}
+
+/* A guest reads what the tool is (Pitch.tsx). A member gets the tool, with cards that come in the browser from their own shelf (Deal.tsx) */
 export default async function Backlog() {
-  const d = await getMenus();
+  const [d, deck] = await Promise.all([getMenus(), api("/backlog/deck", 3600)]), hand = await handOf(deck?.data?.cards ?? []);
   return (
     <Session>
       <Ld d={tool} /><Ld d={crumbs(ORIGIN, [["Home", "/"], ["Backlog Advisor", "/backlog-advisor"]])} />
       <div className="P feed">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />
-        <main id="main"><Deal /></main>
+        <main id="main"><Pitch hand={hand} weights={deck?.data?.weights ?? {}} games={d.count} /><Deal /></main>
         <Foot wide />
         <TabBar on="none" />
         <SearchDialog />

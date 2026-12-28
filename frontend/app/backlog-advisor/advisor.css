@@ -2,7 +2,10 @@
    each card stands on the colour of its cover, the cover sits framed inside it, and the table takes the colour of the card in front.
    Reworked 2026-12-25 (same idea): the face of a card says only what it is (its grade, its match, its name) and turns over
    to say why; the deck and the passed cards stand beside the hand at close to half a card. */
-.adv { --amb: hsl(262 42% 30%); --h: clamp(480px, min(calc(100svh - 300px), calc((min(100vw, 1440px) - 216px) / 2.046)), 600px); --w: calc(var(--h) * .53); --pw: calc(var(--w) * .43); --ph: calc(var(--pw) / .53); position: relative; padding: 72px 0 40px; background: linear-gradient(180deg, color-mix(in srgb, var(--amb) 60%, var(--bg)) 0, color-mix(in srgb, var(--amb) 34%, var(--bg)) 58%, var(--bg) 100%); transition: --amb 600ms; }
+.adv { --amb: hsl(262 42% 30%); --h: clamp(480px, min(calc(100svh - 316px), calc((min(100vw, 1440px) - 216px) / 2.046)), 600px); --w: calc(var(--h) * .53); --pw: calc(var(--w) * .43); --ph: calc(var(--pw) / .53); position: relative; padding: var(--hdb) 0 40px; background: linear-gradient(180deg, color-mix(in srgb, var(--amb) 60%, var(--bg)) 0, color-mix(in srgb, var(--amb) 34%, var(--bg)) 58%, var(--bg) 100%); transition: --amb 600ms; }
+
+/* the table is shorter than a tall window, so the footer follows it instead of waiting below the fold */
+.feed main:has(> .adv, > .adp) { min-height: 0; }
 
 /* One row: the name of the tool, the moods, the genre */
 .adv__bar { display: flex; align-items: center; gap: 12px 20px; min-height: 68px; }
@@ -132,7 +135,7 @@
 
 /* Below the wide desktop the piles go and the hand keeps the room */
 @media (max-width: 1279px) {
-  .adv { --h: clamp(480px, calc(100svh - 300px), 600px); padding-top: 56px; }
+  .adv { --h: clamp(480px, calc(100svh - 300px), 600px); }
   .adv__table { grid-template-columns: minmax(0, 1fr); }
   .adv__deck, .adv__past { display: none; }
 }

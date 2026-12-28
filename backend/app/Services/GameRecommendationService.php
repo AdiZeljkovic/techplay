@@ -32,8 +32,18 @@ class GameRecommendationService
     /** Below this, a game isn't worth anyone's backlog. */
     private const MIN_RATING = 3.2;
 
+    /** What a visitor without a shelf is dealt from: known, and well liked. */
+    private const DECK_RATING = 8;
+
+    private const DECK_VOTES = 20;
+
+    private const DECK_POOL = 60;
+
     /** How many candidates to score. Wide enough to be interesting, bounded. */
     private const CANDIDATE_POOL = 400;
+
+    /** Genres that say what a release is, not what it plays like. */
+    private const NOT_A_GAME = ['Add-on', 'Compilation', 'Special edition'];
 
     /** Moods map to the genre vocabulary the database actually uses. */
     private const MOODS = [
@@ -170,6 +180,51 @@ class GameRecommendationService
             ->values();
 
         return $scored->map(fn (array $row) => $this->present($row, $taste, $peerOwners))->all();
+    }
+
+    /**
+     * The cards on the page that explains the advisor to a visitor who is not
+     * signed in. There is no shelf to score against, so nothing here claims a
+     * match: well-known games players rate 8 or higher, twelve a day, the best
+     * rated on top.
+     */
+    public function openDeck(int $limit = 12): array
+    {
+        $day = now()->toDateString();
+
+        return Cache::remember("recommend.deck.v2.{$day}.{$limit}", 86400, function () use ($day, $limit) {
+            return Game::query()
+                ->whereNotNull('cover_url')
+                ->where('cover_url', '!=', '')
+                ->where('rating', '>=', self::DECK_RATING)
+                ->where('ratings_count', '>=', self::DECK_VOTES)
+                ->whereNotNull('popularity')
+                ->whereDate('released', '<=', $day)
+                ->orderByDesc('popularity')->orderBy('id')
+                ->limit(self::DECK_POOL * 2)
+                ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'genres'])
+                ->reject(fn (Game $game) => array_intersect($this->genresOf($game->genres), self::NOT_A_GAME))
+                ->take(self::DECK_POOL)
+                // Shuffled by the date, so everybody shares one deck a day.
+                ->sortBy(fn (Game $game) => md5($day.$game->slug))
+                ->take($limit)
+                ->sortByDesc('rating')
+                ->map(fn (Game $game) => [
+                    'slug' => $game->slug,
+                    'name' => $game->name,
+                    'cover_url' => $game->cover_url,
+                    'released' => $game->released,
+                    'genres' => array_slice($this->genresOf($game->genres), 0, 3),
+                ])
+                ->values()
+                ->all();
+        });
+    }
+
+    /** What each part of a match is worth out of 100. */
+    public function weights(): array
+    {
+        return self::WEIGHTS;
     }
 
     /* ── scoring ──────────────────────────────────────────────────────── */
@@ -401,7 +456,7 @@ class GameRecommendationService
                 group by 1 order by tally desc limit 14
             '))
                 ->pluck('genre')
-                ->reject(fn ($g) => in_array($g, ['Add-on', 'Compilation', 'Special edition'], true))
+                ->reject(fn ($g) => in_array($g, self::NOT_A_GAME, true))
                 ->values()
                 ->all();
         });

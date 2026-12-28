@@ -137,13 +137,16 @@ export function Deal() {
   /* the last hand you passed, its best card on top */
   const passed = used ? [picks[used - 2], picks[used - 1], picks[used - 3]].filter(Boolean) : [];
   const var_ = (o: Record<string, string | number>) => o as CSSProperties;
-  const guest = ready && !member, pile = guest ? 6 : Math.min(6, Math.ceil(left / 2));
+  const pile = Math.min(6, Math.ceil(left / 2));
+
+  /* a guest reads what the tool is instead (Pitch.tsx) */
+  if (ready && !member) return null;
 
   return (
-    <div className={`adv${chosen ? " is-pick" : ""}`} style={var_({ "--amb": front ? toneOf(front) : DULL })}>
+    <div className={`adv for-member${chosen ? " is-pick" : ""}`} style={var_({ "--amb": front ? toneOf(front) : DULL })}>
       <div className="wrap adv__bar">
         <h1>What to play next</h1>
-        {!guest && <div className="adv__flt">
+        <div className="adv__flt">
           <div className="adv__moods" role="group" aria-label="Mood">
             {MOODS.map(([k, l]) => <button key={k} type="button" className="adv__ch" aria-pressed={!genre && mood === k} onClick={() => { setGenre(""); setMood(k); }}>{l}</button>)}
           </div>
@@ -152,23 +155,17 @@ export function Deal() {
             <select value={genre} onChange={(e) => setGenre(e.target.value)}><option value="">Any genre</option>{genres.map((g) => <option key={g}>{g}</option>)}</select>
             <Icon n="chev" />
           </label>
-        </div>}
+        </div>
       </div>
 
       <div className="wrap adv__table">
-        <button type="button" className="adv__deck" onClick={again} disabled={!hand.length || busy} aria-label={guest ? "Your deck" : left ? `Deal again. ${left} cards left in the deck` : "Reshuffle and deal again"}>
+        <button type="button" className="adv__deck" onClick={again} disabled={!hand.length || busy} aria-label={left ? `Deal again. ${left} cards left in the deck` : "Reshuffle and deal again"}>
           <span className="adv__pile" aria-hidden="true">{Array.from({ length: pile }, (_, i) => <i key={i} style={var_({ "--n": i })} />)}</span>
-          <em>{guest ? "Your deck" : left ? `${left} left` : "Reshuffle"}</em>
+          <em>{left ? `${left} left` : "Reshuffle"}</em>
         </button>
 
         <div className="adv__hand">
-          {guest ? (
-            <section className="adv__tn">
-              <h2><span>Sign in and it deals</span>from your own shelf</h2>
-              <ul><li>Every card is scored against the genres you play and finish</li><li>Players with a shelf like yours, the rating and the era weigh in too</li><li>Pick one and it goes on your shelf as Playing</li></ul>
-              <div className="adv__tv"><a className="pill" href="/login">Sign in<span className="disc" aria-hidden="true" /></a><a className="lnk" href="/register">Make a free account</a></div>
-            </section>
-          ) : hand.length ? (
+          {hand.length ? (
             <ol className="adv__row" ref={row} key={`${round}.${deal}.${dealt}`}>
               {hand.map((g, i) => {
                 const turned = why === g.slug, mine = g.slug === chosen, face = shown && !turned ? 0 : -1, rear = turned ? 0 : -1;
@@ -234,7 +231,7 @@ export function Deal() {
         </div>
       </div>
 
-      {!guest && <div className="wrap adv__under">
+      <div className="wrap adv__under">
         <div className="adv__sh">
           {shelf && (shelf.library > 0 ? <><p className="adv__hp"><b>Shelf health {shelf.health}</b><i aria-hidden="true"><u style={{ width: `${shelf.health}%` }} /></i></p><p>{shelf.health_note} {shelf.backlog} to play, {playing} playing, {shelf.completed} finished.</p></>
             : <p>Your shelf is empty, so these are simply well rated. <a href="/games">Add a few games</a> and the cards follow your taste.</p>)}
@@ -245,7 +242,7 @@ export function Deal() {
           <button type="button" className="adv__ch" aria-pressed={withBacklog} onClick={() => setWithBacklog((x) => !x)}>My backlog</button>
           <button type="button" className="adv__ch" aria-pressed={withPlayed} onClick={() => setWithPlayed((x) => !x)}>Played</button>
         </div>
-      </div>}
+      </div>
     </div>
   );
 }

@@ -367,6 +367,9 @@ Kod i stare stranice su u gitu, u roditelju commita koji ovo uvodi.
   ko se popeo na listi i ne piše mjesto u `/profile`; u nedjeljnom pregledu ostaje samo član sedmice.
 - **„Save" na članku** je uklonjen, zajedno s API-jem i tabelom `article_bookmarks` (3 reda na produkciji).
   Dokle je član pročitao (`article_reads`) i dalje se pamti, jer to čita Backlog Advisor.
+- **„What to play next"** (`/backlog-advisor`) je alat samo za članove (`Deal.tsx`). Gost na istoj adresi vidi stranicu
+  koja ga objašnjava i vodi na registraciju (`Pitch.tsx`): tri prave karte dana i težine poena iz `GET /backlog/deck`
+  (poznate igre s ocjenom 8+ i bar 20 glasova). Na kartama piše „?% match", jer za gosta nema police za poređenje.
 - **Dostignuća** foruma i reputacije su sakrivena, ne obrisana: ko ih ima, zadržava ih.
 - **Članovi ocjenjuju od 1 do 10**, kao i redakcija (od 28. 12. 2026; prije 1 do 5). Vrh skale je
   `TechplayScore::TOP`, a riječi (Unplayable … Masterpiece) stoje samo u `SAY` (`frontend/lib/readers.ts`).

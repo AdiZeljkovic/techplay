@@ -191,6 +191,28 @@ class GameRecommendationTest extends TestCase
         $this->assertStringContainsString('Add a few games', $summary['health_note']);
     }
 
+    public function test_a_visitor_is_shown_known_games_and_never_told_a_match(): void
+    {
+        $known = ['ratings_count' => 50, 'rating' => 9.1];
+        $this->game(['name' => 'Well Known', ...$known]);
+        $this->game(['name' => 'Known RPG', ...$known, 'rating' => 8.4, 'genres' => ['Role-playing (RPG)']]);
+        $this->game(['name' => 'Barely Voted', ...$known, 'ratings_count' => 2]);
+        $this->game(['name' => 'Disliked', ...$known, 'rating' => 6.0]);
+        $this->game(['name' => 'Not Out Yet', ...$known, 'released' => now()->addMonth()->toDateString()]);
+        $this->game(['name' => 'Just An Add-on', ...$known, 'genres' => ['Action', 'Add-on']]);
+
+        // Written by the popularity import, so it is not fillable.
+        Game::query()->update(['popularity' => 9000]);
+
+        $data = $this->getJson('/api/v1/backlog/deck')->assertOk()->json('data');
+        $deck = $data['cards'];
+
+        $this->assertSame(['Well Known', 'Known RPG'], array_column($deck, 'name'));
+        $this->assertArrayNotHasKey('match_score', $deck[0]);
+
+        $this->assertSame(100, array_sum($data['weights']));
+    }
+
     public function test_the_endpoint_returns_the_page_in_one_call(): void
     {
         $user = User::factory()->create();

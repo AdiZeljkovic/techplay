@@ -580,6 +580,9 @@ Route::prefix('v1')->group(function () {
     Route::middleware('throttle:api')->group(function () {
         Route::get('/calendar', [CalendarController::class, 'index']);
         Route::get('/calendar/day/{date}', [CalendarController::class, 'day']);
+
+        // What to play next: the cards on the page a visitor without an account sees
+        Route::get('/backlog/deck', [BacklogAdvisorController::class, 'deck']);
         /*
          * Guild Wars 2 reference, for everyone.
          *

@@ -13,6 +13,19 @@ class BacklogAdvisorController extends Controller
     use ApiResponse;
 
     /**
+     * GET /backlog/deck — what the page shows a visitor without an account:
+     * a few cards, the same for everyone on a given day and never called a
+     * match, and what each part of a match is worth.
+     */
+    public function deck(GameRecommendationService $recommender): JsonResponse
+    {
+        return $this->success([
+            'cards' => $recommender->openDeck(),
+            'weights' => $recommender->weights(),
+        ]);
+    }
+
+    /**
      * GET /backlog/recommendations — scored suggestions from the whole
      * catalogue. No model, no quota: every point comes from a component the
      * payload publishes, so the card can show its own working.
