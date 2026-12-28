@@ -29,13 +29,16 @@ class GameRatingController extends Controller
         // Drafts are private — excluded from both the score and the review list
         $aggregate = GameRating::where('game_slug', $slug)
             ->where('is_draft', false)
-            ->selectRaw('COUNT(*) as count, AVG(rating) as average, '.
-                'SUM(CASE WHEN rating = 5 THEN 1 ELSE 0 END) as r5, '.
-                'SUM(CASE WHEN rating = 4 THEN 1 ELSE 0 END) as r4, '.
-                'SUM(CASE WHEN rating = 3 THEN 1 ELSE 0 END) as r3, '.
-                'SUM(CASE WHEN rating = 2 THEN 1 ELSE 0 END) as r2, '.
-                'SUM(CASE WHEN rating = 1 THEN 1 ELSE 0 END) as r1')
+            ->selectRaw('COUNT(*) as count, AVG(rating) as average')
             ->first();
+
+        // Ten down to one, with a zero for every score nobody gave.
+        $given = GameRating::where('game_slug', $slug)
+            ->where('is_draft', false)
+            ->toBase()
+            ->selectRaw('rating, COUNT(*) as n')
+            ->groupBy('rating')
+            ->pluck('n', 'rating');
 
         $reviews = GameRating::where('game_slug', $slug)
             ->where('is_draft', false)
@@ -48,13 +51,9 @@ class GameRatingController extends Controller
             'aggregate' => [
                 'count' => (int) $aggregate->count,
                 'average' => $aggregate->count > 0 ? round((float) $aggregate->average, 2) : null,
-                'distribution' => [
-                    5 => (int) $aggregate->r5,
-                    4 => (int) $aggregate->r4,
-                    3 => (int) $aggregate->r3,
-                    2 => (int) $aggregate->r2,
-                    1 => (int) $aggregate->r1,
-                ],
+                'distribution' => collect(range(TechplayScore::TOP, 1))
+                    ->mapWithKeys(fn (int $score) => [$score => (int) ($given[$score] ?? 0)])
+                    ->all(),
             ],
             'techplay_score' => $this->techplayScore($slug, $aggregate),
             'reviews' => $reviews,
@@ -63,7 +62,7 @@ class GameRatingController extends Controller
 
     /**
      * "TechPlay Score" — blends the editorial review score (articles.review_score
-     * via articles.game_id, 0–10) with the community star average (1–5 → 0–10).
+     * via articles.game_id, 0–10) with the members' average (1–10).
      * Editorial weighs 60% when both exist.
      */
     private function techplayScore(string $slug, object $aggregate): ?array
@@ -158,7 +157,7 @@ class GameRatingController extends Controller
     public function upsert(Request $request, string $slug)
     {
         $validated = $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
+            'rating' => 'required|integer|min:1|max:'.TechplayScore::TOP,
             'review' => 'nullable|string|min:10|max:1000',
             'is_draft' => 'sometimes|boolean',
         ]);

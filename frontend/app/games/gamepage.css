@@ -107,60 +107,12 @@
    under them, on the card's darker bar, what players wrote ---------- */
 .gyq { margin-top: 48px; padding: 8px; border-radius: 22px; background: var(--c); color: #fff; }
 .gyq__top { display: grid; grid-template-columns: minmax(0, 1fr); }
-.gyq__h, .gyq__r { min-width: 0; padding: 16px 12px 22px; }
+.gyq__h, .gyq__r { min-width: 0; padding: 14px 10px 18px; }
 .gyq__h + .gyq__r { border-top: 1px solid rgba(255,255,255,.18); }
 .gy .gyq .gpg__p, .gy .gyq .gpg__r { margin-top: 0; scroll-margin-top: 104px; }
 .gyq__top h3 { color: #fff; font: 600 22px/28px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
-.gy .pt__sub { margin-top: 4px; color: rgba(255,255,255,.88); font-size: 15px; line-height: 22px; }
 
-/* the hours: a route with three stops. The stop that is chosen is white in a red ring, the road up to it is white. */
-.gy .pt__s { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: 24px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-.gy .pt__s button { position: relative; padding: 32px 12px 0 0; border-radius: 0; background: none; color: rgba(255,255,255,.86); text-align: left; }
-.gy .pt__s button:hover { background: none; color: #fff; }
-.gy .pt__s button::before { content: ""; position: absolute; left: 0; top: 2px; z-index: 1; width: 16px; height: 16px; border-radius: 50%; background: color-mix(in srgb, var(--c) 52%, #000); box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); transition: background var(--t1), box-shadow var(--t1); }
-.gy .pt__s button::after { content: ""; position: absolute; left: 16px; right: 0; top: 9px; height: 2px; background: rgba(255,255,255,.3); transition: background var(--t1); }
-.gy .pt__s button:last-child::after { content: none; }
-.gy .pt__s button:hover::before { box-shadow: inset 0 0 0 2px #fff; }
-.gy .pt__s button:has(~ [aria-pressed="true"])::before { background: #fff; box-shadow: none; }
-.gy .pt__s button:has(~ [aria-pressed="true"])::after { background: #fff; }
-.gy .pt__s [aria-pressed="true"], .gy .pt__s [aria-pressed="true"]:hover { background: none; color: #fff; }
-.gy .pt__s [aria-pressed="true"]::before { background: #fff; box-shadow: 0 0 0 5px var(--red); }
-.gy .pt__s [aria-pressed="true"] b, .gy .pt__s [aria-pressed="true"] span { color: #fff; }
-.gy .pt__s b { font-size: 24px; line-height: 30px; }
-.gy .pt__s b small { opacity: .8; }
-.gy .pt__s span { font: 500 13px/18px var(--body); white-space: normal; }
-.gy .pt__s button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-.gy .pt__w { margin-top: 28px; }
-.gy .pt__w label { color: #fff; }
-.gy .pt__w output { background: rgba(0,0,0,.26); }
-.gy .ym__r::-webkit-slider-runnable-track { background: linear-gradient(90deg, #fff var(--p), rgba(255,255,255,.3) var(--p)); }
-.gy .ym__r::-moz-range-track { background: rgba(255,255,255,.3); }
-.gy .ym__r::-moz-range-progress { background: #fff; }
-.gy .pt__r { margin-top: 16px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-.gy .pt__n { flex-wrap: wrap; gap: 2px 10px; }
-.gy .pt__n span { color: #fff; font: 600 17px/24px var(--body); }
-.gy .pt__t { display: none; }
-.gy .pt__e { display: block; margin-top: 4px; color: rgba(255,255,255,.9); font-size: 15px; line-height: 22px; }
-.gy .pt__e span { display: block; } .gy .pt__e span:first-child { display: none; } .gy .pt__e span:last-child { text-align: left; }
 .gy .qk__n { display: block; margin-top: 12px; color: rgba(255,255,255,.86); }
-
-/* the reader's own score: the number and its word with nothing around them, ten bars whose empty ones are cut into the card */
-.gy .vrd { margin-top: 14px; }
-.gy .vrd__o, .gy .vrd.is-lit .vrd__o { min-height: 68px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
-.gy .vrd__n b { color: rgba(255,255,255,.56); }
-.gy .gyq .vrd.is-lit .vrd__n b { color: #fff; text-shadow: none; }
-.gy .vrd__n small, .gy .vrd__b span { color: rgba(255,255,255,.84); }
-.gy .gyq .vrd__b .on span, .gy .gyq .vrd__b [aria-pressed="true"] span { color: #fff; }
-.gy .vrd__x .vrd__q { color: #fff; }
-.gy .vrd__x > span { color: rgba(255,255,255,.88); }
-.gy .vrd__y { background: rgba(0,0,0,.26); }
-.gy .vrd__b button:not(.on) i { background: rgba(0,0,0,.26); box-shadow: none; }
-.gy .gyq .vrd__b .on i { box-shadow: none; }
-.gy .vrd textarea { background: rgba(0,0,0,.26); }
-.gy .vrd__s > span, .gy .vrd__f small, .gy .vrd__m > small { color: rgba(255,255,255,.86); }
-.gy .vrd__s button { background: rgba(0,0,0,.22); box-shadow: none; color: #fff; }
-.gy .vrd__s button:hover { background: rgba(0,0,0,.4); }
-.gy .vrd__s [aria-pressed="true"], .gy .vrd__s [aria-pressed="true"]:hover { background: #fff; color: #0C0B11; }
 
 /* what players wrote: the card's darker bar */
 .gyq__bar { padding: 14px; border-radius: 14px; background: rgba(0,0,0,.26); scroll-margin-top: 104px; }
@@ -185,16 +137,7 @@
   .gys > h2, .gysd h2 { font-size: 28px; line-height: 36px; }
   .gydt__l { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .gydt__n dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gyq__h, .gyq__r { padding: 22px 22px 26px; }
-  .gyq__top h3 { font-size: 24px; line-height: 30px; }
-  /* the hours: the three stops across, then the hours a week on the left and what comes of it on the right */
-  .gyq .gpg__p { display: grid; grid-template-columns: minmax(0, 1fr) 196px; column-gap: 36px; }
-  .gyq .gpg__p > h3 { grid-area: 1 / 1 / 2 / -1; } .gyq .gpg__p > .pt__sub { grid-area: 2 / 1 / 3 / -1; } .gyq .gpg__p > .pt__s { grid-area: 3 / 1 / 4 / -1; }
-  .gyq .gpg__p > .pt__w { grid-area: 4 / 1; } .gyq .gpg__p > .ym__r { grid-area: 5 / 1; }
-  .gyq .gpg__p > .pt__r { grid-area: 4 / 2 / 6 / 3; align-self: end; margin: 26px 0 8px; }
-  .gyq .gpg__p > .qk__n { grid-area: 6 / 1 / 7 / -1; }
-  .gy .pt__s b { font-size: 30px; line-height: 36px; } .gy .pt__s span { font-size: 14px; line-height: 20px; }
-  .gy .pt__n b { font-size: 56px; line-height: 56px; }
+  .gyq__h, .gyq__r { padding: 16px 16px 20px; }
   .gyq__bar { padding: 14px 18px; }
   .gyq__l.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; } .gyq__l.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 36px; }
   .gy .gyq .gyq__l.n2 .rc + .rc, .gy .gyq .gyq__l.n3 .rc + .rc { border-top: 0; }
@@ -241,12 +184,12 @@
   .gya__two.is-solo .gydt__n dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   .gyq { margin-top: 64px; padding: 10px; border-radius: 26px; }
-  .gyq__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: 8px; }
-  .gyq__h, .gyq__r { padding: 18px 32px 26px; }
-  .gyq__h { padding-left: 24px; }
+  .gyq__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .gyq__h, .gyq__r { padding: 14px 28px 22px; }
+  .gyq__h { padding-left: 16px; } .gyq__h + .gyq__r { padding-right: 16px; }
   .gyq__h + .gyq__r { border-top: 0; border-left: 1px solid rgba(255,255,255,.18); }
-  .gyq__top h3 { font-size: 26px; line-height: 32px; }
-  .gyq__bar { padding: 16px 16px 16px 24px; border-radius: 16px; }
+  .gyq__top h3 { font-size: 24px; line-height: 30px; }
+  .gyq__bar { padding: 14px 16px; border-radius: 16px; }
   /* one of the two only: it stands on the left and what players wrote takes the right of the card */
   .gyq.is-solo:has(.gyq__bar) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .gyq.is-solo .gyq__top { grid-template-columns: minmax(0, 1fr); }
@@ -260,17 +203,12 @@
   .gyk { grid-template-columns: minmax(0, 1fr) 440px; }
   .gyk h1 { font-size: 64px; line-height: 68px; } .gyk h1.long { font-size: 48px; line-height: 54px; }
   .gya__two { grid-template-columns: minmax(0, 1fr) 440px; }
-  .gyq__h, .gyq__r { padding: 22px 44px 30px; } .gyq__h { padding-left: 30px; }
-  .gyq .gpg__p { grid-template-columns: minmax(0, 1fr) 220px; column-gap: 48px; }
 }
 @media (min-width: 1100px) and (max-width: 1439px) {
   .gya__show, .gya__two, .gyk { grid-template-columns: minmax(0, 1fr) 360px; }
   .gya__two { column-gap: 40px; }
   .gyk h1 { font-size: 46px; line-height: 52px; } .gyk h1.long { font-size: 36px; line-height: 42px; }
   .gysh__top { gap: 16px 28px; }
-  .gyq__h, .gyq__r { padding: 16px 24px 24px; } .gyq__h { padding-left: 18px; }
-  .gyq .gpg__p { grid-template-columns: minmax(0, 1fr) 168px; column-gap: 24px; }
-  .gy .pt__n b { font-size: 48px; line-height: 50px; }
 }
 
 /* ---------- phones ---------- */
@@ -278,9 +216,8 @@
   .gya { padding-top: 72px; }
   .gysh { border-radius: 20px; } .gysh__bar { border-radius: 13px; }
   .gys { margin-top: 40px; }
-  .gy .pt__s button { padding-right: 8px; }
   .gyk__sc .track { padding: 0 14px; }
   .gyq { margin-top: 40px; border-radius: 20px; } .gyq__bar { border-radius: 13px; }
   .gysd { padding: 8px; border-radius: 20px; } .gysd__in { padding: 12px 12px 18px; } .gysd__bar { border-radius: 13px; }
 }
-@media (prefers-reduced-motion: reduce) { .gy .pt__s button::before, .gy .pt__s button::after, .gydt__n summary, .gydt__n summary::after, .gydt__ln a, .gysd__bar { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .gydt__n summary, .gydt__n summary::after, .gydt__ln a, .gysd__bar { transition: none; } }

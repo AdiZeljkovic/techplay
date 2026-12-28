@@ -180,8 +180,8 @@
 
 /* ---------- Reviews ---------- */
 /* A review is one low card with a darker inset bar, the shape of the article's author box. In the card: the game as a disc (games
-   are discs on every screen here), its name and the words, and the score as the site's red disc with the five stars under it,
-   which say it is out of five. The bar holds the date and the way into the review. The whole card is the link. */
+   are discs on every screen here), its name and the words, and the score as the site's red disc with ten steps under it,
+   which say it is out of ten. The bar holds the date and the way into the review. The whole card is the link. */
 .gm.pv .prv__l { gap: 14px; }
 .gm.pv .prv__l a { --gnd: var(--flat); display: block; padding: 14px; overflow: visible; border-radius: 26px; background: var(--flat); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background var(--t1); }
 .gm.pv .prv__l a:is(:hover, :focus-visible) { --gnd: var(--flat2); transform: none; background: var(--flat2); box-shadow: none; }
@@ -197,9 +197,9 @@ html:not([data-motion="off"]) .gm.pv .prv__l a:is(:hover, :focus-visible) .prv__
 .gm.pv .prv__none { color: rgba(255,255,255,.82); font: 400 16px/24px var(--body); font-style: normal; }
 .gm.pv .prv__sc { grid-area: s; align-self: center; display: grid; justify-items: center; gap: 8px; height: auto; padding: 0; background: none; box-shadow: none; }
 .P .gm.pv .prv__sc b { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; background: var(--red); color: #fff; font: 600 20px/1 var(--head); font-stretch: 110%; font-variant-numeric: tabular-nums; }
-.gm.pv .prv__stars svg { width: 14px; height: 14px; }
-.gm.pv .prv__stars .is-off svg { fill: rgba(255,255,255,.24); }
-.gm.pv .prv__stars .is-on svg { fill: #fff; filter: none; }
+.gm.pv .prv__ten { display: grid; grid-template-columns: repeat(10, 5px); gap: 2px; }
+.gm.pv .prv__ten i { width: auto; height: 10px; border-radius: 2px; background: rgba(255,255,255,.24); }
+.gm.pv .prv__ten .is-on { background: #fff; }
 .gm.pv .prv__ft { margin-top: 12px; padding: 7px 7px 7px 18px; border-radius: 16px; background: rgba(0,0,0,.32); }
 .gm.pv .prv__ft small { color: rgba(255,255,255,.88); font: 400 14px/20px var(--body); }
 .gm.pv .prv__go { gap: 12px; font: 600 14px/20px var(--body); }
@@ -396,7 +396,7 @@ html[data-motion="off"] .pdc__d { transition: none; }
   .prv__d { width: 72px; }
   .P .gm.pv .prv__m > strong { align-self: center; font-size: 19px; line-height: 24px; }
   .P .gm.pv .prv__sc b { width: 46px; height: 46px; font-size: 16px; }
-  .gm.pv .prv__sc { gap: 6px; } .gm.pv .prv__stars svg { width: 11px; height: 11px; }
+  .gm.pv .prv__sc { gap: 6px; } .gm.pv .prv__ten { grid-template-columns: repeat(10, 3px); }
   .gm.pv .prv__l q { font-size: 15px; line-height: 23px; }
   .gm.pv .prv__ft { margin-top: 10px; padding-left: 14px; }
   /* in the sheet the screen lies down: the picture on the left, the chip and the name beside it */

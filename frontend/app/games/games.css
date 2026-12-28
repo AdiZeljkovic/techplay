@@ -79,12 +79,6 @@ div > .ad { margin-top: 48px; }
 .dd--w .dd__p { left: 0; right: auto; }
 
 /* Back in 1994 */
-.ym__r { display: block; width: 100%; height: 44px; margin-top: 8px; font-size: 16px; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
-.ym__r::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--red) var(--p), rgba(255,255,255,.2) var(--p)); }
-.ym__r::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); }
-.ym__r::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--red); }
-.ym__r::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border: 4px solid #fff; border-radius: 50%; background: var(--red); box-shadow: 0 4px 12px rgba(0,0,0,.5); }
-.ym__r::-moz-range-thumb { width: 20px; height: 20px; border: 4px solid #fff; border-radius: 50%; background: var(--red); }
 
 /* Quick look */
 .qk__n { display: block; margin-top: 8px; color: var(--mid); font-size: 13px; line-height: 16px; }

@@ -31,8 +31,10 @@ export function Story({ paras }: { paras: string[] }) {
   );
 }
 
-/* How long it takes is only useful against your own week */
+/* How long it takes is only useful against your own week: the answer stands beside the question, under them how you play in a row
+   of plates and the hours a week on a bar whose red disc carries the number (play.css). */
 const PACE_NAME: Record<string, string> = { Rushed: "Main story", Normally: "Story + extras", Completionist: "Completionist" };
+const MOST = 40, at = (w: number) => (w - 1) / (MOST - 1);
 export function Pace({ beat, thin }: { beat: Game["beat"]; thin: boolean }) {
   const [k, setK] = useState(Math.min(1, beat.length - 1));
   const [w, setW] = useState(10);
@@ -41,22 +43,24 @@ export function Pace({ beat, thin }: { beat: Game["beat"]; thin: boolean }) {
   const [done, setDone] = useState("");
   useEffect(() => { const d = new Date(Date.now() + weeks * 7 * 864e5); setDone(d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })); }, [weeks]);
   return (
-    <div className="gpg__p" role="group" aria-labelledby="gpg-time">
-      <h3 id="gpg-time">How long will it take you?</h3>
-      <p className="pt__sub">Pick how you play, then how much time you have.</p>
-      <div className="pt__s" role="group" aria-label="How you play">{beat.map(([l, note, n], i) => <button key={l} type="button" aria-pressed={i === k} title={note} onClick={() => setK(i)}><b>{n}<small>h</small></b><span>{PACE_NAME[l] ?? l}</span></button>)}</div>
-      <div className="pt__w"><label htmlFor="gpg-w">Hours a week</label><output htmlFor="gpg-w">{w} h</output></div>
-      <input id="gpg-w" className="ym__r" type="range" min={1} max={40} value={w} style={{ ["--p" as string]: `${((w - 1) / 39) * 100}%` }} onChange={(e) => setW(Number(e.target.value))} />
-      <div className="pt__r" aria-live="polite">
-        <p className="pt__n"><b>{weeks}</b><span>{weeks === 1 ? "week" : "weeks"}{weeks >= 9 ? `, about ${Math.round(weeks / 4.35)} months` : ""}</span></p>
-        <div className="pt__t" aria-hidden="true"><i /></div>
-        <p className="pt__e"><span>Start today</span>{done && <span>Credits around <b>{done}</b></span>}</p>
+    <div className="gpg__p pc" role="group" aria-labelledby="gpg-time">
+      <div className="pc__h">
+        <h3 id="gpg-time">How long will it take you?</h3>
+        <p aria-live="polite"><b>{weeks} {weeks === 1 ? "week" : "weeks"}</b><small>{done ? `Credits around ${done}` : "\u00a0"}</small></p>
       </div>
+      <div className="pc__s" role="group" aria-label="How you play">{beat.map(([l, note, n], i) => <button key={l} type="button" aria-pressed={i === k} title={note} onClick={() => setK(i)}><span>{PACE_NAME[l] ?? l}</span><b>{n}<small>h</small></b></button>)}</div>
+      <div className="pc__w"><label htmlFor="gpg-w">Hours a week</label>
+      <div className="pc__t" style={{ ["--p" as string]: at(w) }}>
+        {/* the bar's own numbers, until the disc comes near them */}
+        {[10, 20, 30, MOST].map((x) => <span key={x} aria-hidden="true" className={x > w + 5 ? undefined : "is-off"} style={{ ["--x" as string]: at(x) }}>{x}</span>)}
+        <i aria-hidden="true" />
+        <input id="gpg-w" type="range" min={1} max={MOST} value={w} aria-valuetext={`${w} ${w === 1 ? "hour" : "hours"} a week`} onChange={(e) => setW(Number(e.target.value))} />
+        <output htmlFor="gpg-w" aria-hidden="true">{w}</output>
+      </div></div>
       {thin && <small className="qk__n">From only a few players so far.</small>}
     </div>
   );
 }
-
 /* The strip under the hero: trailers first, then pictures, one frame each; arrows page it on a desktop */
 export function Media({ items, name, strip = true }: { items: Game["media"]; name: string; strip?: boolean }) {
   const [at, setAt] = useState(-1);

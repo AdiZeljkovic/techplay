@@ -24,7 +24,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   if (!r) return { title: "Review", robots: ROBOTS_NOINDEX };
   /* a bare score is a page with no text: fine to open, nothing to search for */
   const name = clean(r.game.name), text = clean(r.review ?? ""), at = `${ORIGIN}/profile/${encodeURIComponent(r.user.username)}/review/${r.game.slug}`, title = `${r.user.name} on ${name}`;
-  const description = text ? (text.length > 155 ? `${text.slice(0, 152).trimEnd()}...` : text) : `${r.user.name} gave ${name} ${r.rating} out of 5.`;
+  const description = text ? (text.length > 155 ? `${text.slice(0, 152).trimEnd()}...` : text) : `${r.user.name} gave ${name} ${r.rating} out of 10.`;
   return { title, description, robots: text ? ROBOTS_INDEX : ROBOTS_NOINDEX, alternates: { canonical: at }, openGraph: { type: "article", url: at, title, description, ...(r.game.cover_url ? { images: [{ url: r.game.cover_url }] } : {}) } };
 }
 
@@ -36,7 +36,7 @@ export default async function ReviewPage(props: Props) {
   if (!r) notFound();
   const g = r.game, who = clean(r.user.name), first = who.split(" ")[0], name = clean(g.name), pic = asset(r.user.avatar_url), says = String(r.review ?? "").split(/\s*\n\s*/).map(clean).filter(Boolean), text = says.join("\n\n"), at = `${ORIGIN}/profile/${encodeURIComponent(r.user.username)}`;
   const [tone, said] = await Promise.all([vivid(g.cover_url ?? "").then(ground), api<any>(`/comments/rating/${r.id}`, 60)]);
-  const ld = { "@context": "https://schema.org", "@type": "Review", url: `${at}/review/${g.slug}`, reviewBody: text, datePublished: r.created_at, author: { "@type": "Person", name: who, url: at }, itemReviewed: { "@type": "VideoGame", name, url: `${ORIGIN}/games/${g.slug}`, ...(g.cover_url ? { image: g.cover_url } : {}) }, reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 } };
+  const ld = { "@context": "https://schema.org", "@type": "Review", url: `${at}/review/${g.slug}`, reviewBody: text, datePublished: r.created_at, author: { "@type": "Person", name: who, url: at }, itemReviewed: { "@type": "VideoGame", name, url: `${ORIGIN}/games/${g.slug}`, ...(g.cover_url ? { image: g.cover_url } : {}) }, reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 10, worstRating: 1 } };
   return (
     <Shell>
       {text && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
@@ -55,7 +55,7 @@ export default async function ReviewPage(props: Props) {
                   <span>{ago(r.created_at)}</span>
                 </p>
               </div>
-              <p className="rvp__sc" aria-label={`${r.rating} out of 5, ${SAY[r.rating]}`}><b>{r.rating}</b><span><strong>{SAY[r.rating]}</strong><small>{r.rating} out of 5</small></span></p>
+              <p className="rvp__sc" aria-label={`${r.rating} out of 10, ${SAY[r.rating]}`}><b>{r.rating}</b><span><strong>{SAY[r.rating]}</strong><small>{r.rating} out of 10</small></span></p>
             </header>
             <div className="rvp__t">{text ? says.map((p, i) => <p key={i}>{p}</p>) : <p>A score, no words.</p>}</div>
             <p className="rvp__x">

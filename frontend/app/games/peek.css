@@ -32,7 +32,7 @@
 /* a game with nothing but its box: the box stands in a darker bay */
 .ql__m.is-c { display: flex; align-items: center; justify-content: center; aspect-ratio: auto; height: 300px; padding: 20px; background: var(--pit); }
 .ql__m.is-c > img { width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 10px; }
-.ql__p { position: absolute; z-index: 1; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 12px; height: 48px; padding: 0 22px 0 6px; border-radius: 24px; background: #fff; color: #0C0B11; font: 600 15px/20px var(--body); transition: background var(--t1), transform var(--t1) var(--ease); }
+.ql__p { position: absolute; z-index: 1; inset: 0; margin: auto; width: max-content; display: inline-flex; align-items: center; gap: 12px; height: 48px; padding: 0 22px 0 6px; border-radius: 24px; background: #fff; color: #0C0B11; font: 600 15px/20px var(--body); transition: background var(--t1), transform var(--t1) var(--ease); }
 .ql__p:hover { background: #E6E3EE; }
 .ql__p:active { transform: scale(.97); }
 .ql__p i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--red); color: #fff; }

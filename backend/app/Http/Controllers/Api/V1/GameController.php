@@ -498,7 +498,7 @@ class GameController extends Controller
 
     /**
      * The TechPlay score, same blend the ratings endpoint serves: our own
-     * editorial review (60%) against the community stars (40%), each alone
+     * editorial review (60%) against the members' scores (40%), each alone
      * when the other is missing. Computed, never stored — a stored copy
      * would only ever be stale.
      */

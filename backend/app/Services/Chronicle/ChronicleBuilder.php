@@ -134,8 +134,8 @@ class ChronicleBuilder
             if (! $row->game_id) {
                 continue;
             }
-            // stars are 1–5: 4+ is love, 2 or less is a bounce
-            $weight = $row->rating >= 4 ? 5.0 : ($row->rating <= 2 ? -3.0 : 1.0);
+            // scores are 1–10: 8 and up is love, 4 or less is a bounce
+            $weight = $row->rating >= 8 ? 5.0 : ($row->rating <= 4 ? -3.0 : 1.0);
             $signals[] = ['game_id' => $row->game_id, 'weight' => $weight, 'at' => $row->updated_at];
 
             if (filled($row->review)) {

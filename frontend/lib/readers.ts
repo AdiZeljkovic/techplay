@@ -2,9 +2,9 @@ import { api, need } from "@/lib/api";
 import { ago, clean } from "@/lib/format";
 import { picture } from "@/lib/picture";
 
-/* Reader reviews: a score out of five with words, written by a member about a game (GameRatingController). A game's own come
+/* Reader reviews: a score out of ten with words, written by a member about a game (GameRatingController). A game's own come
    from /games/{slug}/ratings, the newest from every game from /ratings/recent. */
-export const SAY = ["", "Terrible", "Bad", "OK", "Good", "Excellent"];
+export const SAY = ["", "Unplayable", "Awful", "Bad", "Weak", "Mixed", "Decent", "Good", "Great", "Superb", "Masterpiece"];
 export type Card = { href: string; game?: { slug: string; name: string; cover?: string }; who: string; pic?: string | null; rating: number; when: string; text: string; replies?: number };
 export type Review = Card & { username: string };
 

@@ -2,18 +2,13 @@
 import { useCallback, useState } from "react";
 import { Gate, useSession } from "@/components/Session";
 import { ApiError, refresh, send, useApi, why } from "@/lib/client";
+import { SAY } from "@/lib/readers";
 import { statusOf, usePut, type Seed } from "./Shelf";
 import "./verdict.css";
 
-/* The reader's score, out of five: the scale the API keeps (GameRatingController) and the words every page says it in.
-   The drawing was ten bars; five of them hold what is really stored, so what a reader sees here is what the site shows. */
-const SCALE = [
-  ["Terrible", "Stay away", "#FF3B47"],
-  ["Bad", "Not worth your time", "#FF7A59"],
-  ["OK", "Has its moments", "#F2BC2E"],
-  ["Good", "Worth playing", "#58A6FF"],
-  ["Excellent", "Everyone should play it", "#F5B83D"],
-] as const;
+/* A member's score, one to ten: the scale the API keeps (GameRatingController) and the site's reviews use. The words are SAY's, so
+   what stands here is what every page says; the lines are only here. */
+const LINE = ["Stay away", "Not worth a minute", "Not worth your time", "More misses than hits", "Has its moments", "Fine if you like the genre", "Worth playing", "Easy to recommend", "One of the best of its kind", "Everyone should play it"];
 const AFTER = ["completed", "played", "playing", "dropped"];
 export type Mine = { n: number; text: string; draft: boolean };
 
@@ -78,13 +73,13 @@ function ShelfAsk({ g }: { g: Seed }) {
   );
 }
 
-/* Rising bars, a power meter: pointing lights every bar up to it, one click sets the score, the rest opens underneath */
-export function Verdict({ g, note, compact }: { g: Seed; note?: string; compact?: boolean }) {
+/* Ten steps in one well: pointing fills it white up to the red one, a click sets the score, the rest opens underneath */
+export function Verdict({ g, compact }: { g: Seed; compact?: boolean }) {
   const { user } = useSession(), { mine, save, busy, error, loading, reload } = useMine(g.slug);
   const [hov, setHov] = useState(0), [sent, setSent] = useState(0), [gate, setGate] = useState<HTMLButtonElement | null>(null), [edit, setEdit] = useState(false), [err, setErr] = useState("");
   const shut = useCallback((refocus: boolean) => { if (refocus) gate?.focus({ preventScroll: true }); setGate(null); }, [gate]);
-  /* the bar just pressed stands lit while the server answers, and goes back if it refuses */
-  const n = sent || hov || mine?.n || 0, w = n ? SCALE[n - 1] : null;
+  /* the step just pressed stands lit while the server answers, and goes back if it refuses */
+  const n = sent || hov || mine?.n || 0;
   const pick = async (k: number, el: HTMLButtonElement) => {
     if (user !== "member") { setGate(el); return; }
     if (busy || loading || mine?.n === k) return;
@@ -95,20 +90,17 @@ export function Verdict({ g, note, compact }: { g: Seed; note?: string; compact?
   };
   const drop = async () => { setErr(""); try { await save(null); setEdit(false); } catch (e) { setErr(why(e)); } };
   return (
-    <div className={`vrd${compact ? " vrd--c" : ""}${n ? " is-lit" : ""}`} style={w ? { ["--c" as string]: w[2] } : undefined}>
+    <div className={`vrd${compact ? " vrd--c" : ""}${n ? " is-lit" : ""}`}>
       <div className="vrd__o" aria-live="polite">
-        <p className="vrd__n"><b>{n || "?"}</b><small>/5</small></p>
-        <div className="vrd__x">
-          {w ? <><p><b>{w[0]}</b></p><span>{w[1]}</span></> : <><p><b className="vrd__q">Your score</b></p><span>{note ?? "Pick a bar from 1 to 5."}</span></>}
-        </div>
+        <b className="vrd__n">{n || "?"}</b>
+        <p className="vrd__x"><b>{n ? SAY[n] : "Your score"}</b><span>{n ? LINE[n - 1] : "1 is unplayable, 10 is a masterpiece"}</span></p>
         {mine && !hov && !sent && <span className="vrd__y">Yours</span>}
       </div>
-      <div className="vrd__b" role="group" aria-label={`Score ${g.name} out of 5`} aria-busy={busy} onMouseLeave={() => setHov(0)}>
-        {SCALE.map(([l], i) => (
-          <button key={l} type="button" aria-label={`${i + 1} out of 5, ${l}`} aria-pressed={mine?.n === i + 1} aria-disabled={busy} className={i < n ? "on" : undefined} style={{ ["--h" as string]: i * 2.25 }}
-            onMouseEnter={() => setHov(i + 1)} onFocus={() => setHov(i + 1)} onBlur={() => setHov(0)} onClick={(e) => pick(i + 1, e.currentTarget)}>
-            <i /><span>{i + 1}</span>
-          </button>
+      <div className="vrd__b" role="group" aria-label={`Score ${g.name} out of 10`} aria-busy={busy} style={{ ["--n" as string]: n }} onMouseLeave={() => setHov(0)}>
+        <i aria-hidden="true" />
+        {LINE.map((l, i) => (
+          <button key={l} type="button" aria-label={`${i + 1} out of 10, ${SAY[i + 1]}`} aria-pressed={mine?.n === i + 1} aria-disabled={busy} className={i + 1 === n ? "is-at" : i < n ? "on" : undefined}
+            onMouseEnter={() => setHov(i + 1)} onFocus={() => setHov(i + 1)} onBlur={() => setHov(0)} onClick={(e) => pick(i + 1, e.currentTarget)}>{i + 1}</button>
         ))}
       </div>
       {err && <p className="vrd__e" role="alert">{err}</p>}

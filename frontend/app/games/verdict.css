@@ -1,32 +1,22 @@
-/* Scoring a game out of five: a readout above, five rising bars below, the rest opens underneath.
-   --c is the colour of the score in view. */
-.vrd { --c: rgba(255,255,255,.5); width: 100%; margin-top: 20px; }
+/* Scoring a game out of ten: the score on the site's disc with its word, then ten steps in one well. What is taken is white and
+   the step you stand on is red, as on the hours' bar beside it (play.css), whose two rows' heights these keep. The rest opens
+   underneath. */
+.vrd { width: 100%; margin-top: 16px; }
 
-/* The readout: the number, its word and its line */
-.vrd__o { display: flex; align-items: center; gap: 16px; min-height: 84px; padding: 12px 18px; border-radius: 16px; background: rgba(0,0,0,.24); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); transition: background var(--t1), box-shadow var(--t1); }
-.vrd.is-lit .vrd__o { background: color-mix(in srgb, var(--c) 9%, rgba(0,0,0,.24)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent); }
-.vrd__n { display: flex; align-items: baseline; flex: none; min-width: 92px; }
-.vrd__n b { color: rgba(255,255,255,.28); font: 600 56px/60px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; transition: color var(--t1); }
-.vrd.is-lit .vrd__n b { color: var(--c); text-shadow: 0 4px 28px color-mix(in srgb, var(--c) 45%, transparent); }
-.vrd__n small { margin-left: 4px; color: var(--mid); font: 600 16px/20px var(--head); }
+.vrd__o { display: flex; align-items: center; gap: 14px; min-height: 64px; }
+.vrd__n { display: grid; place-items: center; flex: none; width: 60px; height: 60px; border-radius: 50%; background: rgba(0,0,0,.26); color: #fff; font: 600 26px/1 var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; transition: background var(--t1); }
+.vrd.is-lit .vrd__n { background: var(--red); }
 .vrd__x { flex: 1; min-width: 0; }
-.vrd__x p { display: flex; align-items: center; gap: 8px; }
-.vrd__x b { color: #fff; font: 600 22px/28px var(--head); font-stretch: 112%; }
-.vrd__x .vrd__q { color: rgba(255,255,255,.72); }
-.vrd__x > span { display: block; margin-top: 2px; color: rgba(255,255,255,.72); font-size: 14px; line-height: 20px; }
-.vrd__y { flex: none; align-self: flex-start; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.1); color: #fff; font: 700 10px/12px var(--body); letter-spacing: .06em; text-transform: uppercase; }
+.vrd__x b { display: block; color: #fff; font: 600 20px/26px var(--head); font-stretch: 114%; }
+.vrd__x span { display: block; color: rgba(255,255,255,.88); font-size: 14px; line-height: 20px; }
+.vrd__y { flex: none; padding: 4px 12px; border-radius: 13px; background: rgba(0,0,0,.26); color: #fff; font: 600 13px/18px var(--body); }
 
-/* The meter: five bars rising left to right; pointing lights all up to it, in a short wave */
-.vrd__b { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: end; height: 150px; margin-top: 16px; }
-.vrd__b button { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px; height: 100%; min-width: 0; padding: 0; }
-.vrd__b i { display: block; height: calc(22px + var(--h) * 10px); border-radius: 6px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); transform-origin: bottom; transition: background 160ms ease calc(var(--h) * 16ms), box-shadow 160ms ease calc(var(--h) * 16ms), transform var(--t2) var(--ease); }
-.vrd__b .on i { background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 62%, #000)); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 32%, transparent); }
-.vrd__b button:hover i { transform: scaleY(1.05); }
-.vrd__b span { color: var(--mid); font: 600 13px/16px var(--head); font-variant-numeric: tabular-nums; text-align: center; transition: color var(--t1); }
-.vrd__b .on span { color: rgba(255,255,255,.9); }
-.vrd__b [aria-pressed="true"] span { color: var(--c); }
-.vrd__b button:focus-visible { outline: none; } .vrd__b button:focus-visible i { outline: 2px solid #fff; outline-offset: 2px; }
-
+.vrd__b { --in: 4px; position: relative; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); margin-top: 12px; padding: var(--in); border-radius: 24px; background: rgba(0,0,0,.26); }
+.vrd__b i { position: absolute; inset: var(--in) auto var(--in) var(--in); width: calc((100% - 2 * var(--in)) * var(--n) / 10 - 2px * min(1, var(--n))); border-radius: 20px; background: #fff; transition: width var(--t2) var(--ease); }
+.vrd__b button { position: relative; height: 40px; min-width: 0; padding: 0; border-radius: 20px; color: #fff; font: 600 16px/1 var(--head); font-variant-numeric: tabular-nums; text-align: center; transition: background var(--t1), color var(--t1); }
+.vrd__b .on { color: #0C0B11; }
+.vrd__b .is-at { background: var(--red); color: #fff; }
+.vrd__b button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; z-index: 1; }
 .vrd__e { margin-top: 8px; color: var(--pink); font: 500 14px/20px var(--body); }
 .vrd button:disabled { opacity: .6; cursor: default; }
 
@@ -43,21 +33,17 @@
 .vrd textarea::placeholder { color: rgba(255,255,255,.66); }
 .vrd__f > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
 .vrd__f small { color: var(--mid); font-size: 13px; line-height: 16px; font-variant-numeric: tabular-nums; }
-.vrd__m { margin-top: 16px; }
+.vrd__m { margin-top: 8px; }
 .vrd__m > small { color: var(--mid); font-size: 13px; line-height: 16px; }
-.vrd__m blockquote { margin-top: 4px; color: rgba(255,255,255,.92); font-size: 16px; line-height: 24px; white-space: pre-line; overflow-wrap: anywhere; }
+.vrd__m blockquote { margin: 6px 0 0; color: rgba(255,255,255,.92); font-size: 16px; line-height: 24px; white-space: pre-line; overflow-wrap: anywhere; }
 .vrd__m > div { display: flex; gap: 20px; }
 
-@media (prefers-reduced-motion: reduce) { .vrd__b i { transition: none; } }
-@media (max-width: 760px) {
-  .vrd__o { gap: 12px; min-height: 72px; padding: 10px 14px; } .vrd__n { min-width: 72px; } .vrd__n b { font-size: 44px; line-height: 48px; } .vrd__x b { font-size: 18px; line-height: 24px; } .vrd__x > span { font-size: 13px; line-height: 18px; }
-  .vrd__b { gap: 4px; height: 128px; } .vrd__b i { height: calc(18px + var(--h) * 8.5px); border-radius: 5px; } .vrd__b span { font-size: 12px; }
-}
+@media (prefers-reduced-motion: reduce) { .vrd__b i, .vrd__b button, .vrd__n { transition: none; } }
+@media (max-width: 760px) { .vrd__b button { height: 44px; font-size: 15px; } }
 
 /* Small, beside a review's verdict */
-.vrd--c { margin-top: 8px; }
-.vrd--c .vrd__o { gap: 10px; min-height: 0; padding: 8px 12px; border-radius: 12px; }
-.vrd--c .vrd__n { min-width: 56px; } .vrd--c .vrd__n b { font-size: 32px; line-height: 36px; } .vrd--c .vrd__n small { font-size: 13px; }
-.vrd--c .vrd__x b { font-size: 16px; line-height: 20px; } .vrd--c .vrd__x > span { font-size: 13px; line-height: 18px; }
-.vrd--c .vrd__b { gap: 3px; height: 84px; margin-top: 10px; } .vrd--c .vrd__b i { height: calc(12px + var(--h) * 5.5px); border-radius: 3px; } .vrd--c .vrd__b span { font-size: 11px; line-height: 14px; }
+.vrd--c { margin-top: 12px; }
+.vrd--c .vrd__o { gap: 12px; min-height: 52px; } .vrd--c .vrd__n { width: 52px; height: 52px; background: rgba(255,255,255,.14); font-size: 21px; } .vrd--c.is-lit .vrd__n { background: var(--red); }
+.vrd--c .vrd__x b { font-size: 17px; line-height: 22px; } .vrd--c .vrd__x span { margin-top: 0; font-size: 14px; line-height: 20px; }
+.vrd--c .vrd__b button { font-size: 14px; }
 .vrd__l { display: inline-block; margin-top: 8px; }

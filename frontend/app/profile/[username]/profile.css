@@ -499,12 +499,6 @@ body:has(.gm__dock) { padding-bottom: 44px; }
 .prv__l a:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.26), 0 18px 36px rgba(0,0,0,.35); }
 .prv__sc { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px 0 12px; border-radius: 18px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
 .P .prv__sc b { color: #fff; font: 600 18px/1 var(--head); font-variant-numeric: tabular-nums; }
-.prv__stars { position: relative; display: inline-flex; }
-.prv__stars span { display: inline-flex; gap: 2px; }
-.prv__stars svg { width: 16px; height: 16px; flex: none; }
-.prv__stars .is-off svg { fill: rgba(255,255,255,.18); }
-.prv__stars .is-on { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
-.prv__stars .is-on svg { fill: #FFC94D; filter: drop-shadow(0 0 6px rgba(255,201,77,.45)); }
 .prv__l q { display: -webkit-box; overflow: hidden; color: rgba(255,255,255,.9); font: 500 17px/26px var(--body); quotes: "\201C" "\201D"; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .prv__none { color: rgba(255,255,255,.55); font: 500 15px/22px var(--body); font-style: italic; }
 .prv__ft { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; }

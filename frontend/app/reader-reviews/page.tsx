@@ -13,7 +13,7 @@ const ask = async ({ searchParams }: Props) => { const sp = await searchParams, 
 /* One game's reviews stand on their own pages and on the game's as well, so only the site-wide list is for an index, and of it the first page */
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { slug, page } = await ask(props);
-  const base = await generatePageMetadata("/reader-reviews", { title: "Reader Reviews", description: "The newest game reviews written by TechPlay members, with a score out of five for every game." });
+  const base = await generatePageMetadata("/reader-reviews", { title: "Reader Reviews", description: "The newest game reviews written by TechPlay members, with a score out of ten for every game." });
   if (!slug) return page > 1 ? { ...base, robots: { index: false, follow: true } } : base;
   const name = clean((await record(slug))?.game?.name);
   return { ...base, title: name ? `Reader reviews of ${name}` : "Reader reviews", robots: { index: false, follow: true } };

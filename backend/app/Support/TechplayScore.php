@@ -15,27 +15,29 @@ namespace App\Support;
  * Nothing here queries. Each caller already has its own reason to read the data
  * the way it does — the widget needs the count and the average for its own
  * payload anyway — so what is shared is the part that must not drift: the
- * conversion, the weights, and what happens when only one side has an opinion.
+ * rounding, the weights, and what happens when only one side has an opinion.
  */
 final class TechplayScore
 {
     /** Editorial weight. The review is the site's own judgement. */
     private const EDITORIAL_WEIGHT = 0.6;
 
+    /** The best a member can give. Reviews and members score on one scale. */
+    public const TOP = 10;
+
     /**
-     * Reader stars on the score's own scale.
+     * What the members say, to one decimal.
      *
-     * Ratings are stored out of five and the score is out of ten, so the
-     * average doubles. Null when nobody has rated it — which is not the same as
-     * zero, and printing zero would libel the game.
+     * Null when nobody has rated it — which is not the same as zero, and
+     * printing zero would libel the game.
      */
-    public static function community(?float $starAverage, int $count): ?float
+    public static function community(?float $average, int $count): ?float
     {
-        if ($count < 1 || $starAverage === null) {
+        if ($count < 1 || $average === null) {
             return null;
         }
 
-        return round($starAverage * 2, 1);
+        return round($average, 1);
     }
 
     /**

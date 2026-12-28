@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import "../_story/story.css";
 import "./gamefile.css";
 import "./gamepage.css";
+import "./play.css";
 import { Foot } from "../premiere/Foot";
 import { menusX } from "../premiere/MenusX";
 import { Session, Track } from "@/components/Session";
@@ -200,13 +201,14 @@ export async function GameFile({ slug }: { slug: string }) {
      what players wrote (Readers.tsx). With no review yet everyone is asked to write the first. A game still ahead has no
      score to give. */
   const r = g.readers;
-  const note = r.count === 0 ? "Nobody has rated this yet. Be the first." : r.count < 5 ? "Only a few readers have rated this so far." : `Readers say ${r.word}, ${r.avg} out of 5.`;
   const Hours = g.beat.length > 0 ? <div className="gyq__h"><Pace beat={g.beat} thin={g.thin} /></div> : null;
   const Rate = !g.soon ? (
     <div className="gpg__r gyq__r" id="rate" role="group" aria-labelledby="gy-rate">
-      <h3 id="gy-rate">Played it?</h3>
-      <p className="pt__sub">Score it out of five. A few words are optional.</p>
-      <Verdict g={seed} note={note} />
+      <div className="pc__h">
+        <h3 id="gy-rate">Played it?</h3>
+        {r.count > 0 ? <p><b>{r.avg}<i> / 10</i></b><small>{r.count === 1 ? "From one player" : `From ${r.count.toLocaleString("en-GB")} players`}</small></p> : <p><small>No player scores yet</small></p>}
+      </div>
+      <Verdict g={seed} />
     </div>
   ) : null;
   const Play = Hours || Rate ? (

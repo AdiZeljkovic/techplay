@@ -111,7 +111,7 @@ export function Timeline({ p, journal: past, ratings: said }: { p: any; journal:
               <button type="button" aria-pressed={n === i} aria-label={`${r.name}${r.done ? ", finished" : r.rating != null ? ", rated" : ""}${r.hours ? `, ${r.hours} hours` : ""}`} onClick={() => { setI(n); setSheet(true); play(520); }}>
                 <span className="pdc__w"><span className="pdc__d">{r.cover_url ? <img src={r.cover_url} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="pdc__n" />}</span></span>
                 <b>{r.name}</b>
-                {(r.done || r.rating != null || r.hours > 0) && <small>{r.done ? <span className="pdc__st"><i aria-hidden="true" />Finished</span> : r.rating != null ? <span className="pdc__st">Rated {Number(r.rating).toFixed(1)}</span> : null}{r.hours > 0 && <span>{nf(r.hours)} h</span>}</small>}
+                {(r.done || r.rating != null || r.hours > 0) && <small>{r.done ? <span className="pdc__st"><i aria-hidden="true" />Finished</span> : r.rating != null ? <span className="pdc__st">Rated {r.rating}</span> : null}{r.hours > 0 && <span>{nf(r.hours)} h</span>}</small>}
               </button>
             </li>
           ))}</ul> : <p className="sv__none">Nothing played in {y.year}.</p>}
@@ -127,7 +127,7 @@ export function Timeline({ p, journal: past, ratings: said }: { p: any; journal:
               <dl className="pcl__facts">
                 <div><dt>Hours</dt><dd>{cur.hours > 0 ? nf(cur.hours) : "–"}</dd></div>
                 <div><dt>{cur.done ? "Finished" : cur.at ? "Rated" : "Year"}</dt><dd>{cur.at ? day(cur.at).replace(/ \d{4}$/, "") : y.year}</dd></div>
-                <div><dt>{own ? "Your score" : "Score"}</dt><dd>{cur.rating != null ? `${Number(cur.rating).toFixed(1)}/5` : "–"}</dd></div>
+                <div><dt>{own ? "Your score" : "Score"}</dt><dd>{cur.rating != null ? `${cur.rating}/10` : "–"}</dd></div>
               </dl>
               {cur.from_backlog && <p className="ptl__note">Pulled out of the backlog to finish it.</p>}
               {cur.review && <blockquote className="ptl__rv"><p>{cur.review}</p><cite>{own ? "Your verdict" : `${name}'s verdict`}</cite></blockquote>}

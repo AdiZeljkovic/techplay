@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\GameRatingResource\Pages;
 use App\Models\GameRating;
+use App\Support\TechplayScore;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -70,13 +71,21 @@ class GameRatingResource extends Resource
                 Forms\Components\TextInput::make('game_slug')
                     ->disabled(),
                 Forms\Components\Select::make('rating')
-                    ->options([1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5'])
+                    ->options(self::scores())
                     ->required(),
                 Forms\Components\Textarea::make('review')
                     ->rows(5)
                     ->maxLength(1000)
                     ->nullable(),
             ]);
+    }
+
+    /** @return array<int, string> ten first */
+    private static function scores(): array
+    {
+        $scores = range(TechplayScore::TOP, 1);
+
+        return array_combine($scores, array_map('strval', $scores));
     }
 
     public static function table(Table $table): Table
@@ -87,8 +96,8 @@ class GameRatingResource extends Resource
                 Tables\Columns\TextColumn::make('game_slug')->label('Game')->searchable()->limit(40),
                 Tables\Columns\TextColumn::make('rating')->badge()->sortable()
                     ->color(fn (int $state): string => match (true) {
-                        $state >= 4 => 'success',
-                        $state === 3 => 'warning',
+                        $state >= 8 => 'success',
+                        $state >= 5 => 'warning',
                         default => 'danger',
                     }),
                 Tables\Columns\TextColumn::make('review')->limit(60)->searchable()->wrap(),
@@ -97,7 +106,7 @@ class GameRatingResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->filters([
                 Tables\Filters\SelectFilter::make('rating')
-                    ->options([1 => '1★', 2 => '2★', 3 => '3★', 4 => '4★', 5 => '5★']),
+                    ->options(self::scores()),
                 Tables\Filters\TernaryFilter::make('has_review')
                     ->label('Has written review')
                     ->queries(

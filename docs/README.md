@@ -368,6 +368,13 @@ Kod i stare stranice su u gitu, u roditelju commita koji ovo uvodi.
 - **„Save" na članku** je uklonjen, zajedno s API-jem i tabelom `article_bookmarks` (3 reda na produkciji).
   Dokle je član pročitao (`article_reads`) i dalje se pamti, jer to čita Backlog Advisor.
 - **Dostignuća** foruma i reputacije su sakrivena, ne obrisana: ko ih ima, zadržava ih.
+- **Članovi ocjenjuju od 1 do 10**, kao i redakcija (od 28. 12. 2026; prije 1 do 5). Vrh skale je
+  `TechplayScore::TOP`, a riječi (Unplayable … Masterpiece) stoje samo u `SAY` (`frontend/lib/readers.ts`).
+  Migracija `2026_12_28_130000` duplira postojeće ocjene i smije se pokrenuti samo jednom.
+- **Kartica „How long will it take you? / Played it?"** na stranici igre: `Pace` (`app/games/Game.tsx`, `play.css`) i
+  `Verdict` (`Verdict.tsx`, `verdict.css`). Dva niska reda na obje strane imaju iste visine (64 i 48);
+  ko mijenja jednu stranu, mijenja i drugu. `.P b` je svuda bijelo, pa broj na bijeloj kartici traži svoju boju.
+- **Oznaka za video** stoji uvijek na sredini slike: stranica igre, brzi pregled i članak.
 - **Migracije `2026_12_28_100000` i `_120000` idu samo naprijed** i brišu 30 tabela. Prije produkcije obavezno
   `pg_dump`. `2026_12_28_110000` ispravlja članke pomoći; rečenicu koju je neko u međuvremenu
   izmijenio ostavlja i zapiše u log.
@@ -938,6 +945,7 @@ Testovi koji čuvaju skupo naučene stvari:
 | `PublishHappensOnceTest` | dupli fan-out pri objavi |
 | `ConnectingFitsInsideTheRequestTest` | budžet povezivanja ispod Octaneovog stropa |
 | `PlayStationLinkingActuallyWorksTest` | Sonyjev stvarni oblik odgovora |
+| `MembersScoreOutOfTenTest` | skala članova je 1 do 10 i prosjek se više ne duplira |
 | `HeldCommentSaysSoTest` | zadržani komentar kaže da je zadržan i ne curi |
 | `CommentPayloadTest` | tačan spisak polja koja komentar šalje |
 | `ReplayingAGameTest` | ponavljanje se broji i ne može se farmati |

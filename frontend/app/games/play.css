@@ -1,0 +1,46 @@
+/* The two halves of a game's play card (.gyq in gamepage.css): the hours here (.pc), the member's score in verdict.css. Both are
+   a heading with its answer beside it and two low rows, 64 and 48, so they stand level. They speak one language: a well cut into
+   the card, white for what is taken, the site's red where you stand. */
+.pc__h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; }
+.pc__h p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; margin: 0; color: #fff; }
+.pc__h b { font: 600 20px/26px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.pc__h i { font: 500 14px/20px var(--body); font-style: normal; }
+.pc__h small { color: rgba(255,255,255,.88); font: 400 14px/20px var(--body); }
+
+/* how you play: plates in a well */
+.pc__s { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px; height: 64px; margin-top: 16px; padding: 4px; border-radius: 18px; background: rgba(0,0,0,.26); }
+.pc__s button { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 0 14px; border-radius: 14px; color: #fff; text-align: left; transition: background var(--t1), color var(--t1); }
+.pc__s button:hover { background: rgba(255,255,255,.1); }
+.pc__s [aria-pressed="true"], .pc__s [aria-pressed="true"]:hover { background: #fff; color: #0C0B11; }
+/* a game with one length only has nothing to choose */
+.pc__s button:only-child, .pc__s button:only-child:hover { background: none; color: #fff; cursor: default; }
+.pc__s span { overflow: hidden; font: 500 13px/18px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+/* .P b is white everywhere: here the number goes with its plate */
+.P .pc__s b { color: inherit; font: 600 21px/26px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.pc__s small { margin-left: 2px; font-size: 14px; }
+
+/* the hours a week: the bar fills up to a disc that says the number. The range itself lies over it, unseen, with a thumb of the
+   disc's own width, so a click lands where it looks. */
+.pc__w { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.pc__w label { flex: none; color: #fff; font: 600 15px/20px var(--body); }
+.pc__t { --d: 48px; position: relative; flex: 1; min-width: 0; height: var(--d); border-radius: 24px; background: rgba(0,0,0,.26); }
+.pc__t i { position: absolute; inset: 0 auto 0 0; width: calc(var(--d) + (100% - var(--d)) * var(--p)); border-radius: 24px; background: #fff; }
+.pc__t span { position: absolute; top: 0; left: calc(var(--d) / 2 + (100% - var(--d)) * var(--x)); color: rgba(255,255,255,.84); font: 500 14px/48px var(--body); font-variant-numeric: tabular-nums; transform: translateX(-50%); }
+.pc__t .is-off { visibility: hidden; }
+.pc__t output { position: absolute; top: 4px; left: calc(4px + (100% - var(--d)) * var(--p)); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--red); color: #fff; font: 600 17px/1 var(--head); font-variant-numeric: tabular-nums; pointer-events: none; }
+.pc__t input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; -webkit-appearance: none; appearance: none; }
+.pc__t input::-webkit-slider-runnable-track { height: 48px; } .pc__t input::-moz-range-track { height: 48px; }
+.pc__t input::-webkit-slider-thumb { width: 48px; height: 48px; -webkit-appearance: none; }
+.pc__t input::-moz-range-thumb { width: 48px; height: 48px; border: 0; }
+.pc__t:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* two halves on a narrow desktop: the answer takes two lines, and the other half keeps the same height */
+@media (min-width: 1100px) and (max-width: 1439px) {
+  .pc__h { flex-wrap: nowrap; min-height: 46px; } .pc__h p { flex: none; flex-direction: column; align-items: flex-end; }
+  .gyq .pc__h h3 { font-size: 22px; line-height: 28px; }
+}
+@media (max-width: 760px) {
+  .pc__s { margin-top: 14px; } .pc__s button { padding: 0 10px; } .pc__s span { font-size: 12px; line-height: 16px; } .P .pc__s b { font-size: 19px; line-height: 24px; }
+  .pc__w { flex-direction: column; align-items: stretch; gap: 8px; margin-top: 14px; } .pc__t { flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pc__s button { transition: none; } }

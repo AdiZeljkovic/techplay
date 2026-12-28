@@ -105,12 +105,12 @@ class ChronicleBuilderTest extends TestCase
             ['user_id' => $user->id, 'game_id' => $completed->id, 'status' => 'completed', 'is_favorite' => false, 'created_at' => now(), 'updated_at' => now()],
         ]);
         DB::table('game_ratings')->insert([
-            ['user_id' => $user->id, 'game_id' => $rated->id, 'game_slug' => $rated->slug, 'rating' => 5, 'is_draft' => false, 'created_at' => now(), 'updated_at' => now()],
+            ['user_id' => $user->id, 'game_id' => $rated->id, 'game_slug' => $rated->slug, 'rating' => 10, 'is_draft' => false, 'created_at' => now(), 'updated_at' => now()],
         ]);
 
         $c = $this->chronicle($user);
 
-        $this->assertEquals(1.0, $c->taste['genres']['Puzzle'], 'a five-star rating beats a mere completion');
+        $this->assertEquals(1.0, $c->taste['genres']['Puzzle'], 'a ten beats a mere completion');
         $this->assertLessThan(1.0, $c->taste['genres']['Sports']);
     }
 

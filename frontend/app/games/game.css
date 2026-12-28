@@ -11,7 +11,6 @@
 .gpg__tg li:has(a):hover { background: rgba(255,255,255,.14); }
 
 .gpg__p { margin-top: 40px; }
-.gpg__p .ym__r { margin-top: 0; }
 .gpg__r { margin-top: 40px; }
 .gpg__r { scroll-margin-top: 136px; }
 .gpg__lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(8,7,12,.96); color: #fff; }
@@ -37,7 +36,7 @@
 .gs__t img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t2) var(--ease); }
 .gs__t:hover img { transform: scale(1.05); }
 .gs__t::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); pointer-events: none; }
-.gs__v { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 4px; border-radius: 18px; background: rgba(12,11,17,.72); color: #fff; font: 600 13px/16px var(--body); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.gs__v { position: absolute; inset: 0; margin: auto; width: max-content; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 4px; border-radius: 18px; background: rgba(12,11,17,.72); color: #fff; font: 600 13px/16px var(--body); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .gs__v i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--red); }
 .gs__v svg { width: 14px; height: 14px; }
 .gs__ar { position: absolute; top: 50%; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,.94); color: #0C0B11; box-shadow: 0 8px 24px rgba(0,0,0,.45); transform: translateY(-50%); transition: background var(--t1); }
@@ -48,34 +47,3 @@
 /* Rows of games keep to one line, so nothing is left alone on a second one */
 @media (max-width: 760px) { .gs__l { gap: 8px; } .gs__t { width: 260px; border-radius: 10px; } .gs__ar { display: none; }
 }
-/* Your playthrough: one panel, two halves. Left, how long it takes against your own week; right, one tap to rate. */
-.pt__sub { margin-top: 2px; color: var(--mid); font-size: 14px; line-height: 20px; }
-.pt__s { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 4px; margin-top: 20px; padding: 4px; border-radius: 16px; background: rgba(0,0,0,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
-.pt__s button { min-width: 0; padding: 10px 12px 9px; border-radius: 12px; color: rgba(255,255,255,.72); text-align: left; transition: background var(--t1), color var(--t1); }
-.pt__s button:hover { background: rgba(255,255,255,.06); color: #fff; }
-.pt__s [aria-pressed="true"], .pt__s [aria-pressed="true"]:hover { background: #fff; color: #0C0B11; }
-.pt__s b { display: block; font: 600 26px/32px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; }
-.pt__s b small { margin-left: 2px; font-size: 15px; opacity: .56; }
-.pt__s [aria-pressed="true"] b, .pt__s [aria-pressed="true"] span { color: #0C0B11; }
-.pt__s span { display: block; overflow: hidden; font: 600 13px/16px var(--body); white-space: nowrap; text-overflow: ellipsis; }
-.pt__w { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
-.pt__w label { color: rgba(255,255,255,.88); font: 600 14px/20px var(--body); }
-.pt__w output { min-width: 56px; padding: 2px 10px; border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; font: 600 14px/20px var(--body); font-variant-numeric: tabular-nums; text-align: center; }
-.pt__r { margin-top: 12px; padding: 16px 18px; border-radius: 14px; background: rgba(0,0,0,.24); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
-.pt__n { display: flex; align-items: baseline; gap: 10px; }
-.pt__n b { color: #fff; font: 600 44px/48px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; }
-.pt__n span { color: rgba(255,255,255,.8); font-size: 15px; line-height: 20px; }
-.pt__t { position: relative; height: 4px; margin: 16px 6px 0; border-radius: 2px; background: linear-gradient(90deg, var(--red), #FF3B47); }
-.pt__t::before, .pt__t::after { content: ""; position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); }
-.pt__t::before { left: 0; background: var(--red); box-shadow: 0 0 0 3px rgba(220,20,60,.25); }
-.pt__t::after { left: 100%; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.2); }
-.pt__e { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--mid); font-size: 13px; line-height: 18px; }
-.pt__e b { color: #fff; font-weight: 600; }
-.pt__e span:last-child { text-align: right; }
-
-/* Five tiles, numbered, each in its own tone; hover tints, a pick fills */
-@media (max-width: 760px) {
-  .pt__s button { padding: 8px 8px 7px; } .pt__s b { font-size: 20px; line-height: 26px; } .pt__s b small { font-size: 13px; } .pt__s span { font-size: 11px; line-height: 14px; }
-  .pt__n b { font-size: 36px; line-height: 40px; }
-}
-.pt__n { gap: 8px; }
