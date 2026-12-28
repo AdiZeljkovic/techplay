@@ -1,83 +1,23 @@
-import type { Metadata } from "next";
+import "../../../gw2.css";
 import { notFound } from "next/navigation";
-import Gw2Hero from "@/components/gw2/Gw2Hero";
-import InsightList from "@/components/gw2/InsightList";
-import { HERO_ART } from "@/lib/gw2domain";
-import { gw2Breadcrumb, jsonLd } from "@/lib/gw2jsonld";
-import { getPublicInsightMap, insightHref } from "@/lib/gw2public";
+import { getTracks } from "@/lib/gw2";
+import { Shell } from "../../../../studios/Shell";
+import { AccountHost } from "../../../Account";
+import { Atlas } from "../../../Atlas";
+import { getAtlas, getMapDetail } from "../../../insights";
 
-/**
- * One map's mastery insights. Server-rendered for anybody; a signed-in reader's
- * own ticks are added by the client island (`InsightList`).
- */
+type P = { params: Promise<{ map: string }> };
 
-export const revalidate = 86400;
-export const dynamicParams = true;
-
-export async function generateStaticParams() {
-    return [];
+/* One map's insights, the atlas opened on it. The address is "id-slug", as on the live site; the id decides. */
+export default async function Page({ params }: P) {
+  const id = Number.parseInt((await params).map, 10), [atlas, tracks] = await Promise.all([getAtlas(), getTracks()]);
+  const exp = atlas.findIndex((a) => a.maps.some((m) => m.id === id));
+  const map = exp < 0 ? null : await getMapDetail(id, atlas[exp].label);
+  if (!map) notFound();
+  return <Shell><AccountHost tracks={tracks}><Atlas atlas={atlas} start={{ exp, map }} /></AccountHost></Shell>;
 }
 
-type Params = { params: Promise<{ map: string }> };
-
-function mapId(param: string): number | null {
-    const id = Number.parseInt(param, 10);
-
-    return Number.isFinite(id) && id > 0 ? id : null;
-}
-
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
-    const { map } = await params;
-    const id = mapId(map);
-    const data = id ? await getPublicInsightMap(id) : null;
-
-    if (!data) {
-        return { title: "Not found", robots: { index: false, follow: false } };
-    }
-
-    return {
-        title: `${data.name} mastery insights — Guild Wars 2`,
-        description: `All ${data.insights_total} Mastery Insights in ${data.name}, with the nearest waypoint's chat code for each.`,
-        alternates: { canonical: insightHref(data.id, data.slug) },
-    };
-}
-
-export default async function InsightMapPage({ params }: Params) {
-    const { map } = await params;
-    const id = mapId(map);
-    const data = id ? await getPublicInsightMap(id) : null;
-
-    if (!data) {
-        notFound();
-    }
-
-    return (
-        <div className="tp-page">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: jsonLd(
-                        gw2Breadcrumb([
-                            { name: "Guild Wars 2 database", path: "/gw2/database" },
-                            { name: "Mastery insights", path: "/gw2/database/insights" },
-                            { name: data.name, path: insightHref(data.id, data.slug) },
-                        ])
-                    ),
-                }}
-            />
-            <Gw2Hero
-                eyebrow="Mastery insights"
-                title={data.name}
-                description={
-                    [data.region, data.min_level && data.max_level ? `level ${data.min_level}–${data.max_level}` : null]
-                        .filter(Boolean)
-                        .join(" · ") || undefined
-                }
-                art={HERO_ART.masteries}
-                back={{ href: "/gw2/database/insights", label: "Mastery insights" }}
-            />
-
-            <InsightList map={data} />
-        </div>
-    );
+export async function generateMetadata({ params }: P) {
+  const m = await getMapDetail(Number.parseInt((await params).map, 10));
+  return { title: m ? `${m.name} mastery insights: TechPlay` : "Not found" };
 }

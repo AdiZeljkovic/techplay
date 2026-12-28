@@ -1,68 +1,50 @@
-import type { Metadata } from "next";
-import AdvisorClient from "./AdvisorClient";
-import { generatePageMetadata } from "@/lib/seo";
+import "../premiere/premiere.css";
+import "../premiere/head.css";
+import "../premiere/home.css";
+import "../latest/feed.css";
+import "./advisor.css";
+import { api } from "@/lib/api";
+import { clean } from "@/lib/format";
+import { vivid } from "@/lib/game";
+import { getPremiere, ground, PNAV } from "@/lib/premiere";
+import { Foot } from "../premiere/Foot";
+import { menusX } from "../premiere/MenusX";
+import { Session } from "@/components/Session";
+import { Header } from "@/components/Header";
+import { SearchDialog } from "@/components/SearchDialog";
+import { TabBar } from "@/components/Chrome";
+import { ME } from "../community/rules";
+import { Deal, type Owned } from "./Deal";
 
-// Through the shared builder so the page gets a canonical; see /calendar.
-export async function generateMetadata(): Promise<Metadata> {
-    return generatePageMetadata("/backlog-advisor", {
-        title: "Backlog Advisor",
-        description:
-            "Personalised game recommendations scored against your own collection — the genres you finish, the players who share your shelf, and how good the game actually is.",
-    });
+export const metadata = { title: "What to play next: TechPlay" };
+
+/* The member view reads a real public shelf. The live tool reads the signed-in player's own.
+   Each game brings the colour of its own cover, the way a story on the front page does. */
+async function getShelf() {
+  const [c, u] = await Promise.all([api(`/users/${ME}/collection`, 900), api(`/users/${ME}`, 900)]);
+  const seen = new Set<string>();
+  const rows = ((c?.data ?? []) as any[]).filter((x) => x.game?.slug && !seen.has(x.game.slug) && seen.add(x.game.slug));
+  const games: Owned[] = await Promise.all(rows.map(async (x) => ({
+    slug: x.game.slug, name: clean(x.game.name), cover: x.game.cover_url ?? "", year: Number(String(x.game.released ?? "").slice(0, 4)) || null, rating: Number(x.game.rating ?? 0), genres: x.game.genres ?? [], status: x.status, hours: Number(x.hours_played ?? 0),
+    field: ground(await vivid(x.game.cover_url ?? "")),
+  })));
+  const count = (s: string) => Number(((u?.collection_snapshot ?? []) as any[]).find((x) => x.status === s)?.count ?? 0);
+  const library = ((u?.collection_snapshot ?? []) as any[]).filter((x) => !["wishlist", "favorites"].includes(x.status)).reduce((n, x) => n + Number(x.count ?? 0), 0);
+  return { games, backlog: count("backlog"), playing: count("playing"), done: count("completed"), library };
 }
 
-const URL = "https://techplay.gg/backlog-advisor";
-
-const DESCRIPTION =
-    "Recommends what to play next from the games you already own, scored against the genres you finish, the lengths you finish, and what players with a similar shelf went on to play.";
-
-/*
- * A tool, marked as one.
- *
- * This page had no structured data at all, which is the same gap /wow-analyzer
- * was filled for — and the two are the same kind of thing, so they carry the
- * same type rather than a second vocabulary invented here. The feature list is
- * what the tool actually does; nothing in it describes a screen that does not
- * exist.
- *
- * `offers` at zero is not decoration: WebApplication without a price reads as
- * unknown, and "free" is a fact worth stating about a tool behind a sign-in.
- */
-const application = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "Backlog Advisor",
-    applicationCategory: "GameApplication",
-    operatingSystem: "Web Browser",
-    url: URL,
-    description: DESCRIPTION,
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    publisher: { "@type": "Organization", name: "TechPlay", url: "https://techplay.gg" },
-    featureList: [
-        "Reads your own game collection",
-        "Scores unplayed games against the genres you finish",
-        "Weighs how long a game takes against what you complete",
-        "Compares your shelf with players who share it",
-        "Ranks by community score alongside personal fit",
-    ],
-};
-
-const breadcrumb = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "https://techplay.gg" },
-        { "@type": "ListItem", position: 2, name: "Tools", item: "https://techplay.gg/tools" },
-        { "@type": "ListItem", position: 3, name: "Backlog Advisor", item: URL },
-    ],
-};
-
-export default function BacklogAdvisorPage() {
-    return (
-        <>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(application) }} />
-            <AdvisorClient />
-        </>
-    );
+export default async function Backlog() {
+  const [d, shelf] = await Promise.all([getPremiere(), getShelf()]);
+  return (
+    <Session>
+      <div className="P feed">
+        <a className="skip" href="#main">Skip to content</a>
+        <Header wide nav={PNAV} panels={menusX(d)} />
+        <main id="main"><Deal shelf={shelf} /></main>
+        <Foot wide />
+        <TabBar on="none" />
+        <SearchDialog />
+      </div>
+    </Session>
+  );
 }

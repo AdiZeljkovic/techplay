@@ -1,10 +1,4 @@
 import type { NextConfig } from "next";
-import bundleAnalyzer from "@next/bundle-analyzer";
-
-// Bundle analyzer - run with: $env:ANALYZE="true"; npm run build
-const withBundleAnalyzer = bundleAnalyzer({
-  enabled: process.env.ANALYZE === "true",
-});
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -149,7 +143,7 @@ const nextConfig: NextConfig = {
        * because the trap is the pattern, not the folder.
        */
       ...[
-        '/quicklinks/:file*', '/images/:file*', '/ranks/:file*', '/frames/:file*', '/rewards/:file*',
+        '/images/:file*', '/ranks/:file*', '/art/:file*', '/brand/:file*', '/menu/:file*', '/tools/:file*', '/about/:file*',
         // Brand marks sit at the root and are on every page.
         '/techplay-logo.png', '/techplay-mark.png', '/logo.png',
         '/favicon.ico', '/favicon-16x16.png', '/favicon-32x32.png', '/apple-touch-icon.png',
@@ -174,27 +168,8 @@ const nextConfig: NextConfig = {
   // Performance: Enable compression
   compress: true,
 
-  // Performance: Optimize packages and CSS
-  experimental: {
-    optimizePackageImports: [
-      'lucide-react',
-      'date-fns',
-      'recharts',
-      'framer-motion',
-      '@tiptap/react',
-      '@tiptap/starter-kit',
-      '@tiptap/extension-image',
-      'hls.js',
-    ],
-    // optimizeCss and webpackBuildWorker used to sit here. Both are webpack
-    // options, and Next 16 builds with Turbopack — the build even prints
-    // webpackBuildWorker back as a step it is not running. So critical CSS was
-    // never being inlined, however much the config claimed it.
-    //
-    // Getting it back would mean building with webpack, which is a large price
-    // for one optimisation. The stylesheet is 45 KB brotli, immutable, and
-    // cached at the edge; it costs the first visit only.
-  },
+  reactStrictMode: true,
+  poweredByHeader: false,
 
   // Images: optimisation is OFF by default and opted into per image.
   //
@@ -350,9 +325,15 @@ const nextConfig: NextConfig = {
      * duplicates.
      */
     const helpHostname = process.env.NEXT_PUBLIC_HELP_HOST || 'help.techplay.gg';
-    const helpDuplicates = [
+    // Only where that hostname exists. On a dev box /help is the help centre.
+    const helpDuplicates = !/^https:\/\/(www\.)?techplay\.gg/.test(process.env.NEXT_PUBLIC_APP_URL ?? '') ? [] : [
       { source: '/help', destination: `https://${helpHostname}/`, statusCode: 301 },
       { source: '/help/:path*', destination: `https://${helpHostname}/:path*`, statusCode: 301 },
+    ];
+
+    // Folders the redesign renamed or folded into a panel or another page.
+    const moved = [
+      { source: '/hub/:path*', destination: '/:path*', statusCode: 301 },
     ];
 
     try {
@@ -445,4 +426,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withBundleAnalyzer(nextConfig);
+export default nextConfig;

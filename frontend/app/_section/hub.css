@@ -1,0 +1,29 @@
+/* Section pages. One stage, one bar, then a list that suits the section. */
+.hs::after { background: linear-gradient(180deg, rgba(8,7,12,.8) 0, rgba(8,7,12,.5) 200px, transparent 320px), linear-gradient(90deg, rgba(8,7,12,.66) 0, transparent 66%); }
+
+/* With the front page's hero on top, the page below is the plain page colour, as on the front page */
+.P.hb:has(> main > .top) { background: var(--bg); }
+/* Filters, not a second menu: chips, the chosen one filled white */
+.hb .ab { padding-top: 32px; padding-bottom: 64px; }
+
+/* Reviews: the score leads */
+.rk { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+
+/* Guides, by game */
+
+.pg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-top: 32px; }
+.pg a, .pg b { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; border-radius: 22px; color: #fff; font: 500 15px/20px var(--body); font-variant-numeric: tabular-nums; transition: background var(--t1); }
+.pg a:hover { background: rgba(255,255,255,.12); }
+.pg b { background: #fff; color: #0C0B11; font-weight: 600; }
+.pg span { padding-inline: 4px; color: var(--mid); }
+.em { padding-block: 64px; color: rgba(255,255,255,.88); font-size: 17px; line-height: 24px; text-align: center; }
+.em a { color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: var(--pink); text-underline-offset: 4px; }
+@media (max-width: 1279px) {
+  .hb .ab { padding-top: 24px; }
+  .hb .ab__s { margin-top: 32px; }
+}
+@media (max-width: 760px) {
+  .hs::after { background: linear-gradient(180deg, rgba(8,7,12,.84) 0, rgba(8,7,12,.6) 120px, transparent 220px); -webkit-mask-image: none; mask-image: none; }
+  .rk { display: block; }
+  .pg a, .pg b { min-width: 40px; padding: 0 8px; }
+}

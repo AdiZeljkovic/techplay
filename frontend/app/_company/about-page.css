@@ -1,0 +1,252 @@
+/* ---------- About TechPlay ----------
+   Built to the owner's own mockup of 2026-12-27 ("skontao sam kakav želim dizajn stranice About Us"). The measures of the hero,
+   the row of links, What we cover and the platform are the mockup's at 1440 wide, made fluid. The page is as wide as the site's
+   header, so its left edge is the logo's. Headings are the site's Archivo, weight 700 at 93% width; small labels are Plex Mono.
+   Grounds are the site's own dark with the mockup's steps: a lighter band for the team and the editorial part.
+   The owner's notes of the same day: Who we are runs to the right edge, and the team, the editorial rules, the ways to work
+   together and the contact part are drawn as cards (a card, and a darker bar set into its foot), with the site's own buttons
+   (.pill and .btn from premiere.css). Thin red marks on dark use #FF3B47, filled red is the site's red. */
+.co { padding-top: 72px; }
+.abt { --band: #16141F; --card: #191722; --lift: #1F1C2B; --well: #121019; --rule: rgba(255,255,255,.09); --soft: rgba(255,255,255,.7); --hot: #FF3B47; color: #fff; }
+.abt h1, .abt h2, .abt h3 { color: #fff; font-family: var(--head); font-stretch: 93%; font-weight: 700; }
+.abt h1 { font-size: clamp(44px, 6.65vw, 118px); line-height: .94; letter-spacing: -.034em; }
+.abt h2 { font-size: clamp(30px, 3.2vw, 54px); line-height: 1.04; letter-spacing: -.03em; }
+.abt h3 { font-size: clamp(20px, 1.6vw, 25px); line-height: 1.2; letter-spacing: -.02em; }
+.abt p { color: var(--soft); }
+.abt__rule { height: 1px; background: var(--rule); }
+.abt__band { background: var(--band); box-shadow: inset 0 1px 0 rgba(255,255,255,.04), inset 0 -1px 0 rgba(255,255,255,.04); }
+
+/* blocks under the fold rise once, as they are reached (AboutMotion) */
+.abt [data-rv] { transition: opacity 700ms var(--ease) var(--d, 0ms), transform 700ms var(--ease) var(--d, 0ms); }
+.abt .rv-wait { opacity: 0; transform: translateY(24px); }
+
+/* the small label over a heading: a red line, then letters in mono */
+.abt .abt__eye { display: flex; align-items: center; gap: 14px; color: var(--hot); font: 600 12.5px/16px var(--font-plex-mono), ui-monospace, monospace; letter-spacing: .2em; text-transform: uppercase; }
+.abt__eye::before { content: ""; flex: none; width: 34px; height: 2px; background: var(--red); }
+
+.abt__go { flex: none; width: 15px; height: 15px; color: var(--hot); transition: transform var(--t2) var(--ease), color var(--t1); }
+.abt__i { flex: none; color: var(--hot); }
+/* an icon on its plate */
+.abt__chip { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(255,59,71,.1); box-shadow: inset 0 0 0 1px rgba(255,59,71,.26); }
+.abt__chip .abt__i { width: 24px; height: 24px; }
+/* Archivo's ampersand is an ornament; in a heading the body face's plain one is set instead */
+.abt__amp { font-family: var(--body); font-stretch: normal; font-weight: 600; letter-spacing: 0; }
+/* the red full stop of the two large headings: a square, as the mockup draws it */
+.abt__dot { display: inline-block; width: .165em; height: .165em; margin-left: .04em; background: var(--red); }
+/* the site's buttons under a block of text */
+.abt__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(22px, 2.2vw, 36px); }
+
+/* a section's heading with its button on the same line */
+.abt__hd { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; }
+.abt__hd .btn { margin-bottom: .3em; }
+
+/* ================= The picture and the headline ================= */
+.abt__hero { position: relative; height: clamp(440px, 39vw, 720px); overflow: hidden; background: #070A0F; }
+.abt__hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+/* the picture is dark on the left by itself; this keeps the words readable where the frame is narrower than the picture */
+.abt__hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,10,15,.6) 0%, rgba(7,10,15,.28) 34%, rgba(7,10,15,0) 56%); pointer-events: none; }
+.abt__hero .wrap { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; height: 100%; }
+.abt .abt__hero .abt__eye { color: #fff; }
+.abt__hero h1 { margin-top: clamp(16px, 1.9vw, 32px); }
+.abt__hero h1 + p { max-width: 21em; margin-top: clamp(20px, 2.5vw, 42px); color: rgba(255,255,255,.86); font-size: clamp(17px, 1.52vw, 25px); line-height: 1.42; }
+
+/* ================= The row of links to the page's own sections ================= */
+.abt__nav { background: #14121B; box-shadow: inset 0 1px 0 var(--rule), inset 0 -1px 0 var(--rule); }
+.abt__nav ul { display: flex; justify-content: space-between; gap: 32px; overflow-x: auto; scrollbar-width: none; }
+.abt__nav ul::-webkit-scrollbar { display: none; }
+.abt__nav a { position: relative; display: flex; align-items: center; height: 71px; color: rgba(255,255,255,.72); font: 500 17px/24px var(--body); white-space: nowrap; transition: color var(--t1); }
+.abt__nav a:hover, .abt__nav a.is-on { color: #fff; }
+.abt__nav a.is-on { font-weight: 600; }
+.abt__nav a.is-on::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--red); }
+
+/* ================= Who we are =================
+   The words fill their column to the page's right edge; the picture takes the column's height. */
+.abt__who { display: grid; grid-template-columns: minmax(0, 47.3%) minmax(0, 1fr); gap: clamp(36px, 4.6vw, 80px); align-items: stretch; padding: clamp(56px, 6.4vw, 108px) 0 clamp(52px, 6vw, 100px); }
+.abt__ph { position: relative; min-height: 380px; margin: 0; border-radius: 18px; overflow: hidden; background: #15131C; }
+.abt__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.abt__who h2 { margin-top: .08em; font-size: clamp(30px, 2.85vw, 48px); }
+.abt .abt__say { margin-top: clamp(16px, 1.5vw, 24px); color: rgba(255,255,255,.92); font-size: clamp(17px, 1.4vw, 23px); line-height: 1.5; letter-spacing: -.008em; }
+.abt__say + p { margin-top: clamp(12px, 1.1vw, 18px); font-size: clamp(15px, 1.14vw, 18px); line-height: 1.62; }
+.abt__aims { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 20px); margin-top: clamp(24px, 2.4vw, 38px); }
+.abt__aims li { padding: clamp(20px, 1.8vw, 30px); border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
+.abt__aims h3 { margin-top: clamp(16px, 1.4vw, 22px); }
+.abt__aims p { margin-top: 8px; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.52; }
+
+/* ================= What we cover ================= */
+.abt__cover { padding-top: clamp(52px, 5.2vw, 86px); padding-bottom: clamp(60px, 6.2vw, 104px); }
+.abt__desks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(14px, 1.6vw, 28px); margin-top: clamp(26px, 2.7vw, 46px); }
+.abt__desk { display: block; color: inherit; }
+.abt__desk figure { margin: 0; aspect-ratio: 417 / 257; border-radius: 14px; overflow: hidden; background: #15131C; }
+.abt__desk img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease); }
+.abt__desk:hover img { transform: scale(1.045); }
+.abt__desk h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: clamp(16px, 1.5vw, 24px); }
+.abt__desk h3 .abt__go { width: 14px; height: 14px; color: rgba(255,255,255,.72); }
+.abt__desk:hover h3 .abt__go { color: var(--hot); transform: translate(2px, -2px); }
+.abt__desk p { max-width: 15.5em; margin-top: 8px; font-size: clamp(15px, 1.12vw, 17px); line-height: 1.5; }
+
+/* ================= Our editorial team =================
+   The two who lead the newsroom wear the article page's author card: the person on a card, the count and the button on a darker
+   bar set into its foot. The other writers are one row of small cards, and the row ends with the way in. */
+.abt__team { padding-top: clamp(56px, 5.4vw, 90px); padding-bottom: clamp(56px, 5.4vw, 92px); }
+.abt__face { display: grid; place-items: center; flex: none; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #2A2737; box-shadow: 0 0 0 1px rgba(255,255,255,.16); color: rgba(255,255,255,.92); font: 500 1em/1 var(--body); }
+.abt__face img { width: 100%; height: 100%; object-fit: cover; }
+.abt__leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); margin-top: clamp(28px, 3vw, 48px); }
+.abt__lead { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--lift); box-shadow: inset 0 0 0 1px var(--rule); }
+.abt__lead-top { display: flex; flex: 1; align-items: flex-start; gap: clamp(18px, 1.9vw, 32px); padding: clamp(22px, 2.2vw, 38px); }
+.abt__lead .abt__face { width: clamp(84px, 7vw, 124px); font-size: clamp(26px, 2.3vw, 38px); }
+.abt__role { display: block; color: var(--hot); font: 600 12px/16px var(--font-plex-mono), ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
+.abt__lead h3 { margin-top: 10px; font-size: clamp(23px, 2vw, 33px); letter-spacing: -.028em; }
+.abt__lead p { display: -webkit-box; max-width: 34em; margin-top: 12px; overflow: hidden; font-size: clamp(15px, 1.08vw, 17px); line-height: 1.56; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.abt__lead-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 12px clamp(22px, 2.2vw, 38px); background: var(--well); box-shadow: inset 0 1px 0 var(--rule); }
+.abt__lead-bar span { color: var(--soft); font-size: 16px; line-height: 24px; }
+.abt__lead-bar span b { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+.abt__crew { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: clamp(10px, 1.3vw, 24px); margin-top: clamp(12px, 1.3vw, 24px); }
+.abt__crew li { min-width: 0; }
+.abt__mate { position: relative; display: flex; flex-direction: column; align-items: flex-start; height: 100%; padding: clamp(18px, 1.5vw, 26px); border-radius: 18px; background: var(--lift); box-shadow: inset 0 0 0 1px var(--rule); color: inherit; transition: background var(--t1), box-shadow var(--t1); }
+a.abt__mate:hover { background: #262334; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.abt__mate .abt__face { width: clamp(60px, 4.6vw, 76px); font-size: clamp(20px, 1.6vw, 26px); }
+.abt__mate b { margin-top: clamp(16px, 1.4vw, 22px); color: #fff; font: 700 clamp(16px, 1.2vw, 19px)/1.25 var(--head); font-stretch: 93%; letter-spacing: -.016em; }
+.abt__mate small { margin-top: 5px; color: var(--soft); font-size: clamp(14px, 1.02vw, 16px); line-height: 1.35; }
+.abt__mate .abt__go { position: absolute; top: clamp(18px, 1.5vw, 26px); right: clamp(18px, 1.5vw, 26px); width: 14px; height: 14px; color: rgba(255,255,255,.5); }
+a.abt__mate:hover .abt__go { color: var(--hot); transform: translate(2px, -2px); }
+/* the way in: an open outline, and the site's red disc with a plus where a face would be */
+.abt__mate--join { background: none; box-shadow: none; outline: 1.5px dashed rgba(255,255,255,.24); outline-offset: -1.5px; }
+a.abt__mate--join:hover { background: rgba(255,255,255,.05); box-shadow: none; outline-color: rgba(255,255,255,.5); }
+.abt__face--plus { position: relative; background: var(--red); box-shadow: none; }
+.abt__face--plus::before, .abt__face--plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: 32%; height: 2.5px; margin: -1.25px 0 0 -16%; border-radius: 2px; background: #fff; }
+.abt__face--plus::after { transform: rotate(90deg); }
+
+/* ================= The platform ================= */
+.abt__plat { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); align-items: center; gap: 24px; padding: clamp(64px, 8.2vw, 132px) 0 clamp(28px, 2.4vw, 40px); }
+.abt__plat h2 { margin-top: clamp(16px, 1.5vw, 24px); }
+.abt__plat h2 + p { max-width: 29.5em; margin-top: clamp(14px, 1.4vw, 22px); font-size: clamp(16px, 1.27vw, 20px); line-height: 1.55; }
+.abt__nums { display: flex; margin-top: clamp(24px, 2.2vw, 34px); }
+.abt__nums div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding-right: clamp(28px, 3vw, 46px); }
+.abt__nums div + div { padding-left: clamp(28px, 3vw, 46px); box-shadow: inset 1px 0 0 rgba(255,255,255,.14); }
+.abt__nums dd { color: #fff; font: 700 clamp(30px, 2.8vw, 46px)/1.1 var(--head); font-stretch: 93%; letter-spacing: -.032em; font-variant-numeric: tabular-nums; }
+.abt__nums dt { margin-top: 6px; color: var(--soft); font-size: clamp(15px, 1.12vw, 17px); line-height: 1.3; }
+.abt__set { margin: -3% -3% -4% 0; }
+.abt__set img { display: block; width: 100%; height: auto; }
+/* one library, five stores */
+.abt__lib { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); align-items: center; gap: 32px 24px; padding: clamp(40px, 4.4vw, 72px) 0 clamp(56px, 5.8vw, 96px); }
+.abt__lib h3 { font-size: clamp(24px, 2.1vw, 35px); letter-spacing: -.03em; }
+.abt__lib p { max-width: 23em; margin-top: 12px; font-size: clamp(15px, 1.18vw, 18px); line-height: 1.5; }
+.abt__lib .abt__acts { margin-top: clamp(18px, 1.8vw, 28px); }
+.abt__stores { display: flex; justify-content: space-between; gap: 12px; width: min(100%, 640px); margin-left: auto; }
+.abt__stores li { display: flex; flex-direction: column; align-items: center; gap: 14px; color: #fff; font-size: clamp(14px, 1.1vw, 17px); line-height: 1.3; text-align: center; }
+.abt__stores svg { width: clamp(36px, 3.1vw, 48px); height: clamp(36px, 3.1vw, 48px); }
+
+/* ================= Editorial independence =================
+   One card: the three rules side by side, a thin line between them, and the publisher and the funding on the bar in its foot. */
+.abt__edit { padding-top: clamp(56px, 5.8vw, 98px); padding-bottom: clamp(56px, 5.6vw, 96px); }
+.abt__code { margin-top: clamp(28px, 3vw, 48px); border-radius: 24px; overflow: hidden; background: var(--lift); box-shadow: inset 0 0 0 1px var(--rule); }
+.abt__three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.abt__three li { padding: clamp(26px, 2.8vw, 48px) clamp(24px, 2.6vw, 44px) clamp(28px, 3vw, 52px); }
+.abt__three li + li { box-shadow: inset 1px 0 0 var(--rule); }
+.abt__three h3 { margin-top: clamp(18px, 1.6vw, 26px); }
+.abt__three p { max-width: 23em; margin-top: 10px; font-size: clamp(15px, 1.16vw, 18px); line-height: 1.56; }
+.abt__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 56px); padding: 0 clamp(24px, 2.6vw, 44px); background: var(--well); box-shadow: inset 0 1px 0 var(--rule); }
+.abt__two li { display: flex; align-items: center; justify-content: space-between; gap: 16px clamp(20px, 2vw, 36px); padding: clamp(22px, 2.2vw, 36px) 0; }
+.abt__two h3 { font-size: clamp(18px, 1.35vw, 22px); }
+.abt__two p { max-width: 31em; margin-top: 8px; font-size: clamp(14.5px, 1.04vw, 16.5px); line-height: 1.55; }
+
+/* ================= Partnerships =================
+   The offer and the button on the left, the four ways as four tiles on the right, each with its line in the open. */
+.abt__part { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 55%); gap: 40px clamp(32px, 5vw, 92px); align-items: center; padding: clamp(60px, 6.4vw, 108px) 0 clamp(64px, 7vw, 120px); }
+.abt__part h2 { margin-top: clamp(16px, 1.5vw, 24px); }
+.abt__part h2 + p { max-width: 26em; margin-top: clamp(14px, 1.4vw, 22px); font-size: clamp(16px, 1.27vw, 20px); line-height: 1.55; }
+.abt__ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); }
+.abt__ways li { padding: clamp(22px, 2.1vw, 34px); border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
+.abt__ways h3 { margin-top: clamp(18px, 1.6vw, 26px); }
+.abt__ways p { margin-top: 8px; font-size: clamp(15px, 1.08vw, 17px); line-height: 1.56; }
+
+/* ================= Contact =================
+   One dark card. Above: the call and the buttons, and the red sign standing on the right, its head a little over the card's top
+   edge. Below, the bar the sign stands on: the three desks, each with what it handles and its address. */
+.abt__end { padding-bottom: clamp(64px, 6.6vw, 116px); }
+.abt__touch { position: relative; border-radius: 28px; background: radial-gradient(52% 88% at 79% 70%, rgba(220,20,60,.24), rgba(220,20,60,0) 72%), #0A090F; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); }
+.abt__touch-top { position: relative; display: flex; align-items: center; min-height: clamp(340px, 27vw, 480px); padding: clamp(36px, 4vw, 68px) clamp(24px, 4.2vw, 72px); }
+.abt__touch-top > div:first-child { position: relative; z-index: 1; max-width: 54%; }
+.abt__touch h2 { margin-top: clamp(16px, 1.5vw, 24px); font-size: clamp(40px, 4.9vw, 88px); letter-spacing: -.038em; }
+.abt__touch h2 + p { margin-top: clamp(12px, 1.3vw, 22px); font-size: clamp(16px, 1.35vw, 22px); line-height: 1.4; }
+/* the sign's box reaches over the card's top edge and is cut at the card's right edge, so the page never scrolls sideways */
+.abt__art { position: absolute; top: -27%; right: 0; bottom: 0; width: 64%; overflow: hidden; pointer-events: none; }
+.abt__art img { position: absolute; right: 0; bottom: 0; width: auto; max-width: none; height: 100%; transform: translateX(13%); }
+.abt__mail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 0 0 28px 28px; overflow: hidden; background: #06050A; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), inset 0 0 0 1px rgba(255,255,255,.09); }
+.abt__mail li + li { box-shadow: inset 1px 0 0 var(--rule); }
+.abt__mail a { display: flex; flex-direction: column; height: 100%; padding: clamp(22px, 2.1vw, 34px) clamp(24px, 2.6vw, 44px) clamp(22px, 2.1vw, 34px); color: #fff; transition: background var(--t1); }
+.abt__mail li:first-child a { padding-left: clamp(24px, 4.2vw, 72px); }
+.abt__mail a:hover { background: rgba(255,255,255,.045); }
+.abt__mail small { color: var(--hot); font: 600 12px/16px var(--font-plex-mono), ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
+.abt__mail p { flex: 1; max-width: 25em; margin-top: 12px; font-size: clamp(14.5px, 1.04vw, 16.5px); line-height: 1.52; }
+.abt__mail b { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(14px, 1.4vw, 22px); font: 600 clamp(16px, 1.25vw, 20px)/24px var(--body); letter-spacing: -.012em; }
+.abt__mail a:hover .abt__go { transform: translate(2px, -2px); }
+
+/* ================= Wide screens: as wide as the site's sections ================= */
+@media (min-width: 1680px) {
+  .co .wrap { max-width: 1680px; }
+}
+
+/* ================= Tablet ================= */
+@media (max-width: 1180px) {
+  .abt__hero::after { background: linear-gradient(90deg, rgba(7,10,15,.86) 0%, rgba(7,10,15,.6) 42%, rgba(7,10,15,0) 78%); }
+  .abt__who, .abt__plat, .abt__lib, .abt__part { grid-template-columns: minmax(0, 1fr); }
+  .abt__who { gap: 36px; }
+  .abt__ph { min-height: 0; max-width: 760px; aspect-ratio: 834 / 589; }
+  .abt__desks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .abt__desk p { max-width: 24em; }
+  .abt__leads { grid-template-columns: minmax(0, 1fr); }
+  .abt__crew { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .abt__set { order: 2; max-width: 640px; margin: 0 0 0 -3%; }
+  .abt__stores { margin-left: 0; }
+  .abt__two { grid-template-columns: minmax(0, 1fr); }
+  .abt__two li + li { box-shadow: inset 0 1px 0 var(--rule); }
+  .abt__touch-top > div:first-child { max-width: 60%; }
+  .abt__art { width: 58%; }
+}
+/* Narrow card: a smaller sign further right, so the words and the two buttons never run into it. */
+@media (max-width: 1000px) {
+  .abt__touch-top > div:first-child { max-width: 50%; }
+  .abt__art { top: -12%; width: 52%; }
+  .abt__art img { height: 86%; transform: translateX(19%); }
+}
+@media (max-width: 900px) {
+  .abt__three { grid-template-columns: minmax(0, 1fr); }
+  .abt__three li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 0 20px; padding-block: 26px; }
+  .abt__three li + li { box-shadow: inset 0 1px 0 var(--rule); }
+  .abt__three .abt__chip { grid-row: 1 / span 2; }
+  .abt__three h3 { margin-top: 2px; }
+  .abt__three p { grid-column: 2; max-width: 30em; margin-top: 8px; }
+  .abt__mail { grid-template-columns: minmax(0, 1fr); }
+  .abt__mail li + li { box-shadow: inset 0 1px 0 var(--rule); }
+  .abt__mail li a, .abt__mail li:first-child a { padding-inline: clamp(24px, 4.2vw, 72px); }
+}
+
+/* ================= Phone: the picture first, the words under it ================= */
+@media (max-width: 760px) {
+  .abt__hero { height: auto; background: var(--bg); }
+  .abt__hero::after { display: none; }
+  .abt__hero > img { position: static; display: block; height: 62vw; object-position: 86% 50%; -webkit-mask-image: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(#000 58%, transparent); }
+  .abt__hero .wrap { height: auto; margin-top: -9vw; padding-bottom: 36px; }
+  .abt__nav ul { justify-content: flex-start; gap: 26px; }
+  .abt__nav a { height: 56px; font-size: 16px; }
+  .abt__aims, .abt__ways { grid-template-columns: minmax(0, 1fr); }
+  .abt__lead-top { flex-direction: column; }
+  .abt__crew { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .abt__stores svg { width: 32px; height: 32px; }
+  .abt__stores li { gap: 10px; font-size: 12.5px; }
+  .abt__two li { flex-direction: column; align-items: flex-start; }
+  .abt__touch { background: radial-gradient(90% 46% at 50% 62%, rgba(220,20,60,.24), rgba(220,20,60,0) 72%), #0A090F; }
+  .abt__touch-top { flex-direction: column; align-items: flex-start; min-height: 0; padding-bottom: 0; }
+  .abt__touch-top > div:first-child { max-width: none; }
+  .abt__art { position: relative; top: auto; width: 100%; height: 230px; margin-top: 12px; }
+  .abt__art img { right: 50%; transform: translateX(46%); }
+}
+@media (max-width: 420px) {
+  .abt__desks { gap: 26px 12px; }
+  .abt__desk h3 { font-size: 19px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abt [data-rv], .abt__desk img, .abt__go, .abt__mate, .abt__mail a { transition: none; }
+}

@@ -1,0 +1,68 @@
+/* The author's page (2026-12-23). The top is the article's author box grown to a page: a card on the colour of the writer's own
+   portrait, the portrait in a frame, the role, the name and the bio beside it, and inside the card a darker bar with what they
+   write (the filter) and the ways out. It is not a profile header: no cover behind it, no round picture over one.
+   The stories under it are the section pages' rows (feed.css, section.css). */
+.aup { margin-top: 96px; padding: 10px; border-radius: 26px; background: var(--c, #1B1823); color: #fff; }
+.aup__top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; padding: 14px 24px 22px 14px; }
+.aup__p { position: relative; display: block; width: 152px; height: 152px; border-radius: 24px; box-shadow: 0 28px 56px -22px rgba(0,0,0,.7); }
+.aup__p img, .aup__p i { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; background: rgba(0,0,0,.3); color: #fff; font: 600 44px/48px var(--head); font-style: normal; }
+.aup__p::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); pointer-events: none; }
+.aup__x { min-width: 0; }
+/* the role, and since when */
+.aup__r { display: flex; flex-wrap: wrap; align-items: center; color: #fff; font: 400 16px/22px var(--body); }
+.aup__r b { font-weight: 600; }
+.aup__r b + span { position: relative; margin-left: 11px; padding-left: 15px; color: rgba(255,255,255,.94); }
+.aup__r b + span::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: rgba(255,255,255,.6); }
+.aup h1 { margin-top: 6px; color: #fff; font: 600 44px/48px var(--head); font-stretch: 116%; letter-spacing: -.018em; text-wrap: balance; }
+.aup__b { max-width: 920px; margin-top: 12px; color: rgba(255,255,255,.95); font: 400 17px/26px var(--body); text-wrap: pretty; }
+/* the bar: what they write, which is the filter of the list below; then the ways out */
+.aup__f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; min-height: 68px; padding: 14px; border-radius: 18px; background: rgba(0,0,0,.26); }
+.aup__n { flex-wrap: wrap; min-width: 0; }
+.aup__n a { background: rgba(255,255,255,.1); box-shadow: none; color: #fff; }
+.aup__n a small { color: rgba(255,255,255,.84); }
+.aup__n a:hover { background: rgba(255,255,255,.2); box-shadow: none; }
+.aup__n a[aria-current] { background: #fff; color: #100E17; }
+.aup__n a[aria-current]:hover { background: #fff; }
+.aup__l { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.aup__l .btn { height: 40px; background: none; }
+.aup__l .btn:hover { background: rgba(255,255,255,.14); }
+
+/* the list's own heading; a page's link lands here */
+.aul__h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 40px 0 20px; scroll-margin-top: 72px; }
+.aul__h h2 { color: #fff; font: 600 32px/40px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
+.aul__h p { color: rgba(255,255,255,.88); font: 400 15px/20px var(--body); font-variant-numeric: tabular-nums; }
+
+@media (min-width: 1100px) {
+  .aup { padding: 12px; border-radius: 28px; }
+  .aup__top { gap: 40px; padding: 20px 40px 30px 20px; }
+  .aup__p { width: 200px; height: 200px; border-radius: 28px; }
+  .aup h1 { margin-top: 8px; font-size: 56px; line-height: 60px; letter-spacing: -.022em; }
+  .aup__b { margin-top: 14px; font-size: 18px; line-height: 28px; }
+  .aup__f { min-height: 72px; padding: 16px; border-radius: 18px; }
+}
+@media (min-width: 1680px) {
+  .aup__top { gap: 48px; padding: 24px 48px 34px 24px; }
+  .aup__p { width: 224px; height: 224px; }
+  .aup h1 { font-size: 64px; line-height: 68px; }
+  .aup__b { max-width: 1080px; font-size: 19px; line-height: 30px; }
+}
+@media (max-width: 1279px) { .aup { margin-top: 80px; } }
+/* phones: the portrait and the name share a row, the bio takes the full width under them, the kinds slide sideways */
+@media (max-width: 760px) {
+  .aup { margin-top: 72px; padding: 8px; border-radius: 22px; }
+  .aup__top { grid-template-columns: 84px minmax(0, 1fr); gap: 14px 14px; padding: 8px 8px 18px; }
+  .aup__p { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 16px 32px -16px rgba(0,0,0,.7); }
+  .aup__p i { font-size: 26px; line-height: 30px; }
+  .aup__x { display: contents; }
+  .aup__r { display: block; font-size: 14px; line-height: 20px; }
+  .aup__r b { display: block; }
+  .aup__r b + span { margin-left: 0; padding-left: 0; } .aup__r b + span::before { content: none; }
+  .aup h1 { margin-top: 4px; font-size: 28px; line-height: 32px; font-stretch: 108%; letter-spacing: -.012em; }
+  .aup__b { grid-column: 1 / -1; margin-top: 0; font-size: 16px; line-height: 24px; }
+  .aup__f { display: block; padding: 12px 0 12px; border-radius: 14px; overflow: hidden; }
+  .aup__n { flex-wrap: nowrap; padding-inline: 12px; overflow-x: auto; scrollbar-width: none; }
+  .aup__n::-webkit-scrollbar { display: none; }
+  .aup__l { margin-top: 12px; padding-inline: 12px; }
+  .aul__h { padding: 28px 0 14px; }
+  .aul__h h2 { font-size: 26px; line-height: 32px; }
+}

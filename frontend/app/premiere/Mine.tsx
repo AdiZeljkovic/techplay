@@ -1,0 +1,20 @@
+"use client";
+import { useSession } from "@/components/Session";
+
+/* The member's half of the library block. The page itself is the same for everyone, so these parts wait for the session. */
+const nf = (n: number) => n.toLocaleString("en-GB");
+export const LibTitle = () => { const { me } = useSession(); return <span className="for-member">{me ? `Your library, ${me.first}` : "Your library"}</span>; };
+export function LibMine() {
+  const { me } = useSession();
+  if (!me) return null;
+  return (
+    <>
+      <p className="for-member">{nf(me.games)} games, {nf(me.backlog)} in the backlog, and {nf(me.toNext)} XP to Level {me.level + 1}.</p>
+      {me.playing.length > 0 && <div className="lib__next for-member">{me.playing.slice(0, 2).map((p, i) => <a key={p.slug} href={`/games/${p.slug}`}><small>{i === 0 ? "Continue" : "Also playing"}</small><b>{p.name}</b></a>)}</div>}
+    </>
+  );
+}
+export function LibGo() {
+  const { me, account } = useSession(), who = me?.username ?? account?.username;
+  return <div className="lib__cta for-member"><a className="pill" href={who ? `/profile/${who}?tab=library` : "/login"}>Open library<span className="disc" aria-hidden="true" /></a><a className="lnk" href="/settings?section=connections">Manage stores</a></div>;
+}

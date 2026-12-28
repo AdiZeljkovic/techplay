@@ -1,0 +1,71 @@
+/* A section's page: News, Reviews, Hardware and Guides ("Okvir", chosen for News 2026-12-23, then given to the other three).
+   It is the Feed's own page: the front page's hero, a bar with the section's categories that stays, rows of stories that close.
+   The card, the chips, the bar and the grid are the Feed's (latest/feed.css), the folders are the front page's (premiere/home.css);
+   this file adds only what a section needs. Most read is gone from every section (asked 2026-12-23). */
+
+/* a category's way back to its section */
+.hup { display: inline-flex; align-items: center; gap: 10px; flex: none; color: rgba(255,255,255,.86); font: 600 15px/20px var(--body); white-space: nowrap; transition: color var(--t1); }
+.hup::after { content: ""; width: 7px; height: 7px; margin-right: 2px; border-top: 2px solid rgba(255,255,255,.5); border-right: 2px solid rgba(255,255,255,.5); transform: rotate(45deg); }
+.hup:hover { color: #fff; }
+
+/* what a wider card has room for: the story's first lines, and how long it reads */
+.hdk { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 10px; color: rgba(255,255,255,.9); font: 400 16px/24px var(--body); font-style: normal; text-wrap: pretty; }
+.hbn .lte__by span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hbn .lte__by i { position: relative; flex: none; margin-left: 2px; padding-left: 14px; color: rgba(255,255,255,.82); font-style: normal; font-weight: 400; }
+.hbn .lte__by i::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: rgba(255,255,255,.5); }
+
+/* pages: each has its own address, as on the portal. The numbers are round, newer and older are the site's outline button */
+.hbn .pg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-top: 32px; }
+.hbn .pg a, .hbn .pg b { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; border-radius: 22px; color: #fff; font: 500 15px/20px var(--body); font-variant-numeric: tabular-nums; transition: background var(--t1), box-shadow var(--t1); }
+.hbn .pg a:hover { background: rgba(255,255,255,.12); }
+.hbn .pg b { background: #fff; color: #0C0B11; font-weight: 600; }
+.hbn .pg span { padding-inline: 4px; color: rgba(255,255,255,.7); }
+.hbn .pg a:not([aria-label]) { margin-inline: 8px; padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.36); font-weight: 600; }
+.hbn .pg a:not([aria-label]):hover { box-shadow: inset 0 0 0 1.5px #fff; }
+
+.hbn__ad { margin: 56px 0 72px; }
+.hbn__0 { padding-block: 64px; color: rgba(255,255,255,.9); font: 400 17px/24px var(--body); text-align: center; }
+.hbn__0 a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 761px) {
+  /* two to a row, and one alone: only where the count of stories asks for it */
+  .hbn .fdg--a > .lte__c.is-h { grid-column: span 6; }
+  .hbn .fdg--a > .lte__c.is-h .lte__x { padding: 18px 16px 20px; }
+  .hbn .fdg--a > .lte__c.is-h .lte__x > b { font-size: 28px; line-height: 34px; letter-spacing: -.018em; -webkit-line-clamp: 3; }
+  .hbn .fdg--a > .lte__c.is-w { grid-column: 1 / -1; flex-direction: row; padding: 8px; }
+  .hbn .fdg--a > .lte__c.is-w .lte__p { flex: 0 0 44%; }
+  .hbn .fdg--a > .lte__c.is-w .lte__x { padding: 16px 28px; }
+  .hbn .fdg--a > .lte__c.is-w .lte__x > b { font-size: 32px; line-height: 38px; letter-spacing: -.02em; -webkit-line-clamp: 3; }
+}
+
+/* the bar: a section with many categories (News has eight) keeps them in one line on narrower desktops */
+.hbn .fbar__in { gap: 12px 16px; }
+@media (min-width: 1100px) and (max-width: 1439px) { .hbn .fbar--many .fch a { padding: 0 13px; gap: 6px; } .hbn .fbar--many .fch { gap: 6px; } }
+@media (min-width: 1100px) and (max-width: 1339px) { .hbn .fbar--many .fch a:not([aria-current]) small { display: none; } }
+
+/* Guides: the front page's folders, one per game. The last folder of a row takes what is left of it */
+.hbn .fbody > .fd { margin-top: 4px; }
+@media (min-width: 1100px) {
+  .hbn .fd__c.is-full { grid-column: 1 / -1; }
+  .hbn .fd__c.is-full .fd__p { flex-basis: 40%; min-height: 264px; }
+  .hbn .fd__c.is-full ul { padding-inline: 8px; }
+}
+
+/* Reviews: the way to what members wrote, one quiet panel under the pages */
+.hrd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 32px; margin-top: 56px; padding: 24px 28px 26px 30px; border-radius: 22px; background: #1B1823; }
+.hrd h2 { color: #fff; font: 600 26px/32px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
+.hrd p { max-width: 600px; margin-top: 6px; color: rgba(255,255,255,.88); font: 400 16px/24px var(--body); text-wrap: pretty; }
+.hrd + .hbn__ad { margin-top: 40px; }
+
+/* ---------- tablets, phones ---------- */
+@media (max-width: 1099px) { .hbn .fbar__in .hup { order: -1; flex: 1 0 100%; } }
+@media (min-width: 761px) and (max-width: 1099px) { .hbn .fdg--a:not(.fdg--odd) > .lte__c.is-f { grid-column: span 6; } }
+@media (max-width: 760px) {
+  .hbn .pg a, .hbn .pg b { min-width: 40px; padding: 0 8px; }
+  .hbn .pg a:not([aria-label]) { margin-inline: 4px; padding: 0 16px; }
+  .hbn__ad { margin: 40px 0 48px; }
+  .hrd { grid-template-columns: minmax(0, 1fr); margin-top: 40px; padding: 20px 18px 20px 20px; }
+  .hrd h2 { font-size: 22px; line-height: 28px; } .hrd p { font-size: 15px; line-height: 22px; }
+  .hrd .btn { justify-self: start; }
+  .hrd + .hbn__ad { margin-top: 32px; }
+}

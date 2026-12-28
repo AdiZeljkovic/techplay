@@ -1,0 +1,221 @@
+/* ---------- The member's chats and friends: a card that floats in from the right, opened by the envelope in the header on
+   every page. Redrawn 2026-12-25 in the shape of the game's quick look, on the site's own dark and not on a colour: the colour
+   is people's pictures, the green of who is online, the red disc of what is unread, the white of what is chosen.
+   The darker sheets inside (the field, the bottom bar) are the author box's inset bar. ---------- */
+.cq { --pit: rgba(8,6,14,.46); --tile: rgba(255,255,255,.08); --card: #1B1823; --lift: #2B2835;
+  position: fixed; inset: 12px 12px 12px auto; width: min(500px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 28px; overflow: hidden; background: var(--card); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); outline: none; }
+.cq[open] { display: flex; flex-direction: column; animation: cqin 280ms var(--ease); }
+.cq::backdrop { background: rgba(8,7,12,.74); }
+@keyframes cqin { from { transform: translateX(48px); opacity: 0; } }
+@keyframes cqpop { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes cqfade { from { opacity: 0; } }
+@keyframes cqup { from { opacity: 0; transform: translateY(12px); } }
+@keyframes cqsay { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* a face, with who is online; a group as its members' faces */
+.cq__pic { position: relative; flex: none; display: inline-block; }
+.cq__pic img, .cq__pic i { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.cq__pic i { display: grid; place-items: center; background: #34313F; color: #fff; font: 600 16px/1 var(--head); font-style: normal; }
+.cq__pic b { position: absolute; right: -1px; bottom: -1px; width: 28%; height: 28%; min-width: 11px; min-height: 11px; border-radius: 50%; background: #6B6878; box-shadow: 0 0 0 2.5px var(--card); }
+.cq__pic b.is-on { background: #3ECF72; }
+.cq__stk { position: relative; flex: none; display: inline-block; }
+.cq__stk img, .cq__stk i { position: absolute; width: 66%; height: 66%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px var(--card); }
+.cq__stk i { display: grid; place-items: center; background: #34313F; color: #fff; font: 600 13px/1 var(--head); font-style: normal; }
+.cq__stk > :nth-child(1) { left: 0; top: 0; } .cq__stk > :nth-child(2) { right: 0; bottom: 0; }
+.cq__stk.is-3 img, .cq__stk.is-3 i { width: 58%; height: 58%; }
+.cq__stk.is-3 > :nth-child(1) { left: 21%; top: 0; } .cq__stk.is-3 > :nth-child(2) { left: 0; right: auto; bottom: 0; } .cq__stk.is-3 > :nth-child(3) { right: 0; bottom: 0; }
+.cq__stk.is-1 > * { width: 100%; height: 100%; }
+
+/* round keys; white is what is pressed or under the pointer */
+.cq__k { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--tile); color: #fff; transition: background var(--t1), color var(--t1); }
+button.cq__k:hover, .cq__k[aria-expanded="true"] { background: #fff; color: #100E17; }
+.cq__k svg { width: 20px; height: 20px; }
+.cq__yes { flex: none; height: 40px; padding: 0 18px; border-radius: 20px; background: #fff; color: #100E17; font: 600 14px/20px var(--body); white-space: nowrap; transition: background var(--t1); }
+.cq__yes:hover { background: #E7E5EE; }
+.cq .btn.cq__sm { flex: none; height: 40px; padding: 0 16px; }
+.cq .btn:disabled { background: none; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18); color: rgba(255,255,255,.72) !important; cursor: default; }
+.cq .pill:disabled { opacity: .45; cursor: default; }
+
+/* the top: the two views as the card's name, the mark that this is a sample, the way out */
+.cq__top { position: relative; z-index: 2; flex: none; display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 14px 14px 10px 24px; }
+.cq__tabs { display: flex; align-items: center; gap: 22px; margin-right: auto; }
+.cq__tabs button { display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; color: rgba(255,255,255,.52); font: 600 26px/34px var(--head); font-stretch: 116%; letter-spacing: -.012em; transition: color var(--t1); }
+.cq__tabs button:hover { color: rgba(255,255,255,.86); }
+.cq__tabs button[aria-pressed="true"] { color: #fff; }
+.cq__tabs em, .cq__lt em { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--red); color: #fff; font: 700 12px/1 var(--body); font-style: normal; font-stretch: 100%; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.cq__smp { flex: none; padding: 3px 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); color: rgba(255,255,255,.9); font: 500 12px/18px var(--body); cursor: default; }
+
+/* the top of one chat: back, who, what they are doing, more, the way out */
+.cq__top.is-chat { padding: 14px 14px 12px; }
+.cq__top.is-chat > .cq__pic, .cq__top.is-chat > .cq__stk { margin-left: 2px; }
+.cq__who { flex: 1; min-width: 0; }
+.cq .cq__who h2 { overflow: hidden; color: #fff; font: 600 19px/24px var(--head); font-stretch: 116%; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
+.cq .cq__who h2:only-child { padding-left: 6px; font-size: 24px; line-height: 32px; }
+.cq__who p { margin: 0; overflow: hidden; color: rgba(255,255,255,.74); font: 400 13px/18px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.cq__who p.is-on { color: #7FE0A0; }
+.cq__who a { color: inherit; } .cq__who a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cq__mw { position: relative; flex: none; display: inline-flex; }
+.cq__menu { position: absolute; z-index: 6; top: calc(100% + 8px); right: 0; display: grid; min-width: 212px; padding: 6px; border-radius: 18px; background: var(--lift); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 20px 40px -12px rgba(0,0,0,.8); animation: cqpop 140ms var(--ease); }
+.cq__menu > * { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; color: #fff; font: 500 15px/20px var(--body); text-align: left; white-space: nowrap; }
+.cq__menu > *:hover { background: rgba(255,255,255,.1); }
+
+/* every chat: the friends who are online, search and the kind, the rows, the bottom bar */
+.cq__on { flex: none; display: flex; gap: 2px; padding: 2px 14px 8px; overflow-x: auto; scrollbar-width: none; }
+.cq__on::-webkit-scrollbar { display: none; }
+.cq__on button { display: grid; justify-items: center; gap: 6px; width: 76px; padding: 8px 4px 6px; border-radius: 18px; transition: background var(--t1); }
+.cq__on button:hover { background: rgba(255,255,255,.07); }
+.cq__on button > span:last-child { max-width: 100%; overflow: hidden; color: rgba(255,255,255,.92); font: 500 13px/18px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.cq__find { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 6px 16px 10px; }
+.cq__q { flex: 1 1 180px; display: flex; align-items: center; gap: 10px; min-width: 0; height: 44px; padding: 0 16px; border-radius: 22px; background: var(--tile); color: #fff; transition: background var(--t1), box-shadow var(--t1); }
+.cq__q:focus-within { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+.cq__q svg { flex: none; width: 18px; height: 18px; color: rgba(255,255,255,.8); }
+.cq__q input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: 400 15px/22px var(--body); outline: none; }
+.P .cq__q input:focus-visible { outline: none; }
+.cq__q input::placeholder { color: rgba(255,255,255,.62); }
+.cq__q input::-webkit-search-cancel-button { display: none; }
+.cq__kinds { display: flex; gap: 6px; }
+.cq__kinds button { height: 36px; padding: 0 14px; border-radius: 18px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); color: rgba(255,255,255,.9); font: 500 14px/20px var(--body); transition: background var(--t1), box-shadow var(--t1); }
+.cq__kinds button:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.44); }
+.cq__kinds button[aria-pressed="true"] { background: #fff; box-shadow: none; color: #100E17; font-weight: 600; }
+.cq__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 8px; }
+.cq__list button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 12px; border-radius: 20px; text-align: left; transition: background var(--t1); }
+.cq__list button:hover { background: rgba(255,255,255,.07); }
+.cq__li { display: grid; flex: 1; min-width: 0; }
+.cq .cq__li b { overflow: hidden; font: 600 16px/22px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.cq__li small { overflow: hidden; color: rgba(255,255,255,.68); font: 400 14px/20px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.cq__list .is-new .cq__li small { color: #fff; font-weight: 500; }
+.cq__lt { display: grid; justify-items: end; gap: 4px; align-self: flex-start; padding-top: 2px; color: rgba(255,255,255,.68); font: 400 12px/18px var(--body); font-variant-numeric: tabular-nums; }
+.cq__none { padding: 20px 16px; color: rgba(255,255,255,.82); font: 400 15px/22px var(--body); }
+.cq__foot { flex: none; display: flex; align-items: center; gap: 14px; margin: 0 8px 8px; padding: 10px 16px 10px 10px; border-radius: 26px; background: var(--pit); }
+.cq__foot .pill { flex: none; height: 44px; padding-left: 20px; gap: 12px; } .cq__foot .pill .disc { width: 32px; height: 32px; }
+.cq__foot small { color: rgba(255,255,255,.76); font: 400 12px/16px var(--body); text-wrap: pretty; }
+
+/* one chat: the day, a turn, a line, a picture, the reactions */
+.cq__feed { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 18px 14px; outline: none; }
+.cq__old { display: grid; justify-items: center; padding: 6px 0 2px; }
+.cq .cq__old .btn { height: 36px; padding: 0 16px; border-radius: 18px; font-size: 13px; }
+.cq__hi { display: grid; justify-items: center; gap: 6px; margin-top: 72px; text-align: center; }
+.cq .cq__hi b { margin-top: 14px; font: 600 20px/26px var(--head); font-stretch: 116%; }
+.cq__hi > span:last-child { max-width: 320px; color: rgba(255,255,255,.78); font: 400 14px/20px var(--body); }
+.cq__day { width: fit-content; margin: 18px auto 10px; padding: 3px 12px; border-radius: 12px; background: rgba(255,255,255,.07); color: rgba(255,255,255,.86); font: 500 12px/18px var(--body); }
+.cq__m { margin-top: 14px; } .cq__m.is-turn { margin-top: 3px; }
+.cq__mr { position: relative; display: flex; align-items: flex-start; gap: 10px; }
+.cq__gut { flex: none; width: 32px; }
+.cq__mb { display: grid; justify-items: start; min-width: 0; max-width: 74%; }
+.cq__mh { display: flex; align-items: baseline; gap: 8px; margin: 0 4px 4px; color: rgba(255,255,255,.68); font: 400 12px/16px var(--body); font-variant-numeric: tabular-nums; }
+.cq .cq__mh b { font: 600 13px/16px var(--body); }
+.cq__tx { margin: 0; padding: 9px 14px; border-radius: 6px 20px 20px 20px; background: rgba(255,255,255,.09); color: #F3F2F7; font: 400 15px/22px var(--body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cq__m.is-turn .cq__tx { border-radius: 20px; }
+.cq__ph { position: relative; display: block; width: 264px; max-width: 100%; margin-bottom: 4px; border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.06); }
+.cq__ph::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); pointer-events: none; }
+.cq__ph img { display: block; width: 100%; max-height: 300px; object-fit: cover; }
+.cq__m.is-me .cq__mr { flex-direction: row-reverse; }
+.cq__m.is-me .cq__mb { justify-items: end; }
+.cq__m.is-me .cq__tx { border-radius: 20px 6px 20px 20px; background: #fff; color: #14121B; }
+.cq__m.is-me.is-turn .cq__tx { border-radius: 20px; }
+.cq__rx { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 0; }
+.cq__rx button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border-radius: 13px; background: rgba(255,255,255,.09); color: #fff; font: 400 13px/18px var(--body); }
+.cq__rx i { font: 600 12px/1 var(--body); font-style: normal; font-variant-numeric: tabular-nums; }
+.cq__rx button:hover { background: rgba(255,255,255,.16); }
+.cq__rx button[aria-pressed="true"] { background: rgba(255,255,255,.18); box-shadow: inset 0 0 0 1.5px #fff; }
+.cq__tools { display: flex; gap: 2px; align-self: center; opacity: 0; transition: opacity var(--t1); }
+.cq__mr:hover .cq__tools, .cq__mr:focus-within .cq__tools, .cq__tools.is-open { opacity: 1; }
+.cq__tools > button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: rgba(255,255,255,.82); }
+.cq__tools > button svg { width: 18px; height: 18px; }
+.cq__tools > button:hover, .cq__tools > button[aria-expanded="true"] { background: rgba(255,255,255,.12); color: #fff; }
+/* the picker hangs on the message's row, from the edge its bubble starts at, so it stays inside the card at any length */
+.cq__rp { position: absolute; z-index: 4; left: 42px; bottom: calc(100% + 2px); display: flex; gap: 2px; padding: 4px; border-radius: 24px; background: var(--lift); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 16px 32px -10px rgba(0,0,0,.8); animation: cqpop 140ms var(--ease); }
+.cq__m.is-me .cq__rp { left: auto; right: 0; }
+.cq__feed > .cq__m:first-child .cq__rp, .cq__old + .cq__m .cq__rp { top: calc(100% + 2px); bottom: auto; }
+.cq__rp button { width: 38px; height: 38px; border-radius: 50%; font-size: 19px; line-height: 1; }
+.cq__rp button:hover { background: rgba(255,255,255,.12); }
+
+/* the field, on the darker sheet: a picture to attach, the words, send */
+.cq__send { flex: none; margin: 0 8px 8px; padding: 8px; border-radius: 26px; background: var(--pit); }
+.cq__row { display: flex; align-items: flex-end; gap: 8px; }
+.cq__row .cq__k { width: 44px; height: 44px; }
+.cq__send textarea { flex: 1; min-width: 0; height: 44px; min-height: 44px; max-height: 140px; padding: 10px 16px; border: 0; border-radius: 22px; background: var(--tile); color: #fff; font: 400 15px/24px var(--body); resize: none; outline: none; transition: background var(--t1), box-shadow var(--t1); }
+.P .cq__send textarea:focus-visible { outline: none; border-radius: 22px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+.cq__send textarea::placeholder { color: rgba(255,255,255,.62); }
+.cq__go { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; transition: opacity var(--t1); }
+.cq__go .disc { width: 32px; height: 32px; }
+.cq__go:disabled { background: rgba(255,255,255,.08); cursor: default; }
+.cq__go:disabled .disc { opacity: .4; }
+.cq__hint { display: block; padding: 6px 12px 0; color: rgba(255,255,255,.72); font: 400 12px/16px var(--body); font-variant-numeric: tabular-nums; }
+.cq__shot { position: relative; width: 88px; height: 88px; margin: 2px 2px 8px; border-radius: 14px; overflow: hidden; }
+.cq__shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cq__shot button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(8,6,14,.8); color: #fff; }
+.cq__shot button svg { width: 14px; height: 14px; }
+.cq__send.is-off { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 12px 12px 18px; }
+.cq__send.is-off p { margin: 0; color: rgba(255,255,255,.92); font: 400 14px/20px var(--body); }
+.cq .cq__send.is-off .btn { flex: none; height: 40px; }
+
+/* friends: requests, friends, people you may know, blocked */
+.cq__body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 12px; outline: none; }
+.cq .cq__body h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 16px 16px 6px; color: #fff; font: 600 17px/24px var(--head); font-stretch: 116%; letter-spacing: -.005em; }
+.cq__body h3 small { color: rgba(255,255,255,.72); font: 400 13px/18px var(--body); font-stretch: 100%; letter-spacing: 0; }
+.cq__ppl > li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; border-radius: 20px; }
+.cq__ppl > li:has(> .cq__pb) { padding: 0; }
+.cq__pb { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 12px; border-radius: 20px; text-align: left; transition: background var(--t1); }
+.cq__pb:hover { background: rgba(255,255,255,.07); }
+.cq__pb:hover .cq__k { background: #fff; color: #100E17; }
+.cq__pt { display: grid; flex: 1; min-width: 0; }
+.cq .cq__pt b { overflow: hidden; font: 600 16px/22px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.cq__pt small { overflow: hidden; color: rgba(255,255,255,.72); font: 400 14px/20px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.cq__pt small.is-on { color: #7FE0A0; }
+.cq__fold { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 6px; padding: 14px 22px 14px 16px; border-radius: 18px; color: #fff; font: 600 17px/24px var(--head); font-stretch: 116%; letter-spacing: -.005em; text-align: left; transition: background var(--t1); }
+.cq__fold:hover { background: rgba(255,255,255,.07); }
+.cq__fold i { width: 9px; height: 9px; margin-top: -4px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg); }
+.cq__fold[aria-expanded="true"] i { margin-top: 5px; transform: rotate(-135deg); }
+.cq__fine { margin: 12px 16px 4px; color: rgba(255,255,255,.72); font: 400 13px/18px var(--body); }
+
+/* a new group: its name and the friends in it */
+.cq__form { padding-top: 4px; }
+.cq__fld { display: grid; gap: 8px; padding: 0 8px; color: #fff; font: 600 14px/20px var(--body); }
+.cq__fld > span { padding-left: 8px; }
+.cq__fld input { height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--tile); color: #fff; font: 400 16px/24px var(--body); outline: none; transition: background var(--t1), box-shadow var(--t1); }
+.P .cq__fld input:focus-visible { outline: none; border-radius: 24px; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+.cq__fld input::placeholder { color: rgba(255,255,255,.6); }
+.cq__set { margin-top: 10px; }
+.cq__ck { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px 10px 12px; border-radius: 20px; color: #fff; font: 600 16px/22px var(--body); cursor: pointer; transition: background var(--t1); }
+.cq__ck:hover { background: rgba(255,255,255,.07); }
+.cq__ck > span:not(.cq__pic) { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cq__ck > i { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.42); color: transparent; transition: background var(--t1), box-shadow var(--t1), color var(--t1); }
+.cq__ck > i svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.cq__ck input:checked ~ i { background: #fff; box-shadow: none; color: #100E17; }
+.cq__ck:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: -2px; }
+.cq__foot .lnk { margin-left: 4px; }
+
+/* what just happened, said once; and a question before leaving a group or blocking someone */
+.cq__say { position: absolute; z-index: 8; left: 50%; bottom: 96px; margin: 0; padding: 8px 16px; border-radius: 18px; background: #fff; color: #100E17; font: 600 14px/20px var(--body); white-space: nowrap; box-shadow: 0 14px 30px -10px rgba(0,0,0,.7); transform: translateX(-50%); animation: cqsay 220ms var(--ease); pointer-events: none; }
+.cq__say:empty { display: none; }
+.cq__veil { position: absolute; z-index: 9; inset: 0; display: flex; align-items: flex-end; padding: 8px; background: rgba(8,6,14,.62); animation: cqfade 160ms linear; }
+.cq__ask { width: 100%; padding: 20px; border-radius: 22px; background: var(--lift); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); animation: cqup 220ms var(--ease); }
+.cq__ask p { margin: 0 0 16px; color: #fff; font: 500 16px/24px var(--body); text-wrap: pretty; }
+.cq__ask > div { display: flex; flex-wrap: wrap; gap: 10px; }
+.cq .cq__ask .cq__yes, .cq .cq__ask .btn { height: 44px; padding: 0 20px; border-radius: 22px; }
+
+/* the focus ring keeps each thing's own shape */
+.P .cq:focus-visible, .P .cq__feed:focus-visible, .P .cq__body:focus-visible { outline: none; }
+.P .cq__k:focus-visible, .P .cq__go:focus-visible, .P .cq__tools > button:focus-visible, .P .cq__rp button:focus-visible, .P .cq__shot button:focus-visible { border-radius: 50%; }
+.P .cq__tabs button:focus-visible { border-radius: 8px; outline-offset: 4px; }
+.P .cq__list button:focus-visible, .P .cq__pb:focus-visible, .P .cq__on button:focus-visible { border-radius: 20px; outline-offset: -2px; }
+.P .cq__kinds button:focus-visible { border-radius: 18px; }
+.P .cq__yes:focus-visible, .P .cq .btn:focus-visible { border-radius: 22px; }
+.P .cq__rx button:focus-visible { border-radius: 13px; }
+.P .cq__menu > :focus-visible { border-radius: 12px; outline-offset: -2px; }
+.P .cq__fold:focus-visible { border-radius: 18px; outline-offset: -2px; }
+.P .cq .pill:focus-visible { border-radius: 26px; }
+
+@media (prefers-reduced-motion: reduce) { .cq[open], .cq__menu, .cq__rp, .cq__say, .cq__veil, .cq__ask { animation: none; } }
+html[data-motion="off"] .cq[open], html[data-motion="off"] .cq__menu, html[data-motion="off"] .cq__rp, html[data-motion="off"] .cq__say, html[data-motion="off"] .cq__veil, html[data-motion="off"] .cq__ask { animation: none; }
+@media (max-width: 760px) {
+  .cq { inset: 0; width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .cq__top { padding-left: 16px; } .cq__top.is-chat { padding-left: 10px; padding-right: 10px; }
+  .cq__tabs { gap: 18px; } .cq__tabs button { font-size: 24px; line-height: 32px; }
+  .cq__find { padding-inline: 12px; } .cq__on { padding-inline: 8px; }
+  .cq__feed { padding-inline: 12px; } .cq__mb { max-width: 80%; }
+  .cq__tools { opacity: .6; }
+  .cq__tools:not(.is-open) > button[aria-label="Delete this message"] { display: none; }
+  .cq__mr:focus-within .cq__tools > button { display: grid; }
+}

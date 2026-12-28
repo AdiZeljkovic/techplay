@@ -1,0 +1,63 @@
+/* Scoring a game out of ten: a readout above, ten rising bars below, the rest opens underneath.
+   --c is the colour of the score in view; 7 and up take the site's rarity colours. */
+.vrd { --c: rgba(255,255,255,.5); width: 100%; margin-top: 20px; }
+
+/* The readout: the number, its word, its line, and the rarity tag from 7 up */
+.vrd__o { display: flex; align-items: center; gap: 16px; min-height: 84px; padding: 12px 18px; border-radius: 16px; background: rgba(0,0,0,.24); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); transition: background var(--t1), box-shadow var(--t1); }
+.vrd.is-lit .vrd__o { background: color-mix(in srgb, var(--c) 9%, rgba(0,0,0,.24)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent); }
+.vrd__n { display: flex; align-items: baseline; flex: none; min-width: 92px; }
+.vrd__n b { color: rgba(255,255,255,.28); font: 600 56px/60px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; transition: color var(--t1); }
+.vrd.is-lit .vrd__n b { color: var(--c); text-shadow: 0 4px 28px color-mix(in srgb, var(--c) 45%, transparent); }
+.vrd__n small { margin-left: 4px; color: var(--mid); font: 600 16px/20px var(--head); }
+.vrd__x { flex: 1; min-width: 0; }
+.vrd__x p { display: flex; align-items: center; gap: 8px; }
+.vrd__x b { color: #fff; font: 600 22px/28px var(--head); font-stretch: 112%; }
+.vrd__x .vrd__q { color: rgba(255,255,255,.72); }
+.vrd__x em { padding: 2px 6px; border-radius: 4px; background: var(--c); color: #120E06; font: 700 10px/12px var(--body); font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
+.vrd__x > span { display: block; margin-top: 2px; color: rgba(255,255,255,.72); font-size: 14px; line-height: 20px; }
+.vrd__y { flex: none; align-self: flex-start; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.1); color: #fff; font: 700 10px/12px var(--body); letter-spacing: .06em; text-transform: uppercase; }
+
+/* The meter: ten bars rising left to right; pointing lights all up to it, in a short wave */
+.vrd__b { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; align-items: end; height: 150px; margin-top: 16px; }
+.vrd__b button { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 8px; height: 100%; min-width: 0; padding: 0; }
+.vrd__b i { display: block; height: calc(22px + var(--h) * 10px); border-radius: 6px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); transform-origin: bottom; transition: background 160ms ease calc(var(--h) * 16ms), box-shadow 160ms ease calc(var(--h) * 16ms), transform var(--t2) var(--ease); }
+.vrd__b .on i { background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 62%, #000)); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 32%, transparent); }
+.vrd__b button:hover i { transform: scaleY(1.05); }
+.vrd__b span { color: var(--mid); font: 600 13px/16px var(--head); font-variant-numeric: tabular-nums; text-align: center; transition: color var(--t1); }
+.vrd__b .on span { color: rgba(255,255,255,.9); }
+.vrd__b [aria-pressed="true"] span { color: var(--c); }
+.vrd__b button:focus-visible { outline: none; } .vrd__b button:focus-visible i { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* After the score: shelf, a few words, or what was written */
+.vrd__s { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 20px; }
+.vrd__s > span { flex: 1 1 100%; margin-bottom: 2px; color: var(--mid); font-size: 13px; line-height: 16px; }
+.vrd__s button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border-radius: 16px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); color: rgba(255,255,255,.88); font: 500 13px/20px var(--body); transition: background var(--t1), color var(--t1); }
+.vrd__s button:hover { background: rgba(255,255,255,.12); color: #fff; }
+.vrd__s [aria-pressed="true"] { background: #fff; color: #0C0B11; font-weight: 600; }
+.vrd__s i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.vrd__f { margin-top: 20px; }
+.vrd__f label { display: block; margin-bottom: 4px; font: 600 15px/20px var(--body); }
+.vrd textarea { display: block; width: 100%; padding: 12px 16px; border: 0; border-radius: 12px; background: rgba(255,255,255,.08); color: #fff; font: 400 16px/24px var(--body); resize: vertical; }
+.vrd textarea::placeholder { color: rgba(255,255,255,.66); }
+.vrd__f > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+.vrd__f small { color: var(--mid); font-size: 13px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.vrd__m { margin-top: 16px; }
+.vrd__m > small { color: var(--mid); font-size: 13px; line-height: 16px; }
+.vrd__m blockquote { margin-top: 4px; color: rgba(255,255,255,.92); font-size: 16px; line-height: 24px; white-space: pre-line; overflow-wrap: anywhere; }
+.vrd__m > div { display: flex; gap: 20px; }
+
+/* Readers' own words */
+
+@media (prefers-reduced-motion: reduce) { .vrd__b i { transition: none; } }
+@media (max-width: 760px) {
+  .vrd__o { gap: 12px; min-height: 72px; padding: 10px 14px; } .vrd__n { min-width: 72px; } .vrd__n b { font-size: 44px; line-height: 48px; } .vrd__x b { font-size: 18px; line-height: 24px; } .vrd__x > span { font-size: 13px; line-height: 18px; }
+  .vrd__b { gap: 4px; height: 128px; } .vrd__b i { height: calc(18px + var(--h) * 8.5px); border-radius: 5px; } .vrd__b span { font-size: 12px; }
+}
+
+/* Small, beside a review's verdict */
+.vrd--c { margin-top: 8px; }
+.vrd--c .vrd__o { gap: 10px; min-height: 0; padding: 8px 12px; border-radius: 12px; }
+.vrd--c .vrd__n { min-width: 56px; } .vrd--c .vrd__n b { font-size: 32px; line-height: 36px; } .vrd--c .vrd__n small { font-size: 13px; }
+.vrd--c .vrd__x b { font-size: 16px; line-height: 20px; } .vrd--c .vrd__x > span { font-size: 13px; line-height: 18px; }
+.vrd--c .vrd__b { gap: 3px; height: 84px; margin-top: 10px; } .vrd--c .vrd__b i { height: calc(12px + var(--h) * 5.5px); border-radius: 3px; } .vrd--c .vrd__b span { font-size: 11px; line-height: 14px; }
+.vrd__l { display: inline-block; margin-top: 8px; }

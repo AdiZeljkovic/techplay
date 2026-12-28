@@ -1,103 +1,144 @@
-import { Metadata } from "next";
-import HomeClient from "./HomeClient";
+import "./premiere/premiere.css";
+import "./premiere/home.css";
+import "./premiere/head.css";
+import "./premiere/phone.css";
+import { HeroFrame } from "./premiere/HeroFrame";
+import { HeroPhone } from "./premiere/HeroPhone";
+import { Releases } from "./premiere/Releases";
+import { Reviews } from "./premiere/Reviews";
+import { Session } from "@/components/Session";
+import { Header } from "@/components/Header";
+import { SearchDialog, SearchTrigger } from "@/components/SearchDialog";
+import { TabBar } from "@/components/Chrome";
+import { Glyph } from "@/components/Glyph";
+import { menusX } from "./premiere/MenusX";
+import { Browse } from "./premiere/Browse";
+import { Community } from "./premiere/Community";
+import { Guides } from "./premiere/Guides";
+import { Foot } from "./premiere/Foot";
+import { Motion } from "./premiere/Motion";
+import { LibGo, LibMine, LibTitle } from "./premiere/Mine";
+import { DisplayAd } from "@/components/ads/AdSense";
 import { generatePageMetadata } from "@/lib/seo";
-import { getServerApiUrl, serverHeaders } from "@/lib/api";
-import { Article } from "@/types";
+import { getPremiere, PNAV, SITE } from "@/lib/premiere";
 
-// ISR: revalidate every 60 seconds, but can be triggered on-demand
-export const revalidate = 60;
+export const generateMetadata = () => generatePageMetadata("/", { title: "TechPlay: gaming news, reviews, release dates and your game library", description: "Gaming news, reviews, release dates and one library for everything you play." });
+export const revalidate = 120;
 
-export async function generateMetadata(): Promise<Metadata> {
-  return generatePageMetadata('/');
-}
+/* Latest ("U boji", chosen 2026-12-22): seven stories, each a closed card on the colour of its own picture, the picture framed inside it.
+   Three large and four smaller; the newest is first. Hardware further down is the same card, four in one row. */
+const LtShot = ({ a, w }: { a: any; w: number }) => <span className="lte__p"><img src={a.img} alt="" width={w} height={Math.round((w * 9) / 16)} loading="lazy" />{a.score != null && <i className={`sc ${a.tone}`}><b>{a.score.toFixed(1)}</b></i>}</span>;
+const Latest = ({ items, row }: { items: any[]; row?: boolean }) => (
+  <div className={row ? "lte lte--row" : "lte"}>
+    {items.slice(0, row ? 4 : 7).map((a, i) => (
+      <a className="lte__c" href={a.url} key={a.url} style={{ "--c": a.field } as any}>
+        <LtShot a={a} w={!row && i < 3 ? 880 : 640} />
+        <span className="lte__x">
+          <small className="lte__k"><strong>{a.label}</strong><span>{a.stamp}</span></small>
+          <b>{a.title}</b>
+          {!row && i < 3 && a.author && <small className="lte__by">{a.avatar && <img src={a.avatar} alt="" width={24} height={24} loading="lazy" />}{a.author}</small>}
+        </span>
+      </a>
+    ))}
+  </div>
+);
+const STORES = [["steam", "Steam", "Games, hours, achievements"], ["xbox", "Xbox", "Games, achievements"], ["playstation", "PlayStation", "Trophy titles"], ["gog", "GOG", "Games owned"], ["epic", "Epic Games", "Games owned"]] as const;
 
-export interface HomeData {
-  /**
-   * How many games are actually in the catalogue.
-   *
-   * The hero used to state "200K+" as a hard-coded string. The catalogue has
-   * been cleaned twice since — adult titles and clutter removed — and the real
-   * figure is now around 141,000, so the headline claim on the busiest page of
-   * the site was simply wrong. Read from the API it cannot go stale again, and
-   * a precise number is worth more than a rounded-up one on a site whose whole
-   * argument is that its figures can be checked.
-   */
-  gameCount: number | null;
-  hero: Article[];
-  news: Article[];
-  reviews: Article[];
-  tech: Article[];
-  latestGlobal: Article[];
-  popularGlobal: Article[];
-}
 
-/**
- * The homepage, or nothing at all — never an empty one.
- *
- * A failed fetch used to return empty arrays, and ISR published that: for at
- * least the next sixty seconds every reader got a homepage with no hero, no
- * news and no reviews, and `HomeClient` renders what it is handed with no
- * client-side refetch, so nothing recovered it. Nothing had errored, either —
- * an empty page and a quiet day look identical.
- *
- * Throwing is the better failure. During a background regeneration Next keeps
- * serving the last good copy and tries again on the next pass, so a backend
- * blip becomes a slightly stale homepage rather than a blank one. On a cold
- * cache it reaches the error boundary, which says something is wrong — which is
- * true, and is the trade `lib/fetchContent.ts` already makes everywhere else.
- */
-async function getHomeData(): Promise<HomeData> {
-  const apiUrl = getServerApiUrl();
 
-  const res = await fetch(`${apiUrl}/home`, {
-    next: { revalidate: 60 },
-    headers: serverHeaders(),
-  });
+export default async function Premiere() {
+  const d = await getPremiere();
+  return (
+    <Session>
+      <div className="P">
+        <a className="skip" href="#main">Skip to content</a>
+        <Header wide nav={PNAV} panels={menusX(d)} />
+        <main id="main">
+          <h1 className="sr">TechPlay: gaming news, reviews, release dates and one library for everything you play</h1>
+          <section aria-label="Today" className="top">
+            <HeroFrame slides={d.slides} />
+            <HeroPhone slides={d.slides} />
+            <div className="col">
+              <section className="wire" aria-labelledby="h-wire">
+                <div className="hd"><h2 id="h-wire">Latest</h2></div>
+                <div className="state--ready">
+                  <Latest items={d.wire} />
+                </div>
+                <div className="state--loading" aria-hidden="true"><div className="lte">{[1, 2, 3, 4, 5, 6, 7].map((k) => <div className="lte__c lte__c--sk" key={k}><span className="lte__p" /></div>)}</div></div>
+                <div className="state--error"><p role="alert">Latest stories did not load. The Feed still has them.</p></div>
+              </section>
+            </div>
+          </section>
 
-  if (!res.ok) {
-    throw new Error(`Homepage payload unavailable (HTTP ${res.status})`);
-  }
+          <Releases items={d.releases} />
 
-  const json = await res.json();
-  const data = json.data || json;
+          <section className="lib lib--tiles" id="library" aria-labelledby="h-lib">
+            <div className="wrap lm">
+              <div className="lm__top">
+                <div className="lx__say">
+                  <h2 id="h-lib"><span className="for-guest">Keep your games in one library</span><LibTitle /></h2>
+                  <p className="for-guest">Link Steam and your games and hours come across. Add other stores for what they share. It&rsquo;s free.</p>
+                  <LibMine />
+                </div>
+                <div className="lm__cta">
+                  <div className="lib__cta for-guest"><a className="pill" href={`${SITE}/register`}>Start your library<span className="disc" aria-hidden="true" /></a><a className="lnk" href={`${SITE}/login`}>Sign in</a></div>
+                  <LibGo />
+                </div>
+              </div>
+              <ul className="stores stores--big">
+                {STORES.map(([k, n, x]) => <li key={k} className={`is-${k}`}><Glyph n={k} /><b>{n}</b><small>{x}</small><span aria-hidden="true"><Glyph n={k} /></span></li>)}
+              </ul>
+            </div>
+          </section>
 
-  return {
-    gameCount: await getGameCount(),
-    hero: data.hero ?? [],
-    news: data.news ?? [],
-    reviews: data.reviews ?? [],
-    tech: data.tech ?? [],
-    latestGlobal: data.latest_global ?? [],
-    popularGlobal: data.popular_global ?? [],
-  };
-}
+          <section className="band band--rv" id="reviews" aria-labelledby="h-rv" style={d.reviewTint ? { ["--rt" as string]: d.reviewTint } : undefined}><div className="wrap">
+            <div className="hd">
+              <h2 id="h-rv">Reviews</h2>
+            </div>
+            <Reviews items={d.reviews.slice(0, 5)} />
+          </div></section>
 
-/**
- * The catalogue size, or nothing.
- *
- * Null rather than a fallback number: a stale constant is what this replaces,
- * and the hero simply omits the figure when it cannot be confirmed. Saying
- * nothing is always defensible; saying the wrong number is not.
- */
-async function getGameCount(): Promise<number | null> {
-  try {
-    const res = await fetch(`${getServerApiUrl()}/games/hub`, {
-      next: { revalidate: 3600 },
-      headers: serverHeaders(),
-    });
+          <aside className="wrap ad" aria-label="Advertisement"><DisplayAd /></aside>
 
-    if (!res.ok) return null;
+          <section className="band band--hub" id="hub" aria-labelledby="h-hub"><div className="wrap">
+            <div className="hd"><h2 id="h-hub">Hubs and tools</h2></div>
+            <ol className="ctg" aria-label="Hubs and tools">
+              {d.tools.map((t) => <li key={t.key} style={{ ["--c" as string]: t.field }}><a href={`${SITE}${t.href}`}><span className="ctg__l"><span className="ctg__p"><img src={`/tools/${t.key}.webp`} alt="" loading="lazy" /></span><span className="ctg__x"><b>{t.name}</b><small>{t.line}</small></span></span></a></li>)}
+            </ol>
+          </div></section>
 
-    const json = await res.json();
+          <section className="band band--mix" id="browse" aria-labelledby="h-br"><div className="wrap">
+            <div className="hd">
+              <h2 id="h-br">Browse {d.count.toLocaleString("en-GB")} games</h2>
+              <SearchTrigger className="find" label="Search any game" />
+            </div>
+            <Browse genres={d.genres} />
+          </div></section>
 
-    return json?.data?.stats?.games ?? null;
-  } catch {
-    return null;
-  }
-}
+          <section className="band band--com" id="com" aria-labelledby="h-com"><div className="wrap">
+            <div className="hd">
+              <h2 id="h-com">Community</h2>
+            </div>
+            <Community d={d} />
+          </div></section>
 
-export default async function Home() {
-  const homeData = await getHomeData();
+          <section className="band band--hw" id="hardware" aria-labelledby="h-hw"><div className="wrap">
+            <div className="hd"><h2 id="h-hw">Hardware</h2></div>
+            {d.hardware.length > 0 && <Latest items={d.hardware} row />}
+          </div></section>
 
-  return <HomeClient initialData={homeData} />;
+          <section className="band band--gd" id="guides" aria-labelledby="h-gd"><div className="wrap">
+            <div className="hd"><h2 id="h-gd">Guides</h2></div>
+            <Guides sets={d.guideSets} />
+          </div></section>
+
+          <aside className="wrap ad" aria-label="Advertisement, lower"><DisplayAd /></aside>
+        </main>
+        <Foot wide />
+        <TabBar />
+        <SearchDialog />
+        <Motion />
+      </div>
+    </Session>
+  );
 }

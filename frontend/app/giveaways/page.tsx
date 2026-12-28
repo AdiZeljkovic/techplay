@@ -1,15 +1,13 @@
-import { Metadata } from "next";
-import { generatePageMetadata } from "@/lib/seo";
-import GiveawayHub from "./GiveawayHub";
+import "./gv.css";
+import { getHub } from "@/lib/giveaways";
+import { Shell } from "../studios/Shell";
+import { Hub } from "./Hub";
 
-export async function generateMetadata(): Promise<Metadata> {
-    const metadata = await generatePageMetadata('/giveaways', {
-        title: "Giveaways",
-        description: "Browse active and past giveaways. Enter to win amazing gaming prizes!",
-    });
-    return { ...metadata, robots: { index: false, follow: false } };
-}
+export const metadata = { title: "Giveaways: TechPlay" };
 
-export default function GiveawaysPage() {
-    return <GiveawayHub />;
+/* The giveaways in production's order: the header with its numbers, the one ending soonest in the crate, the list with its filters,
+   and the rail (how it works, recent winners, your entries). ?sample=1 shows a labelled sample while production runs none. */
+export default async function Giveaways({ searchParams }: { searchParams: Promise<{ sample?: string }> }) {
+  const q = await searchParams, { hub, list } = await getHub(!!q.sample);
+  return <Shell><Hub hub={hub} list={list} /></Shell>;
 }

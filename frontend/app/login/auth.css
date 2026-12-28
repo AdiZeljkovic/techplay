@@ -1,0 +1,96 @@
+/* Account pages: sign in, create account, reset, verify. One centred form, as Epic, Steam, Riot and Discord do it, over a dimmed
+   wall of the covers of the most popular games on TechPlay. Nothing here is a game control. */
+.acc { position: relative; display: grid; place-items: center; min-height: 100svh; padding: 120px 24px 96px; overflow: hidden; isolation: isolate; background: var(--bg); }
+
+/* The form, on a panel */
+.acc__form { position: relative; z-index: 1; display: grid; justify-items: center; width: 100%; }
+.acc__card { width: 100%; max-width: 456px; padding: 40px; border-radius: 24px; background: rgba(21,19,29,.88); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 0 0 1px rgba(255,255,255,.1), 0 40px 120px rgba(0,0,0,.7); }
+.acc__card form, .acc__done { display: grid; gap: 20px; }
+.acc__hd { display: grid; gap: 8px; margin-bottom: 4px; }
+.acc__hd h1 { color: #fff; font: 600 32px/40px var(--head); font-stretch: 114%; letter-spacing: -.01em; text-wrap: balance; }
+.acc__hd p { color: var(--mid); font-size: 16px; line-height: 24px; text-wrap: pretty; }
+.acc__hd b { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+/* Fields */
+.acc__f { display: grid; gap: 8px; }
+.acc__fl { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 20px; }
+.acc__fl label { color: #fff; font: 600 14px/20px var(--body); }
+.acc__in { position: relative; }
+.acc__in input { width: 100%; height: 52px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--s1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; font: 500 16px/24px var(--body); transition: box-shadow var(--t1), background var(--t1); }
+.acc__in input:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.acc__in input:focus { outline: 0; background: var(--s2); box-shadow: inset 0 0 0 2px #fff, 0 0 0 4px rgba(255,255,255,.08); }
+.acc__in input:-webkit-autofill { -webkit-text-fill-color: #fff; -webkit-box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), inset 0 0 0 52px var(--s1); caret-color: #fff; }
+.acc__in input[autocomplete$="password"] { padding-right: 80px; }
+.acc__f.is-bad input { box-shadow: inset 0 0 0 2px #FF3B47; }
+.acc__eye { position: absolute; top: 10px; right: 8px; height: 32px; padding: 0 12px; border-radius: 8px; color: var(--mid); font: 600 13px/20px var(--body); transition: background var(--t1), color var(--t1); }
+.acc__eye:hover { background: rgba(255,255,255,.08); color: #fff; }
+.acc__eye:focus-visible { outline: 2px solid #fff; outline-offset: 0; }
+.acc__err { color: #FF3B47; font: 500 14px/20px var(--body); }
+.acc__hint { color: var(--low); font-size: 13px; line-height: 18px; }
+.acc__lk { color: #fff; font: 600 14px/20px var(--body); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; transition: text-decoration-color var(--t1), color var(--t1); }
+.acc__lk:hover { color: var(--pink); text-decoration-color: currentColor; }
+.acc__fl .acc__lk { font-weight: 500; }
+
+/* Username check */
+.acc__nm { display: inline-flex; align-items: center; gap: 4px; font: 600 13px/20px var(--body); }
+.acc__nm.is-free { color: #6FE3A0; } .acc__nm.is-taken { color: #FF3B47; } .acc__nm.is-busy, .acc__nm.is-unknown { color: var(--low); }
+
+/* Password requirements */
+.acc__rules { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-bottom: 4px; list-style: none; }
+.acc__rules li { display: flex; align-items: center; gap: 8px; color: var(--low); font-size: 13px; line-height: 20px; transition: color var(--t1); }
+.acc__rules svg { flex: none; padding: 2px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); color: transparent; transition: color var(--t1), background var(--t1), box-shadow var(--t1); }
+.acc__rules li.is-on { color: #fff; }
+.acc__rules li.is-on svg { background: #2FA866; box-shadow: none; color: #fff; }
+
+/* Where Turnstile sits on the live site */
+.acc__ts { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 16px; border-radius: 12px; background: var(--s1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.acc__ts > span { flex: none; width: 22px; height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.4); }
+.acc__ts p { display: grid; color: #fff; font: 600 14px/20px var(--body); }
+.acc__ts small { color: var(--low); font-weight: 400; font-size: 13px; line-height: 18px; }
+
+/* The button: the site's primary pill, full width */
+.acc__go { justify-content: space-between; width: 100%; height: 56px; padding-left: 24px; font-size: 16px; }
+.acc__go:disabled { opacity: .6; cursor: default; }
+.acc__go:disabled .disc { background: #5A5664; }
+.acc__go.pill--r { box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.acc__pv { margin-top: -8px; color: var(--low); font-size: 13px; line-height: 18px; }
+.acc__msg { padding: 12px 16px; border-radius: 12px; font: 500 14px/20px var(--body); }
+.acc__msg.is-ok { background: rgba(47,168,102,.14); box-shadow: inset 0 0 0 1px rgba(111,227,160,.4); color: #B9F2CF; }
+.acc__msg.is-bad { background: rgba(220,20,60,.14); box-shadow: inset 0 0 0 1px rgba(255,59,71,.45); color: #fff; }
+
+/* Other ways in */
+.acc__or { display: flex; align-items: center; gap: 16px; color: var(--low); font-size: 13px; line-height: 18px; }
+.acc__or::before, .acc__or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.acc__so { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.acc__so a { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 12px; background: var(--s1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); color: #fff; font: 600 14px/20px var(--body); transition: background var(--t1), box-shadow var(--t1); }
+.acc__so a:hover { background: var(--s2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+.acc__sw { padding-top: 20px; border-top: 1px solid var(--line); color: var(--mid); font-size: 14px; line-height: 20px; }
+
+/* Done and waiting states */
+.acc__badge { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--s2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; }
+.acc__badge.is-ok { background: #2FA866; box-shadow: none; }
+.acc__badge.is-ok svg { width: 22px; height: 22px; }
+
+/* The wall: eight columns of covers drifting slowly, odd columns up and even ones down, dimmed toward the form */
+.acc__wall { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.acc__wall-in { position: absolute; top: -8%; left: 50%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: max(112%, 1360px); height: 116%; transform: translateX(-50%); --g: 16px; gap: var(--g); }
+.acc__col { overflow: hidden; }
+.acc__col > div { display: grid; gap: var(--g); animation: accup 160s linear infinite; }
+.acc__col:nth-child(even) > div { animation-name: accdown; }
+.acc__col:nth-child(3n) > div { animation-duration: 190s; }
+.acc__wall img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: 12px; object-fit: cover; background: var(--s1); opacity: .36; filter: saturate(.85); }
+.acc__wall::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(720px 600px at 50% 50%, rgba(16,14,23,.9), rgba(16,14,23,.55) 70%, rgba(16,14,23,.4)), linear-gradient(180deg, var(--bg) 0, var(--bg) 64px, rgba(16,14,23,0) 300px, rgba(16,14,23,0) calc(100% - 300px), var(--bg) 100%); }
+@keyframes accup { from { transform: translateY(0); } to { transform: translateY(calc(-50% - var(--g) / 2)); } }
+@keyframes accdown { from { transform: translateY(calc(-50% - var(--g) / 2)); } to { transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .acc__col > div { animation: none; } }
+html[data-motion="off"] .acc__col > div { animation: none; }
+
+@media (max-width: 760px) {
+  .acc { place-items: start center; padding: 80px 16px 48px; }
+  .acc__card { padding: 28px 20px; border-radius: 20px; }
+  .acc__hd h1 { font-size: 28px; line-height: 34px; }
+  .acc__rules { grid-template-columns: 1fr; }
+  .acc__so a { font-size: 13px; gap: 6px; }
+  .acc__wall-in { width: 1100px; --g: 12px; }
+}

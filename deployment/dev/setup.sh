@@ -139,6 +139,8 @@ NEXT_PRIVATE_API_URL=http://$IP:8000/api/v1
 NEXT_PUBLIC_STORAGE_URL=http://$IP:8000/storage
 NEXT_PUBLIC_APP_URL=http://$IP:3000
 NEXT_PUBLIC_TURNSTILE_ENABLED=false
+# Empty would fall back to the live property, and visits here would be counted there.
+NEXT_PUBLIC_GA_ID=G-DEVBOX00000
 REVALIDATE_SECRET_TOKEN=$TOKEN
 INTERNAL_API_TOKEN=$TOKEN
 ANALYTICS_INGEST_URL=http://127.0.0.1:8000/api/v1/analytics/collect

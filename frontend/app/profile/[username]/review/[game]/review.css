@@ -1,0 +1,48 @@
+/* One reader's review (2026-12-24), a reading page in the site's language. The page stands on the colour of the game's cover
+   (--c). The review is a card on that colour: the cover framed, the score on the red disc, the words on a darker inset
+   sheet. The replies under it wear the article's comment card (story.css, .sty .cm). No art behind the page, no glass. */
+.rvp { background: linear-gradient(180deg, color-mix(in oklab, var(--c, #2B2440) 46%, #100E17) 0, #100E17 640px); }
+.rvp .rvp__in { max-width: calc(880px + 2 * var(--g)); padding-top: 112px; padding-bottom: 112px; }
+.rvp__sample { margin-bottom: 16px; color: rgba(255,255,255,.88); font-size: 14px; line-height: 20px; }
+
+.rvp__a { padding: 10px; border-radius: 24px; background: var(--c, #1B1823); color: #fff; }
+.rvp__h { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px; padding: 14px 20px 20px 14px; }
+.rvp__g { display: block; }
+.rvp__g img, .rvp__g i { display: block; width: 84px; height: 112px; border-radius: 6px; object-fit: cover; background: rgba(0,0,0,.3); outline: 1px solid rgba(255,255,255,.24); outline-offset: -1px; transition: transform var(--t2) var(--ease); }
+.rvp__g:hover img { transform: translateY(-3px); }
+.P .rvp__n h1 { color: #fff; font: 600 36px/42px var(--head); font-stretch: 116%; letter-spacing: -.012em; text-wrap: balance; }
+.rvp__n h1 a { color: inherit; }
+.rvp__n h1 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.rvp__by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 0; }
+.rvp__by img, .rvp__by i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; object-fit: cover; background: rgba(0,0,0,.3); color: #fff; font: 600 14px/1 var(--body); font-style: normal; }
+.P .rvp__by b { color: #fff; font: 600 16px/22px var(--body); font-stretch: 100%; }
+.rvp__by a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.rvp__by span { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; background: rgba(0,0,0,.26); color: #fff; font: 500 13px/18px var(--body); }
+.rvp__sc { display: grid; grid-template-columns: 72px auto; align-items: center; gap: 14px; margin: 0; }
+.P .rvp__sc > b { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(0,0,0,.2); color: #fff; font: 700 32px/1 var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.rvp__sc > span { display: grid; }
+.P .rvp__sc strong { color: #fff; font: 600 20px/26px var(--head); font-stretch: 116%; }
+.rvp__sc small { color: rgba(255,255,255,.9); font-size: 14px; line-height: 20px; }
+
+.rvp__t { padding: 28px 32px 30px; border-radius: 16px; background: rgba(0,0,0,.28); }
+.rvp__t p { color: #fff; font-size: 18px; line-height: 30px; text-wrap: pretty; }
+.rvp__t p + p { margin-top: 16px; }
+.rvp__x { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 0 0; }
+.rvp__x .lnk { height: 52px; min-height: 0; padding: 0 22px; border: 0; border-radius: 26px; background: rgba(0,0,0,.28); box-shadow: none; color: #fff; font: 600 15px/20px var(--body); transition: background var(--t1), color var(--t1); }
+.rvp__x .lnk:hover { background: #fff; color: #0C0B11; }
+.rvp__cm.sty .cm { margin-top: 16px; }
+
+@media (max-width: 760px) {
+  .rvp .rvp__in { padding-top: 84px; padding-bottom: 96px; }
+  .rvp__a { padding: 8px; border-radius: 20px; }
+  .rvp__h { grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 10px 10px 14px; }
+  .rvp__g img, .rvp__g i { width: 66px; height: 88px; }
+  .P .rvp__n h1 { font-size: 24px; line-height: 30px; }
+  .rvp__sc { grid-column: 1 / -1; grid-template-columns: 56px auto; }
+  .P .rvp__sc > b { width: 56px; height: 56px; font-size: 26px; }
+  .rvp__t { padding: 20px 18px 22px; border-radius: 13px; }
+  .rvp__t p { font-size: 17px; line-height: 28px; }
+  .rvp__x .lnk { flex: 1 1 100%; justify-content: center; height: auto; min-height: 52px; padding: 8px 20px; white-space: normal; text-align: center; }
+  .rvp__x .pill { flex: 1 1 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) { .rvp__g img { transition: none; } .rvp__g:hover img { transform: none; } }

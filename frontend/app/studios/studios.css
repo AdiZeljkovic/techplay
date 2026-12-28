@@ -1,0 +1,2 @@
+/* The ambient colour of a page, registered so it can fade from one colour to the next */
+@property --amb { syntax: "<color>"; inherits: true; initial-value: #131A2C; }

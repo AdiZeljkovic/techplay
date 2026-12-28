@@ -268,6 +268,20 @@ class GameCollectionController extends Controller
     }
 
     /**
+     * Auth: slugs of the games this member asked to be told about on launch day.
+     * GET /collection/reminders — the bell on every release card reads from it.
+     */
+    public function reminders(Request $request): JsonResponse
+    {
+        $slugs = UserGame::where('user_id', Auth::id())
+            ->where('notify_on_release', true)
+            ->join('games', 'games.id', '=', 'user_games.game_id')
+            ->pluck('games.slug');
+
+        return $this->success($slugs);
+    }
+
+    /**
      * Auth: upcoming releases from the user's wishlist/backlog (next 180 days).
      * GET /collection/upcoming
      */

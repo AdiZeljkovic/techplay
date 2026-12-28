@@ -1,21 +1,37 @@
-import { Metadata } from "next";
-import { generatePageMetadata } from "@/lib/seo";
-import FeedClient from "@/components/editorial/FeedClient";
+import "../premiere/premiere.css";
+import "../premiere/head.css";
+import "../premiere/home.css";
+import "./feed.css";
+import { Foot } from "../premiere/Foot";
+import { menusX } from "../premiere/MenusX";
+import { Session } from "@/components/Session";
+import { Header } from "@/components/Header";
+import { SearchDialog } from "@/components/SearchDialog";
+import { TabBar } from "@/components/Chrome";
+import { getPremiere, PNAV } from "@/lib/premiere";
+import { getCounts, getFeed, TYPES } from "@/lib/feed";
+import { FeedPage } from "./Feed";
 
-/**
- * The feed lives at /latest rather than /feed: /feed is rewritten to the RSS
- * feed, and a page here would win over that rewrite and quietly serve HTML to
- * anything subscribed to it.
- */
-export const revalidate = 300;
+export const metadata = { title: "The Feed: TechPlay" };
 
-export async function generateMetadata(): Promise<Metadata> {
-    return generatePageMetadata('/latest', {
-        title: "The Feed",
-        description: "Everything TechPlay publishes in one stream — news, reviews, hardware and guides as they land.",
-    });
-}
-
-export default function LatestPage() {
-    return <FeedClient />;
+/* The Feed ("Okvir", chosen 2026-12-23), built from the front page's parts. The header and the footer are the front page's, at its width. */
+export default async function Feed({ searchParams }: { searchParams: Promise<{ type?: string; as?: string }> }) {
+  const q = await searchParams;
+  const who = q.as === "member" ? "member" : "guest";
+  const type = TYPES.some(([t]) => t === q.type) ? q.type ?? "" : "";
+  const [d, f, counts] = await Promise.all([getPremiere(), getFeed({ type }), getCounts()]);
+  return (
+    <Session>
+      <div className="P feed">
+        <a className="skip" href="#main">Skip to content</a>
+        <Header wide nav={PNAV} panels={menusX(d)} />
+        <main id="main">
+          <FeedPage key={type} first={f.items} last={f.last} total={f.total} type={type} who={who} counts={counts} />
+        </main>
+        <Foot wide />
+        <TabBar on="none" />
+        <SearchDialog />
+      </div>
+    </Session>
+  );
 }

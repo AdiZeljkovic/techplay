@@ -1,0 +1,168 @@
+/* A game's own page (2026-12-23). The article's "Dosje" turned to a game: the game's picture in the front page's frame, beside
+   it the game's card on the colour of that picture (the box, when it is out, the shelf, the facts), under both the plate with
+   the name, the rating in the red disc and where to get it. Under the hero: the pictures, the text, "Your playthrough" and the
+   reader reviews as cards on the game's colour with their sheets, the facts beside them; then the site's stories about the game
+   as the Latest card, and similar games as the database's tile.
+   Root .gmf (with .sty, so the hero's parts in story.css apply). The frame, the card, the plate, the crumbs and the disc are
+   story.css; the Latest card and the switch bar are home.css; the tile and its row are gdb.css. Here only what a game adds.
+   Two candidates for the top: A "Dosje" (frame + card), B "Galerija" (frame + the game's pictures, the box on the plate). */
+.gmf { --c: #2A2536; color: #fff; }
+.gmf main { --c2: color-mix(in srgb, var(--c) 66%, #100E17); padding-bottom: 8px; }
+
+/* ---------- the frame: a press opens the gallery ---------- */
+.gmf__open { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border-radius: inherit; cursor: zoom-in; }
+.gmf__open > img, .gmf__stage > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.gmf__open:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
+.gmf__play { position: absolute; left: 20px; bottom: 20px; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: #fff; box-shadow: 0 14px 32px rgba(0,0,0,.45); transition: transform var(--t2) var(--ease); }
+.gmf__play i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--red); color: #fff; }
+.gmf__play svg { width: 20px; height: 20px; margin-left: 2px; }
+.gmf__open:hover .gmf__play { transform: scale(1.06); }
+/* no wide picture on record: the box stands on the game's colour */
+.gmf__bare { position: absolute; inset: 0; display: grid; place-items: center; background: var(--c); }
+.gmf__bare .gmf__cov { width: auto; height: 76%; }
+
+/* ---------- the box: the game's cover, whole ---------- */
+.gmf__cov { position: relative; display: block; flex: none; width: 132px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 9px; background: #0B0A10; box-shadow: 0 18px 30px -14px rgba(0,0,0,.85); }
+.gmf__cov::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); pointer-events: none; }
+.gmf__cov img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gmf__cov.is-odd { display: grid; place-items: center; background: rgba(0,0,0,.3); }
+.gmf__cov.is-odd img { height: auto; max-height: 100%; object-fit: contain; }
+
+/* ---------- A: the game's card beside the frame. The box on a darker sheet with when it is out, on what, and the shelf ---------- */
+.gmf__bx { min-width: 0; }
+.gmf__bx > small { display: block; color: rgba(255,255,255,.86); font: 400 14px/20px var(--body); }
+.gmf__bx > b { display: block; margin-top: 2px; color: #fff; font: 700 22px/27px var(--head); letter-spacing: -.014em; }
+.gmf__pl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.gmf__pl i { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; background: rgba(255,255,255,.14); color: #fff; font: 500 12px/16px var(--body); font-style: normal; white-space: nowrap; }
+.gmf__go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gmf__bx .gmf__go { margin-top: 16px; }
+.gmf__go .pill, .gmf__go .track { height: 44px; font-size: 14px; line-height: 20px; }
+.gmf__go .pill { gap: 12px; padding: 0 6px 0 20px; } .gmf__go .disc { width: 32px; height: 32px; } .gmf__go .disc::before { left: 8px; top: 11px; }
+.gmf__go .track { padding: 0 16px; border-radius: 22px; }
+
+/* what the critics gave it: the name, and the number on white */
+.gmf__cr { display: flex; flex-wrap: wrap; gap: 8px; }
+.gmf__cr > * { display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 5px 0 14px; border-radius: 18px; background: rgba(0,0,0,.26); color: #fff; font: 500 13px/16px var(--body); white-space: nowrap; transition: background var(--t1); }
+.gmf__cr a:hover { background: rgba(0,0,0,.46); }
+.gmf .gmf__cr b { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px; background: #fff; color: #0C0B11; font: 700 13px/16px var(--body); font-variant-numeric: tabular-nums; }
+
+/* ---------- the plate ---------- */
+/* a game still ahead: the days to go on a white disc, where a rating would stand */
+.gmf__leaf { display: grid; place-items: center; border-radius: 50%; background: #fff; font-family: var(--head); font-stretch: 112%; }
+.gmf .gmf__leaf b { color: #0C0B11; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gmf .gmf__leaf.is-3 b { font-size: 28px; line-height: 32px; }
+/* where to get it: one button per store, with its mark */
+.gmf__st { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.gmf__st > span { margin-right: 6px; color: #fff; font: 600 14px/20px var(--body); }
+.gmf__st a { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 14px; border-radius: 22px; background: rgba(255,255,255,.1); color: #fff; font: 600 14px/20px var(--body); white-space: nowrap; transition: background var(--t1), color var(--t1); }
+.gmf__st a:hover { background: #fff; color: #0C0B11; }
+.gmf__st svg { flex: none; width: 18px; height: 18px; }
+/* each store in its own colours: the pairs the front page gives the platforms (premiere.css, .stores), and the same idea for
+   the stores it does not have. Under the pointer a store turns white, as everything chosen does. */
+.gmf__st a[class^="is-"] { background: linear-gradient(180deg, var(--a), color-mix(in srgb, var(--a) 58%, var(--z))); box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+.gmf__st .is-steam { --a: #2B78AE; --z: #14263A; }
+.gmf__st .is-playstation { --a: #0A78DC; --z: #00307A; }
+.gmf__st .is-xbox { --a: #15881A; --z: #0A4A0C; }
+.gmf__st .is-gog { --a: #9A45B4; --z: #45186B; }
+.gmf__st .is-epic { --a: #3A3A40; --z: #141417; }
+.gmf__st .is-amazon { --a: #B85C00; --z: #5E2F00; }
+.gmf__st .is-google { --a: #0C7F57; --z: #06402C; }
+.gmf__st .is-nintendo { --a: #D5000F; --z: #6E0008; }
+.gmf__st .is-apple { --a: #1273DE; --z: #0A3A75; }
+.gmf__st a[class^="is-"]:hover { background: #fff; box-shadow: none; color: #0C0B11; }
+
+/* ---------- B: the game's pictures beside the frame; the box on the plate ---------- */
+.gmfb__th { display: none; }
+.gmfb__th button { position: relative; display: block; min-width: 0; min-height: 0; padding: 0; overflow: hidden; border-radius: 12px; background: #0B0A10; cursor: pointer; }
+.gmfb__th img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--ease); }
+.gmfb__th button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); pointer-events: none; transition: box-shadow var(--t1); }
+.gmfb__th button:hover img { transform: scale(1.04); }
+.gmfb__th button:hover::after { box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+.gmfb__th button[aria-pressed="true"]::after { box-shadow: inset 0 0 0 3px #fff; }
+.gmfb__v { position: absolute; left: 8px; bottom: 8px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: #fff; }
+.gmfb__v svg { width: 14px; height: 14px; margin-left: 1px; }
+.gmfb__n { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(12,11,17,.74); color: #fff; font: 600 14px/20px var(--body); }
+
+/* ---------- the pictures, in one strip under the hero ---------- */
+.gmf .gs__t { width: 304px; border-radius: 14px; background: #0B0A10; }
+.gmf .gs__t::after { box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.gmf .gs__v { left: 10px; bottom: 10px; height: 34px; padding: 0 14px 0 4px; border-radius: 17px; background: #fff; color: #0C0B11; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gmf .gs__v i { width: 26px; height: 26px; color: #fff; } .gmf .gs__v svg { width: 12px; height: 12px; }
+
+/* ---------- the body: the text and the cards, the facts beside them ---------- */
+.gmf__sec > h2 { color: #fff; font: 600 28px/36px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
+.gmf .gpg__t { max-width: 860px; margin-top: 12px; color: rgba(255,255,255,.94); font-size: 18px; line-height: 30px; }
+.gmf .gpg__t + .lnk { min-height: 44px; margin-top: 4px; color: #fff; font: 600 15px/20px var(--body); text-decoration: underline; text-decoration-color: rgba(255,255,255,.44); text-underline-offset: 4px; }
+.gmf .gpg__t + .lnk:hover { color: #fff; text-decoration-color: #fff; }
+.gmf .gpg__tg { gap: 8px; margin-top: 20px; }
+.gmf .gpg__tg li, .gmf .gpg__tg li:has(a) { height: 36px; padding: 0; border-radius: 18px; background: rgba(255,255,255,.08); box-shadow: none; color: #fff; font: 500 14px/20px var(--body); transition: background var(--t1); }
+.gmf .gpg__tg li:not(:has(a)) { padding: 0 14px; }
+.gmf .gpg__tg a { padding: 0 14px; transition: color var(--t1); }
+.gmf .gpg__tg a::before, .gmf .gpg__tg li:not(:has(a))::before { content: none; }
+.gmf .gpg__tg li:has(a):hover { background: #fff; } .gmf .gpg__tg li:has(a):hover a { color: #0C0B11; }
+
+/* "Your playthrough" and the reader reviews: the site's card on the game's colour, what it holds on sheets */
+.gmf .gpg__p, .gmf .gpg__r { margin-top: 0; scroll-margin-top: 96px; }
+.gmf .pt__sub { color: rgba(255,255,255,.88); }
+.gmf .pt__s { background: rgba(255,255,255,.08); box-shadow: none; }
+.gmf .pt__s button { color: rgba(255,255,255,.88); }
+.gmf .pt__s button:hover { background: rgba(255,255,255,.1); }
+.gmf .pt__w output { background: rgba(255,255,255,.14); }
+.gmf .pt__r { margin-top: 14px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.gmf .pt__e { color: rgba(255,255,255,.86); }
+.gmf .vrd__o { background: rgba(255,255,255,.07); box-shadow: none; }
+.gmf .qk__n { color: rgba(255,255,255,.84); }
+.gmf .rc { padding: 18px 20px; border-radius: 16px; background: rgba(255,255,255,.07); box-shadow: none; }
+.gmf .rc:hover { background: rgba(255,255,255,.12); box-shadow: none; }
+.gmf .rc__h > small, .gmf .rc__sc, .gmf .rc__f small { color: rgba(255,255,255,.84); }
+.gmf .rc__sc em { margin-left: 6px; color: #fff; font: 500 13px/16px var(--body); letter-spacing: 0; text-transform: none; }
+.gmf .rc__go { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,.44); text-underline-offset: 4px; }
+.gmf .rc:hover .rc__go { color: #fff; text-decoration-color: #fff; }
+
+/* ---------- under the body: the site's stories, similar games ---------- */
+.gmf__ad { margin-top: 64px; }
+.gmf__sec { margin-top: 64px; }
+.gmf__sec > h2 { margin-bottom: 18px; }
+.gmf .gmf__news.n3 .lte__c { grid-column: span 4; }
+.gmf .gmf__news.n2 .lte__c, .gmf .gmf__news.n1 .lte__c { grid-column: span 6; flex-direction: row; align-items: center; gap: 6px; padding: 8px; }
+.gmf .gmf__news.n2 .lte__c .lte__p, .gmf .gmf__news.n1 .lte__c .lte__p { flex: 0 0 46%; }
+.gmf .gmf__news.n2 .lte__c .lte__x, .gmf .gmf__news.n1 .lte__c .lte__x { padding: 6px 14px; }
+.gmf .gmf__news.n2 .lte__c .lte__x > b, .gmf .gmf__news.n1 .lte__c .lte__x > b { font-size: 22px; line-height: 27px; }
+.gmf__da { padding-block: 40px 56px; color: rgba(255,255,255,.72); font: 400 13px/20px var(--body); }
+.gmf__da a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; }
+.gmf .pk a { min-height: 28px; padding: 6px 10px; color: #14161A; }
+.gmf .pk a[aria-current="true"] { background: #14161A; color: #F4F1E8; }
+.gmf .pk a:last-child { margin-left: 8px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- desktop ---------- */
+@media (min-width: 1680px) {
+  .gmf__cov { width: 150px; }
+  .gmf .gpg__t { max-width: 960px; font-size: 19px; line-height: 32px; }
+  .gmf .gs__t { width: 336px; }
+}
+@media (min-width: 1100px) and (max-width: 1439px) {
+  .gmf__cov { width: 116px; }
+  .gmf__bx > b { font-size: 20px; line-height: 25px; }
+}
+/* ---------- tablets: one column ---------- */
+@media (max-width: 1099px) {
+  .gmf .gmf__news.n2 .lte__c, .gmf .gmf__news.n1 .lte__c { grid-column: 1 / -1; }
+}
+/* ---------- phones ---------- */
+@media (max-width: 760px) {
+  .gmf__play { left: 12px; bottom: 12px; width: 52px; height: 52px; } .gmf__play i { width: 38px; height: 38px; } .gmf__play svg { width: 16px; height: 16px; }
+  .gmf__cov { width: 104px; border-radius: 8px; }
+  .gmf__bx > b { font-size: 19px; line-height: 24px; }
+  .gmf__st a { height: 40px; padding: 0 14px 0 12px; }
+  .gmf__st > span { flex: 1 0 100%; }
+  .gmf .gs__t { width: 248px; border-radius: 11px; }
+  .gmf__sec > h2 { font-size: 24px; line-height: 30px; }
+  .gmf .gpg__t { font-size: 16px; line-height: 26px; }
+  .gmf .rc { padding: 14px; border-radius: 13px; }
+  .gmf__sec, .gmf__ad { margin-top: 44px; }
+  .gmf__sec > h2 { margin-bottom: 12px; }
+  .gmf .gmf__news.n2 .lte__c .lte__p, .gmf .gmf__news.n1 .lte__c .lte__p { flex: 0 0 116px; }
+  .gmf .gmf__news.n2 .lte__c .lte__x > b, .gmf .gmf__news.n1 .lte__c .lte__x > b { font-size: 16px; line-height: 20px; }
+  .gmf__da { padding-block: 28px 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .gmf__play, .gmfb__th img, .gmfb__th button::after { transition: none; } .gmf__open:hover .gmf__play, .gmfb__th button:hover img { transform: none; } }

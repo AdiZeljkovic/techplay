@@ -1,0 +1,18 @@
+/* Pages people read: the article's header, column and contents rail, with the page's own idea drawn in the content */
+.rd { padding-bottom: 88px; }
+
+/* Contact */
+.ct__form { display: grid; gap: 16px; margin-top: 20px; }
+.ct__form label { display: grid; gap: 6px; color: #fff; font: 600 14px/20px var(--body); }
+.ct__form input, .ct__form select, .ct__form textarea { width: 100%; padding: 12px 14px; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; background: rgba(255,255,255,.04); color: #fff; font: 400 15px/22px var(--body); transition: border-color var(--t1); }
+.ct__form input, .ct__form select { height: 48px; padding-block: 0; }
+.ct__form select option { background: #16141D; }
+.ct__form input:focus, .ct__form select:focus, .ct__form textarea:focus { border-color: #fff; outline: none; }
+.ct__form input::placeholder, .ct__form textarea::placeholder { color: rgba(255,255,255,.55); }
+.ct__form textarea { resize: vertical; }
+.ct__form .btn { justify-self: start; }
+.ct__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ct__err { padding: 10px 14px; border-radius: 10px; background: var(--red); color: #fff; font: 600 14px/20px var(--body); }
+@media (max-width: 760px) {
+  .ct__two { grid-template-columns: minmax(0, 1fr); }
+}

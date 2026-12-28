@@ -371,6 +371,9 @@ Route::prefix('v1')->group(function () {
         // Library index — slug→status map for badge rendering
         Route::get('/collection/index', [GameCollectionController::class, 'libraryIndex']);
 
+        // Slugs the member set a launch-day reminder on
+        Route::get('/collection/reminders', [GameCollectionController::class, 'reminders']);
+
         // Upcoming releases from user's wishlist/backlog
         Route::get('/collection/upcoming', [GameCollectionController::class, 'upcoming']);
         Route::post('/calendar/{slug}/reminder', [CalendarController::class, 'toggleReminder']);

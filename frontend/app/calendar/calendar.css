@@ -1,0 +1,12 @@
+/* The release calendar: the month's headliner, then every day as a page of a poster calendar */
+/* The bar: months as chips between two arrows, then the filters and the view, all in the same chip language */
+.cal__e { min-height: 200px; }
+.cal__e b { display: block; color: #fff; font: 600 20px/28px var(--head); font-stretch: 112%; }
+
+/* What the chosen game brings with it */
+.cw { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; margin-top: 40px; animation: trkup 420ms var(--ease); }
+.cw > div:only-child { grid-column: 1 / -1; }
+.cw h2 { margin-bottom: 12px; font-size: 24px; line-height: 32px; font-stretch: 112%; }
+@media (max-width: 1100px) { .cw { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .cw { margin-top: 24px; gap: 20px; } .cw h2 { font-size: 20px; line-height: 28px; }
+}

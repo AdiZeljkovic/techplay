@@ -1,0 +1,183 @@
+/* The Game Database, "Okvir" (chosen 2026-12-24), built from the front page's parts: its frame (home.css .hxa), the Feed's bar
+   (feed.css) and the genre discs. In the list a game is a disc with its cover printed on it; on a shelf (the game's page, a
+   studio's page) it is still a cover in a frame. Nothing is blurred. The quick look, the shelf button and the filter sheet keep
+   their styles in games.css. The two other candidates (Police, Katalog) are in _obrisano/2026-12-24/games-varijante. */
+.gdq { min-height: 100svh; background: var(--bg); color: #fff; }
+.gdq h1, .gdq h2 { color: #fff; }
+
+/* ---------- a game on a shelf: a cover in a frame ---------- */
+.gm { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+/* a wide cover: two places in the row, as tall as the posters beside it */
+.gm__x { display: block; padding: 10px 2px 0; }
+.gm__x b { display: block; overflow: hidden; color: #fff; font: 600 15px/20px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.gm__x small { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; color: rgba(255,255,255,.72); font: 400 13px/18px var(--body); }
+.gm__x small span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.gm__x small strong { flex: none; color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gm .shb { background: rgba(16,14,23,.72); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+.gm .shb:hover { background: #fff; box-shadow: none; color: #100E17; }
+.gm:hover .shb, .gm .shb:focus-visible, .gm .shb[aria-expanded="true"], .gm .shb.is-on { opacity: 1; }
+
+/* ---------- the list: the front page's discs (home.css .dsk), row after row. Each game is a disc laid over the one after it,
+   its cover printed on it, its rim in the cover's own colour. The first disc of a row shows whole, so that column is wider.
+   The disc under the pointer comes to the top, its rim turns white and it lifts and turns, as the genre discs do. ---------- */
+.gdk { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, minmax(0, .62fr)); row-gap: 36px; margin: 0; padding: 14px 0 0; list-style: none; isolation: isolate; transition: opacity var(--t1); }
+.gdk.is-busy { opacity: .5; }
+.gdk > li { position: relative; min-width: 0; }
+.gdk > li:is(:hover, :focus-within) { z-index: 9999 !important; }
+.gdk a { display: block; color: #fff; text-align: center; }
+.gdk a:focus-visible { outline: none; }
+.gdk__w { position: relative; display: block; width: calc(100% / .62); margin-left: calc(100% / .62 * -.38); }
+.gdk__d { position: relative; display: block; aspect-ratio: 1; padding: 3.2%; border-radius: 50%; background: var(--c, #2B2637); box-shadow: 0 0 0 5px var(--bg), inset 0 1.5px 0 rgba(255,255,255,.22); transition: transform var(--t3) var(--ease), background var(--t1); }
+.gdk__d img, .gdk__n { display: block; width: 100%; height: 100%; border-radius: 50%; background: #1B1823; }
+.gdk__d img { object-fit: cover; object-position: 50% 30%; }
+.gdk__n { display: grid; place-items: center; color: rgba(255,255,255,.4); }
+.gdk__n svg { width: 40px; height: 40px; margin-left: 38%; }
+.gdk__d::after { content: ""; position: absolute; top: 50%; left: 50%; width: 9%; height: 9%; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 8px rgba(16,14,23,.55), 0 0 0 9.5px rgba(255,255,255,.3); transform: translate(-50%, -50%); }
+.gdk a > b { display: -webkit-box; overflow: hidden; margin-top: 14px; padding-inline: 8px; color: #fff; font: 600 15px/20px var(--body); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.gdk a > small { display: block; overflow: hidden; margin-top: 2px; padding-inline: 8px; color: rgba(255,255,255,.72); font: 400 13px/18px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.gdk a:is(:hover, :focus-visible) .gdk__d { background: #fff; }
+html:not([data-motion="off"]) .gdk a:is(:hover, :focus-visible) .gdk__d { transform: translateY(-10px) rotate(14deg); }
+/* the top rated list: the score on the rim, as the site's red disc */
+.gdk__sc { position: absolute; right: 3%; bottom: 3%; width: 40px; height: 40px; box-shadow: 0 0 0 4px var(--bg); pointer-events: none; }
+.gdk__sc b { font-size: 14px; }
+/* a game the member keeps: its shelf, said before the year */
+.gdk__st { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; color: #fff; font-weight: 600; }
+.gdk__st i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.gdk .shb { top: 4px; right: 4px; background: #100E17; box-shadow: inset 0 0 0 1px rgba(255,255,255,.34); }
+.gdk .shb:hover { background: #fff; box-shadow: none; color: #100E17; }
+.gdk > li:hover .shb, .gdk .shb:focus-visible, .gdk .shb[aria-expanded="true"], .gdk .shb.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .gdk__d { transition: none; } .gdk a:is(:hover, :focus-visible) .gdk__d { transform: none !important; } }
+html[data-motion="off"] .gdk__d { transition: none; }
+
+/* a shelf of discs (a studio's page): the same discs in one row that moves sideways. --u is how wide the row is, counted in
+   discs: the first stands whole and each after it shows .62 of itself */
+.gdk.gdk--row { --u: 5.34; display: flex; padding: 16px 0 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-left: calc(100% * .38 / var(--u)); }
+.gdk.gdk--row::-webkit-scrollbar { display: none; }
+.gdk.gdk--row > li { flex: 0 0 calc(100% * .62 / var(--u)); scroll-snap-align: start; }
+.gdk.gdk--row > li:first-child { flex-basis: calc(100% / var(--u)); }
+.gdk.gdk--row > li:not(:first-child) .gdk__w { width: calc(100% / .62); margin-left: calc(100% / .62 * -.38); }
+.gdk.gdk--row > li:first-child .gdk__w { width: 100%; margin-left: 0; }
+@media (min-width: 761px) and (max-width: 1279px) { .gdk.gdk--row { --u: 4.1; } }
+@media (max-width: 1099px) { .gdk.gdk--row { margin-inline: calc(var(--g) * -1); padding-inline: var(--g); scroll-padding-left: calc(var(--g) + (100% - 2 * var(--g)) * .38 / var(--u)); } }
+@media (min-width: 480px) and (max-width: 760px) { .gdk.gdk--row { --u: 3.3; } }
+@media (max-width: 479px) { .gdk.gdk--row { --u: 2.5; } }
+
+/* how many discs to a row. A page of the list is 24 games, so every row is full at every width. */
+@media (min-width: 1280px) { .gdk > li:nth-child(8n+1) .gdk__w { width: 100%; margin-left: 0; } }
+@media (min-width: 761px) and (max-width: 1279px) {
+  .gdk { grid-template-columns: minmax(0, 1fr) repeat(5, minmax(0, .62fr)); }
+  .gdk > li:nth-child(6n+1) .gdk__w { width: 100%; margin-left: 0; }
+}
+@media (min-width: 480px) and (max-width: 760px) {
+  .gdk { grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, .62fr)); }
+  .gdk > li:nth-child(4n+1) .gdk__w { width: 100%; margin-left: 0; }
+}
+@media (max-width: 479px) {
+  .gdk { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, .62fr)); }
+  .gdk > li:nth-child(3n+1) .gdk__w { width: 100%; margin-left: 0; }
+}
+
+.gdq .em { padding-block: 72px; }
+.gdq .em b { display: block; margin-bottom: 6px; color: #fff; font: 600 22px/28px var(--head); font-stretch: 116%; }
+.gdq .em button { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.gq__more { display: flex; justify-content: center; margin-top: 44px; }
+.gq__body { padding-bottom: 8px; }
+.gq__ad { margin-top: 64px; padding: 0; }
+.gq__da { padding-block: 28px 56px; color: rgba(255,255,255,.72); font: 400 13px/20px var(--body); }
+.gq__da a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; }
+
+/* ---------- the bar: one row. The page's name, the search, then what is shown: four filters and the order. ---------- */
+.gq__bar { flex-wrap: nowrap; }
+.gq__bar h1 { flex: none; }
+.gq__bar .gqs { flex: 1 1 240px; max-width: 420px; }
+.gq__dr { display: flex; flex: none; align-items: center; gap: 8px; margin-left: auto; }
+.gq__rs { height: 40px; padding: 0 6px; color: #fff; font: 600 14px/20px var(--body); text-decoration: underline; text-decoration-color: rgba(255,255,255,.4); text-underline-offset: 4px; white-space: nowrap; }
+.gq__rs:hover { text-decoration-color: #fff; }
+.gq__fb { display: none; }
+/* a filter page: its name may be long (a series), so it gives way before the controls do; with no frame the bar clears the header */
+.gq__bar.is-own h1 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gq__bar.is-own .gqs { flex: 1 1 200px; max-width: 360px; }
+.gdq--bare { padding-top: 72px; }
+a.gq__rs { display: inline-flex; align-items: center; }
+
+/* a filter: the Feed's chip, opening a list. The chosen one is white, as everything chosen on this site is. */
+.gdq .dd > button { gap: 6px; height: 40px; padding: 0 12px 0 16px; border-radius: 20px; background: rgba(16,14,23,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: rgba(255,255,255,.9); transition: background var(--t1), box-shadow var(--t1); }
+.gdq .dd > button:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); color: #fff; }
+.gdq .dd > button.is-on { background: #fff; box-shadow: none; color: #100E17; font-weight: 600; }
+.gdq .dd > button span { max-width: 120px; }
+.gdq .dd__p { left: 0; right: auto; top: calc(100% + 8px); z-index: 8; padding: 8px; border-radius: 16px; background: #221E2C; box-shadow: 0 24px 48px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.1); }
+.gdq .dd__p button { min-height: 40px; padding: 0 12px; border-radius: 10px; }
+.gdq .dd__p button:hover { background: rgba(255,255,255,.1); }
+.gdq .dd__p [aria-pressed="true"] { background: #fff; color: #100E17; font-weight: 600; }
+.gdq .dd__p [aria-pressed="true"] small { color: rgba(16,14,23,.6); }
+.gdq .gq__dr .dd:nth-last-of-type(-n+2) .dd__p { left: auto; right: 0; }
+
+/* ---------- search ---------- */
+.gqs { display: flex; align-items: center; gap: 10px; min-width: 150px; height: 48px; padding: 0 6px 0 18px; border-radius: 24px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); color: #fff; transition: background var(--t1), box-shadow var(--t1); }
+.gqs:focus-within { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6); }
+.gqs > svg { flex: none; width: 18px; height: 18px; color: rgba(255,255,255,.8); }
+.gqs input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: 400 16px/24px var(--body); outline: none; }
+.P .gqs input:focus-visible { outline: none; }
+.gqs input::placeholder { color: rgba(255,255,255,.66); }
+.gqs input::-webkit-search-cancel-button { display: none; }
+.gqs__x { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: inherit; transition: background var(--t1); }
+.gqs__x:hover { background: rgba(128,128,128,.24); }
+.gqs__x svg { width: 16px; height: 16px; }
+
+/* ---------- the frame ---------- */
+.gdq--a .hxa h2.short { font-size: 52px; line-height: 56px; }
+.gdq--a .hxa__row small { gap: 8px; }
+
+/* ---------- a shelf: one row of covers that moves sideways (the game's page, a studio's page) ---------- */
+.gq__sh { margin-top: 64px; }
+.gq__shh { display: flex; align-items: center; gap: 16px; min-height: 44px; margin-bottom: 18px; }
+.gq__shh h2 { font: 600 32px/40px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
+.gq__nv { display: flex; gap: 8px; margin-left: auto; }
+
+/* ---------- wide screens ---------- */
+@media (min-width: 1680px) {
+  .gdk { row-gap: 44px; }
+  .gdk a > b { margin-top: 16px; font-size: 16px; line-height: 22px; }
+  .gdk a > small { font-size: 14px; line-height: 20px; }
+  .gdk__sc { width: 44px; height: 44px; } .gdk__sc b { font-size: 15px; }
+}
+
+/* ---------- narrower desktops: the name gives the row some room ---------- */
+@media (max-width: 1439px) {
+  .gq__bar h1 { font-size: 28px; line-height: 36px; }
+  .gdq .dd > button span { max-width: 104px; }
+}
+@media (max-width: 1279px) {
+  .gdq--bare { padding-top: 56px; }
+}
+
+/* ---------- tablets: the filters move into the sheet, the row keeps the name, the search and one button ---------- */
+@media (max-width: 1199px) {
+  .gq__dr { display: none; }
+  .gq__fb { display: inline-flex; flex: none; }
+  .gq__bar .gqs { max-width: none; }
+}
+@media (max-width: 1099px) {
+  .gq__bar { padding-block: 14px 4px; }
+  .gq__nv { display: none; }
+}
+
+/* ---------- phone: the name on its own line, the search and the filters under it ---------- */
+@media (max-width: 760px) {
+  .gq__bar { flex-wrap: wrap; }
+  .gq__bar h1 { flex: 1 0 100%; }
+  .gq__bar .gqs { flex: 1 1 0; min-width: 0; }
+  .gdk { row-gap: 24px; padding-top: 12px; }
+  .gdk a > b { margin-top: 10px; padding-inline: 4px; font-size: 13px; line-height: 17px; }
+  .gdk a > small { padding-inline: 4px; font-size: 12px; line-height: 16px; }
+  .gdk__d { box-shadow: 0 0 0 4px var(--bg), inset 0 1.5px 0 rgba(255,255,255,.22); } .gdk__d::after { box-shadow: 0 0 0 5px rgba(16,14,23,.55), 0 0 0 6px rgba(255,255,255,.3); }
+  .gdk__sc { width: 32px; height: 32px; box-shadow: 0 0 0 3px var(--bg); } .gdk__sc b { font-size: 12px; }
+  .gdk__n svg { width: 28px; height: 28px; }
+  .gm__x { padding-top: 8px; }
+  .gm__x b { font-size: 13px; line-height: 18px; }
+  .gm__x small { font-size: 12px; line-height: 16px; }
+  .gq__more { margin-top: 28px; }
+  .gq__ad { margin-top: 40px; }
+  .gq__da { padding-block: 20px 32px; }
+  .gq__sh { margin-top: 44px; } .gq__shh { margin-bottom: 12px; } .gq__shh h2 { font-size: 24px; line-height: 32px; }
+}

@@ -1,14 +1,8 @@
-import { Metadata } from "next";
-import { generatePageMetadata } from "@/lib/seo";
-import TermsClient from "./TermsClient";
+import { Shell } from "../studios/Shell";
+import { LegalDoc } from "../legal/Doc";
 
-export async function generateMetadata(): Promise<Metadata> {
-    return generatePageMetadata('/terms', {
-        title: "Terms of Service",
-        description: "Read the terms and conditions for using TechPlay services.",
-    });
-}
+export const metadata = { title: "Terms of Service: TechPlay" };
 
-export default function TermsPage() {
-    return <TermsClient />;
+export default function Page() {
+  return <Shell wide><LegalDoc id="terms" /></Shell>;
 }

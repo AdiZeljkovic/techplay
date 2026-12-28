@@ -1,100 +1,24 @@
-"use client";
+import { Shell } from "../../studios/Shell";
+import { Btn, Hero, Pill } from "../../_company/Kit";
 
-import { useEffect, useState, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { Loader2, CheckCircle2, XCircle } from "lucide-react";
+export const metadata = { title: "Newsletter: TechPlay", robots: { index: false, follow: false } };
 
-function NewsletterVerifyContent() {
-    const searchParams = useSearchParams();
-    const router = useRouter();
-    const token = searchParams.get('token');
-
-    const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
-    const [message, setMessage] = useState('');
-
-    useEffect(() => {
-        if (!token) {
-            setStatus('error');
-            setMessage('Validation token missing.');
-            return;
-        }
-
-        async function verify() {
-            try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/newsletter/verify`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ token })
-                });
-
-                const data = await res.json();
-
-                if (res.ok) {
-                    setStatus('success');
-                    setMessage(data.message);
-                    setTimeout(() => router.push('/'), 3000);
-                } else {
-                    setStatus('error');
-                    setMessage(data.message || 'Verification failed.');
-                }
-            } catch (err) {
-                setStatus('error');
-                setMessage('An error occurred. Please try again.');
-            }
-        }
-
-        verify();
-    }, [token, router]);
-
-    return (
-        <div className="min-h-screen flex items-center justify-center p-4">
-            <div className="max-w-md w-full bg-white/5 border border-white/10 p-8 rounded-[var(--radius-panel)] text-center backdrop-blur-xl">
-                {status === 'loading' && (
-                    <div className="flex flex-col items-center">
-                        <Loader2 className="w-12 h-12 text-[var(--accent)] animate-spin mb-4" />
-                        <h2 className="text-white text-xl font-bold">Verifying Subscription...</h2>
-                    </div>
-                )}
-
-                {status === 'success' && (
-                    <div className="flex flex-col items-center">
-                        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mb-4 border border-green-500/50">
-                            <CheckCircle2 className="w-8 h-8 text-green-500" />
-                        </div>
-                        <h2 className="text-white text-2xl font-bold mb-2">Verified!</h2>
-                        <p className="text-white/45">{message}</p>
-                        <p className="text-white/45 text-sm mt-4">Redirecting you to homepage...</p>
-                    </div>
-                )}
-
-                {status === 'error' && (
-                    <div className="flex flex-col items-center">
-                        <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mb-4 border border-red-500/50">
-                            <XCircle className="w-8 h-8 text-red-500" />
-                        </div>
-                        <h2 className="text-white text-2xl font-bold mb-2">Verification Failed</h2>
-                        <p className="text-white/45">{message}</p>
-                        <button
-                            onClick={() => router.push('/')}
-                            className="mt-6 px-6 py-2 bg-white/10 hover:bg-white/20 text-white rounded-[var(--radius-card)] transition-colors"
-                        >
-                            Back to Home
-                        </button>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
-}
-
-export default function NewsletterVerifyPage() {
-    return (
-        <Suspense fallback={
-            <div className="min-h-screen flex items-center justify-center p-4">
-                <Loader2 className="w-12 h-12 text-[var(--accent)] animate-spin" />
-            </div>
-        }>
-            <NewsletterVerifyContent />
-        </Suspense>
-    );
+/* Where the confirmation link lands. The live page confirms the token with the server; this preview sends nothing, and says so. */
+export default async function Page({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
+  const { token } = await searchParams;
+  return (
+    <Shell wide>
+      <main id="main" className="co abt cpg cpg--rc">
+        {token ? (
+          <Hero eye="Newsletter" title="Verifying your subscription" lede="On the live site this link confirms the address it was sent to, then takes you to the front page." meta={["Preview: nothing was confirmed from here."]}>
+            <div className="abt__acts"><Pill to={["Back to TechPlay", "/"]} /><Btn to={["Help centre", "/help"]} /></div>
+          </Hero>
+        ) : (
+          <Hero eye="Newsletter" title="Verification Failed" lede="Validation token missing.">
+            <div className="abt__acts"><Pill to={["Back to Home", "/"]} /><Btn to={["Help centre", "/help"]} /></div>
+          </Hero>
+        )}
+      </main>
+    </Shell>
+  );
 }

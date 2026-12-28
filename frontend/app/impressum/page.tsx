@@ -1,47 +1,99 @@
-import { Metadata } from "next";
-import { getServerApiUrl, serverHeaders } from "@/lib/api";
-import { generatePageMetadata } from "@/lib/seo";
-import ImpressumClient from "./ImpressumClient";
+import docs from "../legal/docs.json";
+import { Shell } from "../studios/Shell";
+import { NO_ROLE } from "../_company/copy";
+import { CHIEF, getWriters } from "../_company/people";
+import { Btn, Chip, Face, Go, Head, Hero, LEGAL, Motion, Nav, Pill, Touch, amp, nf, rv } from "../_company/Kit";
 
-export async function generateMetadata(): Promise<Metadata> {
-    return generatePageMetadata('/impressum', {
-        title: "Impressum",
-        description: "Legal information about TechPlay — company details, editorial team, and contact information.",
-    });
-}
+export const metadata = { title: "Impressum: TechPlay" };
 
-async function getStaffData() {
-    // Server-side, so the internal address — the public hostname goes out
-    // through Cloudflare and back for no reason. The staff list has been
-    // rendering empty on this page.
-    const baseUrl = getServerApiUrl();
-    const url = baseUrl.endsWith('/api/v1') ? `${baseUrl}/staff` : `${baseUrl}/api/v1/staff`;
+/* The Impressum, in the About page's language. The publisher's card, the two contact lines, the closing call and the copyright
+   line are the live page's words (ImpressumClient.tsx). The masthead is the live staff list, grouped by the role the server gives
+   each person, in the live page's order of roles. The three legal documents are linked as the live page's foot links them. */
+const ROLES: [string, string][] = [[CHIEF, "Editor-in-Chief"], ["Editor", "Editors"], ["Journalist", "Journalists"], ["Moderator", "Community Moderators"]];
+const JOIN = "mailto:redakcija@techplay.gg?subject=" + encodeURIComponent("Želim da se pridružim TechPlay timu");
+type Doc = { id: string; title: string; description: string; updated: string };
 
+export default async function Page() {
+  const { people } = await getWriters();
+  const known = ROLES.map(([k]) => k);
+  const groups: [string, typeof people][] = [
+    ...ROLES.map(([k, label]) => [label, people.filter((p) => p.role === k)] as [string, typeof people]),
+    ...[...new Set(people.map((p) => p.role).filter((x): x is string => !!x && !known.includes(x)))].map((k) => [k, people.filter((p) => p.role === k)] as [string, typeof people]),
+    [`${NO_ROLE}s`, people.filter((p) => !p.role)],
+  ];
+  return (
+    <Shell wide>
+      <main id="main" className="co abt cpg">
+        <Hero eye="Legal" title="Impressum" lede="Who publishes TechPlay, who writes it, and how to reach us." />
+        <Nav items={LEGAL} on="/impressum" label="Legal pages" />
 
-    try {
-        // An hour, not `no-store`. The masthead changes when somebody is hired,
-        // which is not something to re-ask the API on every single request —
-        // and this page is not behind the nginx cache that /games/ and /studios/
-        // sit behind, so `no-store` meant a round trip per visitor and per bot.
-        const res = await fetch(url, { next: { revalidate: 3600 }, headers: serverHeaders() });
-        if (!res.ok) {
-            console.error('[Impressum] Staff API error - status:', res.status);
-            return null;
-        }
-        const data = await res.json();
-        return data;
-    } catch (error) {
-        console.error("[Impressum] Failed to fetch staff:", error);
-        return null;
-    }
-}
+        {/* ---- the publisher, and how to reach us ---- */}
+        <section className="wrap cpg__sec" id="publisher">
+          <Head eye="The company" title="Publisher & owner" />
+          <div className="cpg__pub">
+            <div className="cpg__card" {...rv()}>
+              <div className="cpg__card-top">
+                <Chip n="globe" />
+                <h3>Luminor Solutions</h3>
+                <small>{amp("Digital Media & Technology Agency")}</small>
+                <p>Luminor Solutions is the company behind TechPlay.gg. We handle the business side — hosting, legal compliance, partnerships — so our editorial team can focus on what matters: creating great content.</p>
+              </div>
+              <div className="cpg__card-bar"><span>Sarajevo, Bosnia and Herzegovina</span><Btn to={["luminor.solutions", "https://luminor.solutions"]} /></div>
+            </div>
+            <div className="cpg__card" id="reach" {...rv(80)}>
+              <div className="cpg__card-top">
+                <span className="cpg__k">Contact us</span>
+                <div className="cpg__rows">
+                  <a href="mailto:redakcija@techplay.gg"><Chip n="mail" /><span><small>Email</small><b>redakcija@techplay.gg</b></span><Go /></a>
+                  <a href="tel:+38762574783"><Chip n="phone" /><span><small>Phone</small><b>+387 62 574 783</b></span><Go /></a>
+                </div>
+              </div>
+              <div className="cpg__card-bar"><span>Advertising and support have their own inboxes.</span><Btn to={["All contacts", "/contact"]} /></div>
+            </div>
+          </div>
+        </section>
 
-// Rebuilt hourly rather than rendered per request. `force-dynamic` was doing the
-// latter for a page whose content changes when the masthead does.
-export const revalidate = 3600;
+        {/* ---- the masthead, by role ---- */}
+        <section className="abt__band" id="masthead">
+          <div className="wrap cpg__sec">
+            <Head eye="The people" title="The masthead" lede="Everyone who writes for TechPlay, by role.">
+              <Btn to={["About the team", "/about#team"]} />
+            </Head>
+            {people.length === 0 ? <div className="cpg__note"><Chip n="clock" /><p>The staff list did not load.</p></div> : (
+              <div>
+                {groups.filter(([, list]) => list.length > 0).map(([label, list]) => (
+                  <div className="cpg__mh" key={label} {...rv()}>
+                    <span className="cpg__k">{label}</span>
+                    <ul className="abt__crew">
+                      {list.map((p) => {
+                        const body = <><Face name={p.name} avatar={p.avatar} size={76} /><b>{p.name}</b><small>{nf(p.pieces)} {p.pieces === 1 ? "article" : "articles"}</small>{p.page && <Go />}</>;
+                        return <li key={p.slug}>{p.page ? <a className="abt__mate" href={`/author/${p.slug}`}>{body}</a> : <div className="abt__mate">{body}</div>}</li>;
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
 
-export default async function ImpressumPage() {
-    const staff = await getStaffData();
+        {/* ---- the legal documents ---- */}
+        <section className="wrap cpg__sec" id="documents">
+          <Head eye="Legal" title="Legal documents" />
+          <ul className="cpg__tiles">
+            {(docs as Doc[]).map((d, i) => (
+              <li key={d.id} {...rv(i * 50)}>
+                <a className="cpg__tile" href={`/${d.id}`}><Chip n={d.id === "privacy" ? "lock" : "doc"} /><Go /><h3>{d.title}</h3><p>{d.description}</p><p className="cpg__fine">Last updated {d.updated}</p></a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-    return <ImpressumClient staff={staff} />;
+        <Touch eye="Join us" head="Want to join the team?" text="We’re always looking for talented writers, video editors, and developers who share our passion for honest tech journalism. If you think you’d be a good fit, drop us a line." note={`© ${new Date().getUTCFullYear()} TechPlay.gg. All rights reserved.`}>
+          <Pill to={["Get in touch", JOIN]} />
+        </Touch>
+        <Motion />
+      </main>
+    </Shell>
+  );
 }

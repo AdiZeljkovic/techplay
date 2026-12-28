@@ -1,0 +1,398 @@
+{
+    "first-steps":  {
+                        "id":  1,
+                        "name":  "First Steps",
+                        "points":  50,
+                        "category":  "Forum"
+                    },
+    "active-voice":  {
+                         "id":  2,
+                         "name":  "Active Voice",
+                         "points":  100,
+                         "category":  "Forum"
+                     },
+    "prolific-poster":  {
+                            "id":  3,
+                            "name":  "Prolific Poster",
+                            "points":  250,
+                            "category":  "Forum"
+                        },
+    "forum-legend":  {
+                         "id":  4,
+                         "name":  "Forum Legend",
+                         "points":  500,
+                         "category":  "Forum"
+                     },
+    "conversation-starter":  {
+                                 "id":  5,
+                                 "name":  "Conversation Starter",
+                                 "points":  75,
+                                 "category":  "Forum"
+                             },
+    "discussion-leader":  {
+                              "id":  6,
+                              "name":  "Discussion Leader",
+                              "points":  200,
+                              "category":  "Forum"
+                          },
+    "rising-star":  {
+                        "id":  7,
+                        "name":  "Rising Star",
+                        "points":  100,
+                        "category":  "Community"
+                    },
+    "community-pillar":  {
+                             "id":  8,
+                             "name":  "Community Pillar",
+                             "points":  300,
+                             "category":  "Community"
+                         },
+    "elite-member":  {
+                         "id":  9,
+                         "name":  "Elite Member",
+                         "points":  750,
+                         "category":  "Forum"
+                     },
+    "level-5":  {
+                    "id":  10,
+                    "name":  "Level 5",
+                    "points":  100,
+                    "category":  "Progression"
+                },
+    "level-10":  {
+                     "id":  11,
+                     "name":  "Level 10",
+                     "points":  250,
+                     "category":  "Progression"
+                 },
+    "level-25":  {
+                     "id":  12,
+                     "name":  "Level 25",
+                     "points":  500,
+                     "category":  "Progression"
+                 },
+    "level-50":  {
+                     "id":  13,
+                     "name":  "Level 50",
+                     "points":  1000,
+                     "category":  "Progression"
+                 },
+    "friendly":  {
+                     "id":  14,
+                     "name":  "Friendly",
+                     "points":  50,
+                     "category":  "Social"
+                 },
+    "socialite":  {
+                      "id":  15,
+                      "name":  "Socialite",
+                      "points":  150,
+                      "category":  "Social"
+                  },
+    "popular":  {
+                    "id":  16,
+                    "name":  "Popular",
+                    "points":  300,
+                    "category":  "Social"
+                },
+    "gamer-tag":  {
+                      "id":  17,
+                      "name":  "Gamer Tag",
+                      "points":  25,
+                      "category":  "Platform"
+                  },
+    "multi-platform":  {
+                           "id":  18,
+                           "name":  "Multi-Platform",
+                           "points":  75,
+                           "category":  "Platform"
+                       },
+    "battlestation":  {
+                          "id":  19,
+                          "name":  "Battlestation",
+                          "points":  50,
+                          "category":  "Platform"
+                      },
+    "early-adopter":  {
+                          "id":  20,
+                          "name":  "Early Adopter",
+                          "points":  200,
+                          "category":  "Account"
+                      },
+    "verified-gamer":  {
+                           "id":  21,
+                           "name":  "Verified Gamer",
+                           "points":  25,
+                           "category":  "Account"
+                       },
+    "techplay-patron":  {
+                            "id":  22,
+                            "name":  "TechPlay Patron",
+                            "points":  500,
+                            "category":  "Shop"
+                        },
+    "legacy-supporter":  {
+                             "id":  23,
+                             "name":  "Legacy Supporter",
+                             "points":  1000,
+                             "category":  "Shop"
+                         },
+    "collector":  {
+                      "id":  24,
+                      "name":  "Collector",
+                      "points":  50,
+                      "category":  "Shop"
+                  },
+    "gear-collector":  {
+                           "id":  25,
+                           "name":  "Gear Collector",
+                           "points":  250,
+                           "category":  "Shop"
+                       },
+    "first-opinion":  {
+                          "id":  26,
+                          "name":  "First Opinion",
+                          "points":  10,
+                          "category":  "Reviews"
+                      },
+    "critic":  {
+                   "id":  27,
+                   "name":  "Critic",
+                   "points":  100,
+                   "category":  "Reviews"
+               },
+    "voice-of-the-people":  {
+                                "id":  28,
+                                "name":  "Voice of the People",
+                                "points":  200,
+                                "category":  "Reviews"
+                            },
+    "game-hunter":  {
+                        "id":  29,
+                        "name":  "Game Hunter",
+                        "points":  25,
+                        "category":  "Collection"
+                    },
+    "growing-library":  {
+                            "id":  30,
+                            "name":  "Growing Library",
+                            "points":  75,
+                            "category":  "Collection"
+                        },
+    "dedicated-collector":  {
+                                "id":  31,
+                                "name":  "Dedicated Collector",
+                                "points":  150,
+                                "category":  "Collection"
+                            },
+    "game-hoarder":  {
+                         "id":  32,
+                         "name":  "Game Hoarder",
+                         "points":  300,
+                         "category":  "Collection"
+                     },
+    "librarian":  {
+                      "id":  33,
+                      "name":  "Librarian",
+                      "points":  500,
+                      "category":  "Collection"
+                  },
+    "finisher":  {
+                     "id":  34,
+                     "name":  "Finisher",
+                     "points":  50,
+                     "category":  "Collection"
+                 },
+    "completionist":  {
+                          "id":  35,
+                          "name":  "Completionist",
+                          "points":  200,
+                          "category":  "Collection"
+                      },
+    "master-of-games":  {
+                            "id":  36,
+                            "name":  "Master of Games",
+                            "points":  750,
+                            "category":  "Collection"
+                        },
+    "in-the-zone":  {
+                        "id":  37,
+                        "name":  "In the Zone",
+                        "points":  15,
+                        "category":  "Collection"
+                    },
+    "window-shopper":  {
+                           "id":  38,
+                           "name":  "Window Shopper",
+                           "points":  200,
+                           "category":  "Collection"
+                       },
+    "platform-pioneer":  {
+                             "id":  39,
+                             "name":  "Platform Pioneer",
+                             "points":  100,
+                             "category":  "Platform"
+                         },
+    "cross-platform-gamer":  {
+                                 "id":  40,
+                                 "name":  "Cross-Platform Gamer",
+                                 "points":  250,
+                                 "category":  "Platform"
+                             },
+    "consistent":  {
+                       "id":  41,
+                       "name":  "Consistent",
+                       "points":  100,
+                       "category":  "Activity"
+                   },
+    "dedicated":  {
+                      "id":  42,
+                      "name":  "Dedicated",
+                      "points":  300,
+                      "category":  "Activity"
+                  },
+    "problem-solver":  {
+                           "id":  43,
+                           "name":  "Problem Solver",
+                           "points":  150,
+                           "category":  "Community"
+                       },
+    "shelf-starter":  {
+                          "id":  44,
+                          "name":  "Shelf Starter",
+                          "points":  50,
+                          "category":  "Progression"
+                      },
+    "serious-shelf":  {
+                          "id":  45,
+                          "name":  "Serious Shelf",
+                          "points":  300,
+                          "category":  "Progression"
+                      },
+    "the-vault":  {
+                      "id":  46,
+                      "name":  "The Vault",
+                      "points":  500,
+                      "category":  "Progression"
+                  },
+    "museum-curator":  {
+                           "id":  47,
+                           "name":  "Museum Curator",
+                           "points":  1000,
+                           "category":  "Progression"
+                       },
+    "first-blood":  {
+                        "id":  48,
+                        "name":  "First Blood",
+                        "points":  75,
+                        "category":  "Collection"
+                    },
+    "ten-down":  {
+                     "id":  49,
+                     "name":  "Ten Down",
+                     "points":  200,
+                     "category":  "Collection"
+                 },
+    "backlog-slayer":  {
+                           "id":  50,
+                           "name":  "Backlog Slayer",
+                           "points":  400,
+                           "category":  "Collection"
+                       },
+    "backlog-conqueror":  {
+                              "id":  51,
+                              "name":  "Backlog Conqueror",
+                              "points":  1000,
+                              "category":  "Collection"
+                          },
+    "juggler":  {
+                    "id":  52,
+                    "name":  "Juggler",
+                    "points":  75,
+                    "category":  "Collection"
+                },
+    "dreamer":  {
+                    "id":  53,
+                    "name":  "Dreamer",
+                    "points":  50,
+                    "category":  "Collection"
+                },
+    "warming-up":  {
+                       "id":  54,
+                       "name":  "Warming Up",
+                       "points":  50,
+                       "category":  "Activity"
+                   },
+    "one-week-strong":  {
+                            "id":  55,
+                            "name":  "One Week Strong",
+                            "points":  100,
+                            "category":  "Activity"
+                        },
+    "iron-habit":  {
+                       "id":  56,
+                       "name":  "Iron Habit",
+                       "points":  400,
+                       "category":  "Activity"
+                   },
+    "unbreakable":  {
+                        "id":  57,
+                        "name":  "Unbreakable",
+                        "points":  1000,
+                        "category":  "Activity"
+                    },
+    "plugged-in":  {
+                       "id":  58,
+                       "name":  "Plugged In",
+                       "points":  100,
+                       "category":  "Platform"
+                   },
+    "discord-native":  {
+                           "id":  59,
+                           "name":  "Discord Native",
+                           "points":  75,
+                           "category":  "Platform"
+                       },
+    "solution-machine":  {
+                             "id":  60,
+                             "name":  "Solution Machine",
+                             "points":  500,
+                             "category":  "Community"
+                         },
+    "agenda-setter":  {
+                          "id":  61,
+                          "name":  "Agenda Setter",
+                          "points":  400,
+                          "category":  "Forum"
+                      },
+    "essayist":  {
+                     "id":  62,
+                     "name":  "Essayist",
+                     "points":  300,
+                     "category":  "Forum"
+                 },
+    "beloved":  {
+                    "id":  63,
+                    "name":  "Beloved",
+                    "points":  400,
+                    "category":  "Community"
+                },
+    "local-legend":  {
+                         "id":  64,
+                         "name":  "Local Legend",
+                         "points":  750,
+                         "category":  "Community"
+                     },
+    "hall-of-fame":  {
+                         "id":  65,
+                         "name":  "Hall of Fame",
+                         "points":  1000,
+                         "category":  "Community"
+                     },
+    "recognized":  {
+                       "id":  67,
+                       "name":  "Recognized",
+                       "points":  300,
+                       "category":  "Community"
+                   }
+}

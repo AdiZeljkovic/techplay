@@ -1,0 +1,199 @@
+[
+ {
+  "id": "privacy",
+  "title": "Privacy Policy",
+  "description": "What we collect, why, and what you can remove.",
+  "updated": "March 24, 2026",
+  "points": [
+   "Data is encrypted and secure",
+   "GDPR compliant",
+   "You own your data",
+   "No ads without your consent"
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Introduction",
+    "html": "<p> TechPlay.gg (\"we,\" \"our,\" or \"us\"), owned and operated by <strong>Luminor Solutions</strong>, is a gaming and technology media platform based in Bosnia and Herzegovina. This Privacy Policy explains what data we collect when you use our website techplay.gg (the \"Service\"), how we use it, who we share it with, and what rights you have over it. We have written this policy to be as clear and readable as possible — not to hide anything in legal language.</p><p> By using the Service, you agree to the collection and use of information as described in this policy. If you do not agree, please do not use the Service.</p>"
+   },
+   {
+    "n": "2",
+    "title": "Data Controller",
+    "html": "<p> The Data Controller responsible for your personal data is:<br /><strong>Luminor Solutions</strong><br /> 71000 Sarajevo, Bosnia and Herzegovina<br /> Email: <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a></p>"
+   },
+   {
+    "n": "3",
+    "title": "Information We Collect",
+    "html": "<p>We collect different types of information depending on how you use the Service:</p><ul><li><strong>Account Data:</strong> When you register, we collect your username, email address, and an encrypted password. If you choose to fill out your profile, we may also store a display name, bio, avatar, gamertags (e.g., Battle.net, Steam), and PC specifications.</li><li><strong>Authentication via Third Parties:</strong> If you sign in using Discord, Battle.net, or Google, we receive a limited set of profile data from those services (typically your username and email). We do not receive or store your password from those providers.</li><li><strong>Connected Gaming Accounts:</strong> If you choose to connect a Steam, PlayStation or Xbox account, we store the account identifier that platform gives us, its display name, and the access credentials needed to keep it in sync. We then retrieve the games associated with that account and, where the platform reports it, the total time you have played each one. We read that figure again on a schedule, and the increase between two readings is offered to you as a suggested play session. Nothing is added to your journal until you accept it. Disconnecting the account stops the syncing and removes the stored credentials; you can delete the imported library and any recorded sessions from your profile at any time.</li><li><strong>Usage Data:</strong> We automatically collect technical information such as your IP address, browser type and version, operating system, pages visited, time spent on the Service, and referring URLs. This data is used to keep the platform running properly and to understand how it is being used.</li><li><strong>Forum &amp; Community Content:</strong> Posts, comments, reactions, and other content you submit to the forum or article comment sections are stored and associated with your account.</li><li><strong>Purchase Data:</strong> If you make a purchase in our shop, we collect order details and process payments through PayPal. We do not store full card numbers or financial credentials on our servers.</li><li><strong>Cookies and Tracking Technologies:</strong> We use cookies, local storage, and similar technologies. See our <a href=\"/cookies\">Cookie Policy</a> for a full breakdown.</li></ul>"
+   },
+   {
+    "n": "4",
+    "title": "How We Use Your Data",
+    "html": "<p>We use the data we collect to:</p><ul><li>Provide, operate, and maintain the Service — including account management, forum functionality, and content delivery.</li><li>Process orders and handle payments through PayPal.</li><li>Analyse how the platform is used so we can improve it over time.</li><li>Send important service-related notifications (e.g., forum reply alerts, order confirmations). We do not send unsolicited marketing emails.</li><li>Detect and prevent abuse, spam, and security threats.</li><li>Comply with legal obligations.</li></ul>"
+   },
+   {
+    "n": "5",
+    "title": "Advertising & Third-Party Services",
+    "html": "<p> We work with several third-party services to operate the platform. Below is a transparent breakdown of each one, what data they may access, and how you can control them.</p><h3>Google AdSense</h3><p> We display advertisements served by <strong>Google AdSense</strong> (Google LLC, Mountain View, CA, USA). AdSense uses cookies and similar technologies to serve ads that may be relevant to your interests, based on your browsing activity across websites that use Google services.</p><p> Our publisher ID is <strong>pub-7427807317921666</strong>. As a result of ad serving on this website, third parties (including Google) may be placing and reading cookies on your browser, or using web beacons to collect information. Advertising cookies are only placed if you have consented to marketing cookies through our consent banner. If you decline, we still show ads, but they will not be personalised.</p><p> You can opt out of personalised advertising at any time through <a href=\"https://myadcenter.google.com\" target=\"_blank\" rel=\"noopener noreferrer\">Google My Ad Center</a> or by visiting <a href=\"https://www.aboutads.info/choices/\" target=\"_blank\" rel=\"noopener noreferrer\">YourAdChoices</a>. Google's privacy policy is available at <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">policies.google.com/privacy</a>.</p><h3>Google Analytics</h3><p> We use <strong>Google Analytics 4</strong> to understand how visitors use TechPlay.gg — which pages are popular, how long people stay, and where they come from. This data is aggregated and anonymised; it does not identify individual users. Analytics cookies are only activated if you consent to analytics tracking. We have implemented Google Consent Mode v2, which means no tracking data is sent to Google before you have made your choice.</p><h3>Meta Pixel (Facebook)</h3><p> We use the <strong>Meta Pixel</strong> (Meta Platforms Ireland Ltd.) to measure the effectiveness of our content and, when permitted, to serve relevant ads on Facebook and Instagram. The Pixel is only loaded after you have explicitly accepted marketing cookies. If you decline, the Pixel does not load at all.</p><p> You can manage your ad preferences on Facebook at <a href=\"https://www.facebook.com/adpreferences\" target=\"_blank\" rel=\"noopener noreferrer\">facebook.com/adpreferences</a>.</p><h3>Discord (Login &amp; Community)</h3><p> We offer <strong>Discord OAuth</strong> login, which allows you to sign in using your Discord account. If you use this option, Discord shares your username and email with us. We also use Discord webhooks for internal notifications; no user data is sent via webhooks. The Discord bot integration is used solely for community features (e.g., server roles for supporters). Discord's privacy policy is at <a href=\"https://discord.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">discord.com/privacy</a>.</p><h3>Battle.net / Blizzard Entertainment</h3><p> We offer <strong>Battle.net OAuth</strong> login for users who want to connect their Blizzard account (primarily for WoW-related features). If you use this option, Blizzard shares your Battle.net tag and email with us. Blizzard's privacy policy is at <a href=\"https://www.blizzard.com/en-us/legal/a4380ee5-5c8d-4e3b-83b7-ea26d01a9918\" target=\"_blank\" rel=\"noopener noreferrer\">blizzard.com</a>.</p><h3>Google Sign-In</h3><p> You may sign in using your Google account. If you do, Google shares your name, email address, and profile picture with us. We do not receive your Google password.</p><h3>PayPal</h3><p> Payments in our shop are processed by <strong>PayPal (Europe) S.à r.l. et Cie, S.C.A.</strong> When you complete a purchase, you are redirected to PayPal's secure checkout. We receive a transaction confirmation but do not store your payment credentials. PayPal's privacy policy is at <a href=\"https://www.paypal.com/webapps/mpp/ua/privacy-full\" target=\"_blank\" rel=\"noopener noreferrer\">paypal.com</a>.</p><h3>Wowhead</h3><p> On pages related to World of Warcraft content, we load tooltips powered by <strong>Wowhead</strong> (Fanbyte/Ziff Davis). This is a JavaScript script that enhances item and spell links with hover tooltips. It does not use cookies or collect personal data. It is loaded in a privacy-safe manner (lazyOnload) and does not require your consent.</p>"
+   },
+   {
+    "n": "6",
+    "title": "Your Consent Choices",
+    "html": "<p> When you first visit TechPlay.gg, you will see our cookie consent banner. You can choose to:</p><ul><li><strong>Accept all</strong> — enables analytics and marketing cookies.</li><li><strong>Reject all</strong> — only strictly necessary cookies are used. Ads will still appear but will not be personalised.</li><li><strong>Customise</strong> — you can enable or disable analytics and marketing independently.</li></ul><p> You can change your preferences at any time by clicking \"Cookie Settings\" in the site footer. We use Google Consent Mode v2, which means ad and analytics scripts default to a denied state and only activate after you have made your choice.</p>"
+   },
+   {
+    "n": "7",
+    "title": "Data Retention",
+    "html": "<p> We keep your personal data for as long as your account is active or as needed to provide you with the Service. If you delete your account, we anonymise your profile data within 30 days. Forum posts may be retained in an anonymised form to preserve thread continuity. We may retain certain data for longer periods where required by law (e.g., financial records related to purchases).</p>"
+   },
+   {
+    "n": "8",
+    "title": "Your Rights (GDPR)",
+    "html": "<p> If you are based in the European Economic Area (EEA) or the United Kingdom, you have the following rights under the GDPR:</p><ul><li><strong>Right of access:</strong> You can request a copy of all personal data we hold about you.</li><li><strong>Right to rectification:</strong> You can ask us to correct inaccurate data.</li><li><strong>Right to erasure (\"Right to be forgotten\"):</strong> You can request that we delete your account and personal data.</li><li><strong>Right to restrict processing:</strong> You can ask us to pause how we use your data in certain circumstances.</li><li><strong>Right to data portability:</strong> You can request your data in a machine-readable format.</li><li><strong>Right to object:</strong> You can object to processing based on legitimate interests, including direct marketing.</li><li><strong>Right to withdraw consent:</strong> Where processing is based on consent (e.g., analytics cookies), you can withdraw at any time without affecting the lawfulness of prior processing.</li></ul><p>To exercise any of these rights, email us at <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a>. We will respond within 30 days.</p>"
+   },
+   {
+    "n": "9",
+    "title": "Security of Data",
+    "html": "<p> We take reasonable technical and organisational measures to protect your data — including HTTPS encryption, hashed passwords, and access controls. That said, no method of transmission over the internet is completely secure. We cannot guarantee absolute security, but we take every practical step to protect the data we hold.</p>"
+   },
+   {
+    "n": "10",
+    "title": "Children’s Privacy",
+    "html": "<p> TechPlay.gg is not directed at children under the age of 13. We do not knowingly collect personal data from children. If you believe we have inadvertently collected data from a child, please contact us and we will delete it promptly.</p>"
+   },
+   {
+    "n": "11",
+    "title": "Changes to This Policy",
+    "html": "<p> We may update this policy from time to time. When we do, we will update the \"Last Updated\" date at the top of this page. For significant changes, we will notify registered users by email or through a notice on the website. We encourage you to review this page periodically.</p>"
+   },
+   {
+    "n": "12",
+    "title": "Contact Us",
+    "html": "<p> If you have questions about this Privacy Policy or want to exercise your rights, please reach out:<br /> Email: <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a><br /> Address: Luminor Solutions, 71000 Sarajevo, Bosnia and Herzegovina</p>"
+   }
+  ]
+ },
+ {
+  "id": "terms",
+  "title": "Terms of Service",
+  "description": "The rules for using TechPlay, and what you can expect from us.",
+  "updated": "January 1, 2026",
+  "points": [],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Agreement to Terms",
+    "html": "<p> These Terms of Service constitute a legally binding agreement made between you, whether personally or on behalf of an entity (\"you\") and <strong>Luminor Solutions</strong>, doing business as <strong>TechPlay.gg</strong> (\"we,\" \"us\" or \"our\"), concerning your access to and use of the techplay.gg website as well as any other media form, media channel, mobile website or mobile application related, linked, or otherwise connected thereto (collectively, the \"Site\").</p><p> You agree that by accessing the Site, you have read, understood, and agree to be bound by all of these Terms of Service. IF YOU DO NOT AGREE WITH ALL OF THESE TERMS OF SERVICE, THEN YOU ARE EXPRESSLY PROHIBITED FROM USING THE SITE AND YOU MUST DISCONTINUE USE IMMEDIATELY.</p>"
+   },
+   {
+    "n": "2",
+    "title": "Intellectual Property Rights",
+    "html": "<p> Unless otherwise indicated, the Site is our proprietary property and all source code, databases, functionality, software, website designs, audio, video, text, photographs, and graphics on the Site (collectively, the \"Content\") and the trademarks, service marks, and logos contained therein (the \"Marks\") are owned or controlled by us or licensed to us, and are protected by copyright and trademark laws.</p>"
+   },
+   {
+    "n": "3",
+    "title": "User Representations",
+    "html": "<p>By using the Site, you represent and warrant that:</p><ul><li>All registration information you submit will be true, accurate, current, and complete.</li><li>You will maintain the accuracy of such information and promptly update such registration information as necessary.</li><li>You have the legal capacity and you agree to comply with these Terms of Service.</li><li>You are not a minor in the jurisdiction in which you reside, or if a minor, you have received parental permission to use the Site.</li></ul>"
+   },
+   {
+    "n": "4",
+    "title": "User Registration",
+    "html": "<p> You may be required to register with the Site. You agree to keep your password confidential and will be responsible for all use of your account and password. We reserve the right to remove, reclaim, or change a username you select if we determine, in our sole discretion, that such username is inappropriate, obscene, or otherwise objectionable.</p>"
+   },
+   {
+    "n": "5",
+    "title": "User Generated Contributions",
+    "html": "<p> The Site may invite you to chat, contribute to, or participate in blogs, message boards, online forums, and other functionality, and may provide you with the opportunity to create, submit, post, display, transmit, perform, publish, distribute, or broadcast content and materials to us or on the Site, including but not limited to text, writings, video, audio, photographs, graphics, comments, suggestions, or personal information or other material (collectively, \"Contributions\").</p><p> Contributions may be viewable by other users of the Site and the Marketplace and through third-party websites. When you post Contributions, you grant us a non-exclusive, unrestricted, unlimited, irrevocable, perpetual, worldwide, royalty-free license to host, use, copy, reproduce, disclose, sell, resell, publish, broadcast, retitle, archive, store, cache, publicly perform, publicly display, reformat, translate, transmit, excerpt (in whole or in part), and distribute such Contributions.</p>"
+   },
+   {
+    "n": "6",
+    "title": "Prohibited Activities",
+    "html": "<p>You may not use the Site for any purpose other than that for which we make the Site available. Prohibited activities include:</p><ul><li>Systematically retrieving data or other content from the Site to create or compile, directly or indirectly, a collection, compilation, database, or directory without written permission from us.</li><li>Trick, defraud, or mislead us and other users, especially in any attempt to learn sensitive account information such as user passwords.</li><li>Circumvent, disable, or otherwise interfere with security-related features of the Site.</li><li>Disparage, tarnish, or otherwise harm, in our opinion, us and/or the Site.</li><li>Use the Site in a manner inconsistent with any applicable laws or regulations.</li><li>Upload or transmit (or attempt to upload or to transmit) viruses, Trojan horses, or other material, including excessive use of capital letters and spamming, that interferes with the uninterrupted use of the Site.</li></ul>"
+   },
+   {
+    "n": "7",
+    "title": "Termination",
+    "html": "<p> We may terminate or suspend your account immediately, without prior notice or liability, for any reason whatsoever, including without limitation if you breach the Terms. Upon termination, your right to use the Service will immediately cease.</p>"
+   },
+   {
+    "n": "8",
+    "title": "Limitation of Liability",
+    "html": "<p> In no event shall we, nor our directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the Service.</p>"
+   },
+   {
+    "n": "9",
+    "title": "Governing Law",
+    "html": "<p> These Terms shall be governed and construed in accordance with the laws of Bosnia and Herzegovina, without regard to its conflict of law provisions.</p>"
+   },
+   {
+    "n": "10",
+    "title": "Contact Us",
+    "html": "<p> To resolve a complaint regarding the Site or to receive further information regarding use of the Site, please contact us at:<br /><a href=\"mailto:redakcija@techplay.gg\">redakcija@techplay.gg</a></p>"
+   }
+  ]
+ },
+ {
+  "id": "cookies",
+  "title": "Cookie Policy",
+  "description": "Every cookie we set, what it does, and how to turn it off.",
+  "updated": "March 24, 2026",
+  "points": [],
+  "sections": [
+   {
+    "n": "1",
+    "title": "What Are Cookies",
+    "html": "<p> Cookies are small text files that a website stores on your device when you visit. They are widely used across the web — to keep you logged in, remember your preferences, count visitors, and serve relevant advertisements. Cookies cannot execute code, carry viruses, or read other data from your device.</p><p> This policy covers all cookies and similar technologies (such as local storage and pixel tags) used on TechPlay.gg. We have tried to make it as specific and practical as possible — not a copy-paste template, but an accurate description of what we actually use.</p>"
+   },
+   {
+    "n": "2",
+    "title": "How We Manage Your Consent",
+    "html": "<p> When you first visit TechPlay.gg, a consent banner appears at the bottom of the screen. It gives you three clear options:</p><ul><li><strong>Accept All</strong> — you consent to strictly necessary, analytics, advertising, and marketing cookies.</li><li><strong>Reject All</strong> — only strictly necessary cookies are placed. Ads are still shown, but they will not be personalised.</li><li><strong>Customise</strong> — you can enable or disable analytics and marketing categories independently.</li></ul><p> We use <strong>Google Consent Mode v2</strong>, which means ad and analytics scripts default to a fully denied state until you have made your choice. No tracking data is sent to Google before your consent is recorded. Your preference is saved in a cookie named <code>techplay_cookie_consent</code> and is valid for 365 days. You can revisit your choices at any time by clicking <strong>Cookie Settings</strong> in the site footer.</p>"
+   },
+   {
+    "n": "3",
+    "title": "Strictly Necessary Cookies",
+    "html": "<p> These cookies are essential for the website to function. They cannot be disabled through our consent banner, though you can block them via your browser settings (which will break most site functionality). No consent is required to place these cookies under GDPR, as they fall under the &quot;legitimate interest for service delivery&quot; basis.</p><ul><li><strong>Session &amp; Authentication:</strong> When you log in, Laravel sets a session cookie (typically named <code>techplay_session</code> or similar) that keeps you authenticated as you navigate the site. Without it, you would be logged out on every page load. This cookie expires at the end of your browser session or after a set period of inactivity.</li><li><strong>CSRF Token:</strong> A cross-site request forgery protection token (<code>XSRF-TOKEN</code>) is set to prevent malicious third-party sites from submitting forms or requests on your behalf. This is a security requirement, not a tracking mechanism.</li><li><strong>Consent Preference:</strong> We store your cookie consent choice in <code>techplay_cookie_consent</code>. This cookie is what allows us to respect your decision and not re-prompt you on every visit. It expires after 365 days.</li><li><strong>Theme Preference:</strong> If you switch between light and dark mode, your preference is stored locally so the correct theme loads immediately on your next visit without a flash.</li></ul>"
+   },
+   {
+    "n": "4",
+    "title": "Analytics Cookies",
+    "html": "<p><em>Requires your consent. Not placed if you decline analytics cookies.</em></p><p> We use <strong>Google Analytics 4</strong> (GA4) to understand how visitors use TechPlay.gg — which articles are read the most, where traffic comes from, how long people spend on the site, and what devices they use. This helps us make decisions about what content to create and how to improve the experience.</p><p> GA4 sets the following cookies when you consent to analytics:</p><ul><li><strong>_ga</strong> — the main GA4 identifier. Distinguishes unique users by assigning a randomly generated number. Expires after 2 years.</li><li><strong>_ga_[ID]</strong> — used to persist session state. Expires after 2 years.</li><li><strong>_gid</strong> — distinguishes users. Expires after 24 hours.</li><li><strong>_gat</strong> — used to throttle request rate. Expires after 1 minute.</li></ul><p> All analytics data is aggregated and does not identify individual users by name. We do not pass personal data to Google Analytics. If you decline analytics cookies, these scripts are never loaded — not even in a &quot;denied&quot; state. You can also opt out of GA4 across all sites using the <a href=\"https://tools.google.com/dlpage/gaoptout\" target=\"_blank\" rel=\"noopener noreferrer\">Google Analytics Opt-out Browser Add-on</a>.</p>"
+   },
+   {
+    "n": "5",
+    "title": "Advertising Cookies (Google AdSense)",
+    "html": "<p><em>Requires your consent for personalised ads. Non-personalised ads are shown without cookies if you decline.</em></p><p> TechPlay.gg displays advertisements served by <strong>Google AdSense</strong> (Google LLC, Mountain View, CA, USA). Our publisher ID is <strong>pub-7427807317921666</strong>. If you have consented to advertising cookies, AdSense uses cookies and similar technologies to serve ads that may be relevant to your browsing history and interests across sites that use Google services.</p><p> If you decline advertising cookies, ads are still displayed but they will be non-personalised — Google will not use your browsing history to select them, and no advertising cookies are placed by AdSense.</p><p> Common AdSense/Google advertising cookies include:</p><ul><li><strong>IDE</strong> — set by Google DoubleClick. Used to record user actions and serve targeted ads. Expires after 1 year. Domain: <code>.doubleclick.net</code>.</li><li><strong>DSID</strong> — used for signed-in Google users to serve ads based on account activity. Domain: <code>.doubleclick.net</code>.</li><li><strong>test_cookie</strong> — a short-lived cookie set by DoubleClick to check that the browser accepts cookies. Expires in 15 minutes.</li><li><strong>__gads / __gpi</strong> — set directly by our domain on behalf of Google to help measure ad performance and prevent fraud. Expires after 13 months.</li></ul><p> You can opt out of personalised advertising at any time through <a href=\"https://myadcenter.google.com\" target=\"_blank\" rel=\"noopener noreferrer\">Google My Ad Center</a> or the <a href=\"https://www.aboutads.info/choices/\" target=\"_blank\" rel=\"noopener noreferrer\">YourAdChoices</a> portal. Google&apos;s full advertising privacy policy is available at <a href=\"https://policies.google.com/technologies/ads\" target=\"_blank\" rel=\"noopener noreferrer\">policies.google.com/technologies/ads</a>.</p>"
+   },
+   {
+    "n": "6",
+    "title": "Marketing Cookies (Meta Pixel)",
+    "html": "<p><em>Requires your explicit consent. Not loaded at all if you decline marketing cookies.</em></p><p> We use the <strong>Meta Pixel</strong> (Meta Platforms Ireland Ltd., 4 Grand Canal Square, Dublin 2, Ireland) to measure how well our content and any promotional campaigns perform on Facebook and Instagram. The Pixel is a small JavaScript snippet that fires only after you have explicitly accepted marketing cookies. If you decline, the Pixel script is never loaded — not even partially.</p><p> When active, Meta may set the following cookies:</p><ul><li><strong>_fbp</strong> — used by Facebook to deliver advertisements and track conversions from Facebook ads. Expires after 90 days. Set on our domain.</li><li><strong>_fbc</strong> — stores the last Facebook click parameter. Expires after 90 days. Set on our domain.</li><li><strong>fr</strong> — Facebook&apos;s primary advertising cookie for tracking and serving ads. Set on <code>.facebook.com</code>.</li></ul><p> You can manage your Facebook ad preferences at <a href=\"https://www.facebook.com/adpreferences\" target=\"_blank\" rel=\"noopener noreferrer\">facebook.com/adpreferences</a>. Meta&apos;s privacy policy is at <a href=\"https://www.facebook.com/privacy/policy\" target=\"_blank\" rel=\"noopener noreferrer\">facebook.com/privacy/policy</a>.</p>"
+   },
+   {
+    "n": "7",
+    "title": "Third-Party Login Cookies",
+    "html": "<p> If you choose to sign in using Discord, Battle.net, or Google, the respective OAuth flow will set temporary state and code-verification cookies during the login process. These are short-lived (session-scoped) and are cleared once authentication is complete. They do not track your browsing activity and are not used for advertising.</p><p> After you log in, no additional third-party login cookies persist on your device — only our own session cookie described in Section 3.</p>"
+   },
+   {
+    "n": "8",
+    "title": "What We Do Not Use",
+    "html": "<p> To be clear about the technologies we have deliberately chosen not to use:</p><ul><li>We do not use fingerprinting or device identification techniques that operate without cookies.</li><li>We do not share cookie data with data brokers or sell it to third parties.</li><li>We do not use LinkedIn, Twitter/X, or any other social platform pixels.</li><li>Wowhead tooltip scripts (used on WoW-related pages) do not set cookies or collect personal data — they are loaded in a privacy-safe, lazy manner and do not require your consent.</li></ul>"
+   },
+   {
+    "n": "9",
+    "title": "Managing Cookies",
+    "html": "<p> You have several ways to control cookies on TechPlay.gg:</p><ul><li><strong>Our consent banner:</strong> The easiest way. Click &quot;Cookie Settings&quot; in the site footer at any time to review and update your choices.</li><li><strong>Browser settings:</strong> All major browsers allow you to block or delete cookies. Note that blocking strictly necessary cookies will prevent you from logging in and using account features. <ul><li><a href=\"https://support.google.com/chrome/answer/95647\" target=\"_blank\" rel=\"noopener noreferrer\">Chrome cookie settings</a></li><li><a href=\"https://support.mozilla.org/en-US/kb/enhanced-tracking-protection-firefox-desktop\" target=\"_blank\" rel=\"noopener noreferrer\">Firefox Enhanced Tracking Protection</a></li><li><a href=\"https://support.microsoft.com/en-us/windows/manage-cookies-in-microsoft-edge\" target=\"_blank\" rel=\"noopener noreferrer\">Edge cookie settings</a></li><li><a href=\"https://support.apple.com/en-gb/guide/safari/sfri11471/mac\" target=\"_blank\" rel=\"noopener noreferrer\">Safari cookie settings</a></li></ul></li><li><strong>Ad network opt-outs:</strong> Use <a href=\"https://myadcenter.google.com\" target=\"_blank\" rel=\"noopener noreferrer\">Google My Ad Center</a> and <a href=\"https://www.aboutads.info/choices/\" target=\"_blank\" rel=\"noopener noreferrer\">YourAdChoices</a> to opt out of interest-based advertising globally, independent of our consent banner.</li></ul>"
+   },
+   {
+    "n": "10",
+    "title": "Changes to This Policy",
+    "html": "<p> We will update this policy whenever we add or remove cookies — for instance, if we start using a new analytics provider or stop using Meta Pixel. When we do, the &quot;Last Updated&quot; date at the top will change. For significant changes, we will notify registered users via email or a notice on the website.</p>"
+   },
+   {
+    "n": "11",
+    "title": "Contact",
+    "html": "<p> Questions about this Cookie Policy? Reach out:<br /> Email: <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a><br /> Address: Luminor Solutions, 71000 Sarajevo, Bosnia and Herzegovina</p>"
+   }
+  ]
+ }
+]

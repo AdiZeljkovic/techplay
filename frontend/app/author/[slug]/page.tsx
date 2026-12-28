@@ -1,105 +1,94 @@
 import { notFound } from "next/navigation";
-import { Metadata } from "next";
-import { getServerApiUrl } from "@/lib/api";
-import { fetchContent } from "@/lib/fetchContent";
-import { ROBOTS_INDEX } from "@/lib/seo";
-import AuthorHeader from "@/components/author/AuthorHeader";
-import AuthorArticleGrid from "@/components/author/AuthorArticleGrid";
-import type { AuthorPageData } from "@/types";
+import { DisplayAd } from "@/components/ads/AdSense";
+import type { CSSProperties } from "react";
+import "../../premiere/premiere.css";
+import "../../premiere/head.css";
+import "../../premiere/home.css";
+import "../../latest/feed.css";
+import "../../_section/section.css";
+import "./author.css";
+import { Foot } from "../../premiere/Foot";
+import { menusX } from "../../premiere/MenusX";
+import { Session } from "@/components/Session";
+import { Header } from "@/components/Header";
+import { SearchDialog } from "@/components/SearchDialog";
+import { TabBar } from "@/components/Chrome";
+import { getPremiere, ground, PNAV } from "@/lib/premiere";
+import { vivid } from "@/lib/game";
+import { getAuthor, paint } from "@/lib/section";
+import { spans, Story, type SectionData } from "../../_section/Section";
+import { Pager } from "../../_section/Parts";
 
-export const revalidate = 3600;
+type Q = { params: Promise<{ slug: string }>; searchParams: Promise<{ type?: string; page?: string }> };
+const KINDS = ["news", "reviews", "tech", "guides"];
+const read = async ({ params, searchParams }: Q) => { const { slug } = await params, s = await searchParams; return getAuthor(slug, KINDS.includes(s.type ?? "") ? s.type! : "all", Math.max(1, parseInt(s.page ?? "1") || 1)); };
+export async function generateMetadata(q: Q) { const d = await read(q); return { title: d ? `Articles by ${d.author.name}: TechPlay` : "Author: TechPlay" }; }
 
-type Props = {
-    params: Promise<{ slug: string }>;
-};
+const HEAD: Record<string, string> = { all: "Latest articles", news: "News", reviews: "Reviews", tech: "Hardware", guides: "Guides" };
+const css = (v: Record<string, string>) => v as CSSProperties;
 
-async function getAuthorData(slug: string): Promise<AuthorPageData | null> {
-    return fetchContent<AuthorPageData>(`${getServerApiUrl()}/authors/${slug}`, {
-        next: { revalidate: 3600, tags: [`author-${slug}`] },
-    });
-}
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const { slug } = await params;
-    const data = await getAuthorData(slug);
-
-    if (!data) {
-        return { title: "Author Not Found - TechPlay" };
-    }
-
-    const { author } = data;
-    const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://techplay.gg";
-    const authorUrl = `${siteUrl}/author/${slug}`;
-
-    const description = author.bio
-        ? `${author.bio.slice(0, 155)}...`
-        : `Read all articles by ${author.display_name}, ${author.role} at TechPlay.`;
-
-    return {
-        title: `Articles by ${author.display_name} - TechPlay`,
-        description,
-        openGraph: {
-            title: `Articles by ${author.display_name} - TechPlay`,
-            description,
-            url: authorUrl,
-            siteName: "TechPlay",
-            type: "profile",
-            images: author.avatar_url
-                ? [{ url: author.avatar_url, width: 400, height: 400, alt: author.display_name }]
-                : [],
-        },
-        twitter: {
-            card: "summary",
-            title: `Articles by ${author.display_name} - TechPlay`,
-            description,
-            images: author.avatar_url ? [author.avatar_url] : [],
-        },
-        alternates: {
-            canonical: authorUrl,
-        },
-        robots: ROBOTS_INDEX,
-    };
-}
-
-export default async function AuthorPage({ params }: Props) {
-    const { slug } = await params;
-    const data = await getAuthorData(slug);
-
-    if (!data) notFound();
-
-    const { author, stats } = data;
-    const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://techplay.gg";
-
-    const jsonLd = {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "@id": `${siteUrl}/author/${author.author_slug}`,
-        "name": author.display_name,
-        "url": `${siteUrl}/author/${author.author_slug}`,
-        "image": author.avatar_url || undefined,
-        "description": author.bio || undefined,
-        "jobTitle": author.role,
-        "worksFor": {
-            "@type": "Organization",
-            "name": "TechPlay",
-            "url": siteUrl,
-        },
-        "sameAs": [
-            `${siteUrl}/profile/${author.username}`,
-            ...(author.social_urls ?? []),
-        ],
-    };
-
-    return (
-        <>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-            />
-            <div className="min-h-screen bg-[#05070A]">
-                <AuthorHeader author={author} stats={stats} />
-                <AuthorArticleGrid slug={slug} stats={stats} />
+/* A writer's page (2026-12-23). It is the page of the author, not of the member: no profile cover behind it and no round profile
+   picture over one. The top is the article's own author box grown to a page: a card on the colour of the writer's portrait with
+   the role, the name and the bio, and in its darker bar what they write, which is also the filter. Under it their stories in the
+   site's one card, rows that always close, pages that each have an address. What the page says is the portal's (AuthorController):
+   who, since when, how much of each kind, the stories newest first, the way to the member's profile. */
+export default async function Author(q: Q) {
+  const d = await read(q);
+  if (!d) notFound();
+  const sp = await q.searchParams, type = KINDS.includes(sp.type ?? "") ? sp.type! : "all", a = d.author;
+  const [p, tone] = await Promise.all([getPremiere(), a.avatar ? vivid(a.avatar) : Promise.resolve(""), paint(d.rows)]);
+  const field = tone ? ground(tone) : "";
+  const url = (t: string, n = 1) => `${d.base}${t !== "all" || n > 1 ? "?" : ""}${t !== "all" ? `type=${t}` : ""}${t !== "all" && n > 1 ? "&" : ""}${n > 1 ? `page=${n}` : ""}`;
+  const initials = a.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  /* the first page opens on the two newest, set large; the rest close their rows as on the sections */
+  const lead = d.pages.current === 1 && d.rows.length >= 5 ? 2 : 0;
+  const cols = [...Array(lead).fill(6), ...spans(d.rows.length - lead)];
+  const kind = (href: string) => { const k = href.split("?k=")[1] ?? "news"; return (k === "tech" ? "hardware" : k) as SectionData["kind"]; };
+  return (
+    <Session>
+      <div className="P feed hbn aut">
+        <a className="skip" href="#main">Skip to content</a>
+        <Header wide nav={PNAV} panels={menusX(p)} />
+        <main id="main">
+          <div className="wrap">
+            <header className="aup" style={field ? css({ "--c": field }) : undefined}>
+              <div className="aup__top">
+                <span className="aup__p">{a.avatar ? <img src={a.avatar} alt="" width={224} height={224} fetchPriority="high" /> : <i aria-hidden="true">{initials}</i>}</span>
+                <div className="aup__x">
+                  <div className="aup__hd">
+                    {(a.role || a.joined) && <p className="aup__r">{a.role && <b>{a.role}</b>}{a.joined && <span>At TechPlay since {a.joined}</span>}</p>}
+                    <h1>{a.name}</h1>
+                  </div>
+                  {a.bio && <p className="aup__b">{a.bio}</p>}
+                </div>
+              </div>
+              <div className="aup__f">
+                <nav className="fch aup__n" aria-label={`What ${a.name} writes`}>
+                  {d.tabs.map(([k, l, n]) => <a key={k} href={url(k)} aria-current={type === k ? "page" : undefined}>{l}<small>{Number(n ?? 0).toLocaleString("en-GB")}</small></a>)}
+                </nav>
+                <p className="aup__l">
+                  <a className="btn" href={`/profile/${a.username}`}>Player profile</a>
+                  {a.links.map((l) => <a key={l} className="btn" href={l} rel="noopener noreferrer">{new URL(l).hostname.replace(/^www\./, "")}</a>)}
+                </p>
+              </div>
+            </header>
+          </div>
+          <div className="wrap fbody">
+            <div className="aul__h" id="articles">
+              <h2>{HEAD[type]}</h2>
+              {d.pages.current > 1 && <p>Page {d.pages.current} of {d.pages.last}</p>}
             </div>
-        </>
-    );
+            {d.rows.length > 0
+              ? <div className={`fdg fdg--a${d.rows.length % 2 ? " fdg--odd" : ""}`}>{d.rows.map((x, i) => <Story key={x.slug} a={x} span={cols[i]} first={i === 0} kind={kind(x.href)} solo />)}</div>
+              : <p className="hbn__0">Nothing published here yet. <a href={d.base}>See everything by {a.name}</a></p>}
+            <Pager d={d} url={(n) => `${url(type, n)}#articles`} />
+            <aside className="ad hbn__ad" aria-label="Advertisement"><DisplayAd /></aside>
+          </div>
+        </main>
+        <Foot wide />
+        <TabBar on="none" />
+        <SearchDialog />
+      </div>
+    </Session>
+  );
 }

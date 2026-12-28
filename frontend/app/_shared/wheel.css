@@ -1,0 +1,14 @@
+/* What the slot does */
+.whl__b { margin-top: 16px; color: rgba(255,255,255,.92); font: 400 18px/28px var(--body); text-shadow: 0 1px 12px rgba(0,0,0,.6); }
+
+/* Community: the top of the ladder, and people with what they are playing */
+
+.whl__go { display: inline-flex; align-items: center; height: 56px; margin-top: 28px; padding: 0 28px; border-radius: 28px; background: #fff; color: #0D0E14; font: 600 17px/24px var(--body); transition: transform 200ms var(--ease), background 200ms var(--ease), color 200ms var(--ease); }
+.whl__go:hover { background: var(--red); color: #fff; transform: translateY(-2px); }
+
+@media (max-width: 1279px) {
+  .whl__b { font-size: 16px; line-height: 24px; }
+}
+@media (max-width: 760px) {
+  .whl__go { display: flex; justify-content: center; }
+}

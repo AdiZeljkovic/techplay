@@ -1,6 +1,3 @@
 import { redirect } from "next/navigation";
-
-/** Messages folded into the Social Hub, where they sit beside the people. */
-export default function MessagesPage() {
-    redirect("/social");
-}
+/* Chats are a panel in the header */
+export default function Messages() { redirect("/#chats"); }
