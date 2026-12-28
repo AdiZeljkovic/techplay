@@ -22,7 +22,7 @@ export const profilePath = (u: string) => `/users/${q(u)}`;
 export const achievementsPath = (u: string) => `/users/${q(u)}/achievements`;
 export const goalsPath = (u: string) => `/users/${q(u)}/collection-goals`;
 /* limit counts diary sessions, which the profile does not show; finished counts completions, and the years need them all */
-export const journalPath = (u: string) => `/users/${q(u)}/journal?limit=1&finished=500`;
+export const journalPath = (u: string) => `/users/${q(u)}/journal?finished=500`;
 export const ratingsPath = (u: string, page = 1) => `/users/${q(u)}/ratings?page_size=50&page=${page}`;
 export const steamPath = (u: string, s: Record<string, string | number> = {}) => `/users/${q(u)}/steam-achievements?${qs({ status: "unlocked", per_page: 24, ...s })}`;
 const qs = (s: Record<string, string | number>) => new URLSearchParams(Object.entries(s).map(([k, v]) => [k, String(v)])).toString();

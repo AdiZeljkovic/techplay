@@ -10,12 +10,7 @@ class SyncUserXP extends Command
 {
     protected $signature = 'xp:sync {--user= : Sync for specific user ID}';
 
-    protected $description = 'Retroactively calculate and sync XP for all users based on their activity';
-
-    // XP values per action
-    const XP_PER_POST = 20;
-
-    const XP_PER_THREAD = 50;
+    protected $description = 'Raise XP to what approved comments are worth, and put every rank back in step with XP';
 
     const XP_PER_COMMENT = 10;
 
@@ -30,14 +25,9 @@ class SyncUserXP extends Command
         $this->info("Syncing XP for {$users->count()} user(s)...");
 
         foreach ($users as $user) {
-            $postCount = $user->posts()->count();
-            $threadCount = $user->threads()->count();
             $commentCount = $user->comments()->where('status', 'approved')->count();
 
-            $calculatedXP =
-                ($postCount * self::XP_PER_POST) +
-                ($threadCount * self::XP_PER_THREAD) +
-                ($commentCount * self::XP_PER_COMMENT);
+            $calculatedXP = $commentCount * self::XP_PER_COMMENT;
 
             $oldXP = $user->xp ?? 0;
 
