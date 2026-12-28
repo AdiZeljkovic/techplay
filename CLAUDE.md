@@ -165,7 +165,7 @@ Single-guild bot. Services are singletons started in the `ClientReady` event:
 | Service | Purpose |
 |---|---|
 | `PollingService` | Polls backend for news/giveaway updates, posts to channels |
-| `XpService` | Awards 15 XP/message (60s cooldown), syncs leaderboard |
+| `XpService` | Awards 15 XP/message (60s cooldown), announces rank-ups |
 | `ServerStatsService` | Updates voice channel names with live server stats |
 | `RecapService` | Weekly activity recaps |
 | `SubscriptionService` | Manages Discord channel subscriptions for news notifications |

@@ -23,8 +23,6 @@ export class RecapService {
 
     public async postWeeklyRecap() {
         try {
-            const leaderboard = await this.api.getLeaderboard();
-            const topUsers = leaderboard.slice(0, 5);
             const news = await this.api.getLatestNews(3);
             const status = await this.api.getSystemStatus();
 
@@ -48,12 +46,6 @@ export class RecapService {
                                 ? `🌟 **${topWeekly.name}**\nGained **${topWeekly.xp} XP** this week! Congrats! 🎊`
                                 : `🌟 **${topWeekly.name}**\n**${topWeekly.messages}** messages this week! Congrats! 🎊`)
                             : 'No active members this week.'
-                    },
-                    {
-                        name: '🥇 All-Time Top Gamers',
-                        value: topUsers.length > 0
-                            ? topUsers.map(u => `**#${u.rank_position}** ${u.name} (${u.xp} XP)`).join('\n')
-                            : 'No data yet.'
                     },
                     {
                         name: '📰 Latest Articles',

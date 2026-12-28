@@ -61,7 +61,6 @@ async function dispatch(interaction: ChatInputCommandInteraction, client: Client
         case 'profile': return handleProfile(interaction, api, buffy);
         case 'daily': return handleDaily(interaction, api, buffy);
         case 'stats': return handleStats(interaction, api, buffy, client);
-        case 'leaderboard': return handleLeaderboard(interaction, api, buffy);
         case 'link': return handleLink(interaction);
         case 'sync': return handleSync(interaction);
         case 'search': return handleSearch(interaction, api, buffy);
@@ -323,8 +322,6 @@ async function handleProfile(interaction: ChatInputCommandInteraction, api: ApiS
         return;
     }
 
-    const leaderboard = await api.getLeaderboard();
-    const position = leaderboard.findIndex(u => u.username === data.user.username) + 1;
     const card = data.player_card ?? {};
 
     const embed = buffy.createProfileEmbed({
@@ -337,7 +334,6 @@ async function handleProfile(interaction: ChatInputCommandInteraction, api: ApiS
         nextRankMinXp: data.user.next_rank_min_xp,
         level: data.user.level,
         xp: data.user.xp || 0,
-        position: position > 0 ? position : undefined,
         avatarUrl: targetUser.displayAvatarURL(),
         profileUrl: data.profile_url,
         games: data.stats?.games,
@@ -398,38 +394,13 @@ async function handleStats(interaction: ChatInputCommandInteraction, api: ApiSer
         return;
     }
 
-    const leaderboard = await api.getLeaderboard();
     const xpService = XpService.getInstance(client);
 
     const embed = buffy.createServerStatsEmbed({
         totalMembers: guild.memberCount,
         onlineMembers: guild.members.cache.filter(m => m.presence?.status !== 'offline').size,
-        linkedAccounts: leaderboard.length,
-        totalXpAwarded: leaderboard.reduce((sum, u) => sum + u.xp, 0),
         messagesThisWeek: xpService.getWeeklyMessageCount(),
     });
-
-    await interaction.editReply({ embeds: [embed] });
-}
-
-async function handleLeaderboard(interaction: ChatInputCommandInteraction, api: ApiService, buffy: BuffyService) {
-    await interaction.deferReply();
-    const leaderboard = await api.getLeaderboard();
-
-    if (leaderboard.length === 0) {
-        const embed = buffy.createErrorEmbed('The leaderboard is empty or unavailable.');
-        await interaction.editReply({ embeds: [embed] });
-        return;
-    }
-
-    const embed = buffy.createLeaderboardEmbed(
-        leaderboard.map((u, index) => ({
-            position: index + 1,
-            username: u.name || u.username,
-            xp: u.xp,
-            rank: u.rank_title,
-        }))
-    );
 
     await interaction.editReply({ embeds: [embed] });
 }
@@ -692,13 +663,11 @@ async function handleAdmin(interaction: ChatInputCommandInteraction, api: ApiSer
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
         const status = await api.getSystemStatus();
         const members = interaction.guild?.memberCount || 0;
-        const linked = (await api.getLeaderboard()).length;
 
         await interaction.editReply({
             content: `📊 **Admin Stats Overview**\n\n` +
                 `🌐 Site Status: **${status?.status || 'OFFLINE'}**\n` +
                 `👥 Discord Members: **${members}**\n` +
-                `🔗 Linked Users: **${linked}+**\n` +
                 `⚙️ Bot Latency: **${client.ws.ping}ms**`
         });
         return;

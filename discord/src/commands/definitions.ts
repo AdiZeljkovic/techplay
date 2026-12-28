@@ -100,10 +100,6 @@ export const commands = [
         description: '🎁 Claim your daily XP bonus',
     },
     {
-        name: 'leaderboard',
-        description: '🏆 View the TechPlay XP leaderboard',
-    },
-    {
         name: 'stats',
         description: '📊 Show server statistics',
     },

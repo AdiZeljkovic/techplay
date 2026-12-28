@@ -92,8 +92,7 @@ export class BuffyService {
                 `📌 **Getting Started:**\n` +
                 `• Link your TechPlay account with \`/link\`\n` +
                 `• Check your profile with \`/profile\`\n` +
-                `• Earn XP by chatting and being active!\n` +
-                `• Compete on the \`/leaderboard\`\n\n` +
+                `• Earn XP by chatting and being active!\n\n` +
                 `You are member **#${memberCount}**! Let the adventure begin! 🚀`
             )
             .setColor(BuffyService.COLORS.WELCOME)
@@ -126,7 +125,7 @@ export class BuffyService {
                 `${this.getLevelUpMessage()}\n\n` +
                 `**${username}** has reached **${newRank}**!\n\n` +
                 `📊 Total XP: **${totalXp.toLocaleString()}**\n\n` +
-                `Keep going, young gamer! The leaderboard awaits! 🏆`
+                `Keep going, young gamer! 🏆`
             )
             .setColor(BuffyService.COLORS.XP)
             .setThumbnail(BuffyService.AVATAR_URL)
@@ -294,7 +293,6 @@ export class BuffyService {
         nextRankMinXp?: number | null;
         level?: number;
         xp: number;
-        position?: number;
         avatarUrl?: string;
         profileUrl?: string;
         games?: number;
@@ -323,7 +321,7 @@ export class BuffyService {
 
         const standing = [
             `**${data.rank}**${data.level ? ` · Level ${data.level}` : ''}`,
-            `${data.xp.toLocaleString()} XP${data.position ? ` · #${data.position} on the ladder` : ''}`,
+            `${data.xp.toLocaleString()} XP`,
         ];
 
         if (across !== null && data.nextRank && ceiling !== null) {
@@ -383,44 +381,12 @@ export class BuffyService {
     }
 
     // ═══════════════════════════════════════════════════════════════════
-    // LEADERBOARD EMBED
-    // ═══════════════════════════════════════════════════════════════════
-
-    public createLeaderboardEmbed(users: Array<{
-        position: number;
-        username: string;
-        xp: number;
-        rank: string;
-    }>): EmbedBuilder {
-        const medals = ['🥇', '🥈', '🥉'];
-
-        let description = '*The most dedicated gamers of TechPlay!*\n\n';
-
-        users.forEach((user, index) => {
-            const medal = medals[index] || `**${user.position}.**`;
-            description += `${medal} **${user.username}** - ${user.xp.toLocaleString()} XP *(${user.rank})*\n`;
-        });
-
-        description += '\n*Keep chatting and climbing the ranks!* 🚀';
-
-        return new EmbedBuilder()
-            .setTitle(`🏆 TechPlay Leaderboard`)
-            .setDescription(description)
-            .setColor(BuffyService.COLORS.XP)
-            .setThumbnail(BuffyService.AVATAR_URL)
-            .setFooter({ text: BuffyService.FOOTER_TEXT })
-            .setTimestamp();
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
     // SERVER STATS EMBED
     // ═══════════════════════════════════════════════════════════════════
 
     public createServerStatsEmbed(stats: {
         totalMembers: number;
         onlineMembers: number;
-        linkedAccounts: number;
-        totalXpAwarded: number;
         messagesThisWeek: number;
     }): EmbedBuilder {
         return new EmbedBuilder()
@@ -429,8 +395,6 @@ export class BuffyService {
             .addFields(
                 { name: '👥 Total Members', value: stats.totalMembers.toLocaleString(), inline: true },
                 { name: '🟢 Online Now', value: stats.onlineMembers.toLocaleString(), inline: true },
-                { name: '🔗 Linked Accounts', value: stats.linkedAccounts.toLocaleString(), inline: true },
-                { name: '⭐ Total XP Awarded', value: stats.totalXpAwarded.toLocaleString(), inline: true },
                 { name: '💬 Messages This Week', value: stats.messagesThisWeek.toLocaleString(), inline: true },
             )
             .setColor(BuffyService.COLORS.PRIMARY)
@@ -468,8 +432,6 @@ export class BuffyService {
 
 ` +
                 `**🏆 Standing**
-` +
-                `\`/leaderboard\` — the top of the ladder
 ` +
                 `\`/daily\` — claim your daily XP
 ` +

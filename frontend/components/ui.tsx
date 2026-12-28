@@ -19,7 +19,6 @@ const PATHS: Record<string, ReactNode> = {
   play: <path d="M8 5.500v13l10.500-6.500Z" fill="currentColor" />,
   share: <><circle cx="17.5" cy="5.5" r="2.5" /><circle cx="6.5" cy="12" r="2.5" /><circle cx="17.5" cy="18.5" r="2.5" /><path d="m8.700 10.700 6.600-3.900M8.700 13.300l6.600 3.900" /></>,
   news: <><rect x="3.500" y="5" width="17" height="14" rx="2" /><path d="M7.500 9h5M7.500 12h9M7.500 15h9" /></>,
-  save: <path d="M6.500 4h11v16.500l-5.500-4-5.500 4Z" />,
   chevl: <path d="m15 6-6 6 6 6" />,
   chevr: <path d="m9 6 6 6-6 6" />,
   steam: <><circle cx="12" cy="12" r="9" /><circle cx="15" cy="10" r="2.5" /><circle cx="9" cy="15" r="1.8" /><path d="m13 11-3 3" /></>,

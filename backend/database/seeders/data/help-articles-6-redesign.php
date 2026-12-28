@@ -99,7 +99,7 @@ $replace['disconnect-a-platform'] = [
 
 $replace['who-can-see-your-profile'] = [
     'Forum threads, comments and reviews carry your name' => 'Comments and reviews carry your name',
-    '<li><strong>The leaderboard.</strong> It ranks by XP and shows the name attached to the number.</li>' => '<li><strong>The XP table in our Discord.</strong> <code>/leaderboard</code> ranks by XP and shows the name attached to the number.</li>',
+    '<li><strong>The leaderboard.</strong> It ranks by XP and shows the name attached to the number.</li>' => '',
 ];
 
 $replace['achievements-and-your-trophy-case'] = [
@@ -116,6 +116,7 @@ $replace['ranks-and-levels'] = [
 
 $replace['what-professor-buffy-can-do'] = [
     "<tr><td><code>/forum</code></td><td>What is being discussed</td></tr>\n" => '',
+    "<tr><td><code>/leaderboard</code></td><td>The XP table</td></tr>\n" => '',
 ];
 
 $replace['rating-and-reviewing-games'] = [

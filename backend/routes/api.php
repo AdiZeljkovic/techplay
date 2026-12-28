@@ -19,7 +19,6 @@ use App\Http\Controllers\Api\V1\DiscordAdminController;
 use App\Http\Controllers\Api\V1\DiscordDailyController;
 use App\Http\Controllers\Api\V1\DiscordGiftController;
 use App\Http\Controllers\Api\V1\DiscordIntegrationController;
-use App\Http\Controllers\Api\V1\DiscordLeaderboardController;
 use App\Http\Controllers\Api\V1\DiscordLibraryController;
 use App\Http\Controllers\Api\V1\DiscordMembershipController;
 use App\Http\Controllers\Api\V1\DiscordSubscriptionController;
@@ -172,7 +171,6 @@ Route::prefix('v1')->group(function () {
         // actually in the server, as opposed to who linked an account once.
         Route::post('/membership', [DiscordMembershipController::class, 'update']);
         Route::post('/membership/sync', [DiscordMembershipController::class, 'sync']);
-        Route::get('/leaderboard', [DiscordLeaderboardController::class, 'top']);
         Route::post('/daily', [DiscordDailyController::class, 'claim']);
 
         // Subscriptions (news/giveaway notifications)
@@ -324,10 +322,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/me/trophy-case/available', [TrophyCaseController::class, 'available']);
         Route::put('/me/trophy-case', [TrophyCaseController::class, 'update']);
 
-        // Reading list, progress and search history
+        // Reading progress and search history
         Route::get('/me/reading', [ReadingController::class, 'index']);
-        Route::get('/articles/{slug}/bookmark', [ReadingController::class, 'showBookmark']);
-        Route::post('/articles/{slug}/bookmark', [ReadingController::class, 'toggleBookmark'])->middleware('throttle:60,1');
         Route::put('/articles/{slug}/progress', [ReadingController::class, 'updateProgress'])->middleware('throttle:120,1,progress');
 
         // AI Backlog Advisor

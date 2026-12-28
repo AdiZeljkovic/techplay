@@ -51,7 +51,6 @@ class UserDataExportService
         'mail_campaign_recipients' => ['column' => 'user_id', 'as' => 'newsletters_received'],
 
         // What they marked
-        'article_bookmarks' => ['column' => 'user_id', 'as' => 'article_bookmarks'],
         'comment_likes' => ['column' => 'user_id', 'as' => 'comment_likes'],
         'game_list_likes' => ['column' => 'user_id', 'as' => 'list_likes'],
         'message_reactions' => ['column' => 'user_id', 'as' => 'message_reactions'],

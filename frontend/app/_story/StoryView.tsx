@@ -222,7 +222,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
                       <By a={a} />
                       <div className="sypl__act">
                         <a className="btn sytk" href="#h-cm">{talk > 0 ? `${talk} comment${talk === 1 ? "" : "s"}` : "Comment"}</a>
-                        <Tools slug={a.slug} url={a.url} title={a.title} save={a.kind !== "guides"} />
+                        <Tools slug={a.slug} url={a.url} title={a.title} track={a.kind !== "guides"} />
                       </div>
                     </div>
                   </div>

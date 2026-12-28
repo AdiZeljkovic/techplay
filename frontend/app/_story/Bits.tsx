@@ -48,19 +48,11 @@ function Share({ url, title }: { url: string; title: string }) {
   );
 }
 
-/* Beside the byline: save and share. A thin line under the header shows how far the reader is.
-   For a member the API keeps both: the reading list, and how far down the page they got, which is what "Continue reading" goes by.
-   A guide has neither (they are kept for articles), so it only gets Share. */
-export function Tools({ slug, url, title, save }: { slug: string; url: string; title: string; save: boolean }) {
-  const { user, ready } = useSession(), member = ready && user === "member" && save, at = `/articles/${encodeURIComponent(slug)}`;
-  const fill = useRef<HTMLElement>(null), sent = useRef(0), [busy, setBusy] = useState(false);
-  const { data, put } = useApi<{ data: { bookmarked: boolean; progress?: number } }>(member ? `${at}/bookmark` : null), saved = !!data?.data?.bookmarked;
-  const flip = async () => {
-    setBusy(true); put((d) => ({ data: { ...d?.data, bookmarked: !saved } }));
-    try { const r = await send(`${at}/bookmark`, { method: "POST" }); put((d) => ({ data: { ...d?.data, bookmarked: !!r?.data?.bookmarked } })); say(r?.message ?? (r?.data?.bookmarked ? "Saved to your reading list" : "Removed from your reading list")); }
-    catch (e) { put((d) => ({ data: { ...d?.data, bookmarked: saved } })); say(why(e), "bad"); }
-    setBusy(false);
-  };
+/* Beside the byline: share. A thin line under the header shows how far the reader is.
+   For a member the API keeps how far down an article they got, which the Backlog Advisor reads. Guides are not kept. */
+export function Tools({ slug, url, title, track }: { slug: string; url: string; title: string; track: boolean }) {
+  const { user, ready } = useSession(), member = ready && user === "member" && track, at = `/articles/${encodeURIComponent(slug)}`;
+  const fill = useRef<HTMLElement>(null), sent = useRef(0);
   /* Sent once for every ten per cent gained. The API only ever moves it forward, and a miss is not worth a word to somebody reading */
   useEffect(() => {
     if (!member) return;
@@ -83,7 +75,6 @@ export function Tools({ slug, url, title, save }: { slug: string; url: string; t
   }, []);
   return (
     <div className="ax__t">
-      {save && <button className="ax__b for-member" type="button" aria-pressed={saved} disabled={busy || !data} onClick={() => void flip()}><Icon n="save" /><span>{saved ? "Saved" : "Save"}</span></button>}
       <Share url={url} title={title} />
       <span className="ax__p" aria-hidden="true"><i ref={fill} /></span>
     </div>

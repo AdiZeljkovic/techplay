@@ -153,14 +153,6 @@ class ChronicleBuilder
             $signals[] = ['game_id' => $row->game_id, 'weight' => 1.5, 'at' => $row->last_read_at];
         }
 
-        foreach (DB::table('article_bookmarks')
-            ->join('articles', 'articles.id', '=', 'article_bookmarks.article_id')
-            ->where('article_bookmarks.user_id', $user->id)
-            ->whereNotNull('articles.game_id')
-            ->get(['articles.game_id', 'article_bookmarks.created_at']) as $row) {
-            $signals[] = ['game_id' => $row->game_id, 'weight' => 3.0, 'at' => $row->created_at];
-        }
-
         // ── achievements actually earned on Steam, per game ──────────────
         foreach (DB::table('steam_achievements')->where('user_id', $user->id)
             ->where('achieved', true)->whereNotNull('game_id')

@@ -342,7 +342,7 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 |---|---|
 | `GET /users/{u}/ratings`, `/users/{u}/ratings/{slug}` | ocjene i recenzije jednog člana, i jedna po adresi |
 | `GET /ratings/recent` | najnovije recenzije čitalaca iz svih igara |
-| `GET /articles/{slug}/bookmark`, `GET /guides/{slug}/vote` | je li član već sačuvao, odnosno glasao |
+| `GET /guides/{slug}/vote` | je li član već glasao |
 | `PUT /game-lists/{id}/items` | cijela lista odjednom, s redoslijedom i tierovima |
 | `GET /collection/reminders` | podsjetnici za izlazak igara |
 | `GET /community` | broj članova i 12 članova s javnim profilom i igrama (naslovna i prijava) |
@@ -360,10 +360,12 @@ Redizajn je cijela ponuda sajta, pa je sve čega u njemu nema obrisano i iz back
 nagrade, okviri i teme profila, sezone, dnevnik igranja, Gamer DNA, priznanja, oglasi iz admina**.
 Kod i stare stranice su u gitu, u roditelju commita koji ovo uvodi.
 
-- **Leaderboard** postoji samo kao Discord komanda `/leaderboard` i kao poredak unutar giveawaya.
-- **„Save" na članku** nema svoju stranicu, ali se čuva jer ga čita Backlog Advisor.
+- **Leaderboard** postoji samo kao poredak unutar giveawaya. Bot više nema `/leaderboard`, ne objavljuje
+  ko se popeo na listi i ne piše mjesto u `/profile`; u nedjeljnom pregledu ostaje samo član sedmice.
+- **„Save" na članku** je uklonjen, zajedno s API-jem i tabelom `article_bookmarks` (3 reda na produkciji).
+  Dokle je član pročitao (`article_reads`) i dalje se pamti, jer to čita Backlog Advisor.
 - **Dostignuća** foruma i reputacije su sakrivena, ne obrisana: ko ih ima, zadržava ih.
-- **Migracija `2026_12_28_100000` ide samo naprijed** i briše 29 tabela. Prije produkcije obavezno
+- **Migracije `2026_12_28_100000` i `_120000` idu samo naprijed** i brišu 30 tabela. Prije produkcije obavezno
   `pg_dump`. `2026_12_28_110000` ispravlja članke pomoći; rečenicu koju je neko u međuvremenu
   izmijenio ostavlja i zapiše u log.
 
@@ -482,7 +484,7 @@ Content Studio i ostalo.
 
 ## 8. Baza
 
-PostgreSQL 16, **120 tabela**, **2 031 MB** na produkciji. Na grani `redizajn` ih je **122**: 29 je
+PostgreSQL 16, **120 tabela**, **2 031 MB** na produkciji. Na grani `redizajn` ih je **121**: 30 je
 obrisano (vidi „Uklonjeno” u §5), a dodana je `reward_marks`.
 
 ### Stvarne brojke (7. 9. 2026.)

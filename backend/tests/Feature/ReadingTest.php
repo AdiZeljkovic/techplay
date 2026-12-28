@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
-use App\Models\ArticleBookmark;
 use App\Models\ArticleRead;
 use App\Models\Category;
 use App\Models\Game;
@@ -36,49 +35,7 @@ class ReadingTest extends TestCase
     public function test_reading_endpoints_require_authentication(): void
     {
         $this->getJson('/api/v1/me/reading')->assertStatus(401);
-        $this->postJson('/api/v1/articles/whatever/bookmark')->assertStatus(401);
         $this->putJson('/api/v1/articles/whatever/progress', ['progress' => 10])->assertStatus(401);
-    }
-
-    public function test_bookmark_toggles_on_and_off(): void
-    {
-        $user = User::factory()->create();
-        Sanctum::actingAs($user);
-        $article = $this->makeArticle('bookmark-me');
-
-        $this->postJson('/api/v1/articles/bookmark-me/bookmark')
-            ->assertStatus(200)
-            ->assertJsonPath('data.bookmarked', true);
-
-        $this->assertDatabaseHas('article_bookmarks', ['user_id' => $user->id, 'article_id' => $article->id]);
-
-        $this->postJson('/api/v1/articles/bookmark-me/bookmark')
-            ->assertStatus(200)
-            ->assertJsonPath('data.bookmarked', false);
-
-        $this->assertDatabaseMissing('article_bookmarks', ['user_id' => $user->id, 'article_id' => $article->id]);
-    }
-
-    public function test_the_page_can_ask_whether_an_article_is_saved(): void
-    {
-        $user = User::factory()->create();
-        $article = $this->makeArticle('is-it-saved');
-        $this->getJson('/api/v1/articles/is-it-saved/bookmark')->assertStatus(401);
-
-        Sanctum::actingAs($user);
-        $this->getJson('/api/v1/articles/is-it-saved/bookmark')
-            ->assertStatus(200)
-            ->assertJsonPath('data.bookmarked', false)
-            ->assertJsonPath('data.progress', 0);
-
-        ArticleBookmark::create(['user_id' => $user->id, 'article_id' => $article->id]);
-        ArticleRead::create(['user_id' => $user->id, 'article_id' => $article->id, 'progress' => 40, 'last_read_at' => now()]);
-
-        // Asking must not toggle it
-        $this->getJson('/api/v1/articles/is-it-saved/bookmark')->assertJsonPath('data.bookmarked', true);
-        $this->getJson('/api/v1/articles/is-it-saved/bookmark')
-            ->assertJsonPath('data.bookmarked', true)
-            ->assertJsonPath('data.progress', 40);
     }
 
     public function test_progress_only_moves_forward(): void
@@ -109,21 +66,6 @@ class ReadingTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.continue_reading.slug', 'half-read')
             ->assertJsonPath('data.continue_reading.progress', 40);
-    }
-
-    public function test_saved_articles_are_listed_with_a_total(): void
-    {
-        $user = User::factory()->create();
-        Sanctum::actingAs($user);
-
-        foreach (range(1, 3) as $i) {
-            ArticleBookmark::create(['user_id' => $user->id, 'article_id' => $this->makeArticle("saved-{$i}")->id]);
-        }
-
-        $response = $this->getJson('/api/v1/me/reading');
-
-        $response->assertStatus(200)->assertJsonPath('data.saved.total', 3);
-        $this->assertCount(3, $response->json('data.saved.items'));
     }
 
     public function test_draft_reviews_stay_private_and_earn_nothing(): void

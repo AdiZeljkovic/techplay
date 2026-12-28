@@ -19,14 +19,6 @@ interface GameSearchResult {
     url: string;
 }
 
-interface LeaderboardUser {
-    rank_position: number;
-    username: string;
-    name: string;
-    xp: number;
-    rank_title: string;
-}
-
 export class ApiService {
     private static instance: ApiService;
     private readonly baseUrl: string;
@@ -313,19 +305,6 @@ export class ApiService {
             }
             console.error(`[ApiService] Failed to add XP for ${discordId}:`, error instanceof Error ? error.message : 'Unknown error');
             return null;
-        }
-    }
-
-    /**
-     * Fetches leaderboard
-     */
-    public async getLeaderboard(): Promise<LeaderboardUser[]> {
-        try {
-            const response = await this.client.get('/discord/leaderboard');
-            return response.data.data || [];
-        } catch (error) {
-            console.error('[ApiService] Failed to fetch leaderboard:', error instanceof Error ? error.message : 'Unknown error');
-            return [];
         }
     }
 

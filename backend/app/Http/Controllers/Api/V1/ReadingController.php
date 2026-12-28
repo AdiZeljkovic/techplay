@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Article;
-use App\Models\ArticleBookmark;
 use App\Models\ArticleRead;
 use App\Models\GameRating;
 use App\Traits\ApiResponse;
@@ -22,70 +21,17 @@ class ReadingController extends Controller
     private const SEARCH_HISTORY_TTL = 60 * 60 * 24 * 30;
 
     /**
-     * GET /me/reading — saved articles + what the user is part-way through.
+     * GET /me/reading — what the user is part-way through.
      */
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
 
-        $bookmarks = ArticleBookmark::where('user_id', $user->id)
-            ->with('article:id,slug,title,featured_image_url,category_id')
-            ->latest()
-            ->limit(12)
-            ->get()
-            ->pluck('article')
-            ->filter()
-            ->values();
-
         return $this->success([
-            'saved' => [
-                'total' => ArticleBookmark::where('user_id', $user->id)->count(),
-                'items' => $bookmarks->map(fn (Article $a) => $this->articleStub($a))->all(),
-            ],
             'continue_reading' => $this->continueReading($user),
             'recent_searches' => $this->recentSearches($user->id),
             'draft_reviews' => $this->draftReviews($user),
         ]);
-    }
-
-    /**
-     * GET /articles/{slug}/bookmark — is this one saved, and how far did they get.
-     *
-     * The POST beside it toggles, and /me/reading lists only the latest twelve,
-     * so a page had no way to know what its Save button should say: it started
-     * on "Save" for an article that was saved, and pressing it took it off.
-     */
-    public function showBookmark(Request $request, string $slug): JsonResponse
-    {
-        $article = Article::where('slug', $slug)->firstOrFail(['id']);
-        $keys = ['user_id' => $request->user()->id, 'article_id' => $article->id];
-
-        return $this->success([
-            'bookmarked' => ArticleBookmark::where($keys)->exists(),
-            'progress' => (int) ArticleRead::where($keys)->value('progress'),
-        ]);
-    }
-
-    /**
-     * POST /articles/{slug}/bookmark — toggle an article in the reading list.
-     */
-    public function toggleBookmark(Request $request, string $slug): JsonResponse
-    {
-        $article = Article::where('slug', $slug)->firstOrFail(['id', 'slug']);
-
-        $existing = ArticleBookmark::where('user_id', $request->user()->id)
-            ->where('article_id', $article->id)
-            ->first();
-
-        if ($existing) {
-            $existing->delete();
-
-            return $this->success(['bookmarked' => false], 'Removed from your reading list');
-        }
-
-        ArticleBookmark::create(['user_id' => $request->user()->id, 'article_id' => $article->id]);
-
-        return $this->success(['bookmarked' => true], 'Saved to your reading list');
     }
 
     /**

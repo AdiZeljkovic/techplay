@@ -1,15 +1,7 @@
 import { Client, Events, Message, TextChannel } from 'discord.js';
 import { ApiService } from './ApiService';
-import { announcementChannel } from './AnnouncementChannel';
 import { BuffyService } from './BuffyService';
 import { violatesFilter } from '../handlers/events';
-
-interface LeaderboardUser {
-    username: string;
-    name: string;
-    xp: number;
-    rank_position: number;
-}
 
 export class XpService {
     private static instance: XpService;
@@ -17,13 +9,7 @@ export class XpService {
     private api: ApiService;
     private buffy: BuffyService;
     private cooldowns: Set<string> = new Set();
-    private lastLeaderboard: Map<string, number> = new Map();
     private weeklyActivity: Map<string, { name: string, xp: number, messages: number }> = new Map();
-
-    // Leaderboard cache
-    private leaderboardCache: LeaderboardUser[] = [];
-    private leaderboardCacheTime: number = 0;
-    private readonly LEADERBOARD_CACHE_TTL = 60000; // 60 seconds
 
     // Configuration
     private readonly XP_PER_MESSAGE = 15;
@@ -43,21 +29,11 @@ export class XpService {
     }
 
     public async start() {
-        await this.syncLeaderboardCache();
-
         this.client.on(Events.MessageCreate, async (message: Message) => {
             await this.handleMessage(message);
         });
 
         console.log('⭐ XP Service started - tracking activity');
-    }
-
-    private async syncLeaderboardCache() {
-        const leaderboard = await this.getCachedLeaderboard();
-        this.lastLeaderboard.clear();
-        leaderboard.forEach((u: LeaderboardUser) => {
-            this.lastLeaderboard.set(u.username, u.rank_position);
-        });
     }
 
     private async handleMessage(message: Message) {
@@ -117,71 +93,6 @@ export class XpService {
                     channel.send({ embeds: [embed] });
                 }
             }
-
-            await this.checkOvertakes();
-        }
-    }
-
-    private async getCachedLeaderboard(): Promise<LeaderboardUser[]> {
-        const now = Date.now();
-
-        // Return cached data if still valid
-        if (this.leaderboardCache.length > 0 && (now - this.leaderboardCacheTime) < this.LEADERBOARD_CACHE_TTL) {
-            return this.leaderboardCache;
-        }
-
-        // Fetch fresh data
-        try {
-            const leaderboard = await this.api.getLeaderboard();
-            this.leaderboardCache = leaderboard;
-            this.leaderboardCacheTime = now;
-            return leaderboard;
-        } catch (error) {
-            console.error('Failed to fetch leaderboard:', error);
-            // Return stale cache if available
-            return this.leaderboardCache;
-        }
-    }
-
-    private async checkOvertakes() {
-        const newLeaderboard = await this.getCachedLeaderboard();
-
-        const climbs = newLeaderboard.filter((u: LeaderboardUser) => {
-            const oldPos = this.lastLeaderboard.get(u.username);
-            return oldPos !== undefined && u.rank_position < oldPos;
-        });
-
-        // The snapshot moves whether or not the announcement lands, so a
-        // missing channel costs one announcement rather than repeating every
-        // climb it has ever seen on the next message.
-        this.lastLeaderboard.clear();
-        newLeaderboard.forEach((u: LeaderboardUser) => {
-            this.lastLeaderboard.set(u.username, u.rank_position);
-        });
-
-        if (climbs.length === 0) return;
-
-        /*
-         * This is a server-wide notice, not a reply.
-         *
-         * It went to `message.channel` — whichever channel the message that
-         * happened to trigger the check was in. The ladder is the site's, so
-         * most of what shows up here was earned on the website by people who
-         * are not in that conversation and may not be in that channel at all,
-         * and the leaderboard is cached for a minute, so a refresh would find
-         * several of them at once and congratulate all of them in front of
-         * whoever was talking.
-         */
-        const channel = await announcementChannel(this.client);
-        if (!channel) return;
-
-        for (const climber of climbs) {
-            await channel.send(
-                `⚔️ *Professor Buffy announces:* **${climber.name || climber.username}** just climbed to **#${climber.rank_position}** on the Leaderboard! The competition heats up! 🔥`
-            ).catch(() => {
-                // Missing Send Messages in the announcement channel is a server
-                // setting, not something to crash a message handler over.
-            });
         }
     }
 

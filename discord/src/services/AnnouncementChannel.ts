@@ -4,12 +4,8 @@ import { config } from '../config';
 /**
  * Where the bot speaks to the whole server.
  *
- * Two things say something server-wide — the Sunday recap and a leaderboard
- * climb — and they were answering this question separately. The recap read
- * RECAP_CHANNEL_ID; a climb went to whichever channel the message that happened
- * to trigger the check was in, so a congratulation about somebody who had
- * gained their rank on the website landed in the middle of an unrelated
- * conversation, in front of people it had nothing to do with.
+ * The Sunday recap is what asks. RECAP_CHANNEL_ID names the channel; without it
+ * the bot looks for one by name.
  *
  * The id is fetched as well as read from the cache, because a cache miss on a
  * fresh connection used to make the recap silently do nothing — including the
