@@ -84,7 +84,7 @@ export function SectionPage({ d, children, after }: { d: SectionData; children?:
   const five = d.lead?.img ? all.filter((x) => x.img).slice(0, 5) : [];
   const pick = five.length >= 4 ? five : [];
   const rest = all.filter((x) => !pick.includes(x));
-  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.score != null ? "Review" : x.label || KIND[d.kind], when: x.when, by: x.author || undefined, avatar: shot(x.avatar, 64), read: x.read, title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: d.cta, ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
+  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.score != null ? "Review" : x.label || KIND[d.kind], title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: d.cta, ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
   const sp = spans(rest.length);
   const none = all.length === 0;
   return (

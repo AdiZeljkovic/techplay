@@ -59,7 +59,7 @@ export function FeedPage({ first, last, total, type, counts }: { first: Card[]; 
   /* The front page's hero holds the five newest, the bar under it stays while the stream moves, rows of three and four */
   const pick = items.filter((x) => x.img).slice(0, 5);
   const rest = items.filter((x) => !pick.includes(x));
-  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.label, when: x.when, by: x.author || undefined, avatar: shot(x.avatar, 64), title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: x.label === "Review" ? "Read the review" : x.label === "Guide" ? "Read the guide" : "Read the story", ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
+  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.label, title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: x.label === "Review" ? "Read the review" : x.label === "Guide" ? "Read the guide" : "Read the story", ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
   const fresh = (a: Card) => !old.current.has(a.id);
   return (
     <>

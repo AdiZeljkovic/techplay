@@ -97,6 +97,9 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   istoj adresi. Nginx na kontejneru (port 8080) usput prevodi kućne adrese u tu, pa
   kod sajta o domeni ne zna ništa. Prima samo Caddy s homelaba. Obični basic auth
   preko cijelog sajta ne može: dijeli zaglavlje `Authorization` s prijavom na sajt.
+- **Na domeni nginx mijenja kućnu adresu u javnu.** U stranicama to radi `public-name.js` (njs), jer React
+  uz svaki dugi tekst šalje njegovu dužinu: obična zamjena je kvari i stranica padne s „Connection closed”.
+  Produkcija nema tu zamjenu. Skripte iz `/_next/` idu s `no-store`, inače ih Cloudflare da na 4 sata.
 - **U bazi nema ljudi.** Čisti se na produkciji, u samim SELECT-ima
   (`export-clean-db.sh`), pa lični podaci ne napuštaju server. Spisak je
   *dozvoljenih* tabela: nova tabela dolazi prazna dok je neko ne upiše. Uvoz sam

@@ -9,7 +9,7 @@ import { S } from "./v5";
 
 /* What the front page draws, and the smaller part every other page needs: the menus under the header.
    Nothing here is typed in. The one hand-made part is which picture stands for a genre and for a game's guides (v5-seed.json). */
-export type PSlide = { id: string; type: string; when?: string; by?: string; avatar?: string; read?: string; title: string; short: string; art: string; thumb: string; pos: string; tall?: string; color: string; field?: string; href: string; cta: string; score?: number; word?: string; tone?: string };
+export type PSlide = { id: string; type: string; title: string; short: string; art: string; thumb: string; pos: string; tall?: string; color: string; field?: string; href: string; cta: string; score?: number; word?: string; tone?: string };
 
 const arr = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const img = (s?: string | null) => (!s ? "" : /^https?:|^\//.test(s) ? s : STORAGE + s);

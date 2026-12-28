@@ -33,6 +33,8 @@ if ! command -v php8.4 >/dev/null || ! command -v node >/dev/null || ! command -
     rm /tmp/composer-setup.php
 fi
 
+dpkg -s libnginx-mod-http-js >/dev/null 2>&1 || { apt-get update -q; apt-get install -yq libnginx-mod-http-js; }   # the public entrance below
+
 # FrankenPHP for `dev.ps1 -Octane`, from the repository production installs it
 # from. The key is pinned: whoever holds it can put a binary on this box.
 #
@@ -240,11 +242,116 @@ grep -q '^GATE_COOKIE=' /root/dev-secrets || echo "GATE_COOKIE=$(openssl rand -h
 echo "$GATE_USER:$(openssl passwd -6 "$GATE_PASS")" > /etc/nginx/techplay/gate.htpasswd
 chown root:www-data /etc/nginx/techplay/gate.htpasswd
 chmod 640 /etc/nginx/techplay/gate.htpasswd
+# The plain exchange, for scripts, JSON and the admin.
+cat > /etc/nginx/techplay/public-name.conf <<CONF
+sub_filter_once off;
+sub_filter_types application/json application/javascript text/javascript text/x-component;
+sub_filter 'http://$IP:8000' 'https://$PUBLIC_HOST';
+sub_filter 'http://$IP:3000' 'https://$PUBLIC_HOST';
+sub_filter 'http:\\/\\/$IP:8000' 'https:\\/\\/$PUBLIC_HOST';
+sub_filter 'http:\\/\\/$IP:3000' 'https:\\/\\/$PUBLIC_HOST';
+sub_filter 'http%3A%2F%2F$IP%3A8000' 'https%3A%2F%2F$PUBLIC_HOST';
+CONF
+# A page carries its data as a React stream in which every long text is preceded
+# by its length in bytes. The public name is nine characters longer than the home
+# one, so exchanging it inside such a text cut the page off ("Connection closed").
+# Here the length is written anew with the text.
+cat > /etc/nginx/techplay/public-name.js <<'NJS'
+const NAMES = [
+    ['http://__IP__:8000', 'https://__HOST__'],
+    ['http://__IP__:3000', 'https://__HOST__'],
+    ['http:\\/\\/__IP__:8000', 'https:\\/\\/__HOST__'],
+    ['http:\\/\\/__IP__:3000', 'https:\\/\\/__HOST__'],
+    ['http%3A%2F%2F__IP__%3A8000', 'https%3A%2F%2F__HOST__'],
+];
+const OPEN = 'self.__next_f.push([1,"', CLOSE = '"])</script>';
+// Rows that state their length: text, and the binary kinds. The rest end at a newline.
+const SIZED = 'TAOobUSsLlGgMmV';
+let held = [];
+
+function named(text) {
+    NAMES.forEach((n) => { text = text.split(n[0]).join(n[1]); });
+    return text;
+}
+
+function flight(b) {
+    const out = [];
+    let i = 0;
+    while (i < b.length) {
+        const c = b.indexOf(':', i);
+        if (c < 0) { out.push(b.subarray(i)); break; }
+        const tag = String.fromCharCode(b[c + 1]);
+        const comma = SIZED.indexOf(tag) < 0 ? -1 : b.indexOf(',', c);
+        const size = comma < 0 ? NaN : parseInt(b.toString('utf8', c + 2, comma), 16);
+        if (isNaN(size)) {
+            const e = b.indexOf('\n', c), end = e < 0 ? b.length : e + 1;
+            out.push(Buffer.from(named(b.toString('utf8', i, end))));
+            i = end;
+        } else {
+            const end = comma + 1 + size;
+            const body = tag === 'T' ? Buffer.from(named(b.toString('utf8', comma + 1, end))) : b.subarray(comma + 1, end);
+            out.push(Buffer.from(b.toString('utf8', i, c + 2) + body.length.toString(16) + ','), body);
+            i = end;
+        }
+    }
+    return Buffer.concat(out);
+}
+
+// The page's pieces of the stream are joined, mended and put where the first was.
+function page(html) {
+    const rest = [], data = [];
+    let i = 0, at = html.indexOf(OPEN);
+    while (at >= 0) {
+        const from = at + OPEN.length, to = html.indexOf(CLOSE, from);
+        if (to < 0) { break; }
+        rest.push(named(html.slice(i, from)));
+        data.push(JSON.parse('"' + html.slice(from, to) + '"'));
+        i = to;
+        at = html.indexOf(OPEN, to);
+    }
+    if (!data.length) { return named(html); }
+    const whole = JSON.stringify(flight(Buffer.from(data.join(''))).toString('utf8')).slice(1, -1)
+        .split('<').join('\\u003c').split('>').join('\\u003e').split('&').join('\\u0026')
+        .split('\u2028').join('\\u2028').split('\u2029').join('\\u2029');
+    return rest[0] + whole + rest.slice(1).join('') + named(html.slice(i));
+}
+
+function kind(r) {
+    const t = String(r.headersOut['Content-Type'] || '');
+    if (t.indexOf('text/html') === 0) { return 'page'; }
+    if (t.indexOf('text/x-component') === 0) { return 'flight'; }
+    return /json|xml/.test(t) && t.indexOf('image/') !== 0 ? 'text' : '';
+}
+
+function head(r) {
+    if (kind(r)) { delete r.headersOut['Content-Length']; }
+}
+
+function body(r, data, flags) {
+    const k = kind(r);
+    if (!k) { r.sendBuffer(data, flags); return; }
+    if (data.length) { held.push(Buffer.from(data)); }
+    if (!flags.last) { return; }
+    const all = Buffer.concat(held);
+    let done;
+    try {
+        done = k === 'flight' ? flight(all) : Buffer.from(k === 'page' ? page(all.toString('utf8')) : named(all.toString('utf8')));
+    } catch (e) {
+        r.error('public-name: ' + e.message);
+        done = all;
+    }
+    r.sendBuffer(done, flags);
+}
+
+export default { head, body, page, flight };
+NJS
+sed -i "s/__IP__/$IP/g; s/__HOST__/$PUBLIC_HOST/g" /etc/nginx/techplay/public-name.js
 install -m 600 /dev/null /etc/nginx/sites-available/techplay-public
 cat > /etc/nginx/sites-available/techplay-public <<CONF
 map_hash_bucket_size 128;   # the cookie does not fit the usual 64
 map \$cookie_tp_dev \$tp_signed_in { default 0; "$GATE_COOKIE" 1; }
 limit_req_zone \$http_cf_connecting_ip zone=tp_gate:1m rate=10r/m;
+js_import tp_name from /etc/nginx/techplay/public-name.js;
 map \$http_upgrade \$tp_connection { default upgrade; '' ''; }
 map \$args \$tp_image {
     default \$args;
@@ -270,13 +377,6 @@ server {
     absolute_redirect off;
     proxy_redirect http://$IP:8000/ /;
     proxy_redirect http://$IP:3000/ /;
-    sub_filter_once off;
-    sub_filter_types application/json application/javascript text/javascript text/x-component;
-    sub_filter 'http://$IP:8000' 'https://$PUBLIC_HOST';
-    sub_filter 'http://$IP:3000' 'https://$PUBLIC_HOST';
-    sub_filter 'http:\\/\\/$IP:8000' 'https:\\/\\/$PUBLIC_HOST';
-    sub_filter 'http:\\/\\/$IP:3000' 'https:\\/\\/$PUBLIC_HOST';
-    sub_filter 'http%3A%2F%2F$IP%3A8000' 'https%3A%2F%2F$PUBLIC_HOST';
 
     # try_files and not return: nginx runs return before it asks for the password.
     location = /__dev/login {
@@ -307,7 +407,24 @@ server {
         proxy_set_header Origin http://$IP:3000;
         proxy_set_header Accept-Encoding '';
         proxy_set_header X-Real-IP \$http_cf_connecting_ip;
+        include /etc/nginx/techplay/public-name.conf;
         proxy_pass http://127.0.0.1:8000;
+    }
+    # A dev script keeps its address when its code changes, and Cloudflare tells
+    # browsers to keep scripts for four hours: old code then met new pages.
+    location ^~ /_next/ {
+        add_header Cache-Control "private, no-store" always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        proxy_hide_header Cache-Control;
+        if (\$tp_signed_in = 0) { return 302 /__dev/login; }
+        proxy_set_header Host $IP:3000;
+        proxy_set_header Origin http://$IP:3000;
+        proxy_set_header Referer http://$IP:3000/;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection \$tp_connection;
+        proxy_set_header Accept-Encoding '';
+        include /etc/nginx/techplay/public-name.conf;
+        proxy_pass http://127.0.0.1:3000;
     }
     location / {
         if (\$tp_signed_in = 0) { return 302 /__dev/login; }
@@ -317,6 +434,8 @@ server {
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection \$tp_connection;
         proxy_set_header Accept-Encoding '';
+        js_header_filter tp_name.head;
+        js_body_filter tp_name.body buffer_type=buffer;
         proxy_pass http://127.0.0.1:3000;
     }
 }
