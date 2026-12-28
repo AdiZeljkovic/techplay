@@ -158,8 +158,7 @@ nema ničega.
 - **Backlog advisor:** više žanrova odjednom, žanr zajedno s raspoloženjem, tvoji najigraniji žanrovi, stopa
   završavanja, link na backlog, ocjena zajednice
 - **GTA 6:** pretraga i filter uloga na likovima
-- **Help:** „Chat with us" iz admina. Na `help.techplay.gg` linkovi u meniju ostaju na tom hostu, umjesto da
-  vode na glavni sajt; to treba ispraviti prije puštanja uživo.
+- **Help:** „Chat with us" iz admina.
 
 ## 11. Guild Wars 2
 
