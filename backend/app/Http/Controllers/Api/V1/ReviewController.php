@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\ReviewResource;
 use App\Models\Article; // Reverted to Article
 use App\Services\CacheService; // Use correct resource
+use App\Support\SectionPage;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -22,7 +23,7 @@ class ReviewController extends Controller
     {
         $page = $request->input('page', 1);
         $category = $request->input('category', 'all');
-        $cacheKey = "reviews.index.v4.page_{$page}.cat_{$category}";
+        $cacheKey = "reviews.index.v5.page_{$page}.cat_{$category}";
         // Recorded so the observer can clear this exact variant; a listing
         // key carries page, category and search, and cannot be guessed.
         CacheService::rememberListingKey('reviews', $cacheKey);
@@ -51,7 +52,7 @@ class ReviewController extends Controller
                 }
             }
 
-            $paginator = $query->latest('published_at')->paginate(13);
+            $paginator = SectionPage::of($query->latest('published_at'));
 
             /*
              * `pagination`, beside what this endpoint already sends.

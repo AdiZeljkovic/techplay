@@ -7,6 +7,7 @@ use App\Models\Guide;
 use App\Models\GuideVote;
 use App\Services\CacheService;
 use App\Services\ContentGameLinker;
+use App\Support\SectionPage;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,7 @@ class GuideController extends Controller
         $page = $request->input('page', 1);
         $difficulty = $request->input('difficulty', 'all');
         $search = $request->input('search', '');
-        $cacheKey = "guides.index.v5.page_{$page}.diff_{$difficulty}.search_".md5($search);
+        $cacheKey = "guides.index.v6.page_{$page}.diff_{$difficulty}.search_".md5($search);
         // Recorded so the observer can clear this exact variant; a listing
         // key carries page, category and search, and cannot be guessed.
         CacheService::rememberListingKey('guides', $cacheKey);
@@ -54,7 +55,7 @@ class GuideController extends Controller
                 });
             }
 
-            $paginator = $query->latest()->paginate(13);
+            $paginator = SectionPage::of($query->latest());
 
             /*
              * `pagination`, beside Laravel's own top-level keys.

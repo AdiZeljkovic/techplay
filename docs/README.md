@@ -454,6 +454,10 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   sebe, nego njen prvi blok u boji sam napravi mjesto: `padding-top: var(--hdb)` (88px, ispod
   1280px 68px), nikad broj. Stil je u `app/premiere/head.css`. Traka koja ostaje pod headerom ide
   na `top: var(--hdb)` i treba podlogu iza ostrva, kao `.fbar` na Feedu.
+- **Strane sekcije** (`/news`, `/reviews`, `/hardware`, `/guides`): prva ima 17 priča, pet u vrhu i
+  tri reda po četiri u mreži, a svaka sljedeća 12, jer nema vrh. Dvije veličine drži
+  `App\Support\SectionPage`; ko ih mijenja, mijenja i mrežu u `app/_section/Section.tsx`.
+  Vodiči su izuzetak: stoje u fasciklama po igri, pa broj redova zavisi od broja igara.
 - **`getMenus()` ili `getPremiere()`:** svaka stranica zove `getMenus()` (podaci za meni,
   zajednički i keširani). `getPremiere()` je samo za naslovnu i čita dvadesetak adresa više.
 - **Boja iz slike** (`lib/colour.ts`): sve što se čita sa slike ide kroz `once()`, jer se slika ne

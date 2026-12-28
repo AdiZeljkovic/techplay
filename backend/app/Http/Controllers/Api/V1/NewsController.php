@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\ArticleResource;
 use App\Models\Article;
 use App\Services\CacheService;
+use App\Support\SectionPage;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -23,7 +24,7 @@ class NewsController extends Controller
         $page = $request->input('page', 1);
         $category = $request->input('category', 'all');
         $search = $request->input('search', '');
-        $cacheKey = "news.index.v4.page_{$page}.cat_{$category}.search_".md5($search);
+        $cacheKey = "news.index.v5.page_{$page}.cat_{$category}.search_".md5($search);
         // Recorded so the observer can clear this exact variant; a listing
         // key carries page, category and search, and cannot be guessed.
         CacheService::rememberListingKey('news', $cacheKey);
@@ -51,7 +52,7 @@ class NewsController extends Controller
                 $query->where('title', 'ILIKE', "%{$search}%");
             }
 
-            $paginator = $query->latest('published_at')->paginate(13);
+            $paginator = SectionPage::of($query->latest('published_at'));
 
             /*
              * `pagination`, beside what this endpoint already sends.
