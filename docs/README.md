@@ -79,8 +79,7 @@ Nema staging okruženja. Svaki deploy ide pravo na živo.
 
 ### Dev okruženje (od 28. 12. 2026.)
 
-Kontejner 107 `techplay-dev` na homelabu, `192.168.0.32`, vidljiv samo u kućnoj
-mreži. Ne pali se sam. Isti Ubuntu, PHP, PostgreSQL, Redis i Node kao na serveru.
+Kontejner 107 `techplay-dev` na homelabu, `192.168.0.32`. Ne pali se sam. Isti Ubuntu, PHP, PostgreSQL, Redis i Node kao na serveru.
 
 ```powershell
 .\deployment\dev\dev.ps1            # upali, pošalji kod, šalji izmjene dok radiš
@@ -94,6 +93,11 @@ Sajt je na `http://192.168.0.32:3000`, admin na `http://192.168.0.32:8000/admin`
 Kod i git ostaju na računaru; na kontejneru se ništa ne uređuje, jer ga sljedeće
 slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
 
+- **Spolja:** `https://techplay.adizeljkovic.com`, iza Cloudflare Accessa. Access
+  pušta pregledač na jedno ime, pa su sajt, API i admin (`/admin`) tu na istoj
+  adresi. Nginx na kontejneru (port 8080) usput prevodi kućne adrese u tu, pa kod
+  sajta o domeni ne zna ništa. Prima samo Caddy s homelaba i samo zahtjev koji je
+  prošao Access; ostalo je 403.
 - **U bazi nema ljudi.** Čisti se na produkciji, u samim SELECT-ima
   (`export-clean-db.sh`), pa lični podaci ne napuštaju server. Spisak je
   *dozvoljenih* tabela: nova tabela dolazi prazna dok je neko ne upiše. Uvoz sam

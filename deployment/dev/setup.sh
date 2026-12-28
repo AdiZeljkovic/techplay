@@ -15,6 +15,8 @@ set -euo pipefail
 
 IP="$(hostname -I | awk '{print $1}')"
 ROOT=/srv/techplay
+PUBLIC_HOST=techplay.adizeljkovic.com   # behind Cloudflare Access; see the public entrance below
+PROXY_HOST=192.168.0.27                 # Caddy, the only machine that may use that entrance
 export DEBIAN_FRONTEND=noninteractive
 
 if ! command -v php8.4 >/dev/null || ! command -v node >/dev/null || ! command -v composer >/dev/null; then
@@ -128,10 +130,12 @@ INTERNAL_API_TOKEN=$TOKEN
 ANALYTICS_INGEST_TOKEN=$TOKEN
 ENV
 
+# The private address is the public one: Laravel builds image URLs from the host
+# it was asked on, and one asked on 127.0.0.1 ends up in the reader's page.
 cat > "$ROOT/frontend/.env.local" <<ENV
-NEXT_DEV_HOST=$IP
+NEXT_DEV_HOST=$IP,$PUBLIC_HOST
 NEXT_PUBLIC_API_URL=http://$IP:8000/api/v1
-NEXT_PRIVATE_API_URL=http://127.0.0.1:8000/api/v1
+NEXT_PRIVATE_API_URL=http://$IP:8000/api/v1
 NEXT_PUBLIC_STORAGE_URL=http://$IP:8000/storage
 NEXT_PUBLIC_APP_URL=http://$IP:3000
 NEXT_PUBLIC_TURNSTILE_ENABLED=false
@@ -212,6 +216,80 @@ location @octane {
 }
 CONF
 [ -L /etc/nginx/techplay/current.conf ] || ln -s fpm.conf /etc/nginx/techplay/current.conf
+
+# https://techplay.adizeljkovic.com, for looking at dev from outside the house.
+# Cloudflare Access -> tunnel -> Caddy (LXC 101) -> here. Access lets a browser
+# through to one hostname, so the site, the API and the admin share it, and the
+# home addresses in what they send are rewritten to it on the way out. The apps
+# go on believing they are at home; Next only has to know the name to accept it
+# (NEXT_DEV_HOST).
+#
+# /_next/image is the exception, because its ?url= is fetched from in here, where
+# the public name leads out to Cloudflare and stops at Access. That one address is
+# turned back into the home one on the way in.
+#
+# Two locks besides Access: only Caddy may connect, and a request that has not
+# been through Access carries no assertion and gets 403. The second is for the
+# day somebody deletes the Access application, not a check of the signature.
+cat > /etc/nginx/sites-available/techplay-public <<CONF
+map \$http_upgrade \$tp_connection { default upgrade; '' ''; }
+map \$args \$tp_image {
+    default \$args;
+    "~^(?<tp_a>.*url=)https%3A%2F%2F${PUBLIC_HOST//./\\.}(?<tp_b>%2F.*)\$" "\${tp_a}http%3A%2F%2F$IP%3A8000\${tp_b}";
+}
+server {
+    listen 8080;
+    allow $PROXY_HOST;
+    deny all;
+    if (\$http_cf_access_jwt_assertion = '') { return 403; }
+
+    client_max_body_size 40m;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    proxy_http_version 1.1;
+    proxy_read_timeout 120s;
+    proxy_buffers 16 64k;
+    proxy_buffer_size 64k;
+
+    absolute_redirect off;
+    proxy_redirect http://$IP:8000/ /;
+    proxy_redirect http://$IP:3000/ /;
+    sub_filter_once off;
+    sub_filter_types application/json application/javascript text/javascript text/x-component;
+    sub_filter 'http://$IP:8000' 'https://$PUBLIC_HOST';
+    sub_filter 'http://$IP:3000' 'https://$PUBLIC_HOST';
+    sub_filter 'http:\\/\\/$IP:8000' 'https:\\/\\/$PUBLIC_HOST';
+    sub_filter 'http:\\/\\/$IP:3000' 'https:\\/\\/$PUBLIC_HOST';
+    sub_filter 'http%3A%2F%2F$IP%3A8000' 'https%3A%2F%2F$PUBLIC_HOST';
+
+    location = /_next/image {
+        proxy_set_header Host $IP:3000;
+        proxy_pass http://127.0.0.1:3000/_next/image?\$tp_image;
+    }
+
+    # nginx drops the outer proxy_set_header lines as soon as a location has one
+    # of its own, so each location states the full set.
+    location ~ ^/(api/v1|admin|admin-preview|livewire[^/]*|filament|sanctum|storage|build|css|js|fonts)(/|\$) {
+        proxy_set_header Host $IP:8000;
+        proxy_set_header Origin http://$IP:3000;
+        proxy_set_header Accept-Encoding '';
+        proxy_set_header X-Real-IP \$http_cf_connecting_ip;
+        proxy_set_header Cf-Access-Jwt-Assertion '';
+        proxy_pass http://127.0.0.1:8000;
+    }
+    location / {
+        proxy_set_header Host $IP:3000;
+        proxy_set_header Origin http://$IP:3000;
+        proxy_set_header Referer http://$IP:3000/;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection \$tp_connection;
+        proxy_set_header Accept-Encoding '';
+        proxy_set_header Cf-Access-Jwt-Assertion '';
+        proxy_pass http://127.0.0.1:3000;
+    }
+}
+CONF
+ln -sf /etc/nginx/sites-available/techplay-public /etc/nginx/sites-enabled/techplay-public
 
 # Production's command with two workers instead of eight: enough to keep state
 # between requests, and few enough that the next request is likely to meet it.
