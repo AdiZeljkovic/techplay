@@ -6,7 +6,6 @@
    The owner's notes of the same day: Who we are runs to the right edge, and the team, the editorial rules, the ways to work
    together and the contact part are drawn as cards (a card, and a darker bar set into its foot), with the site's own buttons
    (.pill and .btn from premiere.css). Thin red marks on dark use #FF3B47, filled red is the site's red. */
-.co { padding-top: 72px; }
 .abt { --band: #16141F; --card: #191722; --lift: #1F1C2B; --well: #121019; --rule: rgba(255,255,255,.09); --soft: rgba(255,255,255,.7); --hot: #FF3B47; color: #fff; }
 .abt h1, .abt h2, .abt h3 { color: #fff; font-family: var(--head); font-stretch: 93%; font-weight: 700; }
 .abt h1 { font-size: clamp(44px, 6.65vw, 118px); line-height: .94; letter-spacing: -.034em; }
@@ -41,7 +40,7 @@
 .abt__hd .btn { margin-bottom: .3em; }
 
 /* ================= The picture and the headline ================= */
-.abt__hero { position: relative; height: clamp(440px, 39vw, 720px); overflow: hidden; background: #070A0F; }
+.abt__hero { position: relative; box-sizing: border-box; height: calc(clamp(440px, 39vw, 720px) + var(--hdb)); padding-top: var(--hdb); overflow: hidden; background: #070A0F; }
 .abt__hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
 /* the picture is dark on the left by itself; this keeps the words readable where the frame is narrower than the picture */
 .abt__hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,10,15,.6) 0%, rgba(7,10,15,.28) 34%, rgba(7,10,15,0) 56%); pointer-events: none; }
@@ -224,9 +223,9 @@ a.abt__mate--join:hover { background: rgba(255,255,255,.05); box-shadow: none; o
 
 /* ================= Phone: the picture first, the words under it ================= */
 @media (max-width: 760px) {
-  .abt__hero { height: auto; background: var(--bg); }
+  .abt__hero { height: auto; padding-top: 0; background: var(--bg); }
   .abt__hero::after { display: none; }
-  .abt__hero > img { position: static; display: block; height: 62vw; object-position: 86% 50%; -webkit-mask-image: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(#000 58%, transparent); }
+  .abt__hero > img { position: static; display: block; height: calc(62vw + 40px); object-position: 86% 50%; -webkit-mask-image: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(#000 58%, transparent); }
   .abt__hero .wrap { height: auto; margin-top: -9vw; padding-bottom: 36px; }
   .abt__nav ul { justify-content: flex-start; gap: 26px; }
   .abt__nav a { height: 56px; font-size: 16px; }

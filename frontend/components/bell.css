@@ -1,11 +1,11 @@
 /* ---------- The bell's dropdown, as on the portal: a header with Mark all read, then rows with an unread dot.
-   Drawn as one of the header's folders (app/premiere/head.css draws the bell key as its tab): the folder's own colour,
+   Drawn as one of the header's plates (app/premiere/head.css): the island's own colour,
    what is unread is a lifted tile and a row under the pointer turns white. A person is round, a thing sits on a dark tile. ---------- */
 .bell { position: relative; }
-.bell__p { position: absolute; z-index: 60; right: 0; top: calc(100% + 12px); width: 452px; padding: 10px; border-radius: 22px; background: var(--nf, #1B1823); box-shadow: 0 40px 80px rgba(0,0,0,.6); color: #fff; text-align: left; animation: bell-in var(--t2, 220ms) var(--ease, ease) both; }
-/* in the bar the bell is the tab, so the corner under it is square */
-.hdr__tools .bell__p { top: calc(100% + 14px); right: -6px; border-radius: 22px 0 22px 22px; }
-@keyframes bell-in { from { clip-path: inset(0 -120px 100% -120px); } to { clip-path: inset(0 -120px -200px -120px); } }
+.bell__p { position: absolute; z-index: 60; right: 0; top: calc(100% + 12px); width: 452px; padding: 10px; border-radius: 22px; background: var(--nf, #16141D); box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 40px 80px rgba(0,0,0,.6); color: #fff; text-align: left; animation: bell-in var(--t2, 220ms) var(--ease, ease) both; }
+/* in the island: one gap below it (the button is 12 from its foot) */
+.hdr__tools .bell__p { top: calc(100% + 20px); border-radius: 28px; }
+@keyframes bell-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
 .bell__h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 2px 2px 8px 12px; }
 .bell__p .bell__h b { color: #fff; font: 600 20px/28px var(--head, inherit); font-stretch: 116%; }
@@ -46,7 +46,7 @@
 .bell__0 { padding: 28px 12px; color: rgba(255,255,255,.8); font: 400 14px/20px var(--body, inherit); text-align: center; }
 
 @media (max-width: 760px) {
-  .bell__p, .hdr__tools .bell__p { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; border-radius: 22px; }
+  .bell__p, .hdr__tools .bell__p { position: fixed; left: 12px; right: 12px; top: 68px; width: auto; border-radius: 22px; }
   .bell__p ul { max-height: calc(100dvh - 250px); }
 }
 @media (prefers-reduced-motion: reduce) { .bell__p { animation: none; } }

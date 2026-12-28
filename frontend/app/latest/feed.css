@@ -43,16 +43,15 @@
 }
 
 /* ---------- the bar under the hero ---------- */
-.fbar { position: sticky; top: 72px; z-index: 5; background: var(--bg); }
+.fbar { position: sticky; top: var(--hdb); z-index: 5; background: var(--bg); }
 .fbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; background: linear-gradient(var(--bg), transparent); pointer-events: none; }
-.fbar--top { margin-top: 72px; }
+.fbar--top { margin-top: var(--hdb); }
 .fbar__in { display: flex; align-items: center; gap: 12px 20px; min-height: 76px; }
 .fbar h1 { margin-right: 4px; color: #fff; font: 600 32px/40px var(--head); font-stretch: 116%; letter-spacing: -.012em; white-space: nowrap; }
 .fbar .fch { margin-left: auto; }
 .fbar + .fbody { padding-top: 16px; }
 
 /* ---------- narrower desktops and tablets ---------- */
-@media (max-width: 1279px) { .fbar { top: 56px; } .fbar--top { margin-top: 56px; } }
 @media (max-width: 1099px) {
   .fbar { position: static; } .fbar::after { content: none; }
   .fbar__in { flex-wrap: wrap; padding-block: 14px 4px; }

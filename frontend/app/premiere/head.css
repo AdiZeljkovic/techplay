@@ -1,98 +1,91 @@
-/* The header as one object, "Fascikla" (2026-12-22, third pass). html[data-hd] is written by the root layout,
-   not by a script: React drops what a script added when it has to draw a page again, and the old header came back.
-   One idea carries every part: whatever opens from the bar is a folder, and the thing you pressed is its tab.
-   - the bar is the shelf: navigation words are index tabs standing on its bottom edge
-   - the search field is a slot cut into the bar, the round buttons are keys that stand out of it
-   - a folder is dark like the bar, one step lighter; its cards one step lighter again; colour lives in the pictures
-   - one cursor everywhere: a white plate with the red disc
-   The navigation rests as words; a tab rises under the word you touch (the user's pick, "Mirno"). */
+/* The header as an island ("Ostrvo", the user's pick of three, 2026-12-28; it replaces "Fascikla", the folder tabs).
+   One rounded plate as wide as the content, floating over the page, so the page's own colour stands around it.
+   Everything is flat: no tabs, no keys that stand out, no sunken slot. The section you are in is a white chip,
+   as the chosen chip is white everywhere on the site; whatever opens is a second plate, one gap under the first.
+   html[data-hd] is written by the root layout, not by a script: React drops what a script added when it has to
+   draw a page again. --hdb is where a page may begin: the island's foot and one gap. Use it, never a number. */
+.P { --hdb: 88px; }
 
-/* ---------- The bar ---------- */
-html[data-hd] .hdr, html[data-hd] .sx, html[data-hd] .sheet { --nf: #1B1823; --card: #272431; --card-h: #353140; }
-html[data-hd] .hdr { --key: #221F2C; --af: var(--nf); }
-html[data-hd] .hdr, html[data-hd] .hdr.is-solid, html[data-hd] .hdr:has(.panel.is-open) { background: #0F0D15; box-shadow: 0 1px 0 rgba(255,255,255,.1); }
-html[data-hd] .hdr__in { gap: 28px; }
-html[data-hd] .hdr__logo { display: flex; align-items: center; height: 44px; }
-html[data-hd] .hdr__logo img { height: 28px; }
+/* ---------- The island ---------- */
+html[data-hd] .hdr, html[data-hd] .sx, html[data-hd] .sheet { --nf: #16141D; --card: #272431; --card-h: #353140; }
+html[data-hd] .hdr { --key: #2A2734; --key-h: #3A3645; }
+/* The header itself is only a place to stand: the page beside the island stays clickable */
+html[data-hd] .hdr, html[data-hd] .hdr.is-solid, html[data-hd] .hdr:has(.panel.is-open) { top: 12px; background: none; box-shadow: none; pointer-events: none; }
+html[data-hd] .hdr :is(.hdr__in, .mtop, .menu, .scrim.is-on) { pointer-events: auto; }
+html[data-hd] .hdr__in { position: relative; gap: 24px; height: 68px; padding: 0 12px 0 26px; border-radius: 34px; background: var(--nf); box-shadow: 0 0 0 1px rgba(255,255,255,.09); }
+/* the gap between the island and its open menu still belongs to the header, so the menu does not shut on the way down */
+html[data-hd] .hdr__in:has(.panel.is-open)::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+html[data-hd] .hdr__logo { display: flex; flex: none; align-items: center; height: 44px; }
+html[data-hd] .hdr__logo img { height: 25px; }
 
-/* Index tabs: each stands on the bar's floor, and its word sits on the same line as the logo and the search field */
-html[data-hd] .nav { align-self: stretch; }
-html[data-hd] .nav__list { align-items: flex-end; gap: 3px; height: 100%; }
-html[data-hd] .nav__item { align-items: flex-start; height: 62px; padding: 4px 16px 0; border-radius: 13px 13px 0 0; background: none; transition: background var(--t1); }
-html[data-hd] .nav__link { height: 44px; color: rgba(255,255,255,.88); font: 600 14px/20px var(--head); font-stretch: 116%; transition: color var(--t1); }
-html[data-hd] .nav__item:hover > .nav__link { color: #fff; }
-html[data-hd] .nav__item:hover { background: #1F1C28; box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
-/* the section you are in: its tab stays up */
-html[data-hd] .nav__item:has(> .nav__link[aria-current]) { background: #1F1C28; box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
-html[data-hd] .nav__link[aria-current] { color: #fff; }
-/* The arrow button stays for the keyboard, screen readers and touch; a pointer opens the folder by resting on the word */
+/* The words are chips: one lifts under the pointer, the section you are in is white, and so is the one whose menu is open */
+html[data-hd] .nav__list { gap: 2px; }
+html[data-hd] .nav__item, html[data-hd] .nav__item:not(:has(.nav__chev)) { height: 44px; padding: 0 16px; border-radius: 22px; background: none; transition: background var(--t1); }
+html[data-hd] .nav__link { height: 44px; color: #fff; font: 600 14px/20px var(--head); font-stretch: 116%; }
+html[data-hd] .nav__item:hover { background: rgba(255,255,255,.1); }
+html[data-hd] .nav__item:has(> .nav__link[aria-current]), html[data-hd] .nav__item:has(.panel.is-open) { background: #fff; }
+html[data-hd] .nav__item:has(> .nav__link[aria-current]) > :is(.nav__link, .nav__chev), html[data-hd] .nav__item:has(.panel.is-open) > :is(.nav__link, .nav__chev) { color: #0C0B11; }
+/* only one chip is white at a time: while another menu is open, your own section steps back */
+html[data-hd] .nav__list:has(.panel.is-open) .nav__item:has(> .nav__link[aria-current]):not(:has(.panel.is-open)) { background: rgba(255,255,255,.1); }
+html[data-hd] .nav__list:has(.panel.is-open) .nav__item:not(:has(.panel.is-open)) > :is(.nav__link, .nav__chev) { color: #fff; }
+/* The arrow button stays for the keyboard, screen readers and touch; a pointer opens the menu by resting on the word */
 html[data-hd] .nav__chev { width: 0; height: 44px; overflow: hidden; opacity: 0; }
 html[data-hd] .nav__chev:focus-visible { width: 24px; overflow: visible; opacity: 1; }
-@media (hover: none) { html[data-hd] .nav__chev { width: 24px; opacity: 1; } html[data-hd] .nav__item:has(.nav__chev) { padding-right: 6px; } }
+@media (hover: none) { html[data-hd] .nav__chev { width: 24px; opacity: 1; } html[data-hd] .nav__item:has(.nav__chev) { padding-right: 8px; } }
 
-/* The open tab takes its folder's colour and flows into it with two small curves */
-html[data-hd] .nav__item:has(.panel.is-open) { background: var(--f, var(--nf)); box-shadow: none; transition: none; }
-html[data-hd] .nav__item:has(.panel.is-open) > .nav__link, html[data-hd] .nav__item:has(.panel.is-open) > .nav__chev { color: #fff; }
-html[data-hd] .nav__item:has(.panel.is-open) > .nav__link::before, html[data-hd] .nav__item:has(.panel.is-open) > .nav__link::after { content: ""; position: absolute; bottom: -14px; width: 14px; height: 14px; }
-html[data-hd] .nav__item:has(.panel.is-open) > .nav__link::before { left: -30px; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--f, var(--nf)) 14px); }
-html[data-hd] .nav__item:has(.panel.is-open) > .nav__link::after { right: -30px; background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--f, var(--nf)) 14px); }
-
-/* ---------- The bar's tools ---------- */
-html[data-hd] .hdr__tools { gap: 10px; }
-/* Search: a slot cut into the bar, with the two keys that open it */
-html[data-hd] .hsearch { flex: 0 1 348px; gap: 10px; min-width: 132px; height: 44px; padding: 0 9px 0 16px; border: 0; border-radius: 22px; background: #07060B; box-shadow: inset 0 2px 3px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.11), 0 1px 0 rgba(255,255,255,.08); color: rgba(255,255,255,.76); font: 500 14px/20px var(--body); transition: box-shadow var(--t1), color var(--t1); }
-html[data-hd] .hsearch:hover { border: 0; background: #07060B; box-shadow: inset 0 2px 3px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.4), 0 1px 0 rgba(255,255,255,.08); color: #fff; }
+/* ---------- The island's tools ---------- */
+html[data-hd] .hdr__tools { gap: 8px; }
+html[data-hd] .hsearch, html[data-hd] .hsearch:hover { flex: 0 1 348px; gap: 10px; min-width: 132px; height: 44px; padding: 0 12px 0 16px; border: 0; border-radius: 22px; background: var(--key); color: rgba(255,255,255,.82); font: 500 14px/20px var(--body); transition: background var(--t1), color var(--t1); }
+html[data-hd] .hsearch:hover { background: var(--key-h); color: #fff; }
 html[data-hd] .hsearch svg { color: #fff; }
 html[data-hd] .hsearch__l { display: none; }
 html[data-hd] .hsearch__s { display: block; }
 html[data-hd] .hsearch__k { display: flex; gap: 4px; padding: 0; background: none; }
-html[data-hd] .hsearch__k i, html[data-hd] .sx__foot kbd { box-sizing: border-box; min-width: 26px; height: 24px; margin: 0 0 2px; padding: 0 7px; border-radius: 7px; background: #2D2937; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 2px 0 #000; color: #fff; font: 600 11px/24px var(--body); font-style: normal; text-align: center; }
+html[data-hd] .hsearch__k i, html[data-hd] .sx__foot kbd { box-sizing: border-box; min-width: 22px; height: 20px; margin: 0; padding: 0 6px; border-radius: 6px; background: rgba(255,255,255,.12); color: #fff; font: 500 11px/20px var(--body); font-style: normal; text-align: center; }
 @media (min-width: 1680px) { html[data-hd] .hsearch__l { display: block; } html[data-hd] .hsearch__s { display: none; } }
 @media (max-width: 1439px) { html[data-hd] .hsearch__k { display: none; } }
 
 html[data-hd] .hdr__tools .signin { height: 44px; padding: 0 16px; border-radius: 22px; font: 600 14px/20px var(--body); transition: background var(--t1); }
 html[data-hd] .hdr__tools .signin:hover { background: rgba(255,255,255,.1); color: #fff; }
 /* Join is the site's button: white, with the red disc */
-html[data-hd] .hdr__tools .cmd, html[data-hd] .mtop__join { gap: 12px; height: 44px; padding: 0 6px 0 20px; border-radius: 22px; background: #fff; color: #0C0B11 !important; font: 600 14px/20px var(--body); transition: background var(--t1), transform var(--t1); }
+html[data-hd] .hdr__tools .cmd, html[data-hd] .mtop__join { flex: none; gap: 12px; height: 44px; padding: 0 6px 0 20px; border-radius: 22px; background: #fff; color: #0C0B11 !important; font: 600 14px/20px var(--body); transition: background var(--t1); }
 html[data-hd] .hdr__tools .cmd::after, html[data-hd] .mtop__join::after { content: ""; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9.5 6 6 6-6 6'/%3E%3C/svg%3E") center / 14px no-repeat; transition: transform var(--t2) var(--ease); }
 html[data-hd] .hdr__tools .cmd:hover, html[data-hd] .mtop__join:hover { background: #E6E3EE; }
 html[data-hd] .hdr__tools .cmd:hover::after { transform: translateX(3px); }
-html[data-hd] .hdr__tools .cmd:active, html[data-hd] .mtop__join:active { transform: translateY(1px); }
 
-/* Keys: round, standing out of the bar, white under the pointer, pressed when pressed */
-html[data-hd] .hdr .iconbtn, html[data-hd] .sheet .iconbtn { width: 44px; height: 44px; border-radius: 50%; background: var(--key, #221F2C); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 2px 0 #000; color: #fff; transition: background var(--t1), color var(--t1), transform var(--t1), box-shadow var(--t1); }
-html[data-hd] .hdr .iconbtn:hover, html[data-hd] .sheet .iconbtn:hover { background: #fff; color: #0C0B11; }
-html[data-hd] .hdr .iconbtn:active, html[data-hd] .sheet .iconbtn:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 0 0 #000; transform: translateY(2px); }
+/* The round buttons: a step lighter than the plate, white while what they open is open */
+html[data-hd] .hdr .iconbtn, html[data-hd] .sheet .iconbtn { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--key, #2A2734); color: #fff; transition: background var(--t1), color var(--t1); }
+html[data-hd] .hdr .iconbtn:hover, html[data-hd] .sheet .iconbtn:hover { background: var(--key-h, #3A3645); }
+html[data-hd] .hdr .iconbtn[aria-expanded="true"] { background: #fff; color: #0C0B11; }
 html[data-hd] .hdr .iconbtn svg { width: 20px; height: 20px; }
-html[data-hd] .hdr .iconbtn .dot { top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; box-shadow: 0 0 0 3px #0F0D15; font: 700 11px/20px var(--body); }
+html[data-hd] .hdr .iconbtn .dot { top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; box-shadow: 0 0 0 3px var(--nf); font: 700 11px/20px var(--body); }
 
 /* The account button: a name tag with the level ring */
-html[data-hd] .me { --mb: var(--key); position: relative; isolation: isolate; gap: 10px; height: 44px; margin-left: 2px; padding: 0 12px 0 4px; border: 0; border-radius: 22px; background: var(--mb); box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 2px 0 #000; transition: background var(--t1), transform var(--t1), box-shadow var(--t1); }
-html[data-hd] .me:hover { --mb: #343040; border: 0; }
-html[data-hd] .me:active { box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 0 0 #000; transform: translateY(2px); }
+html[data-hd] .me { --mb: var(--key); gap: 10px; height: 44px; padding: 0 14px 0 4px; border: 0; border-radius: 22px; background: var(--mb); transition: background var(--t1); }
+html[data-hd] .me:hover { --mb: var(--key-h); border: 0; }
 html[data-hd] .me__av { width: 36px; height: 36px; background: radial-gradient(closest-side, var(--mb) calc(100% - 2.5px), transparent calc(100% - 2px)), conic-gradient(#fff var(--p), rgba(255,255,255,.26) 0); }
 html[data-hd] .me__av em { right: -5px; bottom: -3px; box-shadow: 0 0 0 2px var(--mb); }
 html[data-hd] .me__lv b { font: 600 13px/16px var(--head); font-stretch: 116%; }
 html[data-hd] .me__lv small { color: rgba(255,255,255,.76); font: 500 12px/15px var(--body); }
 html[data-hd] .me__chev { color: #fff; }
 html[data-hd] .me__chev svg { width: 14px; height: 14px; }
+html[data-hd] .me[aria-expanded="true"], html[data-hd] .me[aria-expanded="true"]:hover { --mb: #fff; }
+html[data-hd] .me[aria-expanded="true"] :is(.me__lv b, .me__chev) { color: #0C0B11; }
+html[data-hd] .me[aria-expanded="true"] .me__lv small { color: #4A4654; }
+html[data-hd] .me[aria-expanded="true"] .me__av { background: radial-gradient(closest-side, #fff calc(100% - 2.5px), transparent calc(100% - 2px)), conic-gradient(var(--red) var(--p), rgba(12,11,17,.2) 0); }
 
-/* Bell and account open as folders too: the key you pressed becomes the tab */
-html[data-hd] .hdr__tools .bell { isolation: isolate; }
-html[data-hd] .hdr__tools .bell:has(> .iconbtn[aria-expanded="true"])::before, html[data-hd] .me[aria-expanded="true"]::before { content: ""; position: absolute; z-index: -1; inset: -4px -6px -14px; border-radius: 16px 16px 0 0; background: var(--nf); }
-html[data-hd] .hdr__tools .bell:has(> .iconbtn[aria-expanded="true"])::after, html[data-hd] .me[aria-expanded="true"]::after { content: ""; position: absolute; left: -20px; bottom: -14px; width: 14px; height: 14px; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--nf) 14px); }
-html[data-hd] .hdr__tools .bell > .iconbtn[aria-expanded="true"], html[data-hd] .hdr__tools .bell > .iconbtn[aria-expanded="true"]:hover { background: none; box-shadow: none; color: #fff; transform: none; }
-html[data-hd] .hdr__tools .bell > .iconbtn[aria-expanded="true"] .dot { box-shadow: 0 0 0 3px var(--nf); }
-html[data-hd] .me[aria-expanded="true"], html[data-hd] .me[aria-expanded="true"]:hover { --mb: var(--af); background: none; box-shadow: none; transform: none; }
-html[data-hd] .me[aria-expanded="true"]::before { right: 0; background: var(--af); }
-html[data-hd] .me[aria-expanded="true"]::after { background: radial-gradient(circle at 0 0, transparent 13.5px, var(--af) 14px); }
-
-/* ---------- Folders under the navigation ----------
-   Dark, like the bar they hang from: bar, then folder, then card, each one step lighter. The only colour is in the pictures,
-   the white cursor and the red disc. The cards wear the colour of their own picture, as Latest does. */
-html[data-hd] .hdr .panel { top: 100%; border-radius: 24px; background: var(--nf); box-shadow: 0 40px 80px rgba(0,0,0,.6); }
+/* ---------- Menus under the navigation ----------
+   A plate of the island's own colour and width, one gap below it. The only colour is in the pictures, the white cursor
+   and the red disc. The cards wear the colour of their own picture, as Latest does. */
+html[data-hd] .hdr .panel { left: 0; right: 0; top: calc(100% + 8px); width: auto; border-radius: 28px; background: var(--nf); box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 40px 80px rgba(0,0,0,.6); transform: none; }
 html[data-hd] .panel.is-open { animation: hd-sheet var(--t2) var(--ease) both; }
-@keyframes hd-sheet { from { clip-path: inset(0 -120px 100% -120px); } to { clip-path: inset(0 -120px -200px -120px); } }
+@keyframes hd-sheet { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html[data-hd] .panel.is-open { animation: none; } }
+
+/* A page with a bar that stays under the header (Feed): once it scrolls, the strip behind the island is the page's own
+   ground, so stories do not pass between the island and that bar */
+.P:has(.fbar) .hdr.is-solid::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: -12px; height: var(--hdb); background: var(--bg); }
+@media (max-width: 1099px) { .P:has(.fbar) .hdr.is-solid::before { content: none; } }
 
 .mx { box-sizing: border-box; display: grid; grid-template-columns: 268px minmax(0, 1fr); align-items: start; gap: 0 28px; padding: 24px; color: rgba(255,255,255,.84); font: 400 15px/22px var(--body); text-align: left; }
 .mx--tools { grid-template-columns: minmax(0, 1fr); }
@@ -148,7 +141,7 @@ html[data-hd] .panel.is-open { animation: hd-sheet var(--t2) var(--ease) both; }
 .mx .mxc__x > b { display: -webkit-box; overflow: hidden; color: #fff; font: 700 17px/22px var(--head); font-stretch: 100%; letter-spacing: -.012em; text-wrap: pretty; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .mxc__k + b:last-child { min-height: 44px; }
 .mxc__x > i { overflow: hidden; margin-top: 4px; color: rgba(255,255,255,.8); font: 400 14px/20px var(--body); font-style: normal; white-space: nowrap; text-overflow: ellipsis; }
-/* the small card: genres and studios, eight to a folder */
+/* the small card: genres and studios, eight to a menu */
 .mxc--s { padding: 6px 6px 0; border-radius: 18px; }
 .mxc--s .mxc__p { aspect-ratio: 2 / 1; border-radius: 12px; }
 .mxc--s .mxc__x { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 8px 12px; }
@@ -162,9 +155,9 @@ html[data-hd] .panel.is-open { animation: hd-sheet var(--t2) var(--ease) both; }
 /* four tools: the name is the headline */
 .mx .mx--tools .mxc__x > b, .mx.mx--tools .mxc__x > b { font: 600 19px/24px var(--head); font-stretch: 116%; letter-spacing: 0; -webkit-line-clamp: 1; }
 
-/* ---------- The account folder. Redrawn 2026-12-25: what was double is gone (the face and the name the key above already shows, two links to the
+/* ---------- The account menu. Redrawn 2026-12-25: what was double is gone (the face and the name the key above already shows, two links to the
    profile, the level, the same XP said twice, Messages next to the envelope, Lists next to Tools). ---------- */
-html[data-hd] .menu { top: 100%; width: min(396px, calc(100vw - 24px)); padding: 10px; border: 0; border-radius: 22px 0 22px 22px; background: var(--af); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 40px 80px rgba(0,0,0,.6); transform: none; }
+html[data-hd] .menu { top: calc(100% + 8px); width: min(396px, calc(100vw - 24px)); padding: 10px; border: 0; border-radius: 28px; background: var(--nf); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 40px 80px rgba(0,0,0,.6); transform: none; }
 html[data-hd] .menu.is-open { animation: hd-sheet var(--t2) var(--ease) both; }
 html[data-hd] .menu a, html[data-hd] .menu button { color: #fff; font: 600 14px/20px var(--body); }
 /* the rank card: one link to the profile. The face and the name are on the key above, so they are not said again:
@@ -184,24 +177,22 @@ html[data-hd] .acct__rt small { display: block; color: rgba(255,255,255,.84); fo
 html[data-hd] .acct__go { grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 0; padding: 0; border-top: 0; }
 html[data-hd] .acct__go a { justify-content: center; gap: 8px; min-height: 46px; padding: 0 8px; border-radius: 23px; background: var(--card); }
 html[data-hd] .acct__go a svg, html[data-hd] .acct__ft svg { width: 20px; height: 20px; color: inherit; opacity: 1; }
-/* settings and the way out, on the folder's darker bar */
+/* settings and the way out, on a darker bar */
 html[data-hd] .acct__ft { gap: 4px; margin-top: 10px; padding: 4px; border-top: 0; border-radius: 18px; background: rgba(0,0,0,.34); }
 html[data-hd] .acct__ft a, html[data-hd] .acct__ft button { justify-content: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 14px; }
 html[data-hd] .acct__go a:hover, html[data-hd] .acct__go a:focus-visible, html[data-hd] .acct__ft a:hover, html[data-hd] .acct__ft a:focus-visible, html[data-hd] .acct__ft button:hover, html[data-hd] .acct__ft button:focus-visible { background: #fff; color: #0C0B11; }
 html[data-hd] .acct__go a:hover svg, html[data-hd] .acct__ft a:hover svg, html[data-hd] .acct__ft button:hover svg { color: var(--red); }
 @media (prefers-reduced-motion: reduce) { html[data-hd] .menu.is-open { animation: none; } }
 
-/* The notifications folder hangs from the bell above (the tab is drawn at the top of this file); its insides are in components/bell.css. */
+/* The notifications are the same plate under the bell; their insides are in components/bell.css. */
 
-/* ---------- Search: a folder of its own, with the field as a slot ---------- */
+/* ---------- Search: the same plate, standing where the header stands ---------- */
 /* a guide's "Step by step" is a .sx too (article.css), and its margin reached this one */
 html[data-hd] .sx.is-open { margin: 0; }
 html[data-hd] .sx__scrim { background: rgba(8,7,12,.82); }
-html[data-hd] .sx__box { overflow: visible; width: min(760px, calc(100vw - 32px)); margin-top: 128px; border-radius: 0 24px 24px 24px; background: var(--nf); box-shadow: 0 40px 80px rgba(0,0,0,.6); }
-html[data-hd] .sx__box::before { content: "Search"; position: absolute; left: 0; bottom: 100%; width: 118px; height: 44px; border-radius: 14px 14px 0 0; background: var(--nf); color: #fff; font: 600 14px/46px var(--head); font-stretch: 116%; text-align: center; }
-html[data-hd] .sx__box::after { content: ""; position: absolute; left: 118px; bottom: 100%; width: 14px; height: 14px; background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--nf) 14px); }
-html[data-hd] .sx__bar, html[data-hd] .sx__bar:has(input:focus) { gap: 14px; margin: 12px 12px 0; padding-inline: 22px 10px; border-radius: 32px; background: #07060B; box-shadow: inset 0 2px 3px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.12), 0 1px 0 rgba(255,255,255,.1); }
-html[data-hd] .sx__bar:has(input:focus) { box-shadow: inset 0 2px 3px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.44), 0 1px 0 rgba(255,255,255,.1); }
+html[data-hd] .sx__box { overflow: hidden; width: min(760px, calc(100vw - 32px)); margin-top: 88px; border-radius: 28px; background: var(--nf); box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 40px 80px rgba(0,0,0,.6); }
+html[data-hd] .sx__bar, html[data-hd] .sx__bar:has(input:focus) { gap: 14px; margin: 12px 12px 0; padding-inline: 22px 10px; border-radius: 32px; background: #2A2734; box-shadow: none; }
+html[data-hd] .sx__bar:has(input:focus) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.44); }
 html[data-hd] .sx__bar svg { width: 22px; height: 22px; color: #fff; }
 html[data-hd] .sx__bar input { height: 64px; font: 500 19px/28px var(--body); }
 html[data-hd] .sx__bar input::placeholder { color: rgba(255,255,255,.56); }
@@ -217,7 +208,7 @@ html[data-hd] .sx__o[aria-selected="true"] { background: #fff; color: #0C0B11; }
 html[data-hd] .sx__o[aria-selected="true"] small, html[data-hd] .sx__o[aria-selected="true"] .kind { color: #4A4654; }
 html[data-hd] .sx__o[aria-selected="true"] b mark { color: #0C0B11; text-decoration-color: var(--red); }
 html[data-hd] .sx__o[aria-selected="true"]::after { content: ""; position: absolute; right: 12px; top: 50%; width: 36px; height: 36px; margin-top: -18px; border-radius: 50%; background: var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9.5 6 6 6-6 6'/%3E%3C/svg%3E") center / 15px no-repeat; }
-/* the destination marks in one ink, so they read on the folder and on the white cursor alike */
+/* the destination marks in one ink, so they read on the plate and on the white cursor alike */
 html[data-hd] .sx .ic { color: inherit; }
 html[data-hd] .sx .ic .a { fill: currentColor; }
 html[data-hd] .sx .ic .as { stroke: currentColor; }
@@ -230,28 +221,28 @@ html[data-hd] .sx__foot span { gap: 5px; }
 html[data-hd] .sx__foot kbd { display: inline-block; }
 html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
 
-/* ---------- Narrower desktops: the same bar, a little tighter ---------- */
+/* ---------- Narrower desktops: the same island, a little tighter ---------- */
 @media (max-width: 1439px) {
-  html[data-hd] .hdr__in { gap: 22px; }
-  html[data-hd] .hdr__logo img { height: 26px; }
-  html[data-hd] .nav__list { gap: 2px; }
-  html[data-hd] .nav__item { padding: 0 13px; }
-  html[data-hd] .nav__item:has(.panel.is-open) > .nav__link::before { left: -27px; }
-  html[data-hd] .nav__item:has(.panel.is-open) > .nav__link::after { right: -27px; }
-  html[data-hd] .hdr__tools { gap: 8px; }
+  html[data-hd] .hdr__in { gap: 18px; padding-left: 22px; }
+  html[data-hd] .hdr__logo img { height: 23px; }
+  html[data-hd] .nav__list { gap: 0; }
+  html[data-hd] .nav__item, html[data-hd] .nav__item:not(:has(.nav__chev)) { padding: 0 13px; }
   html[data-hd] .hdr__tools .signin { padding: 0 12px; }
   html[data-hd] .hdr__tools .cmd { gap: 10px; padding: 0 6px 0 16px; }
 }
 
-/* ---------- Tablet and phone: the top bar, the bottom bar and the More sheet ---------- */
+/* ---------- Tablet and phone: a smaller island, the bottom bar and the More sheet ---------- */
 @media (max-width: 1279px) {
-  html[data-hd] .mtop { gap: 8px; }
+  .P { --hdb: 68px; }
+  html[data-hd] .hdr, html[data-hd] .hdr.is-solid { top: 8px; }
+  html[data-hd] .P .hdr > .wrap { padding-inline: calc(var(--g) - 8px); }
+  html[data-hd] .mtop { gap: 6px; height: 52px; padding: 0 6px 0 18px; border-radius: 26px; background: var(--nf); box-shadow: 0 0 0 1px rgba(255,255,255,.09); }
+  html[data-hd] .mtop__logo { min-width: 0; }
   html[data-hd] .mtop .iconbtn { width: 40px; height: 40px; }
-  html[data-hd] .mtop .bell > .iconbtn[aria-expanded="true"] { background: #fff; color: #0C0B11; }
   html[data-hd] .mtop .signin { height: 40px; padding: 0 10px; border-radius: 20px; font: 600 14px/20px var(--body); }
   html[data-hd] .mtop__join { gap: 10px; height: 40px; margin-left: 0; padding: 0 5px 0 16px; border-radius: 20px; }
   html[data-hd] .mtop__join::after { width: 30px; height: 30px; }
-  html[data-hd] .tabbar { background: #0F0D15; box-shadow: inset 0 1px 0 rgba(255,255,255,.1); }
+  html[data-hd] .tabbar { background: #16141D; box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
   html[data-hd] .tab { gap: 2px; color: rgba(255,255,255,.76); font: 500 12px/16px var(--body); }
   html[data-hd] .tab svg { box-sizing: content-box; width: 22px; height: 22px; padding: 5px 19px; border-radius: 16px; transition: background var(--t1), color var(--t1); }
   html[data-hd] .tab[aria-current="page"], html[data-hd] .tab[aria-expanded="true"] { color: #fff; font-weight: 600; }
@@ -270,15 +261,7 @@ html[data-hd] .sheet .links a, html[data-hd] .sheet .links button { display: fle
 }
 @media (max-width: 760px) {
   html[data-hd] .sx__box { width: 100%; height: 100%; margin-top: 0; border-radius: 0; }
-  html[data-hd] .sx__box::before, html[data-hd] .sx__box::after { display: none; }
   html[data-hd] .sx__bar, html[data-hd] .sx__bar:has(input:focus) { margin: 10px 10px 0; }
   html[data-hd] .sx__bar input { font-size: 17px; text-overflow: ellipsis; }
   html[data-hd] .sx__bar input::placeholder { text-overflow: ellipsis; }
 }
-
-/* The arrow button, when it shows (keyboard focus, touch), sits between the word and the tab's edge: the right curve moves with it */
-html[data-hd] .nav__item:has(.nav__chev:focus-visible) > .nav__link::after { right: -54px; }
-@media (max-width: 1439px) { html[data-hd] .nav__item:has(.nav__chev:focus-visible) > .nav__link::after { right: -51px; } }
-@media (hover: none) { html[data-hd] .nav__item:has(.panel.is-open) > .nav__link::after { right: -44px; } }
-/* in a tab that is one button the arrow sits inside the word, so on touch the curve is only the tab's own edge away */
-@media (hover: none) { html[data-hd] .nav__item:has(.panel.is-open) > button.nav__link::after { right: -20px; } }

@@ -97,7 +97,7 @@ html[data-motion="off"] .gdk__d { transition: none; }
 /* a filter page: its name may be long (a series), so it gives way before the controls do; with no frame the bar clears the header */
 .gq__bar.is-own h1 { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gq__bar.is-own .gqs { flex: 1 1 200px; max-width: 360px; }
-.gdq--bare { padding-top: 72px; }
+.gdq--bare { padding-top: var(--hdb); }
 a.gq__rs { display: inline-flex; align-items: center; }
 
 /* a filter: the Feed's chip, opening a list. The chosen one is white, as everything chosen on this site is. */

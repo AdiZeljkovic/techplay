@@ -449,6 +449,11 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   lažni 404), `api()` za dio koji smije izostati. Tag za čišćenje izvodi iz putanje.
 - `lib/client.ts` u pregledaču: `send()`, `useApi()`, `say()`, i `why()`, koji pokazuje serverovu
   poruku o grešci.
+- **Header je „Ostrvo"** (izbor vlasnika, 28. 12. 2026; zamijenio „Fasciklu"): zaobljena ploča široka
+  kao sadržaj, a boja stranice ide iza nje. Zato stranica ne smije početi praznim prostorom iznad
+  sebe, nego njen prvi blok u boji sam napravi mjesto: `padding-top: var(--hdb)` (88px, ispod
+  1280px 68px), nikad broj. Stil je u `app/premiere/head.css`. Traka koja ostaje pod headerom ide
+  na `top: var(--hdb)` i treba podlogu iza ostrva, kao `.fbar` na Feedu.
 - **`getMenus()` ili `getPremiere()`:** svaka stranica zove `getMenus()` (podaci za meni,
   zajednički i keširani). `getPremiere()` je samo za naslovnu i čita dvadesetak adresa više.
 - **Boja iz slike** (`lib/colour.ts`): sve što se čita sa slike ide kroz `once()`, jer se slika ne

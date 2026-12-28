@@ -54,7 +54,7 @@
 /* ---------- a part of the page ---------- */
 .stu__body { padding-bottom: 8px; }
 /* a country's page with too few pictured studios has no frame: the bar clears the header, and the record is the first thing under it */
-.stu--bare { padding-top: 72px; }
+.stu--bare { padding-top: var(--hdb); }
 .stu__bar h1 { min-width: 0; }
 .stu__sec + .stu__sec { margin-top: 64px; }
 .stu__sh { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; min-height: 48px; margin-bottom: 20px; }

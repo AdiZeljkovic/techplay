@@ -6,7 +6,7 @@
    handhelds, and the screen is black. No art behind the page, no glass, no key hints. */
 .gm.pv { --amb: hsl(262 30% 24%); background: linear-gradient(180deg, color-mix(in srgb, var(--amb) 44%, #100E17) 0, #100E17 860px); transition: --amb 500ms var(--ease); }
 /* the tabs sit in the flow here, so a second row of them (a visitor has more buttons) pushes the page down instead of covering the name */
-.gm.pv.is-over .gm__bar { position: relative; left: auto; right: auto; top: auto; margin-top: 72px; background: none; }
+.gm.pv.is-over .gm__bar { position: relative; left: auto; right: auto; top: auto; margin-top: 0; padding-top: var(--hdb); background: none; }
 .pv .ovt button { background: rgba(8,6,14,.3); box-shadow: none; color: #fff; }
 .pv .ovt button:hover { background: rgba(8,6,14,.52); box-shadow: none; }
 .pv .ovt button small { color: rgba(255,255,255,.72); }

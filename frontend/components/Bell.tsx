@@ -14,7 +14,7 @@ import { Icon } from "./ui";
 /* The bell, as the live NotificationPanel: the dropdown under the bell, a list with an unread dot, Mark all read, and each
    row going where it points. It stays what it is on the portal (asked 2026-12-25: the same thing, only drawn better); a side
    card with sections was tried that day and refused.
-   The drawing is the header's folder: the bell you pressed is the folder's tab, what is unread is a lifted tile with a red
+   The drawing is one of the header's plates: the bell you pressed is white, what is unread is a lifted tile with a red
    dot, a person is round and a thing sits on a dark tile.
    GET /notifications answers { type, title, message, link, icon_path, sender_avatar_url, rank }. Below is what each type the
    server sends (backend/app/Notifications) becomes here: some links are to pages this site no longer has. */

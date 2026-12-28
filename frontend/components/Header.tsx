@@ -147,7 +147,10 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
     all[(k + all.length) % all.length].focus();
   };
 
-  /* The arrow button opens and closes a folder. A tab with no page of its own (Tools) is that button itself: the word only opens the folder. */
+  /* A menu the pointer opened shuts when the pointer goes elsewhere: to the tools, or to the darkened page (which is inside the header too) */
+  const leave = () => { clearTimeout(hoverT.current); if (hoverOpened.current) hoverT.current = setTimeout(() => close(), 180); };
+
+  /* The arrow button opens and closes a menu. A tab with no page of its own (Tools) is that button itself: the word only opens the menu. */
   const toggle = (id: string) => {
     clearTimeout(hoverT.current);
     if (open === id && hoverOpened.current) { hoverOpened.current = false; return; }
@@ -170,7 +173,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
         if (!to.closest(".menu") && !to.closest(".me")) setMenu(false);
       }}>
       <div className="wrap">
-        <div className="hdr__in">
+        <div className="hdr__in" onMouseEnter={() => clearTimeout(hoverT.current)}>
           <a className="hdr__logo" href="/" aria-label="TechPlay home"><img src="/brand/logo.png" width={801} height={133} alt="" /></a>
           <nav className="nav" aria-label="Primary"><ul className="nav__list">
             {nav.map((n) => (
@@ -187,7 +190,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
               </li>
             ))}
           </ul></nav>
-          <div className="hdr__tools">
+          <div className="hdr__tools" onMouseEnter={leave} onClickCapture={() => { if (open) close(); }}>
             <button className="hsearch" type="button" aria-label="Search TechPlay" onClick={() => setSearchOpen(true)}><Icon n="search" /><span className="hsearch__l">Search games, news, guides...</span><span className="hsearch__s">Search</span><kbd className="hsearch__k" aria-hidden="true"><i>Ctrl</i><i>K</i></kbd></button>
             <CartBtn />
             <a className="signin for-guest" href={`${SITE}/login`}>Sign in</a>
@@ -238,7 +241,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
           <button type="button" onClick={() => { setMenu(false); void signOut(); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{GLYPH["Sign out"]}</svg>Sign out</button>
         </div>
       </div>
-      <div className={`scrim${open ? " is-on" : ""}`} onClick={() => close()} />
+      <div className={`scrim${open ? " is-on" : ""}`} onMouseEnter={leave} onClick={() => close()} />
       {member && chat !== null && <Chats at={chat} go={setChat} onClose={shutChat} />}
       {rank && me && <RankUp me={rankMe(me, rank)} onClose={() => setRank(null)} />}
     </header>

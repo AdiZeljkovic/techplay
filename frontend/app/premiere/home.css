@@ -101,10 +101,9 @@
   .hxa__row > img { width: 96px; height: 54px; }
   .hxa__row b { font-size: 14px; line-height: 18px; }
 }
-/* A frame that is not inside the front page's .top (Game Database, Calendar, Studios, Shop) clears the small header itself:
-   under 1280px the header is a 56px bar lying on the page, and the frame's own top space no longer makes room for it. */
-@media (max-width: 1279px) { :not(.top) > .hxa { padding-top: 80px; } }
-@media (max-width: 760px) { :not(.top) > .hxa { padding-top: 72px; } }
+/* The frame's colour runs up behind the island, so the frame itself makes the room */
+@media (max-width: 1279px) { .hxa { padding-top: calc(var(--hdb) + 8px); } }
+@media (max-width: 760px) { .hxa { padding-top: calc(var(--hdb) + 4px); } }
 @media (prefers-reduced-motion: reduce) { .hxa__bar i { animation: none; } .hxa__stage img { transition: none; } .hxa__stage > a:hover img { transform: none; } }
 html[data-motion="off"] .hxa__bar i { animation: none; }
 
