@@ -98,14 +98,13 @@ export function Pitch({ hand, weights, games }: Props) {
       )}
 
       <div className="wrap adv__under">
-        <p className="adv__sh">The account is free, and your first three cards come with it.</p>
         <a className="pill" href="/register">Make a free account<span className="disc" aria-hidden="true" /></a>
         <p className="adp__in">Already have one? <a href="/login">Sign in</a></p>
       </div>
 
       <section className="wrap" aria-labelledby="adp-how">
         <h2 id="adp-how" className="sr">How it works</h2>
-        <ol className="adp__how">{STEPS.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ol>
+        <ol className="adp__how">{STEPS.map(([title, text], i) => <li key={title} style={row[i] && ({ "--c": row[i].tone } as CSSProperties)}><h3>{title}</h3><p>{text}</p></li>)}</ol>
       </section>
     </div>
   );
