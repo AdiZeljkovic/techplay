@@ -16,7 +16,7 @@ import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
 import { getMenus, ground, PNAV } from "@/lib/premiere";
 import { vivid } from "@/lib/game";
-import { getAuthor, paint } from "@/lib/section";
+import { getAuthor } from "@/lib/section";
 import { Ld } from "@/components/Ld";
 import { ORIGIN } from "@/lib/api";
 import { ROBOTS_INDEX, ROBOTS_NOINDEX } from "@/lib/seo";
@@ -46,7 +46,7 @@ export default async function Author(q: Q) {
   const d = await read(q);
   if (!d) notFound();
   const sp = await q.searchParams, type = KINDS.includes(sp.type ?? "") ? sp.type! : "all", a = d.author;
-  const [p, tone] = await Promise.all([getMenus(), a.avatar ? vivid(a.avatar) : Promise.resolve(""), paint(d.rows)]);
+  const [p, tone] = await Promise.all([getMenus(), a.avatar ? vivid(a.avatar) : Promise.resolve("")]);
   const field = tone ? ground(tone) : "";
   const url = (t: string, n = 1) => `${d.base}${t !== "all" || n > 1 ? "?" : ""}${t !== "all" ? `type=${t}` : ""}${t !== "all" && n > 1 ? "&" : ""}${n > 1 ? `page=${n}` : ""}`;
   const initials = a.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();

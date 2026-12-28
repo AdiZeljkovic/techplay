@@ -81,7 +81,7 @@ export async function GameFile({ slug }: { slug: string }) {
   const seed = { slug: g.slug, name: g.name, cover: g.cover, soon: g.soon };
   const [hue, shape] = await Promise.all([vivid(g.hero?.src ?? g.cover ?? ""), ratio(g.cover)]);
   const field = ground(hue);
-  const news = await Promise.all(g.articles.filter((a) => a.img).slice(0, 4).map(async (a) => ({ ...a, field: ground(await vivid(a.img as string)) })));
+  const news = g.articles.filter((a) => a.img).slice(0, 4);
 
   const review = g.articles.find((a) => a.score != null);
   const plats = g.plats ? g.plats.split(/\s*·\s*/).filter(Boolean) : [];
@@ -258,7 +258,7 @@ export async function GameFile({ slug }: { slug: string }) {
                 <h2 id="gmf-n">On TechPlay</h2>
                 <div className={`lte lte--row gmf__news n${news.length}`}>
                   {news.map((a) => (
-                    <a className="lte__c" key={a.href} href={a.href} style={css({ "--c": a.field })}>
+                    <a className="lte__c" key={a.href} href={a.href}>
                       <span className="lte__p"><img src={a.img} alt="" loading="lazy" referrerPolicy="no-referrer" />{a.score != null && <i className="sc" aria-label={`Scored ${Number(a.score).toFixed(1)}`}><b>{Number(a.score).toFixed(1)}</b></i>}</span>
                       <span className="lte__x"><small className="lte__k"><strong>{a.kind}</strong>{a.when && <span>{a.when}</span>}</small><b>{a.title}</b></span>
                     </a>

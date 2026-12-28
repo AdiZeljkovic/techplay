@@ -1,5 +1,5 @@
 
-/* The front page's Guides ("Fascikle", chosen 2026-12-22). Every game is a folder in a flat colour taken from its own picture: the
+/* The front page's Guides ("Fascikle", chosen 2026-12-22). Every game is a folder, the first in the site's red and the rest dark: the
    game's name and the number of guides on the tab, two sheets showing over the pocket, and on the pocket the picture and the guides.
    The game with the most to read takes two thirds of the row. */
 const LEVEL: Record<string, number> = { beginner: 1, intermediate: 2, advanced: 3 };
@@ -10,7 +10,7 @@ export function Guides({ sets }: { sets: any[] }) {
   return (
     <div className="fd">
       {list.map((s: any, i: number) => (
-        <section className={lead && i === 0 ? "fd__c is-wide" : "fd__c"} key={s.game} style={{ ["--c" as string]: s.field }} aria-label={`${s.game} guides`}>
+        <section className={lead && i === 0 ? "fd__c is-wide" : "fd__c"} key={s.game} aria-label={`${s.game} guides`}>
           <h3 className="fd__t"><b>{s.game}</b><small>{s.guides.length === 1 ? "1 guide" : `${s.guides.length} guides`}</small></h3>
           <div className="fd__b">
             <div className="fd__f">

@@ -31,7 +31,7 @@ import { Verdict as Rating } from "../games/Verdict";
    Under the top: the text as wide as the picture, the verdict as a stamp card, the contents on the story's colour with the row
    the reader is on in white, the author on the colour of their own picture, the conversation. Every word and number is the portal's own. */
 type A = NonNullable<Awaited<ReturnType<typeof getArticle>>>;
-type Rel = { title: string; img: string; href: string; label: string; field: string };
+type Rel = { title: string; img: string; href: string; label: string };
 
 const css = (o: Record<string, string>) => o as CSSProperties;
 const Ava = ({ a, s }: { a: A["author"]; s: number }) => (a.avatar ? <img src={shot(a.avatar, 128)} alt="" width={s} height={s} loading="lazy" /> : <i aria-hidden="true">{a.initials}</i>);
@@ -171,7 +171,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
   const amb = await vivid(a.art ?? ""), field = ground(amb);
   const gField = g ? ground(await vivid(g.still ?? g.cover ?? "")) : "";
   const aField = a.author.avatar ? ground(await vivid(a.author.avatar)) : "";
-  const related: Rel[] = await Promise.all(a.related.filter((r: any) => r.img).map(async (r: any) => ({ ...r, field: ground(await vivid(r.img)), label: a.form === "guide" ? "Guide" : /^\/reviews\//.test(r.href) ? "Review" : /^\/hardware\//.test(r.href) ? "Hardware" : "News" })));
+  const related: Rel[] = a.related.filter((r: any) => r.img).map((r: any) => ({ ...r, label: a.form === "guide" ? "Guide" : /^\/reviews\//.test(r.href) ? "Review" : /^\/hardware\//.test(r.href) ? "Hardware" : "News" }));
   /* a story without a game keeps the stories to read next beside the picture; they need a full column: three at least */
   const side = !g && related.length >= 3;
   const talk = a.comments.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0);
@@ -243,7 +243,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
                 <div className="hd"><h2 id="h-kr">Keep reading</h2></div>
                 <div className={`lte lte--row syk__g syk__g--${Math.min(4, related.length)}`}>
                   {related.slice(0, 4).map((r) => (
-                    <a className="lte__c" key={r.href} href={r.href} style={css({ "--c": r.field })}>
+                    <a className="lte__c" key={r.href} href={r.href}>
                       <span className="lte__p"><img src={shot(r.img, 640)} alt="" loading="lazy" /></span>
                       <span className="lte__x"><small className="lte__k"><strong>{r.label}</strong></small><b>{r.title}</b></span>
                     </a>

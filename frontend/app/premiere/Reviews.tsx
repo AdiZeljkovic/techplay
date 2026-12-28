@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 
-/* The front page's Reviews ("Pečat", chosen 2026-12-22). One review stands large on a field of its picture's colour: the picture
+/* The front page's Reviews ("Pečat", chosen 2026-12-22). One review stands large on the site's red: the picture
    framed beside the words, the score on the seam between them. The other reviews wait under it as picture cards. Pointing at a
    card (or reaching it with Tab) shows that review in the large card; a click opens it. On a phone the large card stays on the
    best review and the cards are plain links.
    The five reviews, their scores and every word are the portal's own, best score first. */
-export type Rv = { title: string; game: string; url: string; art: { src: string }; score: number; word: string; tone: string; excerpt: string; author: string; avatar?: string; label: string; thumb: string; field: string };
+export type Rv = { title: string; game: string; url: string; art: { src: string }; score: number; word: string; tone: string; excerpt: string; author: string; avatar?: string; label: string; thumb: string };
 
 export function Reviews({ items }: { items: Rv[] }) {
   const [at, setAt] = useState(0);

@@ -2,7 +2,6 @@ import { api, SITE } from "./api";
 import { clean, dayKey, daysBetween, shortDate } from "./format";
 import { tone, word } from "./article";
 import { vivid } from "./game";
-import { ground } from "./premiere";
 
 export const TYPES: [string, string][] = [["", "Everything"], ["news", "News"], ["reviews", "Reviews"], ["tech", "Hardware"], ["guides", "Guides"]];
 const LABEL: Record<string, string> = { news: "News", reviews: "Review", tech: "Hardware", guides: "Guide" };
@@ -20,22 +19,22 @@ function card(x: any, today: string) {
     id: String(x.id), slug: x.slug as string, title: clean(x.title).replace(/\s*[-–]\s*review$/i, "").replace(/\s*\(FULL GUIDE\)/i, ""), dek: tidy(clean(x.excerpt ?? "")),
     img: (x.featured_image_url ?? undefined) as string | undefined, label: LABEL[x.section] ?? "News", cat: clean(x.category?.name ?? ""), when, href: `/${x.section === "tech" ? "hardware" : x.section}/${x.slug}`,
     author: clean(x.author?.name ?? ""), avatar: x.author?.avatar as string | undefined, score, tone: score != null ? tone(score) : undefined, word: score != null ? word(score) : undefined,
-    /* the story's own colour, filled by paint(): amb is the field a hero stands on, field the ground of its card */
-    amb: "", field: "",
+    /* the story's own colour, filled by paint(): the field a hero stands on */
+    amb: "",
   };
 }
 export type Card = ReturnType<typeof card>;
 
-/* Every card stands on a colour taken from its own picture, as on the front page */
+/* The five stories of the hero stand on a colour taken from their own pictures; the cards need none */
 async function paint(items: Card[]) {
-  await Promise.all(items.map(async (x) => { const v = await vivid(x.img ?? ""); x.amb = v; x.field = ground(v); }));
+  await Promise.all(items.filter((x) => x.img).slice(0, 5).map(async (x) => { x.amb = await vivid(x.img ?? ""); }));
   return items;
 }
 
 export async function getFeed({ type = "", page = 1 }: { type?: string; page?: number }) {
   const today = dayKey(new Date());
   const d = await api(`/feed/latest?limit=${PER}&page=${page}${type ? `&type=${type}` : ""}`, 120);
-  const items: Card[] = await paint((d?.data?.items ?? []).map((x: any) => card(x, today)));
+  const cards: Card[] = (d?.data?.items ?? []).map((x: any) => card(x, today)), items = page === 1 ? await paint(cards) : cards;
   return { items, last: (d?.data?.meta?.last_page ?? 1) as number, total: (d?.data?.meta?.total ?? items.length) as number };
 }
 

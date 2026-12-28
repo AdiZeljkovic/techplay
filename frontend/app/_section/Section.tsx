@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { DisplayAd } from "@/components/ads/AdSense";
 import type { Item } from "@/lib/section";
 import type { PSlide } from "@/lib/premiere";
@@ -19,7 +19,7 @@ export type SectionData = {
   lead?: Item; rest: Item[];
   pages: { current: number; last: number };
 };
-export type GuideSet = { game: string; art?: string; field: string; items: Item[] };
+export type GuideSet = { game: string; art?: string; items: Item[] };
 const nf = (n: number) => n.toLocaleString("en-GB");
 const KIND = { news: "News", reviews: "Review", hardware: "Hardware", guides: "Guide" };
 
@@ -36,7 +36,7 @@ export function Story({ a, span, first, kind, solo }: { a: Item; span: number; f
   /* a review says its verdict first, then where it is filed; every other story says where it is filed */
   const label = a.score != null && a.word ? <>{a.word}{a.label && <i>{a.label}</i>}</> : a.label || KIND[kind];
   return (
-    <a className={`lte__c${size ? ` ${size}` : ""}${first ? " is-f" : ""}`} href={a.href} style={{ ["--c" as string]: a.field } as CSSProperties}>
+    <a className={`lte__c${size ? ` ${size}` : ""}${first ? " is-f" : ""}`} href={a.href}>
       <span className="lte__p">{a.img && <img src={shot(a.img, span >= 6 ? 1080 : 640)} alt="" loading="lazy" />}{a.score != null && <i className="sc"><b>{a.score.toFixed(1)}</b></i>}</span>
       <span className="lte__x">
         <small className="lte__k"><strong>{label}</strong><span>{a.when}</span></small>
@@ -63,7 +63,7 @@ export function Folders({ sets }: { sets: GuideSet[] }) {
   return (
     <div className="fd">
       {sets.map((s, i) => (
-        <section className={`fd__c${cols[i] > 1 ? " is-wide" : ""}${cols[i] === 3 ? " is-full" : ""}`} key={s.game} style={{ ["--c" as string]: s.field } as CSSProperties} aria-label={`${s.game} guides`}>
+        <section className={`fd__c${cols[i] > 1 ? " is-wide" : ""}${cols[i] === 3 ? " is-full" : ""}`} key={s.game} aria-label={`${s.game} guides`}>
           <h3 className="fd__t"><b>{s.game}</b><small>{s.items.length === 1 ? "1 guide" : `${s.items.length} guides`}</small></h3>
           <div className="fd__b">
             <div className="fd__f">

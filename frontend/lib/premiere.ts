@@ -119,10 +119,10 @@ export async function getPremiere() {
   const today = dayKey(new Date());
   const [menus, feed, home, soon, guideApi, all, folk, invite] = await Promise.all([getMenus(), api("/feed/latest?limit=12", 300), api("/home", 600), getReleases(), api("/guides", 600), getReviews(), players(), discord()]);
 
-  const wire = await Promise.all(arr(feed?.data?.items).filter((a) => a.kind === "article").slice(0, 7).map(async (a, k) => {
+  const wire = arr(feed?.data?.items).filter((a) => a.kind === "article").slice(0, 7).map((a, k) => {
     const score = a.review_score ? Number(a.review_score) : undefined, src = img(a.featured_image_url), [d, time] = at(a.published_at);
-    return { title: clean(a.title), url: SITE + a.url, img: shot(src, k < 3 ? 828 : 640), src, label: clean(a.category?.name ?? a.section), author: clean(a.author?.name ?? ""), avatar: shot(a.author?.avatar, 64), score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}`, field: ground(await vivid(src)) };
-  }));
+    return { title: clean(a.title), url: SITE + a.url, img: shot(src, k < 3 ? 828 : 640), src, label: clean(a.category?.name ?? a.section), author: clean(a.author?.name ?? ""), avatar: shot(a.author?.avatar, 64), score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}` };
+  });
 
   /* The hero is the portal's own: the stories editors flag for it, in their order. field: the story's own colour, for type on a flat
      ground; tall: where to look when a phone cuts the wide picture to a poster (HeroPhone). */
@@ -131,24 +131,24 @@ export async function getPremiere() {
     return { id: `a${a.id}`, type: score != null ? "Review" : clean(a.category?.name ?? "Story"), title, short: title, art: shot(src, k ? 1080 : 1200), thumb: shot(src, 384), pos: "50% 30%", tall, color: "#1A1420", field, href: link(a), cta: score != null ? "Read the review" : "Read the story", ...(score != null ? { score, word: word(score), tone: tone(score) } : {}) };
   }));
 
-  const hardware = await Promise.all(arr(home?.data?.tech).filter((a) => a.featured_image_url).slice(0, 4).map(async (a) => {
+  const hardware = arr(home?.data?.tech).filter((a) => a.featured_image_url).slice(0, 4).map((a) => {
     const score = a.review_score ? Number(a.review_score) : undefined, src = img(a.featured_image_url), [d, time] = at(a.published_at);
-    return { title: clean(a.title), url: link(a), img: shot(src, 640), label: clean(a.category?.name ?? ""), author: "", avatar: undefined, score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}`, field: ground(await vivid(src)) };
-  }));
+    return { title: clean(a.title), url: link(a), img: shot(src, 640), label: clean(a.category?.name ?? ""), author: "", avatar: undefined, score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}` };
+  });
 
   /* The guides, in a folder for each game they belong to */
   const sets = new Map<string, { title: string; url: string; difficulty?: string; art: string }[]>();
   for (const g of arr(guideApi?.data)) { const game = clean(g.game?.name ?? ""); if (game) sets.set(game, [...(sets.get(game) ?? []), { title: clean(g.title), url: `${SITE}/guides/${g.slug}`, difficulty: g.difficulty ?? undefined, art: img(g.featured_image_url) }]); }
-  const guideSets = await Promise.all([...sets].map(async ([game, guides]) => {
+  const guideSets = [...sets].map(([game, guides]) => {
     const low = game.toLowerCase(), own = Object.entries(S.guidePanels as Record<string, { art: string }>).find(([k]) => low === k.toLowerCase() || low.startsWith(`${k.toLowerCase()}:`))?.[1], art = own?.art ?? guides[0].art;
-    return { game, art: shot(art, 640), field: ground(await vivid(art)), guides };
-  }));
+    return { game, art: shot(art, 640), guides };
+  });
 
   const best = all.slice(0, 5);
   return {
     ...menus, slides, wire, hardware, guideSets, players: folk, discord: invite,
     releases: await Promise.all(soon.map(async (r) => ({ ...r, slicePos: await look(r.slice) }))),
-    reviews: await Promise.all(best.map(async (r) => ({ ...r, art: { src: shot(r.art.src, 1080) }, thumb: shot(r.art.src, 640), avatar: shot(r.avatar, 64), field: ground(await vivid(r.art.src)) }))),
+    reviews: best.map((r) => ({ ...r, art: { src: shot(r.art.src, 1080) }, thumb: shot(r.art.src, 640), avatar: shot(r.avatar, 64) })),
     reviewTint: best[0] ? await tint(best[0].art.src, 0.3) : null,
     /* the menus keep their own three releases and their own stand-in story */
     menus,

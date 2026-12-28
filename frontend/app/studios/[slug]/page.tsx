@@ -101,7 +101,7 @@ export default async function StudioPage({ params }: P) {
   const field = games[0]?.field ?? ground(await vivid(s.logo ?? ""));
   const rated = line.slice(thumbs, thumbs + 4);
   const carts = thumbs > 0 && rated.length === 4 ? await Promise.all(rated.map(async (g) => ({ ...g, field: ground(await vivid(g.art)) }))) : [];
-  const news = await Promise.all(s.news.filter((a) => a.img).slice(0, 4).map(async (a) => ({ ...a, field: ground(await vivid(a.img as string)) })));
+  const news = s.news.filter((a) => a.img).slice(0, 4);
   const latest = [...s.career].reverse().filter((g) => !/\bpass\b|\bdlc\b/i.test(g.name)).slice(0, 12);
   /* the shelves are discs, as games are everywhere on the site: each rim takes the colour of its own cover */
   await Promise.all([rim(latest), rim(s.soon), rim(s.published)]);
@@ -209,7 +209,7 @@ export default async function StudioPage({ params }: P) {
                 <h2 id="stf-n">On TechPlay</h2>
                 <div className={`lte lte--row gmf__news n${news.length}`}>
                   {news.map((a) => (
-                    <a className="lte__c" key={a.href} href={a.href} style={css({ "--c": a.field })}>
+                    <a className="lte__c" key={a.href} href={a.href}>
                       <span className="lte__p"><img src={a.img} alt="" loading="lazy" referrerPolicy="no-referrer" /></span>
                       <span className="lte__x"><small className="lte__k"><strong>News</strong>{a.when && <span>{a.when}</span>}</small><b>{a.title}</b></span>
                     </a>

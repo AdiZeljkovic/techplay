@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Card } from "@/lib/feed";
 import type { PSlide } from "@/lib/premiere";
 import { shot } from "@/lib/shot";
@@ -14,7 +14,7 @@ const nf = (n: number) => n.toLocaleString("en-GB");
 function Story({ a, cls, by, fresh }: { a: Card; cls?: string; by?: boolean; fresh?: boolean }) {
   const cat = a.cat && a.cat !== a.label ? a.cat : "";
   return (
-    <a className={`lte__c${cls ? ` ${cls}` : ""}${fresh ? " is-new" : ""}`} href={a.href} style={{ ["--c" as string]: a.field } as CSSProperties}>
+    <a className={`lte__c${cls ? ` ${cls}` : ""}${fresh ? " is-new" : ""}`} href={a.href}>
       <span className="lte__p">{a.img && <img src={shot(a.img, 640)} alt="" loading="lazy" />}{a.score != null && <i className="sc"><b>{a.score.toFixed(1)}</b></i>}</span>
       <span className="lte__x">
         <small className="lte__k"><strong>{a.label}{cat && <i>{cat}</i>}</strong><span>{a.when}</span></small>
