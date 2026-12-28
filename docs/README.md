@@ -371,6 +371,8 @@ Kod i stare stranice su u gitu, u roditelju commita koji ovo uvodi.
   koja ga objašnjava i vodi na registraciju (`Pitch.tsx`): tri prave karte dana i težine poena iz `GET /backlog/deck`
   (poznate igre s ocjenom 8+ i bar 20 glasova). Na kartama piše „?% match", jer za gosta nema police za poređenje.
   Gost sjedi za istim stolom kao član: klase `.adv` iz `advisor.css`, pa promjena karte ili špila mijenja obje strane.
+  Kvalitet (18 poena) čita `games.rating` na skali **do 10**: od 6 naviše, ispod 6,4 se ne preporučuje. Do 29. 12. 2026.
+  čitan je kao da je do 5, pa je skoro svaka igra dobijala svih 18.
 - **Dostignuća** foruma i reputacije su sakrivena, ne obrisana: ko ih ima, zadržava ih.
 - **Članovi ocjenjuju od 1 do 10**, kao i redakcija (od 28. 12. 2026; prije 1 do 5). Vrh skale je
   `TechplayScore::TOP`, a riječi (Unplayable … Masterpiece) stoje samo u `SAY` (`frontend/lib/readers.ts`).

@@ -29,8 +29,11 @@ class GameRecommendationService
         'era' => 14,
     ];
 
-    /** Below this, a game isn't worth anyone's backlog. */
-    private const MIN_RATING = 3.2;
+    /** Below this, a game isn't worth anyone's backlog. Ratings run to 10. */
+    private const MIN_RATING = 6.4;
+
+    /** Where a rating starts to earn quality points; a full 10 earns them all. */
+    private const QUALITY_FROM = 6.0;
 
     /** What a visitor without a shelf is dealt from: known, and well liked. */
     private const DECK_RATING = 8;
@@ -253,9 +256,10 @@ class GameRecommendationService
         $owners = (int) ($peerOwners[$game->id] ?? 0);
         $peerScore = $peerMax > 0 ? min(1.0, $owners / $peerMax) * self::WEIGHTS['peers'] : 0.0;
 
-        // Quality: the catalogue's own player rating.
+        // Quality: the catalogue's own player rating, out of 10. It was read
+        // as out of 5, which gave nearly every game the full points.
         $rating = (float) ($game->rating ?: 0);
-        $quality = $rating > 0 ? min(1.0, ($rating - 3.0) / 2.0) : 0.0;
+        $quality = min(1.0, ($rating - self::QUALITY_FROM) / (10 - self::QUALITY_FROM));
         $qualityScore = max(0.0, $quality) * self::WEIGHTS['quality'];
 
         // Era: how close its release sits to the era the player lives in.

@@ -30,7 +30,7 @@ class GameRecommendationTest extends TestCase
             'name' => 'Rec Game '.$n,
             'released' => '2018-01-01',
             'genres' => ['Action'],
-            'rating' => 4.2,
+            'rating' => 8.4,
             'cover_url' => 'https://example.com/'.$n.'.jpg',
         ], $attrs));
     }
@@ -52,8 +52,8 @@ class GameRecommendationTest extends TestCase
             $this->own($user, $this->game(['genres' => ['Role-playing (RPG)']]), 'completed');
         }
 
-        $rpg = $this->game(['name' => 'Unowned RPG', 'genres' => ['Role-playing (RPG)'], 'rating' => 4.4]);
-        $sport = $this->game(['name' => 'Unowned Sports', 'genres' => ['Sports'], 'rating' => 4.4]);
+        $rpg = $this->game(['name' => 'Unowned RPG', 'genres' => ['Role-playing (RPG)'], 'rating' => 8.8]);
+        $sport = $this->game(['name' => 'Unowned Sports', 'genres' => ['Sports'], 'rating' => 8.8]);
 
         $picks = collect(app(GameRecommendationService::class)->recommend($user));
         $names = $picks->pluck('name');
@@ -101,7 +101,7 @@ class GameRecommendationTest extends TestCase
     {
         $user = User::factory()->create();
         $this->own($user, $this->game(['genres' => ['Adventure']]), 'completed');
-        $this->game(['name' => 'Scored', 'genres' => ['Adventure'], 'rating' => 4.6]);
+        $this->game(['name' => 'Scored', 'genres' => ['Adventure'], 'rating' => 9.2]);
 
         $pick = collect(app(GameRecommendationService::class)->recommend($user))->firstWhere('name', 'Scored');
 
@@ -115,6 +115,23 @@ class GameRecommendationTest extends TestCase
         $this->assertNotEmpty($pick['reasons']);
     }
 
+    public function test_quality_reads_the_rating_out_of_ten(): void
+    {
+        $user = User::factory()->create();
+        $this->own($user, $this->game(), 'completed');
+        foreach (['Poor' => 5.2, 'Fair' => 7.0, 'Great' => 9.0, 'Perfect' => 10] as $name => $rating) {
+            $this->game(['name' => $name, 'rating' => $rating]);
+        }
+
+        $picks = collect(app(GameRecommendationService::class)->recommend($user))->keyBy('name');
+        $points = fn (string $name) => collect($picks[$name]['breakdown'])->firstWhere('key', 'quality')['value'];
+
+        $this->assertFalse($picks->has('Poor'), 'half marks is not worth a backlog');
+        $this->assertSame([5, 14, 18], [$points('Fair'), $points('Great'), $points('Perfect')]);
+        $this->assertNotContains('Rated highly by players', $picks['Fair']['reasons']);
+        $this->assertContains('Rated highly by players', $picks['Great']['reasons']);
+    }
+
     public function test_players_with_the_same_shelf_pull_a_game_up(): void
     {
         $user = User::factory()->create();
@@ -125,7 +142,7 @@ class GameRecommendationTest extends TestCase
         }
 
         // A game only peers own, in a genre the user has never touched.
-        $peerPick = $this->game(['name' => 'Peer Favourite', 'genres' => ['Simulation'], 'rating' => 3.6]);
+        $peerPick = $this->game(['name' => 'Peer Favourite', 'genres' => ['Simulation'], 'rating' => 7.2]);
 
         foreach (range(1, 5) as $_) {
             $peer = User::factory()->create();
@@ -150,8 +167,8 @@ class GameRecommendationTest extends TestCase
         $user = User::factory()->create();
         $this->own($user, $this->game(['genres' => ['Action']]), 'completed');
 
-        $this->game(['name' => 'Strategy Pick', 'genres' => ['Strategy / tactics'], 'rating' => 4.5]);
-        $this->game(['name' => 'Action Pick', 'genres' => ['Action'], 'rating' => 4.9]);
+        $this->game(['name' => 'Strategy Pick', 'genres' => ['Strategy / tactics'], 'rating' => 9.0]);
+        $this->game(['name' => 'Action Pick', 'genres' => ['Action'], 'rating' => 9.8]);
 
         $names = collect(app(GameRecommendationService::class)->recommend($user, ['genres' => ['Strategy / tactics']]))
             ->pluck('name');
@@ -217,7 +234,7 @@ class GameRecommendationTest extends TestCase
     {
         $user = User::factory()->create();
         $this->own($user, $this->game(['genres' => ['Action']]), 'completed');
-        $this->game(['name' => 'Suggested', 'genres' => ['Action'], 'rating' => 4.7]);
+        $this->game(['name' => 'Suggested', 'genres' => ['Action'], 'rating' => 9.4]);
 
         $data = $this->actingAs($user)->getJson('/api/v1/backlog/recommendations')->assertOk()->json('data');
 
