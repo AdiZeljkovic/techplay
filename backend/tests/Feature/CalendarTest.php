@@ -76,6 +76,17 @@ class CalendarTest extends TestCase
         $this->assertSame(now()->format('Y-m'), $data['month']['key']);
     }
 
+    public function test_a_short_month_is_reachable_from_the_end_of_a_long_one(): void
+    {
+        $this->travelTo('2026-12-29 12:00:00');
+        $this->entry(['name' => 'Out In February', 'released' => '2027-02-10']);
+
+        $data = $this->getJson('/api/v1/calendar?month=2027-02')->assertOk()->json('data');
+
+        $this->assertSame('2027-02', $data['month']['key']);
+        $this->assertSame('Out In February', $data['most_anticipated'][0]['name']);
+    }
+
     public function test_the_historical_archive_is_not_the_calendar(): void
     {
         // 200,000 rows carry no match_key. They are a games database, not a

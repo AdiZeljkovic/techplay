@@ -1028,6 +1028,13 @@ Pravilo: sve što se crta na svakoj admin stranici (navigation badge, render
 hook, widget na dashboardu) ne smije učitavati tabelu koja raste. Ako mora
 brojati nešto skupo, broji se u SQL-u ili u scheduleru, ne u PHP-u.
 
+### `createFromFormat('Y-m')` uzme današnji dan
+
+Bez uzvičnika Carbon dan popuni današnjim. Od 29. do 31. u mjesecu kraći mjesec
+tako preskoči u sljedeći: `/calendar?month=2027-02` je 29. 12. 2026. vraćao mart.
+Mjesec se zato čita sa `'!Y-m'`, u kalendaru i u `releases:sync --from/--to`.
+Čuva ga `CalendarTest::test_a_short_month_is_reachable_from_the_end_of_a_long_one`.
+
 ### Cloudflare pojede tijelo 502 i 504
 
 Zamjenjuje ih svojom stranicom. Poruka poslana s tim statusom **nikad ne stigne

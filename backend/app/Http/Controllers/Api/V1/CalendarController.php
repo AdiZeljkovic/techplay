@@ -73,8 +73,10 @@ class CalendarController extends Controller
             'sort' => 'nullable|in:date,anticipated',
         ]);
 
+        // The "!" matters: without it the day is today's, and on the 29th
+        // February 2027 reads as 1 March.
         $month = $request->query('month')
-            ? Carbon::createFromFormat('Y-m', $request->query('month'))->startOfMonth()
+            ? Carbon::createFromFormat('!Y-m', $request->query('month'))->startOfMonth()
             : now()->startOfMonth();
 
         $releases = $this->monthReleases($month);

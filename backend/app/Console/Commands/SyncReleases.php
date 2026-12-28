@@ -60,8 +60,8 @@ class SyncReleases extends Command
     private function syncOne(string $name, StoreSync $sync): void
     {
         [$from, $to] = $sync->window(
-            $this->option('from') ? Carbon::createFromFormat('Y-m', $this->option('from'))->startOfMonth() : null,
-            $this->option('to') ? Carbon::createFromFormat('Y-m', $this->option('to'))->endOfMonth() : null,
+            $this->option('from') ? Carbon::createFromFormat('!Y-m', $this->option('from'))->startOfMonth() : null,
+            $this->option('to') ? Carbon::createFromFormat('!Y-m', $this->option('to'))->endOfMonth() : null,
         );
 
         $this->info(ucfirst($name)." · {$from->toDateString()} → {$to->toDateString()}");
