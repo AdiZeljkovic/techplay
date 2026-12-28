@@ -6,17 +6,13 @@ import {
     BookOpenMark,
     CompassMark,
     CpuMark,
-    Disc3Mark,
     GamepadMark,
     GiftMark,
     LifeBuoyMark,
     MapPinnedMark,
     NewspaperMark,
     SettingsMark,
-    ShieldHalfMark,
     ShoppingCartMark,
-    SwordsMark,
-    TrophyMark,
     UsersMark,
     XMark,
     type MarkProps,
@@ -39,11 +35,11 @@ import { colors, font, radius, space, TOUCH_TARGET } from '@/theme/tokens';
  * conclusion was wrong: what it produced was an app whose own menu disagreed
  * with the site's, which is worse than either.
  *
- * So all fourteen are here, and they split three ways by what the app can
+ * So all of them are here, and they split three ways by what the app can
  * actually do:
  *
  *   native now       the four sections, on their own endpoints
- *   in-app web view  the ten that have no screen yet — inside our frame,
+ *   in-app web view  the ones that have no screen yet — inside our frame,
  *                    with our back arrow, not thrown to the phone's browser
  *   its own host     the Help Centre, which is a subdomain by design
  *
@@ -65,17 +61,13 @@ const SECTIONS: Array<{ label: string; slug: string; Mark: (p: MarkProps) => Rea
 ];
 
 const COMMUNITY: Array<{ label: string; hint: string; path: string; Mark: (p: MarkProps) => React.JSX.Element }> = [
-    { label: 'Leaderboard', hint: 'Top gamers by XP and reputation', path: '/leaderboard', Mark: TrophyMark },
-    { label: 'Social Hub', hint: 'Chat, friends and squads', path: '/social', Mark: UsersMark },
+    { label: 'Chat', hint: 'Friends and messages', path: '/messages', Mark: UsersMark },
     { label: 'Giveaways', hint: 'Win games and gear', path: '/giveaways', Mark: GiftMark },
-    { label: 'Frontiers', hint: 'Clans, territory, resources', path: '/frontiers', Mark: SwordsMark },
 ];
 
 const TOOLS: Array<{ label: string; hint: string; path: string; Mark: (p: MarkProps) => React.JSX.Element }> = [
-    { label: 'WoW Analyzer', hint: 'Character readiness check', path: '/wow-analyzer', Mark: ShieldHalfMark },
     { label: 'Backlog Advisor', hint: 'What should you play next?', path: '/backlog-advisor', Mark: CompassMark },
     { label: 'GTA 6 Hub', hint: 'Map, characters, vehicles, weapons', path: '/gta6', Mark: MapPinnedMark },
-    { label: 'The Last Disc', hint: 'Open letter: keep physical games', path: '/last-disc', Mark: Disc3Mark },
     // Its own hostname, so the path is absolute — a bare path here would land
     // on a page of the main site that does not exist.
     { label: 'Help Centre', hint: 'Accounts, connected platforms, XP and your data', path: HELP_HOST, Mark: LifeBuoyMark },

@@ -20,7 +20,7 @@ import { Icon } from "./ui";
    server sends (backend/app/Notifications) becomes here: some links are to pages this site no longer has. */
 type Note = { id: string; type: string; title: string | null; message: string | null; link: string | null; icon_path: string | null; sender_username: string | null; sender_avatar_url: string | null; rank: string | null; is_read: boolean; created_at: string };
 const LIST = "/notifications";
-const ICON: Record<string, IcName> = { giveaway_won: "giveaways", giveaway_ending: "giveaways", quest_completed: "leaderboard", badge_awarded: "leaderboard", weekly_digest: "news", game_news: "news", wishlist_reviewed: "reviews", game_release: "releases", wishlist_releasing: "releases", wishlist_releasing_soon: "releases", forum_reply: "community", forum_mention: "community", thread_watch: "community", friend_request: "social", comment_reply: "community", article_comment: "community", recognition: "social" };
+const ICON: Record<string, IcName> = { giveaway_won: "giveaways", giveaway_ending: "giveaways", quest_completed: "leaderboard", weekly_digest: "news", game_news: "news", wishlist_reviewed: "reviews", game_release: "releases", wishlist_releasing: "releases", wishlist_releasing_soon: "releases", friend_request: "social", comment_reply: "community", article_comment: "community" };
 
 function where(x: Note, me: string): string | null {
   const own = `/profile/${encodeURIComponent(me)}`;
@@ -28,21 +28,19 @@ function where(x: Note, me: string): string | null {
     case "friend_request": return "#friends";
     case "achievement": return `${own}?tab=achievements`;
     case "quest_completed": return `${own}?tab=progression`;
-    /* the badge's Rewards tab is gone */
-    case "badge_awarded": case "weekly_digest": case "recognition": return own;
+    case "weekly_digest": return own;
     case "wishlist_releasing": case "wishlist_releasing_soon": return x.link?.replace(/^\/calendar\//, "/games/") ?? null;
-    /* a rank opens its screen, on the page you are on. There is no forum to go to */
-    case "rank_up": case "forum_reply": case "forum_mention": case "thread_watch": return null;
+    /* a rank opens its screen, on the page you are on */
+    case "rank_up": return null;
     default: return x.link && /^\/(?!\/)/.test(x.link) ? x.link : null;
   }
 }
 const rankIn = (x: Note) => x.rank ?? /^You reached (.+)!$/.exec(x.title ?? "")?.[1] ?? null;
-/* The words the server wrote, without what no longer exists here: bounty and the Rewards tab */
+/* The words the server wrote. Notifications from before the redesign may still name a bounty */
 function words(x: Note): [string, string] {
   const t = plain(x.title) || "Notification", m = plain(x.message);
   if (x.type === "rank_up") return [`You reached ${rankTitle(rankIn(x)) || "a new rank"}!`, m];
   if (x.type === "quest_completed") return [t, m.replace(/ \(\+\d+ bounty\)$/, "")];
-  if (x.type === "badge_awarded") return [t, m.replace(/ Equip it from your Rewards tab\.$/, "")];
   if (x.type === "weekly_digest" && /bounty/i.test(m)) return [t, "A quiet week: nothing new for your games."];
   return [t, m];
 }

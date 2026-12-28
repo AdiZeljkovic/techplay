@@ -7,7 +7,6 @@ use App\Models\ConnectedAccount;
 use App\Models\User;
 use App\Models\UserGame;
 use App\Services\GameMatchingService;
-use App\Services\SessionSuggestionService;
 use App\Services\SteamService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -49,7 +48,6 @@ class SteamPrivateLibraryTest extends TestCase
         (new SyncSteamLibrary($account->id))->handle(
             app(SteamService::class),
             app(GameMatchingService::class),
-            app(SessionSuggestionService::class),
         );
     }
 

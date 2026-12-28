@@ -149,17 +149,9 @@ class AchievementService
         return match ($type) {
             'xp' => (int) ($user->xp ?? 0),
 
-            'posts_count' => $user->posts()->count(),
-
-            'threads_count' => $user->threads()->count(),
-
-            'solutions_count' => $user->posts()->where('is_solution', true)->count(),
-
             'comments_count' => $user->comments()->count(),
 
             'comment_likes_received' => $this->resolveCommentLikes($user),
-
-            'reputation' => (int) ($user->forum_reputation ?? 0),
 
             'friends_count' => Friendship::where(function ($q) use ($user) {
                 $q->where('sender_id', $user->id)->orWhere('receiver_id', $user->id);
@@ -223,14 +215,8 @@ class AchievementService
                 ->whereNotNull('review')
                 ->count(),
 
-            // ~500 words ≈ 2500 characters; portable across pgsql and sqlite
-            'long_posts' => $user->posts()->whereRaw('LENGTH(content) >= ?', [2500])->count(),
-
             // Distinct days with real activity, as opposed to the unbroken streak
             'active_days' => (int) ($user->active_days_count ?? 0),
-
-            // Upvotes collected on threads the user started
-            'thread_upvotes_received' => $this->resolveThreadUpvotes($user),
 
             // Meta: how many achievements are already unlocked
             'achievements_count' => $user->achievements()->count(),
@@ -240,18 +226,6 @@ class AchievementService
 
             default => null,
         };
-    }
-
-    private function resolveThreadUpvotes(User $user): int
-    {
-        try {
-            return (int) DB::table('thread_upvotes')
-                ->join('threads', 'thread_upvotes.thread_id', '=', 'threads.id')
-                ->where('threads.user_id', $user->id)
-                ->count();
-        } catch (\Throwable) {
-            return 0;
-        }
     }
 
     private function resolveEarlyAdopter(User $user): int

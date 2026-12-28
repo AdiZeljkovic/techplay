@@ -83,20 +83,6 @@ class PublishedListStaysPublishedTest extends TestCase
         $this->getJson('/api/v1/users/XLBanana47/lists/hidden-gems')->assertStatus(403);
     }
 
-    public function test_the_directory_of_someones_lists_is_still_hidden(): void
-    {
-        $user = User::factory()->create([
-            'username' => 'XLBanana47',
-            'profile_visibility' => 'friends',
-        ]);
-
-        $this->listFor($user);
-
-        // "Show me everything this person has made" is the aggregate a private
-        // profile exists to hide, even when one of the things is published.
-        $this->getJson('/api/v1/users/XLBanana47/lists')->assertStatus(403);
-    }
-
     public function test_the_same_list_answers_the_same_way_by_id(): void
     {
         $user = User::factory()->create(['profile_visibility' => 'friends']);

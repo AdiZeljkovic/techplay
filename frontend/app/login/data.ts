@@ -10,10 +10,10 @@ async function covers() {
 }
 
 export async function gateProps(mode: Mode, q: Record<string, string | undefined>) {
-  const [s, wall] = await Promise.all([api<{ members?: number }>("/forum/stats", 3600), covers()]);
+  const [s, wall] = await Promise.all([api<{ data?: { members?: number } }>("/community", 3600), covers()]);
   return {
     mode, q: Object.fromEntries(Object.entries(q).filter(([, v]) => typeof v === "string")) as Record<string, string>,
-    members: s?.members ?? 0,
+    members: s?.data?.members ?? 0,
     wall,
   };
 }

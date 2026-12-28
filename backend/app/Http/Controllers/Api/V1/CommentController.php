@@ -109,7 +109,7 @@ class CommentController extends Controller
                 // Custom rule could go here, but doing manual check for now
             ],
             'commentable_id' => 'required|integer',
-            'commentable_type' => 'required|string|in:article,review,guide,tech,profile,rating',
+            'commentable_type' => 'required|string|in:article,review,guide,tech,rating',
             'parent_id' => 'nullable|exists:comments,id',
         ]);
 
@@ -355,13 +355,6 @@ class CommentController extends Controller
 
                 $link = $this->resolveContentLink($commentableType, $comment->commentable_id);
                 $parent->user->notify(new CommentReplyNotification($comment, $commenter, $link));
-            } elseif ($commentableType === 'profile') {
-                // Profile wall → notify the profile owner directly
-                $owner = User::find($comment->commentable_id);
-                if (! $owner || $owner->id === $commenter->id) {
-                    return;
-                }
-                $owner->notify(new ArticleCommentNotification($comment, $commenter, 'your profile', "/profile/{$owner->username}"));
             } elseif ($commentableType === 'rating') {
                 // A player's review of a game → its writer. It has a `user`, not an `author`.
                 $rating = GameRating::with('user', 'game:id,slug,name')->find($comment->commentable_id);
@@ -392,12 +385,6 @@ class CommentController extends Controller
 
     private function resolveContentLink(string $commentableType, int $contentId, ?string $slug = null): string
     {
-        if ($commentableType === 'profile') {
-            $username = User::find($contentId)?->username ?? '';
-
-            return "/profile/{$username}";
-        }
-
         if ($commentableType === 'rating') {
             return GameRating::with('user', 'game:id,slug')->find($contentId)?->path() ?? '/';
         }
@@ -433,7 +420,6 @@ class CommentController extends Controller
             'review' => Article::class,
             'guide' => Guide::class,
             'tech' => Article::class,
-            'profile' => User::class, // profile wall (V3)
             'rating' => GameRating::class, // a player's review of a game, on its own page
             default => null,
         };

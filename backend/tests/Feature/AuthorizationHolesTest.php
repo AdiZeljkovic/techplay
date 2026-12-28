@@ -2,11 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
 use App\Models\GameList;
-use App\Models\Post;
 use App\Models\Presence;
-use App\Models\Thread;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
@@ -105,9 +102,6 @@ class AuthorizationHolesTest extends TestCase
         // Somebody ticked "public", opened their own list, and got an error.
         $this->getJson("/api/v1/game-lists/{$published->id}")->assertOk();
         $this->getJson('/api/v1/users/quietauthor/lists/hidden-gems')->assertOk();
-
-        // The aggregate stays shut.
-        $this->getJson('/api/v1/users/quietauthor/lists')->assertStatus(403);
     }
 
     public function test_presence_respects_profile_privacy(): void
@@ -129,44 +123,5 @@ class AuthorizationHolesTest extends TestCase
         $this->getJson('/api/v1/presence/quietone')
             ->assertOk()
             ->assertJsonPath('data', null);
-    }
-
-    /* ── the forum solution payout ────────────────────────────────────── */
-
-    public function test_marking_a_solution_pays_out_only_once(): void
-    {
-        $asker = User::factory()->create();
-        $answerer = User::factory()->create(['forum_reputation' => 0]);
-
-        $category = Category::create([
-            'name' => 'Help', 'slug' => 'help', 'type' => 'forum',
-        ]);
-
-        $thread = Thread::create([
-            'title' => 'How do I beat Malenia',
-            'slug' => 'how-do-i-beat-malenia',
-            'content' => 'She keeps healing off me.',
-            'author_id' => $asker->id,
-            'category_id' => $category->id,
-        ]);
-
-        $post = Post::create([
-            'thread_id' => $thread->id,
-            'author_id' => $answerer->id,
-            'content' => 'Bleed build, and learn the waterfowl dance timing.',
-        ]);
-
-        $url = "/api/v1/forum/threads/{$thread->slug}/posts/{$post->id}/solution";
-
-        // Baseline after the post exists — PostObserver already credits 5 for
-        // writing it. What is measured here is the solution payout alone.
-        $before = (int) $answerer->fresh()->forum_reputation;
-
-        // mark → unmark → mark. The toggle used to pay on every mark.
-        $this->actingAs($asker)->postJson($url)->assertOk();
-        $this->actingAs($asker)->postJson($url)->assertOk();
-        $this->actingAs($asker)->postJson($url)->assertOk();
-
-        $this->assertSame($before + 10, (int) $answerer->fresh()->forum_reputation);
     }
 }

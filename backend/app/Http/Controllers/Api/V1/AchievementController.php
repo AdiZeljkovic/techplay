@@ -45,14 +45,8 @@ class AchievementController extends Controller
         'backlog_completed' => 'Collection',
         'ratings_count' => 'Reviews',
 
-        'posts_count' => 'Forum',
-        'threads_count' => 'Forum',
-        'long_posts' => 'Forum',
-        'solutions_count' => 'Community',
         'comments_count' => 'Community',
         'comment_likes_received' => 'Community',
-        'thread_upvotes_received' => 'Community',
-        'reputation' => 'Community',
 
         'xp' => 'Progression',
         'daily_streak' => 'Activity',

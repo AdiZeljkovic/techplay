@@ -67,7 +67,7 @@ class RoleSchemeTest extends TestCase
 
         $this->assertSame($admin, $user->isAdmin(), "{$role} · isAdmin");
         $this->assertSame($editorial, $user->isEditorialStaff(), "{$role} · isEditorialStaff");
-        $this->assertSame($moderator, $user->isForumModerator(), "{$role} · isForumModerator");
+        $this->assertSame($moderator, $user->isModerator(), "{$role} · isModerator");
         $this->assertTrue($user->isStaff(), "{$role} should count as staff");
     }
 
@@ -77,7 +77,7 @@ class RoleSchemeTest extends TestCase
 
         $this->assertFalse($user->isAdmin());
         $this->assertFalse($user->isEditorialStaff());
-        $this->assertFalse($user->isForumModerator());
+        $this->assertFalse($user->isModerator());
         $this->assertFalse($user->isStaff());
     }
 
@@ -111,7 +111,7 @@ class RoleSchemeTest extends TestCase
         // a typo inside it.
         $eic = $this->withRole('Editor-in-Chief');
 
-        $this->assertTrue($eic->isForumModerator());
+        $this->assertTrue($eic->isModerator());
         $this->assertTrue($eic->isEditorialStaff());
     }
 }

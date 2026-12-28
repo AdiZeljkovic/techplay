@@ -47,17 +47,14 @@ class AchievementResource extends Resource
                     ->default(10),
                 Forms\Components\Select::make('criteria_type')
                     ->options([
-                        'posts_count' => 'Posts Count',
                         'comments_count' => 'Comments Count',
                         'login_streak' => 'Login Streak',
-                        'reputation' => 'Reputation',
                         'xp' => 'XP',
                         'friends_count' => 'Friends Count',
                         'gamertags' => 'Gamertags',
                         'pc_specs' => 'PC Specs',
                         'special' => 'Special',
                         'email_verified' => 'Email Verified',
-                        'threads_count' => 'Threads Count',
                     ])
                     ->required(),
                 Forms\Components\TextInput::make('criteria_value')

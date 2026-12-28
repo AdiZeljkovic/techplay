@@ -8,11 +8,11 @@ use App\Models\Article;
 use App\Models\UserGame;
 use App\Notifications\GameNewsNotification;
 use App\Notifications\WishlistGameReviewedNotification;
-use App\Services\BountyService;
 use App\Services\CacheService;
 use App\Services\ContentGameLinker;
 use App\Services\DiscordAnnouncer;
 use App\Services\ImageDimensionService;
+use App\Services\OncePerMember;
 use App\Services\QuestService;
 use App\Services\RevalidationService;
 use App\Services\SanitizationService;
@@ -167,7 +167,7 @@ class ArticleObserver
             $this->notifyGameTrackers($article, $categoryPath);
         }
 
-        // Award bounty + quest progress to the author on first publish.
+        // Quest progress for the author on first publish.
         $this->rewardAuthor($article);
     }
 
@@ -325,16 +325,14 @@ class ArticleObserver
     }
 
     /**
-     * Reward the article author on first publish with bounty + quest progress.
+     * Reward the article author on first publish with quest progress.
      *
-     * Paid once per article, ever — the ledger reference is the gate, and it is
-     * read before the quest steps as well, because gating only the money leaves
-     * a repeatable action still nudging quests forward.
+     * Counted once per article, ever — the mark is what holds that.
      *
      * Two doors used to stand open. The fan-out ran twice while the observer
      * was registered twice, and `wasChanged('status')` is true again when a
      * piece is pulled back for a correction and re-published — so a retracted
-     * article paid its author a second time on the way back out.
+     * article counted for its author a second time on the way back out.
      */
     protected function rewardAuthor(Article $article): void
     {
@@ -349,18 +347,12 @@ class ArticleObserver
                 return;
             }
 
-            $bounties = app(BountyService::class);
-            $reference = "article:{$article->id}:published";
-
-            if ($bounties->alreadyAwarded($article->author, $reference)) {
+            if (! app(OncePerMember::class)->claim($article->author, "article:{$article->id}:published")) {
                 return;
             }
 
             $isReview = $article->category && in_array($article->category->type, ['review', 'reviews']);
-            $bounty = $isReview ? 75 : 30;
-            $reason = $isReview ? "Review published: {$article->title}" : "Article published: {$article->title}";
 
-            $bounties->award($article->author, $bounty, $reason, 'milestone', true, $reference);
             app(QuestService::class)->progress($article->author, 'article_published', 1);
 
             if ($isReview) {

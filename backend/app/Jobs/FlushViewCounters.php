@@ -42,8 +42,6 @@ class FlushViewCounters implements ShouldQueue
         // once, and an UPDATE per click serialises on the row.
         $this->flushPattern('helpful:help:*', 'help_articles', 'helpful_count');
         $this->flushPattern('unhelpful:help:*', 'help_articles', 'unhelpful_count');
-        $this->flushPattern('views:ad:*', 'ad_campaigns', 'view_count');
-        $this->flushPattern('clicks:ad:*', 'ad_campaigns', 'click_count');
     }
 
     /**

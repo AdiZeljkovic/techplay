@@ -50,6 +50,7 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
           {ready && user === "member" && who && (
             <section><p className="label">Your account</p><div className="links">
               {[["Profile", ""], ["Collection", "?tab=library"], ["Trophies", "?tab=achievements"], ["Quests", "?tab=progression"]].map(([l, q]) => <a key={l} href={`${SITE}/profile/${encodeURIComponent(who)}${q}`}>{l}</a>)}
+              <a href={`/settings`}>Settings</a>
               <button type="button" onClick={() => { shut(); void signOut(); }}>Sign out</button>
             </div></section>
           )}

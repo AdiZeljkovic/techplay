@@ -143,22 +143,6 @@
                 <span class="tp-row__v">{{ $d['weekComments'] }}</span>
             </div>
 
-            @if ($d['seasonName'])
-                <div class="tp-bar-wrap">
-                    <div class="tp-bar-head">
-                        <span class="tp-row__l">{{ $d['seasonName'] }}</span>
-                        <span class="tp-row__v">{{ $d['seasonLeft'] !== null && $d['seasonLeft'] >= 0 ? $d['seasonLeft'].'d left' : 'ended' }}</span>
-                    </div>
-                    <div class="tp-bar tp-tone-{{ $d['seasonLeft'] !== null && $d['seasonLeft'] < 0 ? 'bad' : ($d['seasonLeft'] !== null && $d['seasonLeft'] <= 7 ? 'warn' : 'good') }}">
-                        <span style="width: {{ $d['seasonPct'] ?? 0 }}%"></span>
-                    </div>
-                    <span class="tp-sub">{{ $d['bounty'] }} bounty transactions this week</span>
-                </div>
-            @else
-                <div class="tp-bar-wrap">
-                    <span class="tp-sub tp-warn">No active season — quests belong to nothing</span>
-                </div>
-            @endif
         </section>
 
     </div>

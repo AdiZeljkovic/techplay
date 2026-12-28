@@ -145,10 +145,6 @@ class DiagnoseConfig extends Command
         'services.revalidate.secret_token' => 'ISR revalidacija fronta',
         'services.discord.client_secret' => 'Discord prijava',
         'services.discord.bot_secret' => 'bot prema backendu',
-        'services.blizzard.client_secret' => 'WoW analizator',
-        'services.gemini.api_key' => 'Gemini analiza',
-        'services.openai.api_key' => 'OpenAI analiza',
-        'services.groq.api_key' => 'Groq analiza',
         'services.paypal.secret' => 'naplata (services.php)',
         'services.turnstile.secret_key' => 'zaštita formi',
     ];

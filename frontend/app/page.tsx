@@ -17,6 +17,7 @@ import { Community } from "./premiere/Community";
 import { Guides } from "./premiere/Guides";
 import { Foot } from "./premiere/Foot";
 import { Motion } from "./premiere/Motion";
+import { FirstSteps } from "./premiere/FirstSteps";
 import { LibGo, LibMine, LibTitle } from "./premiere/Mine";
 import { DisplayAd } from "@/components/ads/AdSense";
 import { generatePageMetadata } from "@/lib/seo";
@@ -57,6 +58,7 @@ export default async function Premiere() {
           <section aria-label="Today" className="top">
             <HeroFrame slides={d.slides} />
             <HeroPhone slides={d.slides} />
+            <FirstSteps />
             <div className="col">
               <section className="wire" aria-labelledby="h-wire">
                 <div className="hd"><h2 id="h-wire">Latest</h2></div>

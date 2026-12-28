@@ -15,7 +15,7 @@ export const revalidate = 600;
 type Tier = { id: number; name: string; price: string; color: string; features: string[]; monthly: boolean };
 const BENEFITS: [string, string, string][] = [
   ["shield", "Ad-free experience", "Browse TechPlay without interruptions. No banners, no pop-ups, just pure content."],
-  ["badge", "Exclusive badges", "Stand out in comments and forums with a unique profile badge showcasing your rank."],
+  ["badge", "Exclusive badges", "Stand out in the comments with a unique profile badge showcasing your rank."],
   ["bolt", "Direct impact", "Your contribution directly funds hardware for reviews, server costs, and freelance writers."],
 ];
 const PAY: [string, string, string][] = [

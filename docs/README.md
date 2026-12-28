@@ -55,16 +55,14 @@ Ono što korisnik dobija, poredano po težini:
 | **Vijesti, recenzije, vodiči, hardver** | 638 članaka | živo, glavni izvor prometa |
 | **Baza igara** | 333 198 igara, 57 630 studija | živo |
 | **Kalendar izlazaka** | podsjetnici na izlazak | živo |
-| **Profil, XP, rangovi, dostignuća** | 60 korisnika, 67 dostignuća, 20 rangova | živo |
+| **Profil, XP, rangovi, dostignuća** | 60 korisnika, 47 vidljivih dostignuća, 20 rangova | živo |
 | **Biblioteka i police** | uvoz sa Steama, Xboxa, PlayStationa, GOG-a, Epica | živo, 2 599 unosa |
-| **Forum** | 7 tema | živo, tiho |
 | **Komentari** | 22, prva tri po korisniku idu na odobrenje | živo |
 | **Liste igara** | korisničke liste s rangiranjem | živo, 4 liste |
 | **Discord bot** „Professor Buffy” | most između sajta i servera | živo |
 | **GTA 6 hub** | 121 vozilo, 36 oružja, 12 likova, 1 058 lokacija | živo |
-| **WoW Analyzer** | analiza spremnosti lika, Groq + Blizzard API | živo |
 | **Giveawayi** | 2 | živo |
-| **Help centar** | 50 članaka na zasebnom hostu | živo |
+| **Help centar** | 46 članaka na zasebnom hostu | živo |
 | **Shop** | 0 proizvoda, PayPal u sandboxu | **nije pušten** |
 
 ### Adrese
@@ -255,7 +253,7 @@ Za PlayStation nema OAuth-a — korisnik sam kopira `npsso`. Vidi [Zamke](#16-za
 ## 5. Backend
 
 Laravel 12 pod Octaneom (FrankenPHP). Sve rute su pod `/api/v1/`, kontroleri u
-`app/Http/Controllers/Api/V1/` (**88 kontrolera**).
+`app/Http/Controllers/Api/V1/` (**76 kontrolera**).
 
 **Namjera je da svaki kontroler koristi `ApiResponse` trait** — odgovor
 `{ success, message, data }`. **Stvarnost je drugačija i to je izmjereno.**
@@ -287,12 +285,12 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 
 | | |
 |---|---|
-| modeli | 86 |
-| servisi | 50 + `Chronicle/`, `Feed/`, `Releases/`, `Socialite/` |
-| poslovi (jobs) | 15 |
-| observeri | 23 |
-| artisan naredbe | 49 |
-| Filament resursi | 39 |
+| modeli | 81 |
+| servisi | 43 + `Chronicle/`, `Feed/`, `Gw2/`, `Releases/`, `Socialite/` |
+| poslovi (jobs) | 19 |
+| observeri | 20 |
+| artisan naredbe | 67 |
+| Filament resursi | 42 |
 
 ### Servisi koje treba znati
 
@@ -302,19 +300,18 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 | `RevalidationService` | javlja Nextu da očisti; jedini put, spojen iz dva servisa 18. 8. |
 | `SanitizationService` | XSS zaštita, **obavezan za svaki korisnički sadržaj** |
 | `XpService` | XP za komentare, dodane i završene igre, recenzije; 100 XP/dan, 60 s cooldown |
-| `BountyService` | valuta; isplate su vezane za **ledger**, ne za status |
-| `AchievementService` | 67 dostignuća, provjera po tipovima |
-| `QuestService` | 53 questa, sezonski |
-| `LevelService` / `RewardTierService` | nivoi i nagrade |
+| `OncePerMember` | šta je članu već plaćeno (`reward_marks`); isplata je vezana za **oznaku**, ne za status |
+| `AchievementService` | dostignuća, provjera po tipovima |
+| `QuestService` | 34 questa: dnevni, sedmični, mjesečni i trajni |
+| `LevelService` | nivoi |
 | `ProfileService` | sve što profil prikazuje, uključujući `collectionCounts()` |
-| `GamerDnaService` / `TasteMatchService` | ukus korisnika, preporuke, poklapanje |
+| `TasteMatchService` | ukus korisnika i poklapanje dva člana |
 | `SteamService`, `OpenXblService`, `PlayStationService`, `GogService`, `EpicService` | pet platformi |
 | `PresenceService` | ko šta trenutno igra (Steam) |
 | `SchemaService` | JSON-LD — **ali ga čita samo staff debug endpoint**, vidi §17 |
 | `SubmitIndexNow` (**job**, ne servis — `IndexNowService` ne postoji) | javlja Bingu/Yandexu pri objavi, vidi §13 |
 | `NginxPageCache` | briše nginx keš za pojedinu igru |
 | `ImageOptimizer` | GD, pravi `_thumb`/`_medium`/`_large` |
-| `GroqService`, `BlizzardService`, `RaiderIOService` | WoW Analyzer |
 | `PayPalService` | shop i pretplate, webhook s provjerom potpisa |
 
 ### Pravila koja se ne smiju prekršiti
@@ -348,11 +345,27 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 | `GET /articles/{slug}/bookmark`, `GET /guides/{slug}/vote` | je li član već sačuvao, odnosno glasao |
 | `PUT /game-lists/{id}/items` | cijela lista odjednom, s redoslijedom i tierovima |
 | `GET /collection/reminders` | podsjetnici za izlazak igara |
+| `GET /community` | broj članova i 12 članova s javnim profilom i igrama (naslovna i prijava) |
 
 - Komentari primaju i tip `rating`, a prijave tipove `comment` i `list_comment`.
 - **`throttle` bez imena dijeli jedan brojač po posjetiocu na cijelom API-ju.** Pet neuspjelih
   prijava potrošilo bi i „zaboravljena lozinka”, a lajkovi učešće u giveawayu. Zato strogi limiti
   imaju ime kao treći parametar (`throttle:3,10,contact`). Novi strogi limit dobija svoje ime.
+- `PUT /user/profile`: polje poslano prazno se briše, a polje koje nije poslano ostaje.
+
+### Uklonjeno (28. 12. 2026, vlasnikova odluka)
+
+Redizajn je cijela ponuda sajta, pa je sve čega u njemu nema obrisano i iz backenda, admina i bota:
+**forum, WoW Analyzer, leaderboard, The Last Disc, Frontiers, `/tools`, roadmap, `/social`, Bounty i
+nagrade, okviri i teme profila, sezone, dnevnik igranja, Gamer DNA, priznanja, oglasi iz admina**.
+Kod i stare stranice su u gitu, u roditelju commita koji ovo uvodi.
+
+- **Leaderboard** postoji samo kao Discord komanda `/leaderboard` i kao poredak unutar giveawaya.
+- **„Save" na članku** nema svoju stranicu, ali se čuva jer ga čita Backlog Advisor.
+- **Dostignuća** foruma i reputacije su sakrivena, ne obrisana: ko ih ima, zadržava ih.
+- **Migracija `2026_12_28_100000` ide samo naprijed** i briše 29 tabela. Prije produkcije obavezno
+  `pg_dump`. `2026_12_28_110000` ispravlja članke pomoći; rečenicu koju je neko u međuvremenu
+  izmijenio ostavlja i zapiše u log.
 
 ### Statusi police (`user_games.status`)
 
@@ -369,16 +382,15 @@ Sedam vrijednosti, od 4. 9. 2026:
 - `playthroughs` broji **završetke, ne pokušaje**; raste samo na prelazu *u*
   `completed`.
 
-Bounty i XP za završetak plaćaju se **jednom po igri zauvijek**, vezano za
-ledger a ne za status — inače bi petlja završi → ponovi → završi bila farma.
+XP za završetak plaća se **jednom po igri zauvijek**, vezano za oznaku u
+`reward_marks` a ne za status — inače bi petlja završi → ponovi → završi bila farma.
 
 ---
 
 ## 6. Frontend
 
 Next.js 16, App Router, React 19, TypeScript. **Redizajn (grana `redizajn`, od 28. 12. 2026.)**:
-79 stranica, čist CSS bez Tailwinda. Produkcija je na staroj verziji dok se grana ne spoji.
-Šta stari sajt ima, a redizajn nema: [`redizajn-sta-fali.md`](redizajn-sta-fali.md).
+81 stranica, čist CSS bez Tailwinda. Produkcija je na staroj verziji dok se grana ne spoji.
 
 ### Rute
 
@@ -401,12 +413,17 @@ Next.js 16, App Router, React 19, TypeScript. **Redizajn (grana `redizajn`, od 2
 /backlog-advisor
 /about /contact /privacy /terms /cookies /impressum /marketing /rating-system
 /login /register /forgot-password /reset-password /verify-email /auth/callback
+/settings               ?section=profile|connections|notifications|privacy|security|data
+/welcome                prvi koraci novog člana: Steam, CSV, ručni izbor
 /messages /friends      samo otvaraju karticu chata na naslovnoj (/#chats, /#friends)
 ```
 
-**Nema:** `/settings`, `/forum`, `/leaderboard`, `/wow-analyzer`, `/last-disc`, `/tools`,
-`/frontiers`, `/roadmap`, `/social`. Sitemap ih još nabraja, pa prije puštanja uživo treba
-odlučiti o preusmjerenjima.
+**Nema i vraća 404:** `/forum`, `/leaderboard`, `/wow-analyzer`, `/last-disc`, `/tools`,
+`/frontiers`, `/roadmap`, `/social`. Nisu ni u sitemapu.
+
+**Prvi koraci** (`lib/newcomer.ts`): nov je član mlađi od 14 dana s praznom policom. Poslije prijave
+jednom dobije `/welcome`, a naslovna mu drži spisak koraka dok ih ne završi ili ne sakrije. Sve se čita
+s naloga; pregledač pamti samo da je dobrodošlica počela. Brojke su u `php artisan analytics:funnel`.
 
 **Zamka u imenima:** `techplay.gg/support` su **donacije**, a
 `help.techplay.gg` je **pomoć**. U navigaciji: „Support us” i „Help centre”.
@@ -450,7 +467,7 @@ pojavi. 3D sova traži `'wasm-unsafe-eval'` i `blob:`.
 
 ## 7. Admin panel
 
-Filament 5.6.7 na `api-beta.techplay.gg/admin`, **39 resursa**, grupisani u
+Filament 5.6.7 na `api-beta.techplay.gg/admin`, **42 resursa**, grupisani u
 Content Studio i ostalo.
 
 - **Nema theme paketa.** `viteTheme('resources/css/filament/admin/theme.css')`
@@ -465,7 +482,8 @@ Content Studio i ostalo.
 
 ## 8. Baza
 
-PostgreSQL 16, **120 tabela**, **2 031 MB**.
+PostgreSQL 16, **120 tabela**, **2 031 MB** na produkciji. Na grani `redizajn` ih je **122**: 29 je
+obrisano (vidi „Uklonjeno” u §5), a dodana je `reward_marks`.
 
 ### Stvarne brojke (7. 9. 2026.)
 
@@ -505,6 +523,8 @@ nisu puštene (`products`, `orders`, `support_tiers`), dio je mrtav ostatak
 - `messages.receiver_id` je nullable (migracija `2026_12_28_090000`): poruka u grupi nema
   jednog primaoca, a stara kolona ju je odbijala, pa grupni chat nije mogao primiti nijednu
 - API **nikad** ne proksira živi zahtjev prema prodavnici
+- `reward_marks` (`user_id`, `reference`, unique zajedno): šta je članu već jednom plaćeno, npr.
+  `game_completed:123`. Preuzeta iz Bounty knjige, da se poslije njenog brisanja ništa ne plati ponovo
 - `gw2_*` tabele su opisane u §21. Promjene šeme od 28. 10. 2026:
   - `gw2_sources.subject` (nullable, unique) — red je wiki link za raid, krilo,
     tamnicu ili world bossa, i vidi se tek s `checked_at`
@@ -576,9 +596,8 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 | svakih 5 min | `FlushViewCounters` |
 | svakih 15 min | `sitemap:generate --content` |
 | svakih 30 min | `RefreshRecentSteamPlaytime` |
-| svaki sat | `games:enrich-steam`, `forum:clear-expired-pins` |
+| svaki sat | `games:enrich-steam` |
 | svakih 6 sati | `SendGiveawayReminders` |
-| 00:20 | `season:conclude` |
 | 02:10–02:40 | čišćenje: `model:prune`, `sanctum:prune-expired`, `queue:prune-failed`, `prune:derived-history` |
 | 03:10 | `gw2:catalogue` |
 | 03:20 | `users:prune-unverified` |
@@ -593,7 +612,6 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 | 10:00 | `campaign:founders` |
 | ponedjeljak | `releases:sync` (03:00), `releases:merge` (05:30), `games:sync-series` (06:30) |
 | petak 16:00 | `profile:send-weekly-digest` |
-| mjesečno | `profile:snapshot-reputation` |
 
 **Nije zakazano, pokreće se ručno:** `games:purge-adult`, `games:purge-clutter`.
 
@@ -611,9 +629,6 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 | **Google** | prijava „Sign in with Google" | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` |
 | **Discord** | OAuth prijava, bot, objave | `DISCORD_*` |
 | **Battle.net** | OAuth prijava | `BATTLENET_*` |
-| **Blizzard** | podaci o WoW liku | `BLIZZARD_*` |
-| **Raider.IO** | dopuna WoW podataka | — |
-| **Groq** | AI analiza WoW spremnosti | `GROQ_API_KEY` |
 | **PayPal** | shop i pretplate | `PAYPAL_*` (**sandbox**) |
 | **Cloudflare Turnstile** | zaštita registracije | `TURNSTILE_*` |
 | **OpenCritic** | ocjene igara | `OPENCRITIC_KEY` |
@@ -2643,7 +2658,7 @@ Ide u **tijelo** zahtjeva, nikad u query string, i briše se iz stanja komponent
 ko ne želi dijeliti inventar može tu razmjenu napraviti svjesno i i dalje dobiti
 savjetnik koji radi.
 
-Registrovan u `lib/tools.ts` (čitaju ga i header dropdown i `/tools`), plus
+Registrovan u `lib/tools.ts` (čita ga header dropdown), plus
 `lib/mobileBar.ts` i `MoreSheet.tsx`.
 
 #### `/gw2/masteries`

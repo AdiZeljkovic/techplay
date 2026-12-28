@@ -8,7 +8,7 @@ use Illuminate\Notifications\Notification;
 
 /**
  * Weekly retention email: streak status, fresh articles about the user's
- * games, upcoming wishlist releases and season progress.
+ * games, and upcoming wishlist releases.
  */
 class WeeklyDigestNotification extends Notification implements ShouldQueue
 {
@@ -18,7 +18,6 @@ class WeeklyDigestNotification extends Notification implements ShouldQueue
         public int $streakDays,
         public array $articles,        // [['title','url'], ...]
         public array $upcoming,        // [['name','released'], ...]
-        public ?array $season,         // ['name','days_remaining'] | null
     ) {}
 
     /**
@@ -59,7 +58,7 @@ class WeeklyDigestNotification extends Notification implements ShouldQueue
         return [
             'type' => 'weekly_digest',
             'title' => 'Your week on TechPlay',
-            'message' => $parts === [] ? 'Claim today’s bounty to start a streak.' : implode(' · ', $parts),
+            'message' => $parts === [] ? 'Check in today to start a streak.' : implode(' · ', $parts),
             'link' => '/profile/'.$notifiable->username,
         ];
     }

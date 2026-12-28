@@ -19,7 +19,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'daily_login',
                 'criteria_value' => 1,
                 'xp_reward' => 0,
-                'bounty_reward' => 5,
             ],
             [
                 'name' => 'Gamer On the Move',
@@ -29,7 +28,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'comment_posted',
                 'criteria_value' => 1,
                 'xp_reward' => 10,
-                'bounty_reward' => 10,
             ],
 
             // ── WEEKLY ─────────────────────────────────────────────
@@ -41,7 +39,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'game_completed',
                 'criteria_value' => 1,
                 'xp_reward' => 100,
-                'bounty_reward' => 75,
             ],
             [
                 'name' => 'Collector',
@@ -51,7 +48,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'game_added',
                 'criteria_value' => 3,
                 'xp_reward' => 50,
-                'bounty_reward' => 40,
             ],
             [
                 'name' => 'Consistent Gamer',
@@ -61,7 +57,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'streak_days',
                 'criteria_value' => 5,
                 'xp_reward' => 75,
-                'bounty_reward' => 60,
             ],
 
             // ── MONTHLY ────────────────────────────────────────────
@@ -73,7 +68,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'game_completed',
                 'criteria_value' => 4,
                 'xp_reward' => 300,
-                'bounty_reward' => 250,
             ],
             [
                 'name' => 'Month of Dedication',
@@ -83,7 +77,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'streak_days',
                 'criteria_value' => 20,
                 'xp_reward' => 200,
-                'bounty_reward' => 200,
             ],
             [
                 'name' => 'Content Creator',
@@ -93,7 +86,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'article_published',
                 'criteria_value' => 1,
                 'xp_reward' => 150,
-                'bounty_reward' => 120,
             ],
 
             // ── PERMANENT ──────────────────────────────────────────
@@ -105,7 +97,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'game_added',
                 'criteria_value' => 1,
                 'xp_reward' => 25,
-                'bounty_reward' => 20,
             ],
             [
                 'name' => 'Growing Library',
@@ -115,7 +106,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'game_added',
                 'criteria_value' => 25,
                 'xp_reward' => 100,
-                'bounty_reward' => 100,
             ],
             [
                 'name' => 'Century Club',
@@ -125,7 +115,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'game_added',
                 'criteria_value' => 100,
                 'xp_reward' => 500,
-                'bounty_reward' => 400,
             ],
             [
                 'name' => 'First Completion',
@@ -135,7 +124,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'game_completed',
                 'criteria_value' => 1,
                 'xp_reward' => 50,
-                'bounty_reward' => 50,
             ],
             [
                 'name' => 'Streak Warrior',
@@ -145,7 +133,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'streak_days',
                 'criteria_value' => 7,
                 'xp_reward' => 75,
-                'bounty_reward' => 60,
             ],
             [
                 'name' => 'Iron Will',
@@ -155,7 +142,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'streak_days',
                 'criteria_value' => 30,
                 'xp_reward' => 300,
-                'bounty_reward' => 250,
             ],
             [
                 'name' => 'Published Author',
@@ -165,7 +151,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'article_published',
                 'criteria_value' => 1,
                 'xp_reward' => 100,
-                'bounty_reward' => 80,
             ],
             [
                 'name' => 'Critic',
@@ -175,7 +160,6 @@ class QuestSeeder extends Seeder
                 'criteria_type' => 'review_published',
                 'criteria_value' => 1,
                 'xp_reward' => 150,
-                'bounty_reward' => 120,
             ],
         ];
 

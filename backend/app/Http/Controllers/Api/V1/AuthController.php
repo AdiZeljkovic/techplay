@@ -11,7 +11,6 @@ use App\Models\ConnectedAccount;
 use App\Models\GameRating;
 use App\Models\Presence;
 use App\Models\User;
-use App\Models\UserCustomization;
 use App\Models\UserGame;
 use App\Services\AchievementService;
 use App\Services\LevelService;
@@ -269,7 +268,7 @@ class AuthController extends Controller
 
     public function user(Request $request)
     {
-        $user = $request->user()->makeVisible('email')->load('rank')->loadCount(['posts', 'threads']);
+        $user = $request->user()->makeVisible('email')->load('rank');
 
         $user->next_rank = $user->nextRank();
 
@@ -301,20 +300,7 @@ class AuthController extends Controller
             ? $this->buildProfilePayload($username)
             : Cache::remember('profile.show.v1.'.strtolower($username), 60, fn () => $this->buildProfilePayload($username));
 
-        // The wallet is the owner's business. The frontend only ever renders it
-        // behind isOwnProfile, so shipping it to every visitor bought nothing
-        // and handed a scraper a ranked list of whose account is worth taking.
-        if (! $isOwner) {
-            unset($payload['stats']['bounty_balance'], $payload['bounty_balance']);
-        }
-
         $payload['friend_status'] = $friendStatus;
-
-        // Viewer-specific overlay — "given_by_me" recognition flags must never
-        // come from the shared cache.
-        if ($viewer !== null && ! $isOwner) {
-            $payload['recognitions'] = $profileService->recognitions($target, $viewer->id);
-        }
 
         return response()->json($payload);
     }
@@ -334,14 +320,6 @@ class AuthController extends Controller
                 'cover_image' => $user->coverImageUrl(),
                 'created_at' => $user->created_at,
                 'xp' => $user->xp ?? 0,
-                // A bought frame is worn, not owned in private — the same
-                // reasoning the rank insignia goes out under. It carries no
-                // information about the shelf behind it.
-                'frame' => UserCustomization::where('user_customizations.user_id', $user->id)
-                    ->where('user_customizations.is_equipped', true)
-                    ->join('customizations', 'customizations.id', '=', 'user_customizations.customization_id')
-                    ->where('customizations.type', 'frame')
-                    ->value('customizations.value'),
                 'rank' => $user->rank ? [
                     'name' => $user->rank->name,
                     'min_xp' => $user->rank->min_xp,
@@ -385,8 +363,6 @@ class AuthController extends Controller
         $user = User::byUsername($username)
             ->with(['rank', 'activeSupport.tier', 'achievements'])
             ->withCount([
-                'threads',
-                'posts',
                 'comments as approved_comments_count' => fn ($q) => $q->where('status', 'approved'),
                 'articles as published_articles_count' => fn ($q) => $q->where('status', 'published'),
             ])
@@ -460,10 +436,7 @@ class AuthController extends Controller
 
         // Calculate Stats - PERFORMANCE: Use already-loaded counts from withCount()
         $stats = [
-            'threads_count' => $user->threads_count,
-            'posts_count' => $user->posts_count,
             'comments_count' => $user->approved_comments_count,
-            'reputation' => $user->forum_reputation ?? 0,
             'joined_at' => $user->created_at->format('M Y'), // Only month/year
             'achievements_count' => $unlockedCount,
             'achievements_total' => $visibleTotal,
@@ -505,7 +478,6 @@ class AuthController extends Controller
             'games_added_this_month' => UserGame::where('user_id', $user->id)
                 ->where('created_at', '>=', now()->startOfMonth())
                 ->count(),
-            'bounty_balance' => (int) ($user->bounty_balance ?? 0),
             // Hero deck — same five numbers the owner sees on their own page
             'hours_played' => $profileService->hoursPlayed($user),
             'friends_count' => count($profileService->friendIds($user)),
@@ -554,33 +526,12 @@ class AuthController extends Controller
             'is_staff' => $isStaff,
             'stats' => $stats,
             // Phase 1 — game collection dashboard blocks
-            'collection_snapshot' => $profileService->collectionSnapshot($user),
             'playing_now' => $profileService->playingNow($user),
-            'showcase' => $profileService->showcase($user),
-            // Also the Collection tab's Platforms panel, which is why it
-            // travels rather than staying a local: one aggregation, two
-            // readers.
-            'platforms_genres' => $profileService->platformsAndGenres($user),
             // How serious this person is, in four numbers. `gamer_dna` used to
             // sit here — a second copy of platforms/genres plus a favourites
             // query, computed on every public profile view and read by no
             // component on the site since the day it was added.
             'player_card' => $profileService->playerCard($user),
-            // Phase 2 — reputation, ranking, recognitions
-            // (recognitions cached giver-agnostic; viewer overlay is applied in show())
-            // Where this player stands on the one ladder the site has.
-            // Named `standing` because that is what it is now: it used to
-            // carry a reputation tier ladder of its own, whose names
-            // collided with the XP ranks four times over.
-            'standing' => $profileService->reputation($user),
-            'recognitions' => $profileService->recognitions($user, null),
-            // Phase 4 — public custom lists
-            'lists' => $profileService->publicLists($user),
-            // Phase 5 — loyalty & customization
-            'customization' => $profileService->customization($user),
-            // The hero's flame. is_premium/premium_tier sat beside it and no
-            // component has ever read either — the supporter state the profile
-            // actually draws comes from customization.tier.
             'streak' => [
                 'days' => $user->daily_streak ?? 0,
                 'claimed_today' => $user->last_daily_claim && Carbon::parse($user->last_daily_claim)->isToday(),
@@ -639,11 +590,15 @@ class AuthController extends Controller
             $user->cover_image = $path;
         }
 
+        // A field that was sent empty is one the member cleared; only a field
+        // that was not sent keeps what it had.
+        $text = fn (string $field) => array_key_exists($field, $validated) ? $validated[$field] : $user->{$field};
+
         $user->update([
-            'bio' => $validated['bio'] ?? $user->bio,
-            'display_name' => $validated['display_name'] ?? $user->display_name,
-            'location' => $validated['location'] ?? $user->location,
-            'tagline' => $validated['tagline'] ?? $user->tagline,
+            'bio' => $text('bio'),
+            'display_name' => $text('display_name'),
+            'location' => $text('location'),
+            'tagline' => $text('tagline'),
             'playstyle_tags' => $validated['playstyle_tags'] ?? $user->playstyle_tags,
             'profile_visibility' => $validated['profile_visibility'] ?? $user->profile_visibility ?? User::VISIBILITY_PUBLIC,
             'email_notifications' => $request->has('email_notifications')
@@ -657,29 +612,6 @@ class AuthController extends Controller
         // Going private has to evict the shared visitor cache immediately,
         // otherwise the old public payload keeps serving for another minute.
         Cache::forget('profile.show.v1.'.strtolower($user->username));
-
-        // …and drop off the public boards now rather than in five minutes.
-        //
-        // These used to forget "leaderboard:xp" and "leaderboard:xp:week:…",
-        // keys nothing has ever written. LeaderboardController caches under
-        // leaderboard.v2.{type}.{period}.{periodKey}, so going private cleared
-        // nothing and the old public row kept being served for the full TTL.
-        if ($user->wasChanged('profile_visibility')) {
-            $periodKeys = [
-                'all' => 'all',
-                'month' => now()->format('Y-m'),
-                'week' => now()->format('o-\WW'),
-            ];
-
-            foreach (['xp', 'reputation', 'collection', 'completions', 'reviews', 'achievements'] as $board) {
-                foreach ($periodKeys as $period => $key) {
-                    Cache::forget("leaderboard.v2.{$board}.{$period}.{$key}");
-                    Cache::forget("leaderboard.v2.viewer.{$user->id}.{$board}.{$period}");
-                }
-            }
-
-            Cache::forget('leaderboard.v2.rising');
-        }
 
         // Gamer Tag / Multi-Platform / Battlestation had no trigger before this
         try {
@@ -863,31 +795,9 @@ class AuthController extends Controller
         }
 
         /*
-         * The open-letter signature carries its own copy of the address.
-         *
-         * `last_disc_signatures.email` is collected separately — the letter is
-         * open to people who are not signed in — and its `user_id` is merely
-         * `nullOnDelete`, which does nothing here because the account is
-         * anonymised in place rather than deleted. So after "deletion" the real
-         * address sat in that table beside a name and a country.
-         *
-         * Anonymised rather than removed, to match how the account itself is
-         * treated: the signature counted toward a public tally and withdrawing
-         * it silently would change a published number.
-         */
-        DB::table('last_disc_signatures')
-            ->where('user_id', $id)
-            ->update([
-                'email' => "deleted_{$id}@deleted.techplay.gg",
-                'name' => null,
-                'display' => 'anonymous',
-                'wants_updates' => false,
-            ]);
-
-        /*
          * The newsletter log carries its own copy of the address too.
          *
-         * Exactly the same shape as the signature above: mail_campaign_recipients
+         * mail_campaign_recipients
          * stores the address the message actually went to, because that is what
          * the send needs and a foreign key would not survive an address change
          * mid-campaign. Its `user_id` is `nullOnDelete`, which does nothing here

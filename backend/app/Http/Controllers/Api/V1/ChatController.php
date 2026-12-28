@@ -7,7 +7,6 @@ use App\Models\Conversation;
 use App\Models\ConversationParticipant;
 use App\Models\Friendship;
 use App\Models\Message;
-use App\Models\Post;
 use App\Models\User;
 use App\Services\ChatService;
 use App\Traits\ApiResponse;
@@ -378,7 +377,7 @@ class ChatController extends Controller
     {
         try {
             return array_map('intval', Redis::zrangebyscore(
-                'forum:users:online', now()->subMinutes(5)->timestamp, '+inf'
+                'users:online', now()->subMinutes(5)->timestamp, '+inf'
             ) ?: []);
         } catch (\Throwable) {
             return [];

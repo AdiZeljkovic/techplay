@@ -7,15 +7,14 @@ use App\Models\Article;
 use App\Models\Game;
 use App\Models\GameRating;
 use App\Services\AchievementService;
-use App\Services\BountyService;
 use App\Services\Chronicle\TasteProfileService;
+use App\Services\OncePerMember;
 use App\Services\QuestService;
 use App\Services\XpService;
 use App\Support\TechplayScore;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 class GameRatingController extends Controller
 {
@@ -200,26 +199,16 @@ class GameRatingController extends Controller
         // A shelf or score change is taste news — the chronicle relearns on next read.
         app(TasteProfileService::class)->forget($request->user());
 
-        // Once per game, for the whole payout — not just the bounty. Quest
-        // progress in particular: three draft→publish laps on one review used
-        // to move a "rate three games" quest all the way to done.
-        if ($justPublished && app(BountyService::class)->alreadyAwarded($request->user(), "game_review:{$gameId}")) {
+        // Once per game, for the whole payout. Quest progress in particular:
+        // three draft→publish laps on one review used to move a "rate three
+        // games" quest all the way to done.
+        if ($justPublished && ! app(OncePerMember::class)->claim($request->user(), "game_review:{$gameId}")) {
             $justPublished = false;
         }
 
         if ($justPublished) {
             try {
                 app(XpService::class)->awardXp($request->user(), XpService::XP_GAME_REVIEW, 'game_review');
-                // Once per game. "First time published" was read from the row,
-                // so pushing a review back to draft and republishing paid
-                // again — as did deleting it and writing a new one.
-                app(BountyService::class)->award(
-                    $request->user(),
-                    15,
-                    "Game review written: {$slug}",
-                    'milestone',
-                    reference: "game_review:{$gameId}",
-                );
                 app(AchievementService::class)->check($request->user(), ['ratings_count']);
                 // Quest progress belongs here, with the rest of the payout. It
                 // used to run as the first statement of this method — before
@@ -245,139 +234,5 @@ class GameRatingController extends Controller
             ->delete();
 
         return response()->json(null, 204);
-    }
-
-    /**
-     * GET /games/hub/{type}/{value}
-     * Public — hub pages (genre, platform, year, tag)
-     */
-    public function hub(Request $request, string $type, string $value)
-    {
-        $page = max(1, (int) $request->input('page', 1));
-        $perPage = 24;
-        $sort = $request->input('sort', 'rating');
-        $yearFrom = (int) $request->input('year_from', 0);
-        $yearTo = (int) $request->input('year_to', 0);
-        $platform = trim((string) $request->input('platform', ''));
-
-        $allowed = ['genre', 'platform', 'year', 'tag'];
-        if (! in_array($type, $allowed)) {
-            return response()->json(['message' => 'Invalid hub type'], 400);
-        }
-
-        $cacheKey = "hub:v2:{$type}:{$value}:{$sort}:{$page}:{$yearFrom}:{$yearTo}:{$platform}";
-
-        $result = Cache::remember($cacheKey, 600, function () use ($type, $value, $sort, $page, $perPage, $yearFrom, $yearTo, $platform) {
-            $genreMap = [
-                'action' => 'Action',
-                'indie' => 'Indie',
-                'adventure' => 'Adventure',
-                'rpg' => 'RPG',
-                'strategy' => 'Strategy',
-                'shooter' => 'Shooter',
-                'casual' => 'Casual',
-                'simulation' => 'Simulation',
-                'puzzle' => 'Puzzle',
-                'arcade' => 'Arcade',
-                'platformer' => 'Platformer',
-                'racing' => 'Racing',
-                'sports' => 'Sports',
-                'massively-multiplayer' => 'Massively Multiplayer',
-                'family' => 'Family',
-                'fighting' => 'Fighting',
-                'board-games' => 'Board Games',
-                'educational' => 'Educational',
-                'card' => 'Card',
-                'dungeon-crawler' => 'Dungeon Crawler',
-                'point-and-click' => 'Point & Click',
-                'horror' => 'Horror',
-                'first-person' => 'First-Person',
-            ];
-
-            // Platform label → stored platforms value (lowercase partial)
-            $platformMap = [
-                'pc' => 'pc',
-                'playstation' => 'playstation',
-                'xbox' => 'xbox',
-                'nintendo' => 'nintendo',
-                'mobile' => 'android', // stored as android/ios
-            ];
-
-            $orderCol = match ($sort) {
-                'released' => 'released',
-                'name' => 'name',
-                default => 'rating',
-            };
-
-            $where = 'description IS NOT NULL';
-            $bindings = [];
-
-            // Primary hub filter
-            if ($type === 'genre') {
-                $where .= ' AND genres @> ARRAY[?]::text[]';
-                $bindings[] = $genreMap[$value] ?? ucwords(str_replace('-', ' ', $value));
-            } elseif ($type === 'platform') {
-                $where .= ' AND platforms @> ARRAY[?]::text[]';
-                $bindings[] = strtolower(str_replace('-', ' ', $value));
-            } elseif ($type === 'year') {
-                $where .= ' AND EXTRACT(YEAR FROM released) = ?';
-                $bindings[] = (int) $value;
-            } elseif ($type === 'tag') {
-                $where .= ' AND tags @> ARRAY[?]::text[]';
-                $bindings[] = strtolower(str_replace('-', ' ', $value));
-            }
-
-            // Additional filters
-            if ($yearFrom > 0) {
-                $where .= ' AND EXTRACT(YEAR FROM released) >= ?';
-                $bindings[] = $yearFrom;
-            }
-            if ($yearTo > 0) {
-                $where .= ' AND EXTRACT(YEAR FROM released) <= ?';
-                $bindings[] = $yearTo;
-            }
-            if ($platform !== '' && $type !== 'platform') {
-                $mapped = $platformMap[$platform] ?? strtolower($platform);
-                $where .= ' AND EXISTS (SELECT 1 FROM unnest(platforms) p WHERE p LIKE ?)';
-                $bindings[] = '%'.$mapped.'%';
-            }
-
-            $offset = ($page - 1) * $perPage;
-            $orderDir = ($orderCol === 'name') ? 'ASC' : 'DESC NULLS LAST';
-
-            $rows = DB::select("
-                SELECT id, slug, name, released, rating,
-                       cover_url, array_to_json(platforms) AS platforms,
-                       COUNT(*) OVER() AS total_count
-                FROM games
-                WHERE {$where}
-                ORDER BY {$orderCol} {$orderDir}
-                LIMIT {$perPage} OFFSET {$offset}
-            ", $bindings);
-
-            $total = empty($rows) ? 0 : (int) $rows[0]->total_count;
-
-            $games = array_map(fn ($r) => [
-                'id' => $r->id,
-                'name' => $r->name,
-                'slug' => $r->slug,
-                'released' => $r->released,
-                'cover_url' => $r->cover_url,
-                'rating' => $r->rating ? (float) $r->rating : null,
-                'platforms' => json_decode($r->platforms ?? '[]', true) ?? [],
-            ], $rows);
-
-            return [
-                'type' => $type,
-                'value' => $value,
-                'total' => $total,
-                'page' => $page,
-                'per_page' => $perPage,
-                'last_page' => $total > 0 ? (int) ceil($total / $perPage) : 1,
-                'results' => $games,
-            ];
-        });
-
-        return response()->json($result);
     }
 }

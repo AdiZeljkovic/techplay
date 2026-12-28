@@ -39,7 +39,6 @@ class UserGame extends Model
         'game_id',
         'status',
         'is_favorite',
-        'showcase_order',
         'progress',
         /*
          * How many times this has been finished.
@@ -67,9 +66,7 @@ class UserGame extends Model
         // Written by SyncSteamLibrary and PresenceService only.
         'playtime_minutes',
         'playtime_source',
-        // What the last Steam sync reported. The difference between this and
-        // the next reading is what SessionSuggestionService proposes as a
-        // session, so it is a floor rather than a fact about the game.
+        // What the last Steam sync reported, to notice playtime growing.
         'playtime_seen_minutes',
         'notify_on_release',
     ];
@@ -80,7 +77,6 @@ class UserGame extends Model
         'playtime_minutes' => 'integer',
         'playtime_seen_minutes' => 'integer',
         'notify_on_release' => 'boolean',
-        'showcase_order' => 'integer',
         'progress' => 'integer',
         'playthroughs' => 'integer',
         'hours_played' => 'integer',

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSession } from "@/components/Session";
 import { API, ApiError, send, useApi, why } from "@/lib/client";
+import { landing } from "@/lib/newcomer";
 import { CHECKED, Turnstile } from "./Turnstile";
 import type { Mode } from "./data";
 
@@ -60,7 +61,7 @@ export function Auth({ mode: start, q, members, wall }: Props) {
   /* Only a path of ours: "//evil.example" and "/\evil.example" both leave the site */
   const back = q.redirect && /^\/(?![/\\])/.test(q.redirect) && !/^\/(login|register|forgot-password|reset-password|verify-email)\b/.test(q.redirect) ? q.redirect : "/";
   /* Signed in, now or already: on to the page that asked for it */
-  useEffect(() => { if (ready && user === "member" && (mode === "login" || mode === "register")) location.replace(back); }, [ready, user, mode, back]);
+  useEffect(() => { if (ready && user === "member" && (mode === "login" || mode === "register")) void landing(back).then((to) => location.replace(to)); }, [ready, user, mode, back]);
 
   /* A member who confirms in another tab sees it here. Signed out there is nobody to ask about */
   const status = useApi<{ verified?: boolean; email?: string }>(mode === "verify" && !q.verified && ready && user === "member" ? "/email/status" : null, { every: 5000 }).data;

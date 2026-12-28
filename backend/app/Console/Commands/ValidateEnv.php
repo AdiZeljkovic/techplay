@@ -114,10 +114,6 @@ class ValidateEnv extends Command
 
         $this->checkTurnstileKeysAgree();
 
-        $this->flagFeature('WoW analyzer', 'GROQ_API_KEY', filled(config('services.groq.api_key')));
-        $this->flagFeature('WoW analyzer', 'BLIZZARD_CLIENT_ID + secret',
-            filled(config('services.blizzard.client_id')) && filled(config('services.blizzard.client_secret')));
-
         $this->flagFeature('game catalogue', 'STEAM_API_KEY', filled(config('services.steam.key')));
 
         $this->flagFeature('Discord bot', 'DISCORD_BOT_SECRET (bot API auth fails closed)',

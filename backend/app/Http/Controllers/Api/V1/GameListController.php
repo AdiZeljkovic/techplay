@@ -23,29 +23,6 @@ class GameListController extends Controller
     use ApiResponse, ProfilePrivacy;
 
     /**
-     * Public: a user's public lists (preview with item count + cover collage).
-     * GET /users/{username}/lists
-     */
-    public function index(string $username)
-    {
-        $user = User::byUsername($username)->firstOrFail();
-
-        if ($this->profileHidden($user)) {
-            return $this->error('This profile is private.', 403);
-        }
-
-        $lists = GameList::where('user_id', $user->id)
-            ->where('is_public', true)
-            ->where('is_draft', false)
-            ->withCount(['items', 'likes', 'comments'])
-            ->with(['items' => fn ($q) => $q->limit(4)->with('game:id,cover_url')])
-            ->latest()
-            ->get();
-
-        return $this->success($lists->map(fn ($l) => $this->presentList($l)));
-    }
-
-    /**
      * Auth: the current user's own lists (public + private).
      * GET /game-lists/mine
      */
@@ -274,62 +251,6 @@ class GameListController extends Controller
     }
 
     /**
-     * Auth: add several games at once.
-     * POST /game-lists/{id}/items/bulk  { slugs: [...] }
-     *
-     * Four of the first seven lists on this site were empty. A starter names
-     * the list and picks its shape and then leaves the author in front of a
-     * search box — and somebody with 280 games in their library should not have
-     * to hunt for their own games in a catalogue of 332,455.
-     *
-     * Adds what fits and says what did not, rather than refusing the whole
-     * batch because the last one crossed a Top 10's ceiling.
-     */
-    public function addItems(Request $request, int $id)
-    {
-        $list = GameList::where('user_id', $request->user()->id)->findOrFail($id);
-
-        $data = $request->validate([
-            'slugs' => ['required', 'array', 'min:1', 'max:100'],
-            'slugs.*' => ['string'],
-        ]);
-
-        $existing = GameListItem::where('game_list_id', $list->id)->pluck('game_id')->all();
-        $position = (int) GameListItem::where('game_list_id', $list->id)->max('position');
-
-        $room = $list->itemLimit() === null
-            ? PHP_INT_MAX
-            : max(0, $list->itemLimit() - count($existing));
-
-        $games = Game::whereIn('slug', $data['slugs'])
-            ->whereNotIn('id', $existing)
-            ->get(['id']);
-
-        $added = 0;
-        foreach ($games as $game) {
-            if ($added >= $room) {
-                break;
-            }
-
-            GameListItem::create([
-                'game_list_id' => $list->id,
-                'game_id' => $game->id,
-                'position' => ++$position,
-            ]);
-            $added++;
-        }
-
-        $list->load(['items.game:id,slug,name,released,rating,cover_url,platforms'])->loadCount('items');
-
-        $skipped = count($data['slugs']) - $added;
-        $message = $skipped > 0
-            ? "Added {$added}. {$skipped} skipped — already on the list, or past its limit."
-            : "Added {$added}.";
-
-        return $this->success($this->presentList($list, true), $message);
-    }
-
-    /**
      * Auth: remove an item from a list.
      * DELETE /game-lists/{id}/items/{itemId}
      */
@@ -339,36 +260,6 @@ class GameListController extends Controller
         GameListItem::where('game_list_id', $list->id)->where('id', $itemId)->delete();
 
         return $this->success(null, 'Removed from list');
-    }
-
-    /**
-     * Auth: reorder list items.
-     * PUT /game-lists/{id}/reorder  { item_ids: [...] }
-     */
-    public function reorder(Request $request, int $id)
-    {
-        $list = GameList::where('user_id', $request->user()->id)->findOrFail($id);
-        $data = $request->validate([
-            'item_ids' => ['required', 'array'],
-            'item_ids.*' => ['integer'],
-            // A tier board reorders one rung at a time, so the ids that arrive
-            // are that rung's — and passing it also moves anything dragged in
-            // from another rung in the same request.
-            'tier' => ['sometimes', 'nullable', Rule::in(GameList::TIERS)],
-        ]);
-
-        $tier = $request->has('tier') ? $data['tier'] ?? null : false;
-
-        foreach ($data['item_ids'] as $pos => $itemId) {
-            $fields = ['position' => $pos];
-            if ($tier !== false) {
-                $fields['tier'] = $tier;
-            }
-
-            GameListItem::where('game_list_id', $list->id)->where('id', $itemId)->update($fields);
-        }
-
-        return $this->success(null, 'Reordered');
     }
 
     /**
@@ -434,42 +325,6 @@ class GameListController extends Controller
     }
 
     /**
-     * Auth: the note and score that justify an item's rank.
-     * PUT /game-lists/{id}/items/{itemId}
-     */
-    public function updateItem(Request $request, int $id, int $itemId)
-    {
-        $list = GameList::where('user_id', $request->user()->id)->findOrFail($id);
-        $item = GameListItem::where('game_list_id', $list->id)->findOrFail($itemId);
-
-        $data = $request->validate([
-            'note' => ['nullable', 'string', 'max:300'],
-            // 1.0–10.0 with one decimal — a ranking's own scale, deliberately
-            // not the 1–5 stars used for official game ratings.
-            'score' => ['nullable', 'numeric', 'min:1', 'max:10'],
-            // Which rung, on a board that has rungs. Null puts it back in the
-            // unranked tray, which is a real move and not a missing value.
-            'tier' => ['sometimes', 'nullable', Rule::in(GameList::TIERS)],
-        ]);
-
-        if (array_key_exists('tier', $data) && ! $list->isTierList()) {
-            return $this->error('Only a tier list has tiers.', 422);
-        }
-
-        // Landing on a rung means landing at the end of it, not on top of
-        // whoever is already there.
-        if (! empty($data['tier']) && $data['tier'] !== $item->tier) {
-            $data['position'] = (int) GameListItem::where('game_list_id', $list->id)
-                ->where('tier', $data['tier'])
-                ->max('position') + 1;
-        }
-
-        $item->fill($data)->save();
-
-        return $this->success(null, 'Item updated');
-    }
-
-    /**
      * Public: lists worth discovering — most liked first, then newest.
      * GET /game-lists/discover
      */
@@ -512,41 +367,6 @@ class GameListController extends Controller
             ->get();
 
         return $this->success($lists->map(fn ($l) => $this->presentList($l)));
-    }
-
-    /**
-     * Public: every tag carried by a list somebody can actually open, counted.
-     * GET /game-lists/tags
-     *
-     * Read from the lists rather than kept in a table of its own: a tag exists
-     * exactly as long as a published list wears it, and a directory of tags
-     * that outlive their lists is a directory of dead ends.
-     */
-    public function tags()
-    {
-        $rows = GameList::query()
-            ->where('is_public', true)
-            ->where('is_draft', false)
-            ->whereHas('user', fn ($q) => $q->where('profile_visibility', 'public'))
-            ->has('items')
-            ->pluck('tags');
-
-        $counts = [];
-        foreach ($rows as $tags) {
-            foreach ((array) $tags as $tag) {
-                $tag = trim((string) $tag);
-                if ($tag === '') {
-                    continue;
-                }
-                $counts[$tag] = ($counts[$tag] ?? 0) + 1;
-            }
-        }
-
-        arsort($counts);
-
-        return $this->success(
-            collect($counts)->map(fn ($count, $tag) => ['tag' => $tag, 'count' => $count])->values()
-        );
     }
 
     /**

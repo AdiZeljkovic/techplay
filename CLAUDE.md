@@ -108,7 +108,7 @@ pull itself.
 
 **Auth:** Laravel Sanctum with Bearer tokens. Token stored in frontend `localStorage`. Discord OAuth and Battle.net OAuth via `SocialAuthController` / `BattleNetAuthController`. No server-side session auth for API routes.
 
-**Content model:** The central article type is `Article` (news, reviews, tech/hardware, guides, videos all share this model via polymorphic category association). Separate `Post` and `Thread` models handle the forum. `Game` is a standalone model populated by the store aggregator (`Services/Releases/BlindCatalogueSync`, `SteamService`, `PlayStationService`), not from MobyGames — that source was retired in the 08/2026 catalogue rebuild. **332,455 rows** (305,581 with a description) since the IGDB import of 20 Aug 2026 — the figure has been wrong in three docs at once, so read it from the database rather than from prose.
+**Content model:** The central article type is `Article` (news, reviews, tech/hardware, guides, videos all share this model via polymorphic category association). `Game` is a standalone model populated by the store aggregator (`Services/Releases/BlindCatalogueSync`, `SteamService`, `PlayStationService`), not from MobyGames — that source was retired in the 08/2026 catalogue rebuild. **332,455 rows** (305,581 with a description) since the IGDB import of 20 Aug 2026 — the figure has been wrong in three docs at once, so read it from the database rather than from prose.
 
 **Observers + cache revalidation:** Every content model has an Observer in `app/Observers/`. On publish, update **and delete**, observers call `RevalidationService::revalidateArticle()`, which POSTs to the Next.js `/api/revalidate` endpoint. There used to be two services doing this — `CacheRevalidationService` and `RevalidationService` — which is how `deleted()` came to clear Redis without telling the frontend; they were merged 18 Aug 2026. **All observers are registered in `AppServiceProvider`, and nowhere else** — `ArticleObserver` was also registered in `Article::booted()`, Laravel appends a listener per registration rather than deduplicating, and for two months every publish ran the whole fan-out twice: two Discord announcements, two notification walks, two payouts to the author (fixed 29 Aug 2026, guarded by `tests/Feature/PublishHappensOnceTest.php`).
 
@@ -116,11 +116,9 @@ pull itself.
 
 **Games database:** Built by the store aggregator — `SyncReleases` / `MergeReleases` over `Services/Releases/`, with `SteamService` and `PlayStationService` as sources. MobyGames and RAWG were retired in the 08/2026 rebuild. IGDB was not a source but a one-off import (20–21 Aug 2026) that roughly doubled the catalogue; its staging tables — `igdb_raw`, 8.16M rows and 65% of the database — and all eleven `igdb:*` commands were removed on 29 Aug once the derived data was verified in `games`, `game_external_ids`, `game_links`, `game_relations` and `studios`. The raw pull is archived at `/var/backups/igdb-archive/igdb-staging-2026-08-29.dump` (490 MB) and the tooling is in that commit, if the two are ever wanted together again. Games are stored locally in PostgreSQL; the API **never proxies a live request to a store**. `Game.genres` and `Game.platforms` are `TEXT[]` columns (renamed from `genre_names` / `platform_names` in that rebuild, along with `background_image` → `cover_url`) and are queried with `@> ARRAY[?]::text[]`, which is what the `games_genres_gin` / `games_platforms_gin` indexes answer. The `pgArray()` helper in `GameController` deserialises them when PDO hands them back as strings.
 
-**AI integrations:** WoW character readiness analysis runs on `GroqService`. `BlizzardService` fetches character data from the Blizzard API and `BlizzardDataTransformerV2` minifies it before the model sees it; `RaiderIOService` supplies the rest. `GeminiService` and `OpenAIService` were described here for months and called by nothing — both deleted 18 Aug 2026.
-
 **XP / gamification:** `XpService` awards XP for comments, games added, games completed and game reviews, with a 100 XP/day cap and 60s cooldown. (Article reads award nothing — the constant existed but nothing ever called it, and it was removed on 11 Aug 2026 along with the per-visit view logs.) XP gates rank promotions via `Rank` model. Discord bot mirrors this system through the `/api/v1/discord/xp` endpoint.
 
-**Admin panel:** Filament v5 at `/admin`, 38 resources. There is **no theme package** — `viteTheme('resources/css/filament/admin/theme.css')` compiles the site's own design tokens onto Filament. (This file claimed NeoBrutalism, then Brisk; neither is installed.) Two plugins: `croustibat/filament-jobs-monitor` and `leandrocfe/filament-apex-charts`.
+**Admin panel:** Filament v5 at `/admin`, 42 resources. There is **no theme package** — `viteTheme('resources/css/filament/admin/theme.css')` compiles the site's own design tokens onto Filament. (This file claimed NeoBrutalism, then Brisk; neither is installed.) Two plugins: `croustibat/filament-jobs-monitor` and `leandrocfe/filament-apex-charts`.
 
 **Key services:**
 - `SanitizationService` — XSS protection for all user content
@@ -130,7 +128,7 @@ pull itself.
 - `PayPalService` + `PayPalWebhookController` — shop orders and subscriptions (signature-verified webhooks)
 - `CacheService` / `RevalidationService` — response caching with on-demand Next.js revalidation. The store is **Redis** (`CACHE_STORE=redis`, verified at runtime 28 Aug 2026 — this line has claimed `file` and, before that, Redis; it is Redis). Listing keys are still kept in a register as they are written, which is machinery a file store needed and Redis does not; it is harmless and has not been unwound. **Article cache keys are built by `CacheService::articleShowKey()` and cleared by `forgetArticle()` / `forgetListings()` — never write one out by hand, in code or in a test.** They were spelled in three places once, the versions drifted, and edits stopped reaching readers for an hour while a test that hardcoded the stale key reported green (fixed 19 Aug 2026).
 
-**Real-time:** Laravel Reverb (WebSocket server) + Pusher protocol. Frontend uses `laravel-echo` + `pusher-js`. Events in `app/Events/` broadcast on publish (articles, comments, forum posts, etc.) — for forum content specifically, dispatch happens inside Model Observers (`ThreadObserver`, `ForumPostObserver`), not inline in the controller.
+**Real-time:** Laravel Reverb (WebSocket server) + Pusher protocol. Frontend uses `laravel-echo` + `pusher-js`. Events in `app/Events/` broadcast articles, comments and chat.
 
 **Queue jobs:** `FlushViewCounters`, `PollSteamPresence`, `PublishArticleFanout`, `SubmitIndexNow`, `SendGiveawayReminders`, `SendReleaseReminders`, `EnrichSteamBatch`, `Sync{Steam,Xbox,Gog,PlayStation,Epic}Library`. (`FetchOgData`, `MobyEnrichmentJob`, `SendChatReminder` and `PingIndexNow` were listed here and do not exist.)
 
@@ -142,15 +140,15 @@ pull itself.
 
 ### Frontend — Next.js 16
 
-**Routing:** App Router. Pages are under `frontend/app/`. Route groups: `(auth)` for login/register/verify-email. Key sections: `/news`, `/reviews`, `/games`, `/forum`, `/guides`, `/videos`, `/hardware` (tech), `/wow-analyzer`, `/giveaways`, `/shop`, `/profile`, `/settings`, `/friends`, `/messages`.
+**Routing:** App Router. Pages are under `frontend/app/`. Key sections: `/news`, `/reviews`, `/games`, `/guides`, `/hardware` (tech), `/gw2`, `/backlog-advisor`, `/giveaways`, `/shop`, `/profile`, `/settings`, `/welcome`. The forum, WoW Analyzer, leaderboard, bounty, seasons, The Last Disc, Frontiers and `/tools` were removed everywhere on 28 Dec 2026; do not bring them back.
 
 **Data fetching strategy:** Server components fetch directly from backend at build/request time (`next: { revalidate: N }`). ISR is the primary caching strategy. Image optimization is **on**, with `unoptimized` set per image at the call site for everything that is not ours — game covers, Steam icons, Discord avatars, all already served by someone else's CDN. It read as globally disabled here for months; the switch was inverted because the global setting also stripped `srcset` and `sizes` from our own uploads, so a 412px phone was downloading a 1170px hero JPEG, and Next 16 offers no way back in (a custom loader and `unoptimized: true` both remove the `/_next/image` endpoint that a per-image `unoptimized={false}` would need). See the comment on `images` in `next.config.ts`.
 
-**Auth:** Client-side only. `AuthContext` (`context/AuthContext.tsx`) stores token + user in `localStorage`, restores on mount, verifies in background. **There is no `middleware.ts`** — it was deleted along with maintenance mode, so the frontend has no per-request middleware at all. Nothing enforces auth at the edge and nothing can, since the token lives in `localStorage`; pages gate themselves.
+**Auth:** Client-side only. `components/Session.tsx` stores the token in `localStorage`, restores it on mount and verifies in the background. **There is no `middleware.ts`** — it was deleted along with maintenance mode, so the frontend has no per-request middleware at all. Nothing enforces auth at the edge and nothing can, since the token lives in `localStorage`; pages gate themselves.
 
 **API client:** `lib/api.ts` exports `getApiUrl()` which replaces `localhost` with `127.0.0.1` to avoid IPv6 issues in Node.js SSR. All fetch calls use `process.env.NEXT_PUBLIC_API_URL`.
 
-**Contexts:** `AuthContext`, `CartContext`, `SiteSettingsContext`, `MobileMenuContext` — all wrap the app in `layout.tsx`. (`ThemeContext` was listed here and does not exist; the site is dark only, and `globals.css` carries no light palette or `prefers-color-scheme` block.)
+**Client state:** `useSession()` (member, library, reminders) and `lib/client.ts` (`send`, `useApi`, `say`, `why`). The site is dark only.
 
 **SEO:** `GlobalSeo` component renders dynamic meta tags. `SchemaService` (backend) and inline JSON-LD in `layout.tsx` provide Organization + WebSite structured data. `SeoMeta` / `PageSeo` models allow per-page SEO overrides via the admin panel.
 
@@ -227,12 +225,11 @@ TechPlay.gg is NOT just a gaming news blog. Platform areas:
 - Guides (community + SEO)
 - Game Database (SEO at scale, tisuće stranica)
 - Release Calendar (recurring visits)
-- Forum (community, retention)
 - User Profiles + XP + Achievements (retention, gamification)
 - Comments (engagement)
 - Discord Bot (Professor Buffy — bridging web i Discord)
 - Shop + Giveaways (monetizacija + lead gen)
-- WoW Analyzer (niche tool, diferencijacija)
+- GW2 Progression Advisor (niche tool, diferencijacija)
 
 ---
 
@@ -259,7 +256,7 @@ TechPlay.gg is NOT just a gaming news blog. Platform areas:
 - Reviews bring credibility
 - Game Database brings SEO scale
 - Release Calendar brings recurring visits
-- Forum brings community
+- Comments, chat and lists bring community
 - Profiles bring retention
 - XP and achievements bring engagement
 - Discord bot connects website and community

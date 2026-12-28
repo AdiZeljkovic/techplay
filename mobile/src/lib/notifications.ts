@@ -14,7 +14,7 @@ export interface Notification {
     type: string;
     title: string | null;
     message: string | null;
-    /** A path on techplay.gg — `/news/some-slug`, `/forum/thread/12`. */
+    /** A path on techplay.gg — `/news/some-slug`, `/calendar`. */
     link: string | null;
     icon_path: string | null;
     is_read: boolean;
@@ -55,7 +55,7 @@ export async function markAllRead(): Promise<void> {
  * Where a notification's `link` goes in the app.
  *
  * The server writes web paths, because for four years the only client was the
- * website. Most of them have no screen here yet — a forum thread, a friend
+ * website. Most of them have no screen here yet — a friend
  * request, an order — and following one blindly would push a route that does
  * not exist and leave somebody on a blank screen with a back button.
  *

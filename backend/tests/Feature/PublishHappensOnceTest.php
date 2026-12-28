@@ -4,8 +4,9 @@ namespace Tests\Feature;
 
 use App\Jobs\PublishArticleFanout;
 use App\Models\Article;
-use App\Models\BountyTransaction;
 use App\Models\Category;
+use App\Models\Quest;
+use App\Models\QuestProgress;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -48,6 +49,14 @@ class PublishHappensOnceTest extends TestCase
         ], $attributes));
     }
 
+    private function quest(): Quest
+    {
+        return Quest::create([
+            'name' => 'Three articles', 'description' => 'Publish three articles.', 'type' => 'permanent',
+            'criteria_type' => 'article_published', 'criteria_value' => 3, 'xp_reward' => 10, 'is_active' => true,
+        ]);
+    }
+
     public function test_publishing_dispatches_the_fan_out_once(): void
     {
         $article = $this->article();
@@ -61,28 +70,26 @@ class PublishHappensOnceTest extends TestCase
 
     public function test_the_author_is_paid_once_per_article(): void
     {
+        $quest = $this->quest();
         $article = $this->article();
 
         $article->update(['status' => 'published', 'published_at' => now()]);
 
-        $paid = BountyTransaction::where('user_id', $article->author_id)
-            ->where('reference', "article:{$article->id}:published")
-            ->count();
+        $paid = (int) QuestProgress::where('user_id', $article->author_id)->where('quest_id', $quest->id)->value('progress');
 
         $this->assertSame(1, $paid, 'A single publish paid the author more than once.');
     }
 
     public function test_pulling_an_article_back_and_publishing_it_again_does_not_pay_twice(): void
     {
+        $quest = $this->quest();
         $article = $this->article();
 
         $article->update(['status' => 'published', 'published_at' => now()]);
         $article->update(['status' => 'draft']);
         $article->update(['status' => 'published']);
 
-        $paid = BountyTransaction::where('user_id', $article->author_id)
-            ->where('reference', "article:{$article->id}:published")
-            ->count();
+        $paid = (int) QuestProgress::where('user_id', $article->author_id)->where('quest_id', $quest->id)->value('progress');
 
         $this->assertSame(1, $paid, 'A retraction and re-publish paid the author again.');
     }

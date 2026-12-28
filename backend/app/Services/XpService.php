@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Rank;
-use App\Models\Season;
 use App\Models\User;
 use App\Notifications\RankUpNotification;
 use Illuminate\Support\Facades\Cache;
@@ -35,7 +34,6 @@ class XpService
 
     /**
      * Award XP to a user for a specific action, respecting caps and cooldowns.
-     * Season XP multiplier is applied to the base amount (still subject to the daily cap).
      *
      * @param  bool  $respectDailyCap  False only for rewards that cannot be
      *                                 repeated to order. The cap exists to stop somebody farming comments and
@@ -46,8 +44,6 @@ class XpService
      */
     public function awardXp(User $user, int $amount, string $actionType, bool $respectDailyCap = true): void
     {
-        $amount = (int) round($amount * Season::multipliers()['xp']);
-
         // 1. Check strict cooldown for comments to prevent spam
         if ($actionType === 'comment') {
             $lastCommentKey = "user:{$user->id}:last_comment_time";
@@ -97,15 +93,9 @@ class XpService
         // 3. Award XP
         $user->increment('xp', $actualAmount);
 
-        // What was actually paid, not what was asked for — the daily cap and
-        // the season multiplier both move this number, and the page should
-        // show the one that landed.
+        // What was actually paid, not what was asked for — the daily cap moves
+        // this number, and the page should show the one that landed.
         app(RewardLedger::class)->xp($actualAmount, $actionType);
-
-        // NOTE (economy split, V2): XP no longer mirrors into Bounty.
-        // XP = progression; Bounty = currency earned through deliberate
-        // actions (daily streak, quests, game completions, publishing,
-        // reviews, accepted solutions).
 
         // Update rank if needed
         $this->checkRankUpdate($user);

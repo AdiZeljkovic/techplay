@@ -85,7 +85,6 @@ class CategorySeoSeeder extends Seeder
             'news' => 'News',
             'reviews' => 'Reviews',
             'tech' => 'Hardware',
-            'forum' => 'Forum',
             default => null,
         };
 
@@ -104,7 +103,6 @@ class CategorySeoSeeder extends Seeder
             'news' => "News and updates on {$name}, covered as it happens.",
             'reviews' => "Scored reviews in {$name}, with what each game gets right and where it falls short.",
             'tech' => "Hardware coverage in {$name}, with measured numbers rather than impressions.",
-            'forum' => "Threads on {$name} from the TechPlay community.",
             default => "{$name} on TechPlay.",
         };
     }

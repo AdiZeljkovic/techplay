@@ -278,10 +278,8 @@ HTML)
              *
              * 'Editorial Tools' is gone — it held Release Calendar and nothing
              * else, and a group of one is a heading with no work to do. In its
-             * place, 'Gamification': the XP economy was eight of Community's
-             * fourteen rows, which meant Users and Threads sat beside Bounty
-             * Ledger and Customizations. Those are two different jobs, usually
-             * done by two different people, and now they read as two.
+             * place, 'Gamification': who is here and what they earn are two
+             * different jobs, usually done by two different people.
              */
             ->navigationGroups([
                 'Content Studio',

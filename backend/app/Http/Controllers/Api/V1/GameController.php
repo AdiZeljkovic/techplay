@@ -11,11 +11,9 @@ use App\Models\GameList;
 use App\Models\GameRelation;
 use App\Models\GameSeries;
 use App\Services\CacheService;
-use App\Services\Chronicle\TasteProfileService;
 use App\Services\SanitizationService;
 use App\Support\TechplayScore;
 use App\Traits\ApiResponse;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -357,7 +355,7 @@ class GameController extends Controller
                 'relations.other:id,name,slug,cover_url,released',
             ])
             // Two subqueries here save the page two client requests per render.
-            ->withCount(['threads', 'readerRatings'])
+            ->withCount('readerRatings')
             ->first();
 
         if (! $game) {
@@ -410,7 +408,6 @@ class GameController extends Controller
              * subquery and lets the client skip a request that has nothing to
              * return.
              */
-            'threads_count' => (int) ($game->threads_count ?? 0),
             'esrb_rating' => $esrb ? ['name' => $esrb['rating_name']] : null,
             'age_ratings' => $game->age_ratings ?? [],
             'attributes' => $game->attributes ?? [],
@@ -540,7 +537,7 @@ class GameController extends Controller
      * GET /games/{slug}/bundle — everything one game page needs, in one call.
      *
      * The page was making five requests per render: the game, its screenshots,
-     * its series, its suggestions and its related articles. The API meters at
+     * its series and its related articles, plus a list that is gone since. The API meters at
      * sixty requests a minute keyed on the caller's IP, and every server render
      * leaves from one address — so twelve game views a minute exhausted the
      * budget and the thirteenth got a 429 that the render turned into a 500.
@@ -551,10 +548,8 @@ class GameController extends Controller
      * of these. This is the difference between a catalogue that can be indexed
      * and one that cannot.
      *
-     * The four separate endpoints stay: they are used elsewhere, and one of
-     * them personalises on the signed-in reader, which this deliberately does
-     * not — the bundle exists to be cached and shared, so it answers the same
-     * way for everybody.
+     * The separate endpoints stay: they are used elsewhere. The bundle exists
+     * to be cached and shared, so it answers the same way for everybody.
      */
     public function bundle(Request $request, string $slug)
     {
@@ -576,7 +571,6 @@ class GameController extends Controller
             'game' => json_decode($game->getContent(), true),
             'screenshots' => $decode($this->screenshots($slug), 'results', []),
             'series' => $decode($this->series($slug), 'results', []),
-            'suggested' => $decode($this->suggested($slug), 'results', []),
             'articles' => $decode($this->articles($slug), 'data', []),
         ])->header('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
     }
@@ -731,328 +725,5 @@ class GameController extends Controller
             'platforms' => $facets['platforms'],
             'genres' => $facets['genres'],
         ]);
-    }
-
-    /**
-     * More like this: same lead genre, well rated, with art. Honest and
-     * simple — a recommender can replace the ranking later without the
-     * endpoint changing shape.
-     */
-    public function suggested(string $slug)
-    {
-        // A signed-in player with a chronicle gets the list re-ranked by
-        // their own taste; guests keep the shared genre list below.
-        $user = request()->user('sanctum');
-        if ($user) {
-            $taste = app(TasteProfileService::class);
-            if ($taste->isPersonalisable($user)) {
-                return $this->suggestedFor($user, $slug, $taste);
-            }
-        }
-
-        $game = Game::where('slug', $slug)->first(['id', 'genres']);
-        $lead = $game?->genres[0] ?? null;
-
-        if (! $game || ! $lead) {
-            return response()->json(['count' => 0, 'results' => []]);
-        }
-
-        $results = Cache::remember("games.suggested.v2.{$game->id}", 3600, fn () => Game::query()
-            ->whereRaw('genres @> ARRAY[?]::text[]', [$lead])
-            ->where('id', '!=', $game->id)
-            ->whereNotNull('cover_url')
-            ->where('rating', '>=', 7)
-            ->orderByDesc('rating')
-            ->limit(8)
-            ->get(['slug', 'name', 'released', 'rating', 'cover_url'])
-            ->map(fn ($g) => [
-                'slug' => $g->slug,
-                'name' => $g->name,
-                'released' => $g->released?->toDateString(),
-                'rating' => (float) $g->rating,
-                'cover_url' => $g->cover_url,
-            ])->all());
-
-        return response()->json(['count' => count($results), 'results' => $results]);
-    }
-
-    /** The personalised half of suggested(): same shape, their taste. */
-    private function suggestedFor($user, string $slug, TasteProfileService $taste)
-    {
-        $game = Game::where('slug', $slug)->first(['id', 'genres']);
-        if (! $game) {
-            return response()->json(['count' => 0, 'results' => []]);
-        }
-
-        $results = Cache::remember("games.suggested.me.{$user->id}.{$game->id}", 1800, function () use ($user, $game, $taste) {
-            $weights = $taste->genreWeights($user);
-            $negative = $taste->negativeGenres($user);
-            $owned = DB::table('user_games')
-                ->where('user_id', $user->id)->pluck('game_id')->all();
-
-            $pool = ((array) $game->genres) !== []
-                ? array_slice(array_unique(array_merge((array) $game->genres, array_keys($weights))), 0, 6)
-                : array_keys($weights);
-
-            if ($pool === []) {
-                return [];
-            }
-
-            $placeholders = implode(',', array_fill(0, count($pool), '?'));
-
-            return Game::query()
-                ->whereRaw("genres && ARRAY[{$placeholders}]::text[]", $pool)
-                ->where('id', '!=', $game->id)
-                ->when($owned !== [], fn ($q) => $q->whereNotIn('id', $owned))
-                ->whereNotNull('cover_url')
-                ->where('rating', '>=', 6.5)
-                ->orderByDesc('rating')
-                ->limit(60)
-                ->get(['slug', 'name', 'released', 'rating', 'cover_url', 'genres'])
-                ->map(function (Game $g) use ($weights, $negative) {
-                    $fit = 0.0;
-                    foreach ((array) $g->genres as $genre) {
-                        $fit += (float) ($weights[$genre] ?? 0) - 0.5 * (float) ($negative[$genre] ?? 0);
-                    }
-
-                    return ['fit' => $fit + ((float) $g->rating) / 20, 'game' => $g];
-                })
-                ->sortByDesc('fit')
-                ->take(8)
-                ->map(fn ($row) => [
-                    'slug' => $row['game']->slug,
-                    'name' => $row['game']->name,
-                    'released' => $row['game']->released?->toDateString(),
-                    'rating' => (float) $row['game']->rating,
-                    'cover_url' => $row['game']->cover_url,
-                ])
-                ->values()
-                ->all();
-        });
-
-        return response()->json(['count' => count($results), 'results' => $results]);
-    }
-
-    /**
-     * GET /games/hidden-gems — highly rated games almost nobody has voted on.
-     *
-     * "Hidden" = a trustworthy score (rating >= 8) from a small crowd
-     * (3-80 votes). Candidates are pulled off the rating index and only then
-     * have their vote count extracted, so this never scans the whole catalog.
-     * The daily cache key doubles as the rotation seed.
-     */
-    public function hiddenGems()
-    {
-        $today = now()->toDateString();
-
-        // v3: the payload grew an excerpt. A cached answer outlives a deploy
-        // by up to a day, so a shape change has to change the key with it —
-        // otherwise the new code serves yesterday's fields.
-        $payload = Cache::remember("games.hidden_gems.v3.{$today}", 86400, function () use ($today) {
-            $votes = 'ratings_count';
-
-            return Game::query()
-                ->whereNotNull('description')
-                ->whereNotNull('cover_url')
-                ->whereNotNull('released')
-                ->where('rating', '>=', 8)
-                ->orderByDesc('rating')
-                ->limit(800)
-                ->get(['slug', 'name', 'cover_url', 'rating', 'released', 'genres', 'description', DB::raw("{$votes} as votes")])
-                // enough votes to trust the score, then the least-known first
-                ->filter(fn ($g) => $g->votes !== null && $g->votes >= 3)
-                ->sortBy('votes')
-                ->take(60)
-                // deterministic per-day shuffle so the rail rotates without a random seed
-                ->sortBy(fn ($g) => md5($g->slug.$today))
-                ->take(6)
-                ->map(fn ($g) => [
-                    'slug' => $g->slug,
-                    'name' => $g->name,
-                    'cover_url' => $g->cover_url,
-                    'rating' => (float) $g->rating,
-                    'released' => $g->released?->toDateString(),
-                    'genres' => array_slice((array) $g->genres, 0, 2),
-                    'votes' => (int) $g->votes,
-                    // A line about the game. The card carried a name, a year
-                    // and a score and stopped there, which left the panel
-                    // short next to the anniversaries beside it — and left the
-                    // reader with no reason to click a game they have, by
-                    // definition, never heard of.
-                    'excerpt' => $this->firstSentences($g->description),
-                ])
-                ->values()
-                ->all();
-        });
-
-        return response()->json(['results' => $payload])
-            // A minute in the browser, an hour at the edge — the same window
-            // the anniversaries panel uses, and for the same reason: this
-            // rotates once a day and an hour of browser cache only means a
-            // returning reader cannot see that it has.
-            ->header('Cache-Control', 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400');
-    }
-
-    /**
-     * The opening of a game's description, ended like a sentence.
-     *
-     * A third of the catalogue's descriptions carry HTML and they average 642
-     * characters, so this strips the markup, collapses the whitespace and cuts
-     * at a word boundary rather than mid-word. The card clamps to two lines;
-     * this only has to be short enough not to ship a paragraph over the wire.
-     */
-    private function firstSentences(?string $description, int $limit = 140): string
-    {
-        $text = trim(preg_replace('/\s+/u', ' ', strip_tags((string) $description)));
-
-        if ($text === '') {
-            return '';
-        }
-
-        if (mb_strlen($text) <= $limit) {
-            return $text;
-        }
-
-        $cut = mb_substr($text, 0, $limit);
-        $lastSpace = mb_strrpos($cut, ' ');
-
-        if ($lastSpace !== false && $lastSpace > $limit * 0.6) {
-            $cut = mb_substr($cut, 0, $lastSpace);
-        }
-
-        return rtrim($cut, ' ,;:-–—').'…';
-    }
-
-    /**
-     * Gaming history for today, and for tomorrow.
-     *
-     * The panel drew four games and left half its box empty, which was the
-     * limit and not the material: on 26 August, 51 games in the catalogue
-     * clear the bar, and 41 do on the 27th. So it carries both days now — what
-     * launched on this date in earlier years, and what launched on tomorrow's.
-     *
-     * Within each day the best-rated are chosen and then ordered by year,
-     * because the panel draws a timeline and a timeline that runs 2013, 2014,
-     * 2021, 2012 reads as a fault rather than as a sequence.
-     */
-    public function onThisDay()
-    {
-        $today = now();
-        $tomorrow = $today->copy()->addDay();
-
-        return response()->json([
-            'date' => $today->format('F j'),
-            // Kept as `results` rather than nested under `today`: this is the
-            // shape the panel and its tests already read.
-            'results' => $this->anniversaries($today, 5),
-            'tomorrow' => [
-                'date' => $tomorrow->format('F j'),
-                'results' => $this->anniversaries($tomorrow, 4),
-            ],
-        ])
-            /*
-             * A minute in the browser, an hour at the edge.
-             *
-             * This said `max-age=3600` for both, and Cloudflare does not cache
-             * it at all (`cf-cache-status: DYNAMIC`) — so the only thing the
-             * hour bought was a returning reader holding yesterday's answer
-             * for an hour, with no way to ask for a new one short of a hard
-             * refresh. That is what happened the day this panel changed: the
-             * new markup arrived, the old JSON stayed, and the two days ran
-             * together as one unsorted list.
-             *
-             * `s-maxage` keeps the edge cache if it is ever turned on for this
-             * route, and `stale-while-revalidate` still hands over the old
-             * copy instantly while the new one is fetched.
-             */
-            ->header('Cache-Control', 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400');
-    }
-
-    /**
-     * The best-rated games released on one calendar date in earlier years.
-     *
-     * `$on` carries the year the reader is in, which is what makes "years ago"
-     * true on 31 December when tomorrow belongs to the next one.
-     */
-    private function anniversaries(Carbon $on, int $limit): array
-    {
-        return Cache::remember(
-            "games.on_this_day.v2.{$on->format('m-d')}.{$limit}",
-            86400,
-            function () use ($on, $limit) {
-                $q = Game::query()
-                    ->whereNotNull('description')
-                    ->whereNotNull('cover_url')
-                    ->whereNotNull('released')
-                    ->whereYear('released', '<', $on->year)
-                    ->where('rating', '>=', 7);
-
-                if (DB::getDriverName() === 'pgsql') {
-                    $q->whereRaw('EXTRACT(MONTH FROM released) = ? AND EXTRACT(DAY FROM released) = ?', [$on->month, $on->day]);
-                } else {
-                    $q->whereRaw("strftime('%m-%d', released) = ?", [$on->format('m-d')]);
-                }
-
-                return $q->orderByDesc('rating')
-                    ->limit($limit)
-                    ->get(['slug', 'name', 'cover_url', 'rating', 'released', 'genres'])
-                    // Chosen by rating, shown by year: the panel is a timeline.
-                    ->sortByDesc(fn ($g) => $g->released)
-                    ->map(fn ($g) => [
-                        'slug' => $g->slug,
-                        'name' => $g->name,
-                        'cover_url' => $g->cover_url,
-                        'rating' => (float) $g->rating,
-                        'released' => $g->released?->toDateString(),
-                        'genres' => array_slice((array) $g->genres, 0, 2),
-                        'years_ago' => $on->year - (int) $g->released->format('Y'),
-                    ])
-                    ->values()
-                    ->all();
-            }
-        );
-    }
-
-    /**
-     * The home widget's release strip. This used to call RAWG live; the
-     * release aggregator's own rows are the calendar now, ordered by the
-     * hype the aggregator already computes.
-     */
-    public function calendar(Request $request)
-    {
-        $validDate = fn ($d) => is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d);
-        $start = $request->query('start_date');
-        $end = $request->query('end_date');
-
-        $from = $validDate($start) ? $start : now()->toDateString();
-        $to = $validDate($end) ? $end : now()->addDays(90)->toDateString();
-
-        $data = Cache::remember("games.calendar.v2.{$from}.{$to}", 3600, function () use ($from, $to) {
-            $games = Game::query()
-                ->whereNotNull('match_key')
-                ->whereBetween('released', [$from, $to])
-                ->orderByDesc('hype_score')
-                ->orderBy('released')
-                ->limit(60)
-                ->get(['id', 'slug', 'name', 'released', 'rating', 'cover_url', 'platforms', 'genres', 'hype_score']);
-
-            return [
-                'count' => $games->count(),
-                'results' => $games->map(fn ($g) => [
-                    'id' => $g->id,
-                    'slug' => $g->slug,
-                    'name' => $g->name,
-                    'released' => $g->released?->toDateString(),
-                    'cover_url' => $g->cover_url,
-                    'rating' => (float) ($g->rating ?? 0),
-                    'genres' => array_slice((array) $g->genres, 0, 3),
-                    'platforms' => array_slice((array) $g->platforms, 0, 4),
-                    'hype_score' => (int) $g->hype_score,
-                ])->all(),
-            ];
-        });
-
-        return response()->json($data)
-            ->header('Cache-Control', 'public, max-age=3600, stale-while-revalidate=21600');
     }
 }

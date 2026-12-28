@@ -21,7 +21,6 @@ class SupportTierSeeder extends Seeder
                 'features' => [
                     'Ad-free browsing',
                     'Supporter Badge',
-                    'Access to supporter-only forum',
                 ],
                 'color' => '#3B82F6', // Blue
                 'is_active' => true,

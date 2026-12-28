@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\ConnectedAccount;
-use App\Models\Game;
 use App\Models\Giveaway;
 use App\Models\GiveawayEntry;
 use App\Models\Quest;
@@ -50,7 +49,6 @@ class QuestLadderTest extends TestCase
             'criteria_type' => 'game_added',
             'criteria_value' => 1,
             'xp_reward' => 0,
-            'bounty_reward' => 0,
             'is_active' => true,
         ]);
     }
@@ -186,44 +184,5 @@ class QuestLadderTest extends TestCase
             ->assertSuccessful();
 
         $this->assertNull(QuestProgress::where('quest_id', $quest->id)->first(), 'a draft is a note to yourself');
-    }
-
-    // ── session_logged after validation ─────────────────────────────────────
-
-    /**
-     * The hook was the first line of the method, before `validate()`.
-     */
-    #[Test]
-    public function a_rejected_session_does_not_move_the_quest(): void
-    {
-        $user = User::factory()->create();
-        $quest = $this->quest(['criteria_type' => 'session_logged', 'criteria_value' => 3]);
-
-        $this->actingAs($user)
-            ->postJson('/api/v1/journal/sessions', ['game_slug' => ''])
-            ->assertStatus(422);
-
-        $this->assertNull(QuestProgress::where('quest_id', $quest->id)->first());
-    }
-
-    #[Test]
-    public function a_real_session_does(): void
-    {
-        $user = User::factory()->create();
-        $quest = $this->quest(['criteria_type' => 'session_logged', 'criteria_value' => 3]);
-        Game::create([
-            'slug' => 'quake-champions', 'name' => 'Quake Champions', 'released' => '2017-08-22',
-            'genres' => ['Shooter'], 'platforms' => ['PC'], 'tags' => [],
-        ]);
-
-        $this->actingAs($user)
-            ->postJson('/api/v1/journal/sessions', [
-                'game_slug' => 'quake-champions',
-                'played_on' => now()->toDateString(),
-                'minutes' => 45,
-            ])
-            ->assertSuccessful();
-
-        $this->assertSame(1, (int) QuestProgress::where('quest_id', $quest->id)->value('progress'));
     }
 }

@@ -39,7 +39,7 @@ class GameBundleTest extends TestCase
 
         $this->getJson('/api/v1/games/a-playable-thing/bundle')
             ->assertOk()
-            ->assertJsonStructure(['game' => ['id', 'name', 'slug'], 'screenshots', 'series', 'suggested', 'articles']);
+            ->assertJsonStructure(['game' => ['id', 'name', 'slug'], 'screenshots', 'series', 'articles']);
     }
 
     public function test_the_game_half_matches_the_single_endpoint(): void
@@ -75,7 +75,6 @@ class GameBundleTest extends TestCase
         // The client destructures these; null would mean a guard at every use.
         $this->assertIsArray($body['screenshots']);
         $this->assertIsArray($body['series']);
-        $this->assertIsArray($body['suggested']);
         $this->assertIsArray($body['articles']);
     }
 

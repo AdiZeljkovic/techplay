@@ -60,18 +60,4 @@ class CatalogueTextSanitizationTest extends TestCase
         }
         $this->assertStringContainsString('Fine.', $out);
     }
-
-    public function test_forum_posts_keep_their_links(): void
-    {
-        // The reason this is its own profile rather than a change to the shared
-        // one: a forum post is somebody deliberately linking somewhere, and
-        // that has to keep working.
-        $out = $this->sanitizer->sanitizeRichContent(
-            '<p>Look at <a href="https://example.com/thing">this</a>.</p>'
-        );
-
-        $this->assertStringContainsString('<a', $out);
-        $this->assertStringContainsString('example.com/thing', $out);
-        $this->assertStringContainsString('nofollow', $out, 'External links should still be nofollowed.');
-    }
 }

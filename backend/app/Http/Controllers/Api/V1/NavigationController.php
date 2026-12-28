@@ -18,9 +18,6 @@ class NavigationController extends Controller
     public function index(): JsonResponse
     {
         $tree = Cache::remember('navigation.tree', CacheService::TTL_MEDIUM, function () {
-            // Fetch all generic categories (excluding forum categories if they are different model/table)
-            // We use 'type' to distinguish roots.
-
             $roots = Category::whereNull('parent_id')
                 ->with(['children' => fn ($q) => $q->orderBy('name')])
                 ->get();

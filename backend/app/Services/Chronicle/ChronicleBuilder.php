@@ -143,17 +143,6 @@ class ChronicleBuilder
             }
         }
 
-        // ── time actually spent playing (journal) ────────────────────────
-        foreach (DB::table('play_sessions')->where('user_id', $user->id)
-            ->selectRaw('game_id, sum(minutes) as minutes, max(created_at) as at')
-            ->groupBy('game_id')->get() as $row) {
-            $signals[] = [
-                'game_id' => $row->game_id,
-                'weight' => min(3.0, log10(1 + ($row->minutes / 60)) * 1.5),
-                'at' => $row->at,
-            ];
-        }
-
         // ── reading about games, through the content spine ───────────────
         foreach (DB::table('article_reads')
             ->join('articles', 'articles.id', '=', 'article_reads.article_id')

@@ -127,7 +127,7 @@ export function getShelfEntry(slug: string, signal?: AbortSignal): Promise<Shelf
  * "change", and inventing the distinction in the app would mean guessing
  * which one applies and getting it wrong the first time somebody taps twice.
  *
- * Completing a game pays 50 Bounty and 15 XP — once per game, ever, gated on
+ * Completing a game pays 15 XP — once per game, ever, gated on
  * the ledger rather than on the status. So this is safe to call repeatedly:
  * moving a finished game back and forth cannot farm anything.
  */

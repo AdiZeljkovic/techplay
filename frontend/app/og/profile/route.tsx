@@ -19,8 +19,7 @@ export async function GET(req: NextRequest) {
     let level = 1;
     let gamesCount = 0;
     let achievementsCount = 0;
-    let percentile: number | null = null;
-    let reputationScore = 0;
+    let xp = 0;
     let avatarUrl: string | null = null;
     let covers: string[] = [];
 
@@ -45,15 +44,14 @@ export async function GET(req: NextRequest) {
             level = s.level ?? 1;
             gamesCount = s.games_count ?? 0;
             achievementsCount = s.achievements_count ?? 0;
-            percentile = json.reputation?.percentile ?? null;
-            reputationScore = json.reputation?.reputation ?? s.reputation ?? 0;
+            xp = s.xp ?? u.xp ?? 0;
             // Same rule as the covers: an avatar Satori cannot decode draws
             // an empty circle, and no avatar draws the initial instead.
             avatarUrl = drawableImage(u.avatar_url);
 
-            // Pinned showcase first, then playing — the games that define this gamer
+            // What they are playing now
             covers = drawableCovers(
-                [...(json.showcase ?? []), ...(json.playing_now ?? [])]
+                (json.playing_now ?? [])
                     .map((g: any) => g?.cover_url)
                     .filter((src: unknown, i: number, arr: unknown[]) => arr.indexOf(src) === i),
                 3,
@@ -153,7 +151,7 @@ export async function GET(req: NextRequest) {
                         {[
                             { label: "GAMES", value: gamesCount.toLocaleString() },
                             { label: "ACHIEVEMENTS", value: achievementsCount.toLocaleString() },
-                            { label: "REPUTATION", value: percentile ? `TOP ${percentile}%` : reputationScore.toLocaleString() },
+                            { label: "XP", value: Number(xp).toLocaleString() },
                         ].map((s) => (
                             <div key={s.label} style={{
                                 display: "flex",
@@ -181,7 +179,7 @@ export async function GET(req: NextRequest) {
                     </div>
                 </div>
 
-                {/* Right: showcased game covers */}
+                {/* Right: the covers */}
                 {covers.length > 0 && (
                     <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 64px 0 12px" }}>
                         {covers.map((src, i) => (

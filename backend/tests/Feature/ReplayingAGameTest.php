@@ -3,9 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Game;
+use App\Models\RewardMark;
 use App\Models\User;
 use App\Models\UserGame;
-use App\Services\BountyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -157,11 +157,11 @@ class ReplayingAGameTest extends TestCase
     /**
      * A replay cannot be farmed.
      *
-     * Bounty and XP for a completion are gated on the ledger rather than on
+     * XP for a completion is gated on `reward_marks` rather than on
      * the status, and this is the loop that would have exploited it: finish,
      * replay, finish, forever.
      */
-    public function test_replaying_does_not_pay_a_second_bounty(): void
+    public function test_replaying_does_not_pay_twice(): void
     {
         $user = User::factory()->create();
         $game = $this->game();
@@ -173,10 +173,7 @@ class ReplayingAGameTest extends TestCase
         $this->shelve($user, $game, 'completed')->assertSuccessful();
 
         $this->assertSame($afterFirst, $user->fresh()->xp, 'The second lap paid again.');
-        $this->assertTrue(
-            app(BountyService::class)->alreadyAwarded($user, "game_completed:{$game->id}"),
-            'The completion should be on the ledger exactly once.'
-        );
+        $this->assertSame(1, RewardMark::where('reference', "game_completed:{$game->id}")->count());
     }
 
     /** Existing finishes were given the lap they had already earned. */

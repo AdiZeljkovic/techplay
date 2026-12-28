@@ -12,7 +12,6 @@ use App\Models\Article;
 use App\Models\Comment;
 use App\Models\Game;
 use App\Models\Report;
-use App\Models\Season;
 use App\Models\User;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Carbon;
@@ -39,7 +38,7 @@ use Illuminate\Support\Facades\DB;
  * gets worse the longer nobody notices. Everything else is support type.
  *
  * **Shape carries state.** Where there is a ratio there is a bar — the share of
- * the catalogue search engines can see, the share of the season elapsed. Where
+ * the catalogue search engines can see. Where
  * there is a series there is a line. A percentage printed as text makes you do
  * the picturing yourself.
  *
@@ -91,7 +90,6 @@ class NewsroomConsole extends Widget
 
             $games = Game::count();
             $described = Game::whereNotNull('description')->count();
-            $season = Season::where('is_active', true)->first(['name', 'start_date', 'end_date']);
 
             return [
                 'today' => (clone $published)->whereDate('published_at', today())->count(),
@@ -116,10 +114,6 @@ class NewsroomConsole extends Widget
                 'active' => User::where('last_seen_at', '>=', now()->subDays(7))->count(),
                 'newUsers' => User::where('created_at', '>=', now()->startOfMonth())->count(),
                 'weekComments' => Comment::where('created_at', '>=', now()->startOfWeek())->count(),
-                'bounty' => DB::table('bounty_transactions')->where('created_at', '>=', now()->startOfWeek())->count(),
-                'seasonName' => $season?->name,
-                'seasonStart' => $season?->start_date,
-                'seasonEnd' => $season?->end_date,
             ];
         });
 
@@ -127,14 +121,6 @@ class NewsroomConsole extends Widget
         // copy(), because Carbon is mutable and startOfDay() would rewind the
         // instance the timestamp below is printed from.
         $daysSince = $last ? (int) $last->copy()->startOfDay()->diffInDays(now()->startOfDay()) : null;
-
-        $seasonPct = null;
-        if ($slow['seasonStart'] && $slow['seasonEnd']) {
-            $start = Carbon::parse($slow['seasonStart']);
-            $end = Carbon::parse($slow['seasonEnd']);
-            $span = $start->diffInDays($end) ?: 1;
-            $seasonPct = (int) max(0, min(100, round($start->diffInDays(now()) / $span * 100)));
-        }
 
         return [
             'queues' => $this->attention($queues),
@@ -165,11 +151,7 @@ class NewsroomConsole extends Widget
             'active' => $slow['active'],
             'newUsers' => $slow['newUsers'],
             'weekComments' => $slow['weekComments'],
-            'bounty' => $slow['bounty'],
             'usersUrl' => UserResource::getUrl('index'),
-            'seasonName' => $slow['seasonName'],
-            'seasonPct' => $seasonPct,
-            'seasonLeft' => $slow['seasonEnd'] ? (int) now()->startOfDay()->diffInDays(Carbon::parse($slow['seasonEnd']), false) : null,
         ];
     }
 

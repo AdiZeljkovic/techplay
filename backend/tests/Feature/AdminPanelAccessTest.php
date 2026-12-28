@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Achievement;
-use App\Models\BountyTransaction;
 use App\Models\Comment;
 use App\Models\Game;
 use App\Models\Order;
@@ -11,8 +10,6 @@ use App\Models\Product;
 use App\Models\Quest;
 use App\Models\Rank;
 use App\Models\Redirect;
-use App\Models\RewardItem;
-use App\Models\Season;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -81,7 +78,6 @@ class AdminPanelAccessTest extends TestCase
         $journalist = $this->withRole('Journalist');
 
         $this->assertTrue($journalist->can('viewAny', Game::class));
-        $this->assertFalse($journalist->can('viewAny', RewardItem::class));
         $this->assertFalse($journalist->can('viewAny', Rank::class));
         $this->assertFalse($journalist->can('viewAny', Achievement::class));
     }
@@ -163,19 +159,15 @@ class AdminPanelAccessTest extends TestCase
     }
 
     /**
-     * The XP/bounty economy got its first admin surface with Seasons, Quests
-     * and the bounty ledger. AdminOnlyPolicy already covers "the XP/bounty
-     * economy" in words; these three are what those words now point at.
+     * Quests hand out XP, so they are economy rather than editorial.
      */
     public function test_the_economy_surfaces_are_admin_only(): void
     {
         $editor = $this->withRole('Editor-in-Chief');
         $admin = $this->withRole('Super Admin');
 
-        foreach ([Season::class, Quest::class, BountyTransaction::class] as $model) {
-            $this->assertFalse($editor->can('viewAny', $model), $model.' is economy, not editorial');
-            $this->assertTrue($admin->can('viewAny', $model));
-        }
+        $this->assertFalse($editor->can('viewAny', Quest::class));
+        $this->assertTrue($admin->can('viewAny', Quest::class));
     }
 
     public function test_nobody_who_had_power_through_the_old_column_loses_it(): void

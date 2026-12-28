@@ -31,22 +31,10 @@ return [
             'AutoFormat.AutoParagraph' => true,
             'AutoFormat.RemoveEmpty' => true,
         ],
-        // User-generated rich content (forum posts/threads). No iframes,
-        // nofollow on links to deter spam.
-        //
-        // Images are allowed as of 2026-08-16, and only ours. A gaming forum
-        // without screenshots is a gaming forum nobody posts a build or a
-        // benchmark in — but an <img> pointing anywhere is a tracking pixel and
-        // an IP log for everyone who opens the thread, so external sources are
-        // refused outright. `URI.DisableExternalResources` measures "external"
-        // against `URI.Host`, which is why the host is stated rather than left
-        // to be guessed. Uploads go through ForumUploadController, which
-        // re-encodes what it is given, so the URL that survives here always
-        // points at a file we wrote ourselves.
         /*
          * Third-party catalogue text — game descriptions, and nothing else.
          *
-         * Same as `forum` with one tag missing: `a`. HTMLPurifier drops the
+         * No `a` among the tags. HTMLPurifier drops the
          * tag and keeps what was inside it, so "the sequel to <a>V Tennis</a>"
          * becomes "the sequel to V Tennis" — the sentence survives, the link
          * does not.
@@ -56,10 +44,6 @@ return [
          * measured 28 Aug 2026. They were nofollowed, so nothing leaked to
          * search — they simply sent readers to a rival catalogue from thirty-six
          * thousand of our own pages.
-         *
-         * Its own profile rather than a change to `forum`, because a forum post
-         * is somebody deliberately linking somewhere and that has to keep
-         * working.
          */
         'catalogue' => [
             'HTML.Allowed' => 'p,br,strong,b,em,i,u,s,ul,ol,li,blockquote,code,pre',
@@ -68,15 +52,6 @@ return [
             'URI.AllowedSchemes' => ['http' => true, 'https' => true],
         ],
 
-        'forum' => [
-            'HTML.Allowed' => 'p,br,strong,b,em,i,u,s,a[href|title|rel],ul,ol,li,blockquote,code,pre,img[src|alt|width|height]',
-            'AutoFormat.RemoveEmpty' => true,
-            'HTML.Nofollow' => true,
-            'URI.Base' => env('APP_URL', 'https://api-beta.techplay.gg'),
-            'URI.Host' => parse_url((string) env('APP_URL', 'https://api-beta.techplay.gg'), PHP_URL_HOST),
-            'URI.DisableExternalResources' => true,
-            'URI.AllowedSchemes' => ['http' => true, 'https' => true],
-        ],
         // Staff-authored content (articles, guides, reviews). Allows headings, images,
         // tables and whitelisted video embeds.
         'staff_content' => [

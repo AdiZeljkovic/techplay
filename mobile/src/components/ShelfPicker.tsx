@@ -12,8 +12,8 @@ import { colors, font, radius, size, space, TOUCH_TARGET } from '@/theme/tokens'
  * has to come straight back to what they were looking at. A push and a pop
  * for a single tap is a journey.
  *
- * The write is not optimistic. Every status change here can move XP, a quest
- * step and a Bounty payment on the server, and a card that shows "Completed"
+ * The write is not optimistic. Every status change here can move XP and a
+ * quest step on the server, and a card that shows "Completed"
  * before the server has agreed is a card that may have to take it back — in
  * front of somebody who has just been told they earned something.
  */
@@ -130,7 +130,7 @@ export function ShelfPicker({
                 )}
 
                 <Body style={styles.footnote}>
-                    Finishing a game pays 50 Bounty and 15 XP — once per game, ever.
+                    Finishing a game pays 15 XP — once per game, ever.
                 </Body>
             </View>
         </Modal>

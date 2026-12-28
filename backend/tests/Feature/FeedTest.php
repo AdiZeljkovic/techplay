@@ -8,8 +8,6 @@ use App\Models\Guide;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
@@ -116,73 +114,6 @@ class FeedTest extends TestCase
         $this->article($category, ['published_at' => now()->addWeek()]);
 
         $this->getJson('/api/v1/feed/latest')->assertOk()->assertJsonPath('data.meta.total', 1);
-    }
-
-    public function test_the_personal_feed_is_for_signed_in_readers_only(): void
-    {
-        $this->getJson('/api/v1/feed/personalized')->assertUnauthorized();
-    }
-
-    public function test_a_reader_we_know_nothing_about_is_told_so(): void
-    {
-        $this->article($this->category('news', 'news-pc'));
-        Sanctum::actingAs(User::factory()->create());
-
-        $body = $this->getJson('/api/v1/feed/personalized')->assertOk()->json('data');
-
-        $this->assertFalse($body['personalised']);
-        $this->assertSame([], $body['interests']);
-        $this->assertNotEmpty($body['items']);
-    }
-
-    public function test_reading_something_pulls_its_subject_up_the_feed(): void
-    {
-        $category = $this->category('news', 'news-pc');
-        $user = User::factory()->create();
-
-        $read = $this->article($category, ['title' => 'Soulslike deep dive', 'tags' => ['soulslike']]);
-        $this->article($category, ['title' => 'Unrelated but newer', 'published_at' => now(), 'tags' => ['farming']]);
-        $this->article($category, ['title' => 'Another soulslike', 'published_at' => now()->subWeek(), 'tags' => ['soulslike']]);
-
-        DB::table('article_reads')->insert([
-            'user_id' => $user->id,
-            'article_id' => $read->id,
-            'progress' => 90,
-            'last_read_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        Sanctum::actingAs($user);
-        $body = $this->getJson('/api/v1/feed/personalized')->assertOk()->json('data');
-
-        $this->assertTrue($body['personalised']);
-        $this->assertSame('Another soulslike', $body['items'][0]['title']);
-        $this->assertStringContainsString('soulslike', $body['items'][0]['reason']);
-        $this->assertContains('soulslike', $body['interests']);
-    }
-
-    public function test_what_you_have_already_read_is_not_offered_again(): void
-    {
-        $category = $this->category('news', 'news-pc');
-        $user = User::factory()->create();
-        $read = $this->article($category, ['title' => 'Already read', 'tags' => ['soulslike']]);
-        $this->article($category, ['title' => 'Not yet read', 'tags' => ['soulslike']]);
-
-        DB::table('article_reads')->insert([
-            'user_id' => $user->id,
-            'article_id' => $read->id,
-            'progress' => 100,
-            'last_read_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        Sanctum::actingAs($user);
-        $titles = array_column($this->getJson('/api/v1/feed/personalized')->assertOk()->json('data.items'), 'title');
-
-        $this->assertNotContains('Already read', $titles);
-        $this->assertContains('Not yet read', $titles);
     }
 
     public function test_a_relative_image_path_comes_back_resolved(): void

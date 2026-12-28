@@ -6,17 +6,12 @@ import { api } from '@/lib/api';
  * The app's Feed tab read `/news` and called it "Everything" — so reviews,
  * hardware and guides never appeared in it, and the tab's own heading was
  * wrong. The site's `/latest` is a different thing entirely: one mixed stream
- * with its own endpoint, its own item shape and a personalised ordering.
- *
- * Two endpoints, verified live:
+ * with its own endpoint and its own item shape:
  *
  *   /feed/latest?page&limit[&type]   200, public
- *   /feed/personalized?page&limit    401 without a token
  *
  * The item is not an `Article`. It carries `section` (which of the four this
- * is), an absolute `url`, a `kind`, and on the personalised feed a `reason`
- * saying why it is where it is — which, as the web component's docblock puts
- * it, is the part a reader can actually check.
+ * is), an absolute `url` and a `kind`.
  */
 export interface FeedItem {
     id: string;
@@ -32,22 +27,12 @@ export interface FeedItem {
     review_score: number | string | null;
     category: { name: string; slug: string } | null;
     author: { username: string; name: string; avatar: string | null } | null;
-    reason?: string | null;
 }
 
 export interface FeedPage {
     items: FeedItem[];
     meta: { current_page: number; last_page: number; total: number };
-    /** Personalised feed only: false means we had nothing to go on. */
-    personalised?: boolean;
-    interests?: string[];
 }
-
-/** The hero's row: which feed, not which section. */
-export const FEED_VIEWS = [
-    { id: 'latest', label: 'Latest' },
-    { id: 'you', label: 'For you' },
-] as const;
 
 export const FEED_SECTIONS = [
     { id: 'all', label: 'Everything' },
@@ -73,10 +58,6 @@ export function getFeed(section: string, page = 1, signal?: AbortSignal): Promis
     if (section !== 'all') { query.set('type', section); }
 
     return api<FeedPage>(`/feed/latest?${query}`, { auth: false, signal });
-}
-
-export function getPersonalFeed(page = 1, signal?: AbortSignal): Promise<FeedPage> {
-    return api<FeedPage>(`/feed/personalized?page=${page}&limit=${LIMIT}`, { signal });
 }
 
 /**

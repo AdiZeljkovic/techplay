@@ -31,7 +31,7 @@ class WebhookController extends Controller
         }
 
         $validated = $request->validate([
-            'type' => 'required|in:news,forum_thread',
+            'type' => 'required|in:news',
             'data' => 'required|array',
             'data.title' => 'required|string|max:200',
             'data.slug' => 'required|string|max:200|regex:/^[A-Za-z0-9\-_]+$/',
@@ -50,11 +50,7 @@ class WebhookController extends Controller
         }
 
         try {
-            if ($type === 'news') {
-                $this->sendNewsNotification($webhookUrl, $data);
-            } elseif ($type === 'forum_thread') {
-                $this->sendForumNotification($webhookUrl, $data);
-            }
+            $this->sendNewsNotification($webhookUrl, $data);
 
             return response()->json(['message' => 'Notification sent']);
         } catch (\Exception $e) {
@@ -79,24 +75,6 @@ class WebhookController extends Controller
                     ],
                     'footer' => [
                         'text' => 'TechPlay.gg News',
-                    ],
-                ],
-            ],
-        ]);
-    }
-
-    private function sendForumNotification($url, $thread)
-    {
-        Http::post($url, [
-            'content' => '💬 **New Forum Discussion!**',
-            'embeds' => [
-                [
-                    'title' => $thread['title'],
-                    'description' => 'Started by '.($thread['author_name'] ?? 'Unknown'),
-                    'url' => config('app.frontend_url').'/forum/threads/'.rawurlencode($thread['slug']),
-                    'color' => 15158332, // #E74C3C
-                    'footer' => [
-                        'text' => 'TechPlay.gg Forum',
                     ],
                 ],
             ],

@@ -250,13 +250,11 @@ fi
 echo
 echo "Provjera: prati sve sto stranice traze."
 
-PROBE_PATHS=(/ /latest /news /reviews /games /forum /calendar /leaderboard)
+PROBE_PATHS=(/ /latest /news /reviews /games /calendar /lists /settings /gw2)
 
-# One real thread and one real article — the routes with their own chunks, and
-# the ones a synthetic list of paths would never cover.
-thread=$(curl -fsS "$PROBE_BASE/forum" 2>/dev/null | grep -o '/forum/thread/[a-z0-9-]\{8,\}' | head -1 || true)
+# One real article — a route with its own chunks, and one a synthetic list of
+# paths would never cover.
 article=$(curl -fsS "$PROBE_BASE/news" 2>/dev/null | grep -o '/news/[a-z0-9-]\{12,\}' | head -1 || true)
-[ -n "$thread" ] && PROBE_PATHS+=("$thread")
 [ -n "$article" ] && PROBE_PATHS+=("$article")
 
 missing=0

@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Quest;
 use App\Models\QuestProgress;
 use App\Models\Rank;
-use App\Models\Season;
 use App\Models\User;
 use App\Notifications\RankUpNotification;
 use App\Services\QuestService;
@@ -16,7 +15,7 @@ use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /**
- * P4 unit two: XP, ranks, quests and seasons.
+ * P4 unit two: XP, ranks and quests.
  *
  * The progression system is the retention core and the thing people notice
  * being wrong, so the tests here are mostly about the ways it could be paid out
@@ -52,29 +51,17 @@ class ProgressionEconomyTest extends TestCase
         $user = User::factory()->create(['xp' => 10]);
 
         // One careless $user->update($validated) would otherwise be free money.
-        $user->update(['xp' => 999999, 'bounty_balance' => 999999, 'forum_reputation' => 999999]);
+        $user->update(['xp' => 999999]);
 
         $fresh = $user->fresh();
         $this->assertSame(10, (int) $fresh->xp);
-        $this->assertNotSame(999999, (int) $fresh->bounty_balance);
-        $this->assertNotSame(999999, (int) $fresh->forum_reputation);
     }
 
     public function test_a_quest_pays_out_once_even_when_the_trigger_fires_twice(): void
     {
-        /*
-         * No season, so the figures below are the quest's own.
-         *
-         * This asks whether a quest pays once or once per trigger, and a live
-         * season multiplies whatever it pays — which turned the assertion into
-         * a claim about the calendar. It passed for a day and then failed on
-         * 1 September, the morning Season 1 opened at 1.15× bounty, because 50
-         * had quietly become 58. Season arithmetic has its own test below.
-         */
-        Season::query()->delete();
         Cache::flush();
 
-        $user = User::factory()->create(['xp' => 0, 'bounty_balance' => 0]);
+        $user = User::factory()->create(['xp' => 0]);
 
         $quest = Quest::create([
             'name' => 'Add a game',
@@ -84,7 +71,6 @@ class ProgressionEconomyTest extends TestCase
             'criteria_type' => 'games_added',
             'criteria_value' => 1,
             'xp_reward' => 20,
-            'bounty_reward' => 50,
             'is_active' => true,
         ]);
 
@@ -99,34 +85,6 @@ class ProgressionEconomyTest extends TestCase
         $this->assertSame(1, (int) $entry->progress);
         // 20 XP once, not once per trigger.
         $this->assertSame(20, (int) $user->fresh()->xp);
-        $this->assertSame(50, (int) $user->fresh()->bounty_balance);
-    }
-
-    public function test_a_season_stops_applying_once_its_end_date_passes(): void
-    {
-        Cache::flush();
-
-        // A migration seeds a season, and this test is about which one wins.
-        Season::query()->delete();
-
-        Season::create([
-            'name' => 'Winter',
-            'slug' => 'winter',
-            'start_date' => now()->subMonths(2),
-            'end_date' => now()->subDay(),
-            'is_active' => true,          // conclude has not run yet
-            'xp_multiplier' => 3.0,
-            'bounty_multiplier' => 3.0,
-        ]);
-
-        // is_active alone used to be enough, so a season kept tripling awards
-        // between its end date and whenever the nightly command next ran — or
-        // forever, if the scheduler was down.
-        $this->assertNull(Season::active());
-        $this->assertSame(1.0, Season::multipliers()['xp']);
-
-        // The command that closes it must still be able to find it.
-        $this->assertNotNull(Season::flaggedActive());
     }
 
     public function test_dropping_down_the_ladder_is_not_announced_as_a_promotion(): void

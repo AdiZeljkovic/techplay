@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ClockMark, SparklesMark, UserRoundMark } from '@/components/Marks';
+import { ClockMark, UserRoundMark } from '@/components/Marks';
 import { routeForItem, SECTION_LABEL, type FeedItem } from '@/lib/feed';
 import { colors, font, radius, size, space } from '@/theme/tokens';
 
@@ -59,15 +59,6 @@ export function FeedCard({ item }: { item: FeedItem }) {
 
                 {item.excerpt && (
                     <Text style={styles.excerpt} numberOfLines={2}>{item.excerpt}</Text>
-                )}
-
-                {/* Only the personalised feed sends this, and it is the whole
-                    argument for that feed: an order somebody can check. */}
-                {item.reason && (
-                    <View style={styles.reason}>
-                        <SparklesMark size={12} color={colors.accentInk} />
-                        <Text style={styles.reasonText} numberOfLines={1}>{item.reason}</Text>
-                    </View>
                 )}
 
                 <View style={styles.meta}>
@@ -182,8 +173,6 @@ const styles = StyleSheet.create({
         lineHeight: 16.5,
         color: colors.inkLow,
     },
-    reason: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-    reasonText: { flex: 1, fontFamily: font.body, fontSize: 11, color: colors.accentInk },
     meta: {
         flexDirection: 'row',
         alignItems: 'center',

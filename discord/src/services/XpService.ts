@@ -81,7 +81,7 @@ export class XpService {
 
         if (xpResponse) {
             // What the backend actually paid, not what was asked for. The daily
-            // cap and the season multiplier both move it, so counting a flat 15
+            // cap moves it, so counting a flat 15
             // credited "Member of the Week" with XP nobody was given — and it
             // overstated most on the members who talk the most, because they are
             // the ones who spend the second half of the day capped at nothing.

@@ -17,10 +17,8 @@ use App\Models\HelpArticle;
 use App\Models\HelpCategory;
 use App\Models\Order;
 use App\Models\PageSeo;
-use App\Models\Post;
 use App\Models\Product;
 use App\Models\SiteSetting;
-use App\Models\Thread;
 use App\Models\User;
 use App\Notifications\AdminAlert;
 use App\Observers\ArticleObserver;
@@ -29,7 +27,6 @@ use App\Observers\CategoryObserver;
 use App\Observers\CommentObserver;
 use App\Observers\ConnectedAccountObserver;
 use App\Observers\ContentObserver;
-use App\Observers\ForumPostObserver;
 use App\Observers\GameObserver;
 use App\Observers\GameRatingObserver;
 use App\Observers\GiveawayEntryObserver;
@@ -41,10 +38,8 @@ use App\Observers\HelpArticleObserver;
 use App\Observers\HelpCategoryObserver;
 use App\Observers\OrderObserver;
 use App\Observers\PageSeoObserver;
-use App\Observers\PostObserver;
 use App\Observers\ProductObserver;
 use App\Observers\SiteSettingObserver;
-use App\Observers\ThreadObserver;
 use App\Observers\UserDropdownObserver;
 use App\Services\LoggingService;
 use App\Services\RewardLedger;
@@ -242,7 +237,6 @@ class AppServiceProvider extends ServiceProvider
         //
         // A model that registers its own observer looks harmless in isolation,
         // which is exactly why it survived two months. Keep the list here.
-        Post::observe(PostObserver::class);
         Article::observe(ContentObserver::class);
         Article::observe(ArticleVersionObserver::class);
 
@@ -251,8 +245,6 @@ class AppServiceProvider extends ServiceProvider
         Comment::observe(CommentObserver::class);
         GameRating::observe(GameRatingObserver::class);
         Product::observe(ProductObserver::class);
-        Thread::observe(ThreadObserver::class);
-        Post::observe(ForumPostObserver::class);
         Guide::observe(GuideObserver::class);
         HelpArticle::observe(HelpArticleObserver::class);
         HelpCategory::observe(HelpCategoryObserver::class);

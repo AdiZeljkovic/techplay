@@ -115,20 +115,11 @@ class NotificationController extends Controller
     {
         $data = $n->data;
 
-        // The three forum notifications store who and where but no sentence, so
-        // the bell used to show them as an empty row with only a time on it.
-        $forum = match ($data['type'] ?? null) {
-            'forum_reply' => ($data['replier_name'] ?? 'Someone').' replied to your thread',
-            'thread_watch' => ($data['replier_name'] ?? 'Someone').' replied in a thread you watch',
-            'forum_mention' => ($data['mentioner_name'] ?? 'Someone').' mentioned you',
-            default => null,
-        };
-
         return [
             'id' => $n->id,
             'type' => $data['type'] ?? 'general',
-            'title' => $data['title'] ?? $forum,
-            'message' => $data['message'] ?? $data['thread_title'] ?? $data['body'] ?? null,
+            'title' => $data['title'] ?? null,
+            'message' => $data['message'] ?? $data['body'] ?? null,
             'link' => $data['link'] ?? null,
             'icon_path' => $data['icon_path'] ?? $covers[$data['game_slug'] ?? ''] ?? null,
             // Who it is about, for the rows that are about a person.

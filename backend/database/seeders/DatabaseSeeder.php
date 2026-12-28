@@ -19,7 +19,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             CategorySeeder::class,
-            SeasonSeeder::class,
             QuestSeeder::class,
             Gta6CharactersSeeder::class,
         ]);

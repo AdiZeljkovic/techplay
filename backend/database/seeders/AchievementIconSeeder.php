@@ -66,7 +66,7 @@ class AchievementIconSeeder extends Seeder
             'Critic' => 'critic',
             'Voice of the People' => 'voice-of-the-people',
 
-            // 6. Forum
+            // 6. Forum — retired, still worn by whoever earned one
             'First Steps' => 'first-steps',
             'Conversation Starter' => 'conversation-starter',
             'Active Voice' => 'active-voice',

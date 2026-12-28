@@ -11,8 +11,7 @@ import { colors, font, size, space, TOUCH_TARGET } from '@/theme/tokens';
 /**
  * The parts of TechPlay that do not have a screen here yet.
  *
- * Leaderboard, the Social Hub, Giveaways, Frontiers, the WoW Analyzer, the
- * Backlog Advisor, the GTA 6 hub, The Last Disc, the Shop and Settings are all
+ * Chat, Giveaways, the Backlog Advisor, the GTA 6 hub, the Shop and Settings are all
  * real, built, working parts of the product with no native version. The choice
  * was to leave them out of the menu or to open them, and leaving them out made
  * an app menu that disagreed with the site's — which is what it did, and it

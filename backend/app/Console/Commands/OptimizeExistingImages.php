@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\AdCampaign;
 use App\Models\Article;
 use App\Models\Giveaway;
 use App\Services\ImageOptimizer;
@@ -186,14 +185,5 @@ class OptimizeExistingImages extends Command
             // Column might not exist, ignore
         }
 
-        // Update ad campaigns
-        try {
-            if (class_exists(AdCampaign::class)) {
-                AdCampaign::where('image_url', $oldPath)
-                    ->update(['image_url' => $newPath]);
-            }
-        } catch (\Exception $e) {
-            // Column might not exist, ignore
-        }
     }
 }

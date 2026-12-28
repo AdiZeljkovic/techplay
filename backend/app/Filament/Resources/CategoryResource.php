@@ -16,7 +16,6 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -59,27 +58,7 @@ class CategoryResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
-    /**
-     * Eager load what the table shows.
-     *
-     * Filament does not do this by itself — its table code never reads a
-     * column's relationship name for loading, only for grouping. Measured on
-     * production: without this, ten rows cost one to two extra queries each, so
-     * a full page of twenty-five ran about fifty queries to draw one column.
-     */
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()->with(['parent']);
-    }
-
-    /**
-     * "Article Categories", not "Categories".
-     *
-     * This resource and `ForumCategoryResource` are the same `Category` model
-     * split by a `type` column — which is correct, and from the sidebar looked
-     * like somebody had listed the same screen twice. One word fixes that.
-     */
-    protected static ?string $navigationLabel = 'Article Categories';
+    protected static ?string $navigationLabel = 'Categories';
 
     public static function getNavigationGroup(): ?string
     {
@@ -117,23 +96,11 @@ class CategoryResource extends Resource
                                         'news' => 'News',
                                         'reviews' => 'Reviews',
                                         'tech' => 'Tech/Hardware',
-                                        'forum' => 'Forum',
                                     ])
                                     ->required()
                                     ->live(),
-                                Forms\Components\Select::make('parent_id')
-                                    ->label('Parent Category')
-                                    ->relationship('parent', 'name', function ($query) {
-                                        // Only show categories that are NOT children themselves (max depth 1 for now)
-                                        return $query->whereNull('parent_id');
-                                    })
-                                    ->searchable()
-                                    ->preload()
-                                    ->nullable()
-                                    // If type is forum, we might want to restrict parents to forum type too, but let's keep it flexible for now or filter in query
-                                    ->visible(fn ($get) => $get('type') === 'forum'),
                                 Forms\Components\TextInput::make('icon')
-                                    ->placeholder('heroicon-o-chat-bubble-left')
+                                    ->placeholder('heroicon-o-newspaper')
                                     ->maxLength(255),
                                 Forms\Components\Textarea::make('description')
                                     ->rows(3),
@@ -150,8 +117,7 @@ class CategoryResource extends Resource
                          * every other page uses, so everything typed here went
                          * nowhere. The copy that reached those columns shows
                          * it was never checked: a template run once across all
-                         * 31 rows, leaving "Community Community Forum" and
-                         * "News News & Updates" behind.
+                         * 31 rows, leaving "News News & Updates" behind.
                          *
                          * Rather than move editors to another screen, the tab
                          * now reads and writes the `page_seo` row itself —
@@ -205,12 +171,8 @@ class CategoryResource extends Resource
                         'news' => 'info',
                         'reviews' => 'success',
                         'tech' => 'warning',
-                        'forum' => 'danger',
                         default => 'gray',
                     }),
-                Tables\Columns\TextColumn::make('parent.name')
-                    ->label('Parent')
-                    ->placeholder('-'),
                 Tables\Columns\TextColumn::make('articles_count')
                     ->counts('articles')
                     ->label('Articles'),
@@ -221,7 +183,6 @@ class CategoryResource extends Resource
                         'news' => 'News',
                         'reviews' => 'Reviews',
                         'tech' => 'Tech/Hardware',
-                        'forum' => 'Forum',
                     ]),
             ])
             ->actions([

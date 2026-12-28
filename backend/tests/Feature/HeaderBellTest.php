@@ -39,15 +39,12 @@ class HeaderBellTest extends TestCase
 
         $this->notice($me, ['type' => 'comment_reply', 'title' => 'Mia replied', 'message' => 'Yes', 'sender_username' => 'mia', 'sender_avatar_url' => 'https://img.example/mia.jpg'], at: now()->subMinutes(3));
         $this->notice($me, ['type' => 'wishlist_releasing', 'title' => 'Celeste is out today!', 'game_slug' => 'celeste'], at: now()->subMinutes(2));
-        $this->notice($me, ['type' => 'forum_reply', 'replier_name' => 'Mia', 'thread_title' => 'Best boss?'], at: now()->subMinute());
 
         $rows = $this->actingAs($me)->getJson('/api/v1/notifications')->assertOk()->json('data');
 
-        $this->assertSame('Mia replied to your thread', $rows[0]['title']);
-        $this->assertSame('Best boss?', $rows[0]['message']);
-        $this->assertSame('https://img.example/celeste.jpg', $rows[1]['icon_path']);
-        $this->assertSame('mia', $rows[2]['sender_username']);
-        $this->assertSame('https://img.example/mia.jpg', $rows[2]['sender_avatar_url']);
+        $this->assertSame('https://img.example/celeste.jpg', $rows[0]['icon_path']);
+        $this->assertSame('mia', $rows[1]['sender_username']);
+        $this->assertSame('https://img.example/mia.jpg', $rows[1]['sender_avatar_url']);
     }
 
     public function test_the_counts_name_a_fresh_rank_up_until_it_is_read(): void

@@ -47,6 +47,10 @@ class UserResource extends JsonResource
                 $request->user()?->id === $this->id,
                 ! empty($this->discord_id)
             ),
+            'google_linked' => $this->when(
+                $request->user()?->id === $this->id,
+                ! empty($this->google_id)
+            ),
             // Own setting only — nobody else needs to know how you're configured
             'profile_visibility' => $this->when(
                 $request->user()?->id === $this->id,
@@ -68,10 +72,7 @@ class UserResource extends JsonResource
             // are; ask it.
             'is_staff' => $this->isEditorialStaff(),
             'next_rank' => $this->when(isset($this->next_rank), $this->next_rank),
-            'forum_reputation' => $this->forum_reputation ?? 0,
-            'post_color' => $this->post_color,
             'created_at' => $this->created_at,
-            'posts_count' => ($this->posts_count ?? $this->posts()->count()) + ($this->threads_count ?? $this->threads()->count()),
             'level' => app(LevelService::class)->forXp($this->xp),
             'xp' => $this->xp ?? 0,
             'roles' => $this->getRoleNames(),

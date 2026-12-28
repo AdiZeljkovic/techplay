@@ -4,8 +4,8 @@ import { send, why } from "@/lib/client";
 
 const LAUNCHERS = ["Ubisoft Connect", "Battle.net", "EA app", "Nintendo", "PC", "Itch.io"];
 /* GET /search/games: the address carries the game's slug */
-type Hit = { slug: string; name: string; sub: string; image: string | null };
-const hits = (r: any): Hit[] => (r?.results ?? []).flatMap((g: any) => { const slug = String(g.url ?? "").split("/games/")[1]; return slug ? [{ slug, name: g.title, sub: g.category ?? "", image: g.image ?? null }] : []; });
+export type Hit = { slug: string; name: string; sub: string; image: string | null };
+export const hits = (r: any): Hit[] => (r?.results ?? []).flatMap((g: any) => { const slug = String(g.url ?? "").split("/games/")[1]; return slug ? [{ slug, name: g.title, sub: g.category ?? "", image: g.image ?? null }] : []; });
 
 export function AddGame({ statuses, have, onAdd, onClose }: { statuses: [string, string][]; have: (slug: string) => boolean; onAdd: (g: Hit, status: string, platform: string) => Promise<boolean>; onClose: () => void }) {
   const dlg = useRef<HTMLDialogElement>(null), box = useRef<HTMLInputElement>(null), [q, setQ] = useState(""), [status, setStatus] = useState("backlog"), [platform, setPlatform] = useState(""), [rows, setRows] = useState<Hit[] | null>(null), [bad, setBad] = useState(""), [busy, setBusy] = useState("");

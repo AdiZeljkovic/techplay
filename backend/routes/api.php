@@ -2,23 +2,19 @@
 
 use App\Http\Controllers\Api\V1\AboutController;
 use App\Http\Controllers\Api\V1\AchievementController;
-use App\Http\Controllers\Api\V1\ActivityController;
-use App\Http\Controllers\Api\V1\AdController;
 use App\Http\Controllers\Api\V1\AnalyticsIngestController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\BacklogAdvisorController;
 use App\Http\Controllers\Api\V1\BattleNetAuthController;
-use App\Http\Controllers\Api\V1\BountyController;
 use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\CollectionGoalController;
 use App\Http\Controllers\Api\V1\CommentController;
+use App\Http\Controllers\Api\V1\CommunityController;
 use App\Http\Controllers\Api\V1\ConnectedAccountController;
 use App\Http\Controllers\Api\V1\ContactController;
-use App\Http\Controllers\Api\V1\CustomizationController;
-use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DiscordAdminController;
 use App\Http\Controllers\Api\V1\DiscordDailyController;
 use App\Http\Controllers\Api\V1\DiscordGiftController;
@@ -29,53 +25,41 @@ use App\Http\Controllers\Api\V1\DiscordMembershipController;
 use App\Http\Controllers\Api\V1\DiscordSubscriptionController;
 use App\Http\Controllers\Api\V1\DiscordXpController;
 use App\Http\Controllers\Api\V1\FeedController;
-use App\Http\Controllers\Api\V1\ForumController;
-use App\Http\Controllers\Api\V1\ForumReadController;
-use App\Http\Controllers\Api\V1\ForumUploadController;
-use App\Http\Controllers\Api\V1\FriendActivityController;
 use App\Http\Controllers\Api\V1\FriendController;
 use App\Http\Controllers\Api\V1\GameCollectionController;
 use App\Http\Controllers\Api\V1\GameController;
 use App\Http\Controllers\Api\V1\GameHubController;
 use App\Http\Controllers\Api\V1\GameListController;
 use App\Http\Controllers\Api\V1\GameRatingController;
-use App\Http\Controllers\Api\V1\GamerDnaController;
-use App\Http\Controllers\Api\V1\Gw2Controller;
-use App\Http\Controllers\Api\V1\Gw2PublicController;
 use App\Http\Controllers\Api\V1\GiveawayController;
 use App\Http\Controllers\Api\V1\GiveawayHubController;
+use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\Gta6CharactersController;
 use App\Http\Controllers\Api\V1\Gta6Controller;
 use App\Http\Controllers\Api\V1\Gta6VehiclesController;
 use App\Http\Controllers\Api\V1\Gta6WeaponsController;
-use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\GuideController;
+use App\Http\Controllers\Api\V1\Gw2Controller;
+use App\Http\Controllers\Api\V1\Gw2PublicController;
 use App\Http\Controllers\Api\V1\HelpController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\JournalController;
-use App\Http\Controllers\Api\V1\LastDiscController;
-use App\Http\Controllers\Api\V1\LeaderboardController;
+use App\Http\Controllers\Api\V1\MailTrackingController;
 use App\Http\Controllers\Api\V1\NavigationController;
 use App\Http\Controllers\Api\V1\NewsController;
-use App\Http\Controllers\Api\V1\MailTrackingController;
 use App\Http\Controllers\Api\V1\NewsletterController;
 use App\Http\Controllers\Api\V1\NewsroomController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PayPalController;
 use App\Http\Controllers\Api\V1\PayPalWebhookController;
-use App\Http\Controllers\Api\V1\PollController;
-use App\Http\Controllers\Api\V1\PostReactionController;
 use App\Http\Controllers\Api\V1\PresenceController;
 use App\Http\Controllers\Api\V1\QuestController;
 use App\Http\Controllers\Api\V1\ReadingController;
-use App\Http\Controllers\Api\V1\RecognitionController;
 use App\Http\Controllers\Api\V1\RedirectController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReviewController;
-use App\Http\Controllers\Api\V1\RewardController;
 use App\Http\Controllers\Api\V1\SearchController;
-use App\Http\Controllers\Api\V1\SeasonController;
 use App\Http\Controllers\Api\V1\SeoController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\ShopController;
@@ -90,10 +74,8 @@ use App\Http\Controllers\Api\V1\TechController;
 use App\Http\Controllers\Api\V1\TrackingController;
 use App\Http\Controllers\Api\V1\TrophyCaseController;
 use App\Http\Controllers\Api\V1\UserRatingController;
-use App\Http\Controllers\Api\V1\UserWowCharactersController;
 use App\Http\Controllers\Api\V1\VerificationController;
 use App\Http\Controllers\Api\V1\WebhookController;
-use App\Http\Controllers\Api\V1\WowAnalyzerController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -223,17 +205,11 @@ Route::prefix('v1')->group(function () {
         // helpful" beside a counter nothing could reach.
         Route::middleware('throttle:30,1')->post('/guides/{slug}/vote', [GuideController::class, 'vote']);
         Route::get('/guides/{slug}/vote', [GuideController::class, 'myVote']);
-        Route::get('/last-disc/export', [LastDiscController::class, 'export']);
         Route::delete('/user/account', [AuthController::class, 'deleteAccount']);
         Route::get('/user/notifications/counts', [NotificationController::class, 'counts']);
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
         Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
-
-        // User WoW Characters
-        Route::get('/user/wow-characters', [UserWowCharactersController::class, 'index']);
-        Route::post('/user/wow-characters/{id}/set-main', [UserWowCharactersController::class, 'setMain']);
-        Route::delete('/user/wow-characters/{id}', [UserWowCharactersController::class, 'destroy']);
 
         /*
          * Guild Wars 2 Progression Advisor.
@@ -280,10 +256,6 @@ Route::prefix('v1')->group(function () {
         Route::put('/gw2/returned', [Gw2Controller::class, 'returned']);
         Route::get('/gw2/legendary', [Gw2Controller::class, 'legendary']);
 
-        // Forum activity (own profile)
-        Route::get('/user/watched-threads', [ForumController::class, 'myWatchedThreads']);
-        Route::get('/user/bookmarked-threads', [ForumController::class, 'myBookmarkedThreads']);
-
         // Friends
         Route::get('/friends', [FriendController::class, 'index']);
         Route::post('/friends/request', [FriendController::class, 'sendRequest']);
@@ -320,43 +292,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/shop/orders/capture', [PayPalController::class, 'captureOrder']);
         Route::post('/shop/orders/cod', [ShopController::class, 'storeOrder']);
 
-        // Subscriptions
-
-        // Forum (Authenticated)
-        Route::middleware(['throttle:10,1', 'ban.check'])->post('/forum/threads', [ForumController::class, 'createThread']);
-        Route::middleware(['throttle:20,1', 'ban.check'])->post('/forum/threads/{slug}/posts', [ForumController::class, 'createPost']);
-        Route::middleware(['throttle:20,1', 'ban.check'])->post('/forum/threads/{slug}/upvote', [ForumController::class, 'upvote']);
-        Route::post('/forum/threads/{slug}/pin', [ForumController::class, 'pinThread']);
-        Route::middleware(['throttle:5,1', 'ban.check'])->post('/forum/threads/{slug}/self-pin', [ForumController::class, 'selfPinThread']);
-        Route::post('/forum/threads/{slug}/lock', [ForumController::class, 'lockThread']);
-        Route::middleware(['throttle:20,1', 'ban.check'])->put('/forum/threads/{slug}', [ForumController::class, 'updateThread']);
-        Route::delete('/forum/threads/{slug}', [ForumController::class, 'deleteThread']);
-        Route::post('/forum/threads/{slug}/restore', [ForumController::class, 'restoreThread']);
-        Route::post('/forum/threads/{slug}/merge', [ForumController::class, 'mergeThread']);
-        Route::middleware(['throttle:20,1', 'ban.check'])->put('/forum/threads/{slug}/posts/{postId}', [ForumController::class, 'updatePost']);
-        Route::middleware(['throttle:20,1', 'ban.check'])->delete('/forum/threads/{slug}/posts/{postId}', [ForumController::class, 'deletePost']);
-        Route::middleware('throttle:20,1')->post('/forum/threads/{slug}/posts/{postId}/solution', [ForumController::class, 'markSolution']);
-        Route::middleware('throttle:20,1')->post('/forum/threads/{slug}/watch', [ForumController::class, 'watchThread']);
-        Route::middleware('throttle:20,1')->post('/forum/threads/{slug}/bookmark', [ForumController::class, 'bookmarkThread']);
-
-        // Read state. Kept out of the board payloads because those are cached
-        // and shared between readers.
-        Route::get('/forum/reads', [ForumReadController::class, 'index']);
-        Route::middleware('throttle:60,1')->post('/forum/threads/{slug}/read', [ForumReadController::class, 'markThread']);
-        Route::middleware('throttle:10,1')->post('/forum/reads/all', [ForumReadController::class, 'markAll']);
-
-        // Screenshots. Ten a minute is generous for writing one post and mean
-        // for a script filling the disk.
-        Route::middleware('throttle:10,1')->post('/forum/uploads', [ForumUploadController::class, 'store']);
-
-        // Reacting to one reply rather than to the whole thread.
-        Route::middleware('throttle:40,1')
-            ->post('/forum/threads/{slug}/posts/{postId}/reactions', [PostReactionController::class, 'toggle']);
-
-        // One poll per thread, added by its author or by staff.
-        Route::middleware('throttle:5,1')->post('/forum/threads/{slug}/poll', [PollController::class, 'store']);
-        Route::middleware('throttle:20,1')->post('/forum/threads/{slug}/poll/vote', [PollController::class, 'vote']);
-
         // Game Ratings (Auth)
         Route::get('/games/{slug}/ratings/my', [GameRatingController::class, 'my']);
         Route::middleware('throttle:30,1')->post('/games/{slug}/ratings', [GameRatingController::class, 'upsert']);
@@ -366,7 +301,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/collection/games/{slug}', [GameCollectionController::class, 'show']);
         Route::middleware('throttle:60,1')->put('/collection/games/{slug}', [GameCollectionController::class, 'upsert']);
         Route::middleware('throttle:60,1')->delete('/collection/games/{slug}', [GameCollectionController::class, 'destroy']);
-        Route::middleware('throttle:60,1')->post('/collection/games/{slug}/showcase', [GameCollectionController::class, 'toggleShowcase']);
         Route::middleware('throttle:5,1')->post('/collection/import', [GameCollectionController::class, 'import']);
 
         // Presence (Auth) — set / clear what you're currently playing
@@ -390,14 +324,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/me/trophy-case/available', [TrophyCaseController::class, 'available']);
         Route::put('/me/trophy-case', [TrophyCaseController::class, 'update']);
 
-        // Personalized feed
-        Route::get('/feed/personalized', [FeedController::class, 'personalized']);
-
-        // Logged-in homepage dashboard (aggregated read-only payload)
-        Route::get('/me/dashboard', [DashboardController::class, 'index']);
-        Route::get('/me/recommendations', [DashboardController::class, 'recommendations']);
-        Route::get('/me/upcoming', [DashboardController::class, 'upcoming']);
-
         // Reading list, progress and search history
         Route::get('/me/reading', [ReadingController::class, 'index']);
         Route::get('/articles/{slug}/bookmark', [ReadingController::class, 'showBookmark']);
@@ -413,13 +339,6 @@ Route::prefix('v1')->group(function () {
 
         // Quests
         Route::get('/user/quests', [QuestController::class, 'index']);
-
-        // Recognitions (Auth)
-        Route::post('/users/{username}/recognitions', [RecognitionController::class, 'store']);
-        Route::delete('/users/{username}/recognitions/{type}', [RecognitionController::class, 'destroy']);
-
-        // Friend activity feed
-        Route::get('/friends/activity', [FriendActivityController::class, 'index']);
 
         // Connected Accounts (Auth) — platform linking and library sync
         Route::prefix('connected-accounts')->group(function () {
@@ -443,27 +362,6 @@ Route::prefix('v1')->group(function () {
             Route::delete('/{id}', [ConnectedAccountController::class, 'destroy']);
         });
 
-        // Bounty + Rewards (Auth)
-        // Sessions the site noticed from Steam playtime, waiting to be confirmed
-        Route::get('/journal/suggestions', [JournalController::class, 'suggestions']);
-        Route::post('/journal/suggestions/{suggestion}', [JournalController::class, 'acceptSuggestion']);
-        Route::delete('/journal/suggestions/{suggestion}', [JournalController::class, 'dismissSuggestion']);
-        Route::post('/journal/sessions', [JournalController::class, 'store']);
-        Route::put('/journal/sessions/{session}', [JournalController::class, 'update']);
-        Route::delete('/journal/sessions/{session}', [JournalController::class, 'destroy']);
-        Route::post('/journal/sessions/{session}/moments', [JournalController::class, 'addMoment']);
-        Route::delete('/journal/moments/{moment}', [JournalController::class, 'deleteMoment']);
-        Route::get('/bounty', [BountyController::class, 'index']);
-        Route::get('/rewards/catalog', [RewardController::class, 'catalog']);
-        Route::get('/rewards/redemptions', [RewardController::class, 'redemptions']);
-        Route::post('/rewards/{slug}/redeem', [RewardController::class, 'redeem']);
-
-        // Loyalty & Customization (Auth)
-        Route::get('/customizations', [CustomizationController::class, 'index']);
-        Route::post('/customizations/{id}/acquire', [CustomizationController::class, 'acquire']);
-        Route::post('/customizations/{id}/equip', [CustomizationController::class, 'equip']);
-        Route::post('/customizations/{id}/unequip', [CustomizationController::class, 'unequip']);
-
         // Custom Game Lists (Auth)
         Route::get('/game-lists/mine', [GameListController::class, 'mine']);
         Route::middleware('throttle:60,1')->group(function () {
@@ -473,10 +371,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/game-lists/{id}/cover', [GameListController::class, 'uploadCover']);
             Route::post('/game-lists/{id}/items', [GameListController::class, 'addItem']);
             Route::put('/game-lists/{id}/items', [GameListController::class, 'syncItems']);
-            Route::post('/game-lists/{id}/items/bulk', [GameListController::class, 'addItems']);
             Route::delete('/game-lists/{id}/items/{itemId}', [GameListController::class, 'removeItem']);
-            Route::put('/game-lists/{id}/reorder', [GameListController::class, 'reorder']);
-            Route::put('/game-lists/{id}/items/{itemId}', [GameListController::class, 'updateItem']);
             Route::post('/game-lists/{id}/like', [GameListController::class, 'toggleLike']);
             Route::post('/game-lists/{id}/comments', [GameListController::class, 'addComment']);
             Route::delete('/game-lists/{id}/comments/{commentId}', [GameListController::class, 'deleteComment']);
@@ -545,13 +440,6 @@ Route::prefix('v1')->group(function () {
             Route::get('/mail/c/{token}', [MailTrackingController::class, 'click'])->name('mail.click');
         });
 
-        // The Last Disc — open letter and poll. Reads are open; writing is
-        // throttled hard, because a petition's whole value is that its number
-        // is real.
-        Route::get('/last-disc', [LastDiscController::class, 'index']);
-        Route::middleware('throttle:5,10')->post('/last-disc/sign', [LastDiscController::class, 'sign']);
-        Route::middleware('throttle:10,10')->post('/last-disc/vote', [LastDiscController::class, 'vote']);
-
         // Contact Form (Rate limited - 3 per 10 minutes to prevent spam)
         // Counted by its own name: on the shared counter the group above and
         // every other read from this address had used the three up already.
@@ -564,8 +452,6 @@ Route::prefix('v1')->group(function () {
 
         // Home
         Route::get('/home', [HomeController::class, 'index']);
-
-        // Media Kit
 
         // Search
         Route::get('/search/articles', [SearchController::class, 'articles']);
@@ -587,9 +473,8 @@ Route::prefix('v1')->group(function () {
         Route::middleware('throttle:10,1,help-vote')
             ->post('/help/answers/{slug}/helpful', [HelpController::class, 'helpful']);
 
-        // Latest across the editorial sections, for the dashboard strip
+        // Latest across the editorial sections
         Route::get('/feed/latest', [FeedController::class, 'latest']);
-        Route::get('/feed/recommended-news', [FeedController::class, 'recommendedNews']);
 
         // News
         // One endpoint for news, reviews and tech — they are the same model
@@ -605,17 +490,6 @@ Route::prefix('v1')->group(function () {
         // Categories (General)
         Route::get('/categories/{slug}', [CategoryController::class, 'show']);
 
-        // Forum
-        Route::get('/forum/stats', [ForumController::class, 'stats']);
-        Route::get('/forum/categories', [ForumController::class, 'categories']);
-        Route::get('/forum/active', [ForumController::class, 'activeThreads']);
-        Route::get('/forum/unanswered', [ForumController::class, 'unansweredThreads']);
-        Route::get('/forum/categories/{slug}', [ForumController::class, 'showCategory']);
-        Route::get('/forum/threads/{slug}', [ForumController::class, 'showThread']);
-        Route::get('/forum/search', [ForumController::class, 'search'])->middleware('throttle:30,1');
-
-        // Videos
-
         // Guides
         Route::get('/guides', [GuideController::class, 'index']);
         Route::get('/guides/{slug}', [GuideController::class, 'show']);
@@ -624,21 +498,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/tech', [TechController::class, 'index']);
         Route::get('/tech/{slug}', [TechController::class, 'show']);
 
-        // Global Leaderboards (cached 5 min, public)
-        Route::get('/leaderboard', [LeaderboardController::class, 'index']);
+        // How many members there are, and a few of them for the homepage
+        Route::get('/community', [CommunityController::class, 'index']);
 
         // Presence (Public) — profile page reads who's playing what
         Route::get('/presence/{username}', [PresenceController::class, 'show']);
-
-        // WoW Character Analyzer (Rate limited to 60 req/min to protect OpenAI costs)
-        Route::middleware('throttle:60,1')->prefix('wow')->group(function () {
-            Route::post('/analyze', [WowAnalyzerController::class, 'analyze']);
-            Route::get('/leaderboard', [WowAnalyzerController::class, 'leaderboard']);
-            Route::get('/recent', [WowAnalyzerController::class, 'recent']);
-            Route::get('/analysis/{id}', [WowAnalyzerController::class, 'show']);
-            Route::post('/analysis/{id}/share', [WowAnalyzerController::class, 'share']);
-            Route::get('/realms/{region}', [WowAnalyzerController::class, 'getRealms']);
-        });
 
         // Shop
         Route::get('/shop/products', [ShopController::class, 'index']);
@@ -654,18 +518,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/page-seo', [SettingsController::class, 'pageSeo']);
         Route::get('/page-seo/{path}', [SettingsController::class, 'pageSeoByPath'])->where('path', '.*');
 
-        // Rewards store catalog (Public)
-        Route::get('/rewards', [RewardController::class, 'index']);
-
         // Custom Game Lists (Public read)
         Route::get('/game-lists/discover', [GameListController::class, 'discover']);
-        Route::get('/game-lists/tags', [GameListController::class, 'tags']);
         Route::get('/game-lists/{id}', [GameListController::class, 'show'])->whereNumber('id');
         Route::get('/game-lists/{id}/comments', [GameListController::class, 'comments'])->whereNumber('id');
-
-        // Seasons — public
-        Route::get('/seasons', [SeasonController::class, 'index']);
-        Route::get('/seasons/active', [SeasonController::class, 'active']);
 
         // Profile comparison — how much two libraries overlap. Signed-in
         // only: a comparison needs two shelves and an anonymous reader has
@@ -676,12 +532,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/users/{username}/collection', [GameCollectionController::class, 'index']);
         Route::get('/users/{username}/collection-goals', [CollectionGoalController::class, 'index']);
         Route::get('/users/{username}/achievements', [AchievementController::class, 'index']);
-        Route::get('/users/{username}/gamer-dna', [GamerDnaController::class, 'show']);
         Route::get('/users/{username}/journal', [JournalController::class, 'index']);
-        Route::get('/users/{username}/lists', [GameListController::class, 'index']);
         Route::get('/users/{username}/lists/{slug}', [GameListController::class, 'showBySlug']);
-        Route::get('/users/{username}/activity', [ActivityController::class, 'index']);
-        Route::get('/users/{username}/recognitions', [RecognitionController::class, 'index']);
         // A member's scores and reviews, and one of them by its address
         Route::get('/users/{username}/ratings', [UserRatingController::class, 'index']);
         Route::get('/users/{username}/ratings/{slug}', [UserRatingController::class, 'show']);
@@ -717,15 +569,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/weapons/{slug}', [Gta6WeaponsController::class, 'show']);
         });
 
-        // Ads
-        Route::get('/ads/{position}', [AdController::class, 'show']);
-        Route::post('/ads/{id}/click', [AdController::class, 'click']);
-
         // Comments
         Route::get('/comments/{type}/{id}', [CommentController::class, 'index']);
-
-        // Tracking
-        Route::get('/articles/{slug}/views', [TrackingController::class, 'getViews']);
 
         // Funnel analytics (auth-only, whitelisted events, aggregate counters)
         Route::post('/track/event', [TrackingController::class, 'recordEvent'])
@@ -738,9 +583,7 @@ Route::prefix('v1')->group(function () {
     // visitor's budget, which is where the intermittent 404s came from.
     Route::middleware('throttle:api')->group(function () {
         Route::get('/calendar', [CalendarController::class, 'index']);
-        // Before the slug route, so a date is never mistaken for a game.
         Route::get('/calendar/day/{date}', [CalendarController::class, 'day']);
-        Route::get('/calendar/{slug}', [CalendarController::class, 'show']);
         /*
          * Guild Wars 2 reference, for everyone.
          *
@@ -766,11 +609,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/gw2/public/changes', [Gw2PublicController::class, 'changes']);
 
         Route::get('/games/hub', [GameHubController::class, 'index']);
-        Route::get('/games/calendar', [GameController::class, 'calendar']);
-        Route::get('/games/hidden-gems', [GameController::class, 'hiddenGems']);
-        Route::get('/games/on-this-day', [GameController::class, 'onThisDay']);
         Route::get('/games/random', [GameController::class, 'random']);
-        Route::get('/games/hub/{type}/{value}', [GameRatingController::class, 'hub']);
         Route::get('/games', [GameController::class, 'index']);
         // One call for a whole game page. Five separate ones per render put the
         // catalogue over the API's per-IP rate limit at twelve views a minute.
@@ -781,11 +620,9 @@ Route::prefix('v1')->group(function () {
         // Before /games/{slug}, or 'series' is read as a game slug.
         Route::get('/games/series/{slug}', [GameController::class, 'seriesShow']);
         Route::get('/games/{slug}/series', [GameController::class, 'series']);
-        Route::get('/games/{slug}/suggested', [GameController::class, 'suggested']);
         Route::get('/games/{slug}/ratings', [GameRatingController::class, 'index']);
         // The newest reader reviews from every game
         Route::get('/ratings/recent', [GameRatingController::class, 'recent']);
-        Route::get('/games/{slug}/threads', [ForumController::class, 'gameThreads']);
         Route::get('/games/{slug}', [GameController::class, 'show']);
 
         // Studios. Listed before the catch-all slug for the same reason the
@@ -798,11 +635,6 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['auth:sanctum', 'throttle:30,1'])->post('/comments', [CommentController::class, 'store']);
     Route::middleware(['auth:sanctum', 'throttle:30,1'])->post('/comments/{id}/vote', [CommentController::class, 'vote']);
     Route::middleware(['auth:sanctum', 'throttle:5,1,reports'])->post('/reports', [ReportController::class, 'store']);
-
-    // Journal screenshots — same signed-URL treatment as DM attachments.
-    Route::get('/journal/moments/{moment}/image', [JournalController::class, 'momentImage'])
-        ->middleware('signed')
-        ->name('journal.moment.image');
 
     // DM attachments — signed rather than auth'd, because an <img> tag cannot
     // send a bearer token. The signature expires; the file is off the public disk.

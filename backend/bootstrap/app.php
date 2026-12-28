@@ -57,7 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // SECURITY: Add security headers to all responses
         $middleware->append(SecurityHeaders::class);
 
-        // Track authenticated users as online (used for forum online counter)
+        // Track authenticated users as online (who is online in the chat)
         $middleware->appendToGroup('api', TrackUserActivity::class);
         $middleware->appendToGroup('api', CheckUserBan::class);
         // Last in, so it sees a response every other middleware has finished

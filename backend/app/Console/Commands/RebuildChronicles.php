@@ -66,7 +66,7 @@ class RebuildChronicles extends Command
         return self::SUCCESS;
     }
 
-    /** Users whose collection, ratings or sessions moved after their last build. */
+    /** Users whose collection, ratings or reading moved after their last build. */
     private function stale()
     {
         $built = DB::table('user_chronicles')->pluck('built_at', 'user_id');
@@ -75,7 +75,7 @@ class RebuildChronicles extends Command
         // per user. At twenty thousand users the old shape was a hundred
         // thousand round trips before a single chronicle was built.
         $moved = collect();
-        foreach (['user_games', 'game_ratings', 'play_sessions', 'article_reads', 'player_signals'] as $table) {
+        foreach (['user_games', 'game_ratings', 'article_reads', 'player_signals'] as $table) {
             $column = $table === 'player_signals' ? 'day' : 'updated_at';
             $moved = $moved->merge(
                 DB::table($table)

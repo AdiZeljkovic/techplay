@@ -13,8 +13,7 @@ use Tests\TestCase;
  * P4 unit three: the collection.
  *
  * Two payouts were tied to *reaching* a state rather than to the thing being
- * done once — and both states could be left and re-entered at will. Bounty has
- * no daily cap, so each was an unbounded printer at sixty requests a minute.
+ * done once — and both states could be left and re-entered at will.
  */
 class CollectionRewardsTest extends TestCase
 {
@@ -31,7 +30,7 @@ class CollectionRewardsTest extends TestCase
 
     public function test_completing_a_game_pays_once_however_often_the_status_flips(): void
     {
-        $user = User::factory()->create(['bounty_balance' => 0]);
+        $user = User::factory()->create(['xp' => 0]);
         $game = $this->game();
 
         $complete = fn () => $this->actingAs($user)
@@ -39,7 +38,7 @@ class CollectionRewardsTest extends TestCase
             ->assertSuccessful();
 
         $complete();
-        $earned = (int) $user->fresh()->bounty_balance;
+        $earned = (int) $user->fresh()->xp;
         $this->assertGreaterThan(0, $earned, 'the first completion should pay');
 
         // completed → playing → completed, which used to pay all over again.
@@ -49,22 +48,22 @@ class CollectionRewardsTest extends TestCase
         $complete();
         $complete();
 
-        $this->assertSame($earned, (int) $user->fresh()->bounty_balance);
+        $this->assertSame($earned, (int) $user->fresh()->xp);
     }
 
     public function test_removing_the_game_and_adding_it_back_does_not_pay_again(): void
     {
-        $user = User::factory()->create(['bounty_balance' => 0]);
+        $user = User::factory()->create(['xp' => 0]);
         $game = $this->game();
 
         $this->actingAs($user)
             ->putJson("/api/v1/collection/games/{$game->slug}", ['status' => 'completed'])
             ->assertSuccessful();
 
-        $earned = (int) $user->fresh()->bounty_balance;
+        $earned = (int) $user->fresh()->xp;
 
         // A marker kept on the collection row would die with it, which is why
-        // the idempotency key lives in the bounty ledger instead.
+        // the mark lives in `reward_marks` instead.
         $this->actingAs($user)
             ->deleteJson("/api/v1/collection/games/{$game->slug}")
             ->assertSuccessful();
@@ -73,31 +72,31 @@ class CollectionRewardsTest extends TestCase
             ->putJson("/api/v1/collection/games/{$game->slug}", ['status' => 'completed'])
             ->assertSuccessful();
 
-        $this->assertSame($earned, (int) $user->fresh()->bounty_balance);
+        $this->assertSame($earned, (int) $user->fresh()->xp);
     }
 
     public function test_a_second_game_still_pays(): void
     {
         // The key is per game, not "completions are paid once ever".
-        $user = User::factory()->create(['bounty_balance' => 0]);
+        $user = User::factory()->create(['xp' => 0]);
         $first = $this->game('elden-ring');
         $second = $this->game('hollow-knight');
 
         $this->actingAs($user)
             ->putJson("/api/v1/collection/games/{$first->slug}", ['status' => 'completed'])
             ->assertSuccessful();
-        $afterFirst = (int) $user->fresh()->bounty_balance;
+        $afterFirst = (int) $user->fresh()->xp;
 
         $this->actingAs($user)
             ->putJson("/api/v1/collection/games/{$second->slug}", ['status' => 'completed'])
             ->assertSuccessful();
 
-        $this->assertGreaterThan($afterFirst, (int) $user->fresh()->bounty_balance);
+        $this->assertGreaterThan($afterFirst, (int) $user->fresh()->xp);
     }
 
     public function test_one_game_cannot_walk_a_multi_game_quest_to_completion(): void
     {
-        $user = User::factory()->create(['bounty_balance' => 0]);
+        $user = User::factory()->create(['xp' => 0]);
         $game = $this->game();
 
         $quest = Quest::create([
@@ -108,11 +107,10 @@ class CollectionRewardsTest extends TestCase
             'criteria_type' => 'game_rated',
             'criteria_value' => 3,
             'xp_reward' => 40,
-            'bounty_reward' => 40,
             'is_active' => true,
         ]);
 
-        // Three draft→publish laps on a single review. The bounty was the
+        // Three draft→publish laps on a single review. The payout was the
         // obvious half of this; the quest step riding along was the other.
         foreach ([false, true, false, true, false] as $draft) {
             $this->actingAs($user)
@@ -133,7 +131,7 @@ class CollectionRewardsTest extends TestCase
 
     public function test_republishing_a_review_does_not_pay_twice(): void
     {
-        $user = User::factory()->create(['bounty_balance' => 0]);
+        $user = User::factory()->create(['xp' => 0]);
         $game = $this->game();
 
         $publish = fn (bool $draft) => $this->actingAs($user)
@@ -144,7 +142,7 @@ class CollectionRewardsTest extends TestCase
             ])->assertSuccessful();
 
         $publish(false);
-        $earned = (int) $user->fresh()->bounty_balance;
+        $earned = (int) $user->fresh()->xp;
         $this->assertGreaterThan(0, $earned);
 
         // Back to draft, then public again — "first time published" was read
@@ -154,6 +152,6 @@ class CollectionRewardsTest extends TestCase
         $publish(true);
         $publish(false);
 
-        $this->assertSame($earned, (int) $user->fresh()->bounty_balance);
+        $this->assertSame($earned, (int) $user->fresh()->xp);
     }
 }

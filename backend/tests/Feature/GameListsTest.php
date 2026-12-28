@@ -82,37 +82,6 @@ class GameListsTest extends TestCase
         $this->assertSame(10, GameListItem::where('game_list_id', $list->id)->count());
     }
 
-    public function test_an_item_carries_a_note_and_a_score(): void
-    {
-        $user = User::factory()->create();
-        Sanctum::actingAs($user);
-        $list = $this->list($user);
-        $game = $this->game('elden-ring');
-        $item = GameListItem::create(['game_list_id' => $list->id, 'game_id' => $game->id, 'position' => 0]);
-
-        $this->putJson("/api/v1/game-lists/{$list->id}/items/{$item->id}", [
-            'note' => 'Why this game ranks first.',
-            'score' => 9.8,
-        ])->assertStatus(200);
-
-        $items = $this->getJson("/api/v1/game-lists/{$list->id}")->json('data.items');
-
-        $this->assertSame('Why this game ranks first.', $items[0]['note']);
-        $this->assertSame(9.8, $items[0]['score']);
-    }
-
-    public function test_a_score_outside_one_to_ten_is_rejected(): void
-    {
-        $user = User::factory()->create();
-        Sanctum::actingAs($user);
-        $list = $this->list($user);
-        $game = $this->game('overrated');
-        $item = GameListItem::create(['game_list_id' => $list->id, 'game_id' => $game->id, 'position' => 0]);
-
-        $this->putJson("/api/v1/game-lists/{$list->id}/items/{$item->id}", ['score' => 11])
-            ->assertStatus(422);
-    }
-
     /** Publishing is a deliberate act — a draft is nobody else's business. */
     public function test_a_draft_is_hidden_from_everyone_but_its_author(): void
     {
@@ -120,7 +89,6 @@ class GameListsTest extends TestCase
         $list = $this->list($author, ['is_draft' => true]);
 
         $this->getJson("/api/v1/game-lists/{$list->id}")->assertStatus(403);
-        $this->getJson('/api/v1/users/writer/lists')->assertStatus(200)->assertJsonCount(0, 'data');
 
         Sanctum::actingAs($author);
         $this->getJson("/api/v1/game-lists/{$list->id}")->assertStatus(200);

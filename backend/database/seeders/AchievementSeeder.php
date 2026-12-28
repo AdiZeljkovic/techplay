@@ -135,28 +135,8 @@ class AchievementSeeder extends Seeder
             ['name' => 'Critic', 'description' => 'Publish written reviews for 10 games', 'points' => 100, 'criteria_type' => 'ratings_count', 'criteria_value' => 10],
             ['name' => 'Voice of the People', 'description' => 'Publish written reviews for 50 games', 'points' => 200, 'criteria_type' => 'ratings_count', 'criteria_value' => 50],
 
-            // ── 6. Forum & discussions ───────────────────────────────────────
-            ['name' => 'First Steps', 'description' => 'Reply to an existing discussion for the first time', 'points' => 50, 'criteria_type' => 'posts_count', 'criteria_value' => 1],
-            ['name' => 'Conversation Starter', 'description' => 'Start your first thread', 'points' => 75, 'criteria_type' => 'threads_count', 'criteria_value' => 1],
-            ['name' => 'Active Voice', 'description' => 'Publish 10 forum replies', 'points' => 100, 'criteria_type' => 'posts_count', 'criteria_value' => 10],
-            ['name' => 'Prolific Poster', 'description' => 'Publish 50 forum replies', 'points' => 250, 'criteria_type' => 'posts_count', 'criteria_value' => 50],
-            ['name' => 'Forum Legend', 'description' => 'Publish 250 forum replies', 'points' => 500, 'criteria_type' => 'posts_count', 'criteria_value' => 250],
-            ['name' => 'Elite Member', 'description' => 'Publish 500 forum replies', 'points' => 750, 'criteria_type' => 'posts_count', 'criteria_value' => 500],
-            ['name' => 'Discussion Leader', 'description' => 'Start 10 threads', 'points' => 200, 'criteria_type' => 'threads_count', 'criteria_value' => 10],
-            ['name' => 'Agenda Setter', 'description' => 'Start 25 threads', 'points' => 400, 'criteria_type' => 'threads_count', 'criteria_value' => 25],
-            ['name' => 'Essayist', 'description' => 'Publish 5 long-form posts of 500 words or more', 'points' => 300, 'criteria_type' => 'long_posts', 'criteria_value' => 5],
-
             // ── 7. Helping the community ─────────────────────────────────────
-            ['name' => 'Problem Solver', 'description' => 'Get your first reply marked as the accepted answer', 'points' => 150, 'criteria_type' => 'solutions_count', 'criteria_value' => 1],
-            ['name' => 'Solution Machine', 'description' => 'Collect 25 accepted answers', 'points' => 500, 'criteria_type' => 'solutions_count', 'criteria_value' => 25],
-            ['name' => 'Community Pillar', 'description' => 'Collect 250 upvotes across the threads you started', 'points' => 300, 'criteria_type' => 'thread_upvotes_received', 'criteria_value' => 250],
             ['name' => 'Beloved', 'description' => 'Collect 500 likes on your content', 'points' => 400, 'criteria_type' => 'comment_likes_received', 'criteria_value' => 500],
-
-            // ── 8. Reputation ────────────────────────────────────────────────
-            ['name' => 'Rising Star', 'description' => 'Reach 100 reputation', 'points' => 100, 'criteria_type' => 'reputation', 'criteria_value' => 100],
-            ['name' => 'Recognized', 'description' => 'Reach 500 reputation', 'points' => 300, 'criteria_type' => 'reputation', 'criteria_value' => 500],
-            ['name' => 'Local Legend', 'description' => 'Reach 1,000 reputation', 'points' => 750, 'criteria_type' => 'reputation', 'criteria_value' => 1000],
-            ['name' => 'Hall of Fame', 'description' => 'Reach 5,000 reputation', 'points' => 1000, 'criteria_type' => 'reputation', 'criteria_value' => 5000],
 
             // ── 9. Level progression ─────────────────────────────────────────
             // Thresholds come from LevelService::xpForLevel() — the curve is

@@ -485,7 +485,7 @@ export class BuffyService {
 ` +
                 `**📚 Also**
 ` +
-                `\`/forum\` · \`/giveaways\` · \`/techplay\` · \`/subscribe\` · \`/gift\` · \`/tip\`
+                `\`/giveaways\` · \`/techplay\` · \`/subscribe\` · \`/gift\` · \`/tip\`
 
 ` +
                 `*Talking here earns XP on the same ladder as the site — but only once you've linked.*`

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Quest;
 use App\Models\QuestProgress;
-use App\Models\Season;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,11 +26,7 @@ class QuestController extends Controller
             ->where(function ($q) {
                 $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
             })
-            // Show global quests + the active season's quests only
-            ->where(function ($q) {
-                $q->whereNull('season_id')->orWhere('season_id', Season::activeId());
-            })
-            ->orderByRaw("CASE WHEN season_id IS NOT NULL THEN 0 ELSE 1 END, CASE type WHEN 'daily' THEN 0 WHEN 'weekly' THEN 1 WHEN 'monthly' THEN 2 ELSE 3 END")
+            ->orderByRaw("CASE type WHEN 'daily' THEN 0 WHEN 'weekly' THEN 1 WHEN 'monthly' THEN 2 ELSE 3 END")
             ->get();
 
         $progressMap = QuestProgress::where('user_id', $userId)
@@ -72,10 +67,8 @@ class QuestController extends Controller
                 'criteria_type' => $quest->criteria_type,
                 'criteria_value' => $quest->criteria_value,
                 'xp_reward' => $quest->xp_reward,
-                'bounty_reward' => $quest->bounty_reward,
                 'progress' => $progress,
                 'completed' => $completed,
-                'is_seasonal' => $quest->season_id !== null,
                 'expires_at' => $quest->expires_at?->toIso8601String(),
             ];
         });
@@ -117,21 +110,15 @@ class QuestController extends Controller
             ->reject(fn (array $q) => $q['type'] === 'permanent' && $q['completed'])
             ->groupBy('type')
             ->flatMap(function (Collection $group, string $type) use ($seeds, $userId) {
-                // Seasonal quests are the season's arc — they are not rotated
-                // away, and they lead.
-                [$seasonal, $rest] = $group->partition(fn (array $q) => $q['is_seasonal']);
-
                 $period = $seeds[$type] ?? 'fixed';
 
-                $picked = $rest
+                return $group
                     ->sortBy(fn (array $q) => md5($q['id'].'|'.$period.'|'.$userId))
                     // Anything already finished this period stays visible, so
                     // the board shows the day's work rather than hiding the
                     // part that went well.
                     ->sortByDesc(fn (array $q) => $q['completed'] ? 0 : 1)
                     ->take(self::SHOWN[$type] ?? 3);
-
-                return $seasonal->concat($picked);
             })
             ->sortBy(fn (array $q) => match ($q['type']) {
                 'permanent' => 0,

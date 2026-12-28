@@ -61,13 +61,10 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'rank_id',          // Added for Observer updates
         // 'role' removed from $fillable for security - set explicitly in controllers
         //
-        // Nor are 'xp', 'bounty_balance' and 'forum_reputation'. They are the
-        // economy: everything that moves them goes through XpService,
-        // BountyService or an explicit increment(), all of which apply caps,
-        // cooldowns and a ledger. Leaving them mass-assignable meant the whole
-        // system was one careless $user->update($validated) away from being
-        // free — and that line is easy to write by accident. Factories are
-        // unaffected; Laravel creates models unguarded.
+        // Nor is 'xp'. Everything that moves it goes through XpService, which
+        // applies the caps and cooldowns. Mass-assignable, it would be one
+        // careless $user->update($validated) away from being free. Factories
+        // are unaffected; Laravel creates models unguarded.
         'gamertags',
         'pc_specs',
         'paypal_subscription_id',
@@ -85,7 +82,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'battlenet_id',
         'battlenet_region',
         'battletag',
-        'post_color',
         'profile_visibility',
         'email_notifications',
         'auto_add_played_games',
@@ -126,7 +122,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     protected function casts(): array
     {
         return [
-            'forum_last_read_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_banned' => 'boolean',
@@ -182,28 +177,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function gameLists()
     {
         return $this->hasMany(GameList::class);
-    }
-
-    public function customizations()
-    {
-        return $this->belongsToMany(Customization::class, 'user_customizations')
-            ->withPivot(['is_equipped', 'acquired_via'])
-            ->withTimestamps();
-    }
-
-    public function userCustomizations()
-    {
-        return $this->hasMany(UserCustomization::class);
-    }
-
-    public function bountyTransactions()
-    {
-        return $this->hasMany(BountyTransaction::class);
-    }
-
-    public function rewardRedemptions()
-    {
-        return $this->hasMany(RewardRedemption::class);
     }
 
     public function receivedMessages()
@@ -280,8 +253,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasAnyRole(['Super Admin', 'Admin', 'Editor-in-Chief', 'Editor', 'Journalist']);
     }
 
-    /** Keeps the discussion in order: threads, posts, comments, reports. */
-    public function isForumModerator(): bool
+    /** Keeps the discussion in order: comments and reports. */
+    public function isModerator(): bool
     {
         return $this->hasAnyRole(['Super Admin', 'Admin', 'Editor-in-Chief', 'Moderator']);
     }
@@ -289,7 +262,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     /** On the team in any capacity — for bylines and staff badges, not for gates. */
     public function isStaff(): bool
     {
-        return $this->isEditorialStaff() || $this->isForumModerator();
+        return $this->isEditorialStaff() || $this->isModerator();
     }
 
     public function isCurrentlyBanned(): bool
@@ -300,11 +273,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function articles()
     {
         return $this->hasMany(Article::class, 'author_id');
-    }
-
-    public function threads()
-    {
-        return $this->hasMany(Thread::class, 'author_id');
     }
 
     public function supports()
@@ -326,34 +294,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             ->latest();
     }
 
-    public function posts()
-    {
-        return $this->hasMany(Post::class, 'author_id');
-    }
-
-    public function watchedThreads()
-    {
-        return $this->belongsToMany(Thread::class, 'thread_watchers', 'user_id', 'thread_id')->withTimestamps();
-    }
-
-    public function bookmarkedThreads()
-    {
-        return $this->belongsToMany(Thread::class, 'thread_bookmarks', 'user_id', 'thread_id')->withTimestamps();
-    }
-
     public function comments()
     {
         return $this->hasMany(Comment::class);
-    }
-
-    public function wowCharacters()
-    {
-        return $this->hasMany(WowCharacter::class);
-    }
-
-    public function mainWowCharacter()
-    {
-        return $this->hasOne(WowCharacter::class)->where('is_main', true);
     }
 
     public function integrations()

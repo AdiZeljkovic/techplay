@@ -20,13 +20,13 @@ class RolesAndPermissionsSeeder extends Seeder
         Permission::create(['name' => 'manage content']);
         Permission::create(['name' => 'publish articles']);
         Permission::create(['name' => 'delete articles']);
-        Permission::create(['name' => 'moderate forum']);
+        Permission::create(['name' => 'moderate comments']);
 
         // create roles and assign created permissions
 
         // Moderator
         $role = Role::create(['name' => 'Moderator']);
-        $role->givePermissionTo('moderate forum');
+        $role->givePermissionTo('moderate comments');
         $role->givePermissionTo('view admin panel');
 
         // Journalist

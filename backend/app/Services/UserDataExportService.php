@@ -33,13 +33,10 @@ class UserDataExportService
     private const EXPORTED = [
         // What they wrote
         'comments' => ['column' => 'user_id', 'as' => 'comments'],
-        'threads' => ['column' => 'author_id', 'as' => 'forum_threads'],
-        'posts' => ['column' => 'author_id', 'as' => 'forum_posts'],
         'articles' => ['column' => 'author_id', 'as' => 'articles_written'],
         'guides' => ['column' => 'author_id', 'as' => 'guides_written'],
         'messages' => ['column' => 'sender_id', 'as' => 'messages_sent'],
         'game_list_comments' => ['column' => 'user_id', 'as' => 'list_comments'],
-        'gaming_moments' => ['column' => 'user_id', 'as' => 'gaming_moments'],
         'reports' => ['column' => 'user_id', 'as' => 'reports_filed'],
 
         // What they collected and ranked
@@ -48,34 +45,21 @@ class UserDataExportService
         'game_ratings' => ['column' => 'user_id', 'as' => 'game_ratings'],
         'collection_goals' => ['column' => 'user_id', 'as' => 'collection_goals'],
         'trophy_case_slots' => ['column' => 'user_id', 'as' => 'trophy_case'],
-        'play_sessions' => ['column' => 'user_id', 'as' => 'play_sessions'],
         'steam_achievements' => ['column' => 'user_id', 'as' => 'steam_achievements'],
-        'user_wow_characters' => ['column' => 'user_id', 'as' => 'wow_characters'],
 
         // What we sent them, and what they did with it
         'mail_campaign_recipients' => ['column' => 'user_id', 'as' => 'newsletters_received'],
 
         // What they marked
         'article_bookmarks' => ['column' => 'user_id', 'as' => 'article_bookmarks'],
-        'thread_bookmarks' => ['column' => 'user_id', 'as' => 'thread_bookmarks'],
-        'thread_watchers' => ['column' => 'user_id', 'as' => 'threads_watched'],
         'comment_likes' => ['column' => 'user_id', 'as' => 'comment_likes'],
         'game_list_likes' => ['column' => 'user_id', 'as' => 'list_likes'],
-        'thread_upvotes' => ['column' => 'user_id', 'as' => 'thread_upvotes'],
-        'post_reactions' => ['column' => 'user_id', 'as' => 'post_reactions'],
         'message_reactions' => ['column' => 'user_id', 'as' => 'message_reactions'],
         'guide_votes' => ['column' => 'user_id', 'as' => 'guide_votes'],
-        'poll_votes' => ['column' => 'user_id', 'as' => 'poll_votes'],
-        'last_disc_signatures' => ['column' => 'user_id', 'as' => 'last_disc_signature'],
-        'last_disc_votes' => ['column' => 'user_id', 'as' => 'last_disc_votes'],
 
         // Their standing and their account
         'user_achievements' => ['column' => 'user_id', 'as' => 'achievements'],
-        'user_customizations' => ['column' => 'user_id', 'as' => 'customizations'],
         'quest_progress' => ['column' => 'user_id', 'as' => 'quest_progress'],
-        'bounty_transactions' => ['column' => 'user_id', 'as' => 'bounty_ledger'],
-        'reputation_snapshots' => ['column' => 'user_id', 'as' => 'reputation_history'],
-        'reward_redemptions' => ['column' => 'user_id', 'as' => 'rewards_redeemed'],
         'connected_accounts' => ['column' => 'user_id', 'as' => 'connected_accounts'],
         'user_integrations' => ['column' => 'user_id', 'as' => 'integrations'],
         'user_chronicles' => ['column' => 'user_id', 'as' => 'chronicle'],
@@ -144,11 +128,10 @@ class UserDataExportService
      */
     public const EXCLUDED = [
         'sessions' => 'browser sessions — expire on their own, and an old session id helps nobody',
+        'reward_marks' => 'which one-off rewards were already paid; internal bookkeeping',
         'article_reads' => 'read counters, not authored content',
-        'thread_reads' => 'read markers, not authored content',
         'presences' => 'who was online a moment ago; transient',
         'player_signals' => 'derived scores, recomputed from the rows above',
-        'session_suggestions' => 'recommendations we generated, not data they gave us',
     ];
 
     /**

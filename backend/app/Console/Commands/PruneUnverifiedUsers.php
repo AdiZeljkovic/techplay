@@ -41,9 +41,6 @@ class PruneUnverifiedUsers extends Command
             ->where('created_at', '<', $cutoff)
             // Anything below means somebody was actually here.
             ->where(fn ($q) => $q->whereNull('xp')->orWhere('xp', '<=', 0))
-            ->where(fn ($q) => $q->whereNull('bounty_balance')->orWhere('bounty_balance', '<=', 0))
-            ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('posts')->whereColumn('posts.author_id', 'users.id'))
-            ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('threads')->whereColumn('threads.author_id', 'users.id'))
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('comments')->whereColumn('comments.user_id', 'users.id'))
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('orders')->whereColumn('orders.user_id', 'users.id'))
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('user_games')->whereColumn('user_games.user_id', 'users.id'))

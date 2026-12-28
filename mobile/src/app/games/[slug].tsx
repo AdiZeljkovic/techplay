@@ -17,7 +17,6 @@ import {
 } from 'react-native';
 
 import { CommandButton } from '@/components/CommandButton';
-import { GameThreads } from '@/components/GameThreads';
 import { ClockMark } from '@/components/Marks';
 import { Body, Eyebrow, Notice, Screen, Title } from '@/components/Screen';
 import { ShelfPicker } from '@/components/ShelfPicker';
@@ -60,9 +59,6 @@ interface Game {
     artworks?: { image: string; thumbnail_image?: string | null }[] | null;
     /** Plain YouTube URLs. */
     videos?: string[] | null;
-    /** How many forum threads are attached, so the list is only fetched when
-        there is one. Today that is none of the 332,455 games. */
-    threads_count?: number | null;
 }
 
 interface Shot {
@@ -427,8 +423,6 @@ export default function GameScreen() {
                             ))}
                         </View>
                     ) : null}
-
-                    <GameThreads gameSlug={game.slug} count={game.threads_count ?? 0} />
 
                     {/* A screenshot, full width, with the rest swipeable.
 

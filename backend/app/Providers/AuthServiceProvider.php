@@ -3,13 +3,10 @@
 namespace App\Providers;
 
 use App\Models\Achievement;
-use App\Models\AdCampaign;
 use App\Models\Article;
-use App\Models\BountyTransaction;
 use App\Models\BrokenLink;
 use App\Models\Category;
 use App\Models\Comment;
-use App\Models\Customization;
 use App\Models\Game;
 use App\Models\GameRating;
 use App\Models\Giveaway;
@@ -18,9 +15,12 @@ use App\Models\Gta6Vehicle;
 use App\Models\Gta6Weapon;
 use App\Models\Guide;
 use App\Models\Gw2Achievement;
+use App\Models\Gw2Change;
 use App\Models\Gw2Event;
+use App\Models\Gw2ForgeRecipe;
 use App\Models\Gw2Goal;
 use App\Models\Gw2Guide;
+use App\Models\Gw2Product;
 use App\Models\Gw2Rule;
 use App\Models\Gw2Source;
 use App\Models\HelpArticle;
@@ -32,17 +32,13 @@ use App\Models\Media;
 use App\Models\NewsletterSubscriber;
 use App\Models\Order;
 use App\Models\PageSeo;
-use App\Models\Post;
 use App\Models\Product;
 use App\Models\Quest;
 use App\Models\Rank;
 use App\Models\Redirect;
 use App\Models\Report;
-use App\Models\RewardItem;
-use App\Models\Season;
 use App\Models\SiteSetting;
 use App\Models\SupportTier;
-use App\Models\Thread;
 use App\Models\User;
 use App\Models\UserGame;
 use App\Models\UserSupport;
@@ -72,10 +68,8 @@ class AuthServiceProvider extends ServiceProvider
         // delete on `delete articles`, publish on `publish articles`).
         Article::class => ArticlePolicy::class,
 
-        // Forum moderation
+        // Moderation
         Comment::class => ModerationPolicy::class,
-        Post::class => ModerationPolicy::class,
-        Thread::class => ModerationPolicy::class,
         Report::class => ModerationPolicy::class,
 
         // Editorial content and the curated databases
@@ -101,9 +95,9 @@ class AuthServiceProvider extends ServiceProvider
         // A forge recipe is a month of somebody's play; the product table says
         // what a purchase includes; the changes are what a returning player
         // reads first. All three are claims the site makes.
-        \App\Models\Gw2ForgeRecipe::class => ContentPolicy::class,
-        \App\Models\Gw2Product::class => ContentPolicy::class,
-        \App\Models\Gw2Change::class => ContentPolicy::class,
+        Gw2ForgeRecipe::class => ContentPolicy::class,
+        Gw2Product::class => ContentPolicy::class,
+        Gw2Change::class => ContentPolicy::class,
         HelpArticle::class => ContentPolicy::class,
         HelpCategory::class => ContentPolicy::class,
         Media::class => ContentPolicy::class,
@@ -111,14 +105,11 @@ class AuthServiceProvider extends ServiceProvider
 
         // Money, personal data, configuration, economy
         Achievement::class => AdminOnlyPolicy::class,
-        AdCampaign::class => AdminOnlyPolicy::class,
-        Customization::class => AdminOnlyPolicy::class,
         Giveaway::class => AdminOnlyPolicy::class,
         NewsletterSubscriber::class => AdminOnlyPolicy::class,
         Order::class => AdminOnlyPolicy::class,
         Product::class => AdminOnlyPolicy::class,
         Rank::class => AdminOnlyPolicy::class,
-        RewardItem::class => AdminOnlyPolicy::class,
         SiteSetting::class => AdminOnlyPolicy::class,
         BrokenLink::class => AdminOnlyPolicy::class,
         SupportTier::class => AdminOnlyPolicy::class,
@@ -130,8 +121,8 @@ class AuthServiceProvider extends ServiceProvider
 
         // Three resources that were added after the tiering above and never
         // joined it. Filament allows everything for an unmapped model, so
-        // until now a Moderator — whose only granted power is moderating the
-        // forum — could open Roles and tick `manage users` onto their own
+        // until now a Moderator — whose only granted power is moderating
+        // comments — could open Roles and tick `manage users` onto their own
         // role. That is the whole ladder climbed from its bottom rung.
         Role::class => AdminOnlyPolicy::class,
 
@@ -140,12 +131,8 @@ class AuthServiceProvider extends ServiceProvider
         // editorial SEO surface. PanelPolicy still keeps bulk delete to admins.
         Redirect::class => ContentPolicy::class,
 
-        // Editorial tasks — the group they live in is called Editorial Tools.
-
-        // The XP/bounty economy, which had no admin surface until now.
-        Season::class => AdminOnlyPolicy::class,
+        // The XP economy, which had no admin surface until now.
         Quest::class => AdminOnlyPolicy::class,
-        BountyTransaction::class => AdminOnlyPolicy::class,
 
         /*
          * The Jobs Monitor's own model, added with the plugin on 18.08.2026 and

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useSession } from "@/components/Session";
+import { landing } from "@/lib/newcomer";
 
 /* The token leaves the address before anything else happens, so it is not kept in the history or sent on as a referrer */
 export function Land() {
@@ -12,7 +13,7 @@ export function Land() {
     let back = "/";
     try { const r = sessionStorage.getItem("tp_back"); sessionStorage.removeItem("tp_back"); if (r && /^\/(?![/\\])/.test(r)) back = r; } catch { /* storage blocked: the front page */ }
     history.replaceState(null, "", "/auth/callback");
-    if (token) { signIn(token); location.replace(back); } else location.replace(`/login?error=${encodeURIComponent(bad ?? "oauth_failed")}`);
+    if (token) { signIn(token); void landing(back).then((to) => location.replace(to)); } else location.replace(`/login?error=${encodeURIComponent(bad ?? "oauth_failed")}`);
   }, [signIn]);
   return <h1 role="status">Signing you in…</h1>;
 }

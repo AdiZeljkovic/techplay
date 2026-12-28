@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Quest;
 use App\Models\QuestProgress;
-use App\Models\Season;
 use App\Models\User;
 use App\Notifications\QuestCompletedNotification;
 use Carbon\Carbon;
@@ -19,7 +18,6 @@ use Illuminate\Support\Facades\Log;
 class QuestService
 {
     public function __construct(
-        protected BountyService $bountyService,
         protected XpService $xpService,
     ) {}
 
@@ -34,10 +32,6 @@ class QuestService
                 ->where('criteria_type', $criteriaType)
                 ->where(function ($q) {
                     $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                })
-                // Seasonal quests only progress while their season is active
-                ->where(function ($q) {
-                    $q->whereNull('season_id')->orWhere('season_id', Season::activeId());
                 })
                 ->get();
 
@@ -116,10 +110,6 @@ class QuestService
              * and the rank check.
              */
             $this->xpService->awardXp($user, $quest->xp_reward, 'quest', respectDailyCap: false);
-        }
-
-        if ($quest->bounty_reward > 0) {
-            $this->bountyService->award($user, $quest->bounty_reward, "Quest completed: {$quest->name}", 'quest');
         }
 
         try {

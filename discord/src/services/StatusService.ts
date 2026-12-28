@@ -55,10 +55,6 @@ export class StatusService {
                 return null;
             },
             async () => {
-                const threads = await this.api.getActiveThreads();
-                return { name: `${threads.length} Forum Trends 🔥`, type: ActivityType.Listening };
-            },
-            async () => {
                 // Ideally this comes from an API, hardcoded fallback or we implement getMembersCount in API
                 const memberCount = this.client.guilds.cache.reduce((acc, g) => acc + g.memberCount, 0);
                 return { name: `${memberCount} Gamers 🎮`, type: ActivityType.Watching };

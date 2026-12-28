@@ -8,15 +8,15 @@ import { Blank, nf, useKeys, useRun } from "./Frame";
 const left = () => { const p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Sarajevo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date()), n = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0), m = 1440 - n("hour") * 60 - n("minute"); return `${Math.floor(m / 60)}h ${m % 60}m`; };
 
 /* GET /user/quests, one row */
-type Row = { id: number; name: string; description: string; type: string; criteria_type?: string; criteria_value: number; xp_reward: number; progress: number; completed: boolean; is_seasonal: boolean };
+type Row = { id: number; name: string; description: string; type: string; criteria_type?: string; criteria_value: number; xp_reward: number; progress: number; completed: boolean };
 type Quest = { id: number; name: string; text: string; does: string; xp: number; now: number; of: number; done: boolean };
 const BOARDS = [
   { key: "daily", title: "Today", note: "Fresh every day.", resets: "Midnight", when: "at midnight" },
   { key: "weekly", title: "This week", note: "A new board every Monday.", resets: "Monday", when: "on Monday" },
   { key: "permanent", title: "First steps", note: "One lap of the site, done once.", resets: "Never", when: "never" },
 ];
-/* Where each kind of quest is done, by what moves it. A kind that is not here has no place on the site any more (the diary, the
-   forum), so its quests stay off the board instead of asking for something nobody can do. */
+/* Where each kind of quest is done, by what moves it. A kind that is not here is not a member's to do (publishing articles),
+   so its quests stay off the board. */
 const WHERE: Record<string, { href?: string; go: string }> = {
   daily_login: { go: "Claim the streak" },
   streak_days: { go: "Claim the streak daily" },
@@ -37,7 +37,7 @@ export function Progress() {
   const [busy, setBusy] = useState(false), [clock, setClock] = useState(""), [board, setBoard] = useState(BOARDS[0].key), [qi, setQi] = useState(0), [sheet, setSheet] = useState(false), { play } = useRun();
   useEffect(() => { setClock(left()); const t = setInterval(() => setClock(left()), 30000); return () => clearInterval(t); }, []);
   const boards = useMemo(() => {
-    const rows = ((log.data?.data ?? []) as Row[]).filter((q) => !q.is_seasonal && (!q.criteria_type || q.criteria_type in WHERE));
+    const rows = ((log.data?.data ?? []) as Row[]).filter((q) => !q.criteria_type || q.criteria_type in WHERE);
     return BOARDS.map((b) => ({ ...b, quests: rows.filter((q) => q.type === b.key).map((q): Quest => ({ id: q.id, name: q.name, text: q.description, does: q.criteria_type ?? "", xp: q.xp_reward, now: Math.min(q.progress, q.criteria_value), of: Math.max(1, q.criteria_value), done: q.completed })).sort((x, y) => Number(x.done) - Number(y.done) || y.now / y.of - x.now / x.of) }));
   }, [log.data]);
   const claimed = !!s?.claimed_today, streak = Number(s?.streak ?? 0), can = !!s && !claimed && !busy;

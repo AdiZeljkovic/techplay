@@ -115,10 +115,7 @@ class ProfileVisibilityTest extends TestCase
 
         foreach ([
             "/api/v1/users/{$user->username}/collection",
-            "/api/v1/users/{$user->username}/lists",
-            "/api/v1/users/{$user->username}/activity",
             "/api/v1/users/{$user->username}/steam-achievements",
-            "/api/v1/users/{$user->username}/recognitions",
         ] as $url) {
             $this->getJson($url)->assertStatus(403);
         }
@@ -129,19 +126,7 @@ class ProfileVisibilityTest extends TestCase
         $user = User::factory()->create(['username' => 'openbook']);
 
         $this->getJson("/api/v1/users/{$user->username}/collection")->assertStatus(200);
-        $this->getJson("/api/v1/users/{$user->username}/activity")->assertStatus(200);
-    }
-
-    public function test_private_profiles_drop_off_the_leaderboard(): void
-    {
-        User::factory()->create(['username' => 'loud', 'xp' => 500]);
-        $this->privateUser('quiet')->update(['xp' => 99999]);
-
-        $response = $this->getJson('/api/v1/leaderboard?type=xp')->assertStatus(200);
-
-        $usernames = array_column($response->json('data.entries'), 'username');
-        $this->assertContains('loud', $usernames);
-        $this->assertNotContains('quiet', $usernames);
+        $this->getJson("/api/v1/users/{$user->username}/steam-achievements")->assertStatus(200);
     }
 
     public function test_private_profiles_are_not_browsable_in_member_search(): void
@@ -174,5 +159,19 @@ class ProfileVisibilityTest extends TestCase
         $this->assertFalse($user->fresh()->hasPrivateProfile());
 
         $this->putJson('/api/v1/user/profile', ['profile_visibility' => 'nobody'])->assertStatus(422);
+    }
+
+    public function test_a_text_that_is_sent_empty_is_cleared_and_one_that_is_not_sent_stays(): void
+    {
+        $user = User::factory()->create(['display_name' => 'Old Name', 'bio' => 'Old bio', 'google_id' => '123']);
+        Sanctum::actingAs($user);
+
+        $this->putJson('/api/v1/user/profile', ['display_name' => ''])
+            ->assertStatus(200)
+            ->assertJsonPath('user.google_linked', true);
+
+        $user->refresh();
+        $this->assertNull($user->display_name);
+        $this->assertSame('Old bio', $user->bio);
     }
 }

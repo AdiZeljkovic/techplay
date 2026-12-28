@@ -165,19 +165,6 @@ export class ApiService {
     }
 
     /**
-     * Fetches active forum threads
-     */
-    public async getActiveThreads(): Promise<any[]> {
-        try {
-            const response = await this.client.get('/forum/active');
-            return response.data.data || [];
-        } catch (error) {
-            console.error('[ApiService] Failed to fetch forum threads:', error instanceof Error ? error.message : 'Unknown error');
-            return [];
-        }
-    }
-
-    /**
      * Fetches public user profile
      */
     public async getUserProfile(username: string): Promise<any | null> {

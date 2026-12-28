@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Season;
 use App\Models\User;
 use App\Notifications\WeeklyDigestNotification;
 use App\Services\Chronicle\TasteProfileService;
@@ -18,22 +17,16 @@ class SendWeeklyDigest extends Command
 {
     protected $signature = 'profile:send-weekly-digest {--dry-run : Count recipients without sending}';
 
-    protected $description = 'Send the weekly digest email (streak, your games in the news, wishlist releases, season)';
+    protected $description = 'Send the weekly digest email (streak, your games in the news, wishlist releases)';
 
     public function handle(): int
     {
-        $season = Season::active();
-        $seasonData = $season && $season->end_date ? [
-            'name' => $season->name,
-            'days_remaining' => max(0, (int) now()->diffInDays($season->end_date, false)),
-        ] : null;
-
         $sent = 0;
         $dryRun = (bool) $this->option('dry-run');
 
         User::query()
             ->whereNotNull('email_verified_at')
-            ->chunkById(200, function ($users) use (&$sent, $seasonData, $dryRun) {
+            ->chunkById(200, function ($users) use (&$sent, $dryRun) {
                 foreach ($users as $user) {
                     if (data_get($user->settings, 'notifications.weekly_digest') === false) {
                         continue;
@@ -87,7 +80,7 @@ class SendWeeklyDigest extends Command
                     }
 
                     if (! $dryRun) {
-                        $user->notify(new WeeklyDigestNotification($streak, $articles, $upcoming, $seasonData));
+                        $user->notify(new WeeklyDigestNotification($streak, $articles, $upcoming));
                     }
                     $sent++;
                 }

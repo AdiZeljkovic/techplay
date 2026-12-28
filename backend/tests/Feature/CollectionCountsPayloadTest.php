@@ -97,15 +97,4 @@ class CollectionCountsPayloadTest extends TestCase
             ->assertJsonPath('stats.completed_count', 1)
             ->assertJsonPath('stats.games_count', 6);
     }
-
-    public function test_dashboard_payload_carries_played_too(): void
-    {
-        $user = $this->userWithShelf();
-
-        $this->actingAs($user)
-            ->getJson('/api/v1/me/dashboard')
-            ->assertOk()
-            ->assertJsonPath('data.stats.played_count', 3)
-            ->assertJsonPath('data.stats.playing_count', 1);
-    }
 }

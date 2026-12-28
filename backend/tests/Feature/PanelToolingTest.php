@@ -53,7 +53,7 @@ class PanelToolingTest extends TestCase
 
         $sortable = array_filter($columns, fn ($column) => $column->isSortable());
 
-        $this->assertGreaterThanOrEqual(4, count($sortable), 'the quest list must be orderable');
+        $this->assertGreaterThanOrEqual(3, count($sortable), 'the quest list must be orderable');
     }
 
     /**

@@ -51,10 +51,6 @@ class CategorySeoPathTest extends TestCase
             'tech child' => ['tech-benchmarks', 'tech', '/hardware/benchmarks'],
             // the one row carrying its prefix twice
             'tech news' => ['tech-tech-news', 'tech', '/hardware/news'],
-
-            // forum boards keep their slug whole
-            'forum board' => ['consoles', 'forum', '/forum/consoles'],
-            'forum board hyphenated' => ['feedback-support', 'forum', '/forum/feedback-support'],
         ];
     }
 
@@ -79,26 +75,25 @@ class CategorySeoPathTest extends TestCase
     {
         // The version of this seeder that shipped for months passed its
         // generated title straight into updateOrCreate's update array, so one
-        // `db:seed` would have replaced the written forum titles with
-        // "Consoles Community Forum | TechPlay".
+        // `db:seed` would have replaced every title somebody wrote.
         $category = Category::firstOrCreate(
-            ['slug' => 'consoles'],
-            ['name' => 'Consoles & Peripherals', 'type' => 'forum'],
+            ['slug' => 'news-consoles'],
+            ['name' => 'Consoles', 'type' => 'news'],
         );
 
         PageSeo::updateOrCreate(
             ['page_path' => $category->seoPagePath()],
             [
-                'page_name' => 'Consoles & Peripherals',
-                'meta_title' => 'Console & Peripheral Forums | PS5, Xbox, Switch Discussion',
+                'page_name' => 'Consoles',
+                'meta_title' => 'Console News | PS5, Xbox and Switch',
             ],
         );
 
         $this->seed(CategorySeoSeeder::class);
 
         $this->assertSame(
-            'Console & Peripheral Forums | PS5, Xbox, Switch Discussion',
-            PageSeo::where('page_path', '/forum/consoles')->value('meta_title'),
+            'Console News | PS5, Xbox and Switch',
+            PageSeo::where('page_path', '/news/consoles')->value('meta_title'),
         );
     }
 

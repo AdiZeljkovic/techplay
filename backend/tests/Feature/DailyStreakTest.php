@@ -14,9 +14,8 @@ use Tests\TestCase;
  * The claim itself was always right: claim yesterday and today continues it,
  * miss a day and it starts over. What `info()` reported was not. It read the
  * stored number straight off the row, so a streak that died four days ago
- * still announced itself as seven days long and promised the seven-day reward,
- * right up until the claim that silently reset it to one and paid the
- * first-day rate.
+ * still announced itself as seven days long, right up until the claim that
+ * silently reset it to one.
  */
 class DailyStreakTest extends TestCase
 {
@@ -89,7 +88,7 @@ class DailyStreakTest extends TestCase
 
     /* ── what the widget is told ──────────────────────────────────────── */
 
-    public function test_a_live_streak_reports_itself_and_what_it_pays(): void
+    public function test_a_live_streak_reports_itself(): void
     {
         $user = User::factory()->create([
             'daily_streak' => 4,
@@ -100,8 +99,6 @@ class DailyStreakTest extends TestCase
 
         $this->assertSame(4, $info['streak']);
         $this->assertFalse($info['claimed_today']);
-        // Tomorrow is day five: 10 base, plus 5 for each day past the first.
-        $this->assertSame(30, $info['next_bounty']);
         $this->assertTrue($info['at_risk'], 'Alive, unclaimed, and gone at midnight.');
     }
 
@@ -118,8 +115,6 @@ class DailyStreakTest extends TestCase
         $info = $this->service()->info($user);
 
         $this->assertSame(0, $info['streak'], 'It ended four days ago; the widget should not still say seven.');
-        // And the next claim pays the first-day rate, so that is what it promises.
-        $this->assertSame(10, $info['next_bounty']);
         $this->assertFalse($info['at_risk'], 'Nothing left to lose.');
     }
 
@@ -144,7 +139,6 @@ class DailyStreakTest extends TestCase
         $info = $this->service()->info($user);
 
         $this->assertSame(0, $info['streak']);
-        $this->assertSame(10, $info['next_bounty']);
         $this->assertFalse($info['at_risk']);
     }
 }

@@ -11,7 +11,6 @@ use App\Models\User;
 use App\Models\UserGame;
 use App\Services\GameMatchingService;
 use App\Services\PresenceService;
-use App\Services\SessionSuggestionService;
 use App\Services\SteamService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -68,7 +67,6 @@ class PlayingAGameLeavesTheBacklogTest extends TestCase
         (new RefreshRecentSteamPlaytime)->handle(
             app(SteamService::class),
             app(GameMatchingService::class),
-            app(SessionSuggestionService::class),
         );
     }
 
@@ -286,7 +284,6 @@ class PlayingAGameLeavesTheBacklogTest extends TestCase
         (new SyncSteamLibrary($account->id))->handle(
             app(SteamService::class),
             app(GameMatchingService::class),
-            app(SessionSuggestionService::class),
         );
 
         // Not in the fortnight list, so it is `played` rather than `playing`.

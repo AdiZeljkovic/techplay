@@ -15,18 +15,20 @@ OWNER_ID="${OWNER_ID:-1}"   # whose own library travels, so a profile has someth
 export PGOPTIONS="-c default_transaction_read_only=on -c search_path=public"
 
 # Catalogue, editorial and configuration. No row here describes a visitor.
-FULL="achievements ad_campaigns analytics_daily articles broken_links categories customizations
+# `seasons` is here only because quests point at it until production has run the
+# migration that drops both; pg_dump skips a table that is not there.
+FULL="achievements analytics_daily articles broken_links categories
 faq_items game_external_ids game_links game_match_decisions game_prices game_relations game_series
 game_store_links game_studio game_tombstones games giveaway_prize_tiers giveaway_tasks
 gta6_characters gta6_vehicles gta6_weapons gta_locations guides
 gw2_achievements gw2_catalog_meta gw2_changes gw2_events gw2_forge_recipes gw2_goals gw2_guides
 gw2_item_prices gw2_items gw2_masteries gw2_products gw2_recipes gw2_reference gw2_rules gw2_sources
 help_articles help_categories mail_templates media migrations model_has_permissions model_has_roles
-page_seo permissions products quests ranks redirects reward_items role_has_permissions roles seasons
-seo_metas studios support_tiers taggables tags videos"
+page_seo permissions products quests ranks redirects role_has_permissions roles seasons
+seo_metas studios support_tiers videos"
 
 # The owner's own rows, nobody else's.
-OWN="quest_progress steam_achievements user_achievements user_customizations user_games"
+OWN="quest_progress steam_achievements user_achievements user_games"
 
 as_pg() { if [ "$(id -un)" = postgres ]; then "$@"; else sudo -u postgres --preserve-env=PGOPTIONS "$@"; fi; }
 
@@ -70,7 +72,7 @@ for t in $FULL; do TABLES+=(-t "public.$t"); done
 # '!' is no bcrypt hash, so nobody can log in until dev-user.php sets a password.
 PUBLIC="(exists (select 1 from model_has_roles m where m.model_id = u.id) or exists (select 1 from articles a where a.author_id = u.id))"
 rows users \
-    "id,name,email,email_verified_at,password,username,display_name,author_slug,author_social_links,avatar_url,bio,tagline,role,rank_id,forum_reputation,is_banned,xp,bounty_balance,daily_streak,active_days_count,profile_visibility,email_notifications,created_at,updated_at" \
+    "id,name,email,email_verified_at,password,username,display_name,author_slug,author_social_links,avatar_url,bio,tagline,role,rank_id,is_banned,xp,daily_streak,active_days_count,profile_visibility,email_notifications,created_at,updated_at" \
     "select u.id,
         case when $PUBLIC then u.name else 'User ' || u.id end,
         'user' || u.id || '@dev.invalid',
@@ -83,7 +85,7 @@ rows users \
         case when $PUBLIC then u.avatar_url end,
         case when $PUBLIC then u.bio end,
         case when $PUBLIC then u.tagline end,
-        u.role, u.rank_id, u.forum_reputation, u.is_banned, u.xp, u.bounty_balance, u.daily_streak,
+        u.role, u.rank_id, u.is_banned, u.xp, u.daily_streak,
         u.active_days_count, u.profile_visibility, false, u.created_at, u.updated_at
      from users u order by u.id"
 
@@ -92,11 +94,7 @@ MAIL='[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}'
 # The replacements sit in variables: bash strips quotes written inside ${c/a/b}.
 CONTENT=",regexp_replace(content, '$MAIL', '[email]', 'g'),"
 scrubbed() { local c; c="$(columns_of "$1")"; rows "$1" "$c" "select ${c/,content,/$CONTENT} from $1 where $2"; }
-scrubbed threads  "deleted_at is null"
-scrubbed posts    "deleted_at is null and thread_id in (select id from threads where deleted_at is null)"
 scrubbed comments "status = 'approved'"
-filtered polls        "thread_id is null or thread_id in (select id from threads where deleted_at is null)"
-filtered poll_options "poll_id in (select id from polls where thread_id is null or thread_id in (select id from threads where deleted_at is null))"
 filtered game_lists      "is_public and not is_draft"
 filtered game_list_items "game_list_id in (select id from game_lists where is_public and not is_draft)"
 filtered game_ratings    "not is_draft"

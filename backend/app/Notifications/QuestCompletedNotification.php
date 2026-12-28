@@ -22,9 +22,8 @@ class QuestCompletedNotification extends Notification
         return [
             'type' => 'quest_completed',
             'title' => 'Quest Completed!',
-            'message' => "You completed \"{$this->quest->name}\"".($this->quest->bounty_reward ? " (+{$this->quest->bounty_reward} bounty)" : ''),
+            'message' => "You completed \"{$this->quest->name}\"",
             'quest_name' => $this->quest->name,
-            'bounty_reward' => $this->quest->bounty_reward,
             'xp_reward' => $this->quest->xp_reward,
             'link' => "/profile/{$notifiable->username}",
         ];

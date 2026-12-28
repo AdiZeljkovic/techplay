@@ -6,7 +6,6 @@ use App\Models\MailCampaign;
 use App\Models\MailCampaignRecipient;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -47,8 +46,6 @@ class AccountDeletionErasesEverythingTest extends TestCase
         'role' => 'not personal',
         'rank_id' => 'not personal',
         'xp' => 'not personal',
-        'forum_reputation' => 'not personal',
-        'bounty_balance' => 'not personal',
         'is_banned' => 'moderation state, not identity',
         'banned_until' => 'moderation state',
         'daily_streak' => 'not personal',
@@ -64,11 +61,9 @@ class AccountDeletionErasesEverythingTest extends TestCase
 
         // Preferences and counters. None of them can name anybody, and
         // wiping them would only make the row look tampered with.
-        'post_color' => 'a UI preference',
         'profile_visibility' => 'a preference',
         'auto_add_played_games' => 'a preference',
         'active_days_count' => 'a counter',
-        'dna_score' => 'a computed number',
         'ban_reason' => 'moderation record, kept with is_banned',
     ];
 
@@ -154,45 +149,9 @@ class AccountDeletionErasesEverythingTest extends TestCase
     }
 
     /**
-     * The open letter keeps its own copy of the address.
-     *
-     * `last_disc_signatures` collects an email of its own, because the letter is
-     * open to people who are not signed in. Its `user_id` is `nullOnDelete`,
-     * which never fires here — the account is anonymised in place rather than
-     * dropped — so the real address stayed in that table beside a name.
-     */
-    public function test_the_campaign_signature_stops_naming_the_person(): void
-    {
-        $user = User::factory()->create([
-            'email' => 'stvarna@adresa.test',
-            'password' => bcrypt('tajna-lozinka'),
-        ]);
-
-        DB::table('last_disc_signatures')->insert([
-            'user_id' => $user->id,
-            'email' => 'stvarna@adresa.test',
-            'name' => 'Pravo Ime',
-            'display' => 'name',
-            'wants_updates' => true,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        $this->actingAs($user->fresh())
-            ->deleteJson('/api/v1/user/account', ['current_password' => 'tajna-lozinka'])
-            ->assertOk();
-
-        $signature = DB::table('last_disc_signatures')->where('user_id', $user->id)->first();
-
-        $this->assertNotNull($signature, 'The signature itself should survive — it counts toward a public tally.');
-        $this->assertNotSame('stvarna@adresa.test', $signature->email);
-        $this->assertNull($signature->name);
-    }
-
-    /**
      * The newsletter log keeps its own copy too.
      *
-     * Same shape as the signature above, and found the same way — by the export
+     * Found by the export
      * test refusing to let a new table holding an address go unclassified.
      * `mail_campaign_recipients` stores the address the message actually went
      * to, because that is what a send needs, and its `user_id` is

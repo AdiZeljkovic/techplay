@@ -126,68 +126,6 @@ class CalendarController extends Controller
     }
 
     /**
-     * GET /calendar/{slug} — one upcoming release, in full.
-     *
-     * Deliberately not the games database's page. That one is about a game
-     * somebody has played: reviews, how long it takes, who else owns it. This
-     * is about a game nobody has played yet, and everything on it comes from
-     * what the stores said while announcing it — the art they chose, the
-     * trailer they cut, where it will be sold and on what.
-     */
-    public function show(Request $request, string $slug): JsonResponse
-    {
-        $game = Game::query()
-            ->whereNotNull('match_key')
-            ->where('slug', $slug)
-            ->with('storeLinks')
-            ->first();
-
-        if (! $game) {
-            return $this->error('That release is not in our calendar.', 404);
-        }
-
-        $mine = $this->myState([$slug]);
-        $released = $game->released;
-
-        return $this->success([
-            'slug' => $game->slug,
-            'name' => $game->name,
-            'released' => $released?->toDateString(),
-            'precision' => $game->release_precision,
-            // Negative once it is out, which the page needs in order to stop
-            // counting down and start saying it has landed.
-            'days_away' => $released ? (int) now()->startOfDay()->diffInDays($released->copy()->startOfDay(), false) : null,
-            'description' => $game->description,
-            'publisher' => ($game->publishers ?? [])[0] ?? null,
-            'developer' => ($game->developers ?? [])[0] ?? null,
-            'cover_url' => $game->cover_url,
-            'screenshots' => array_values($game->screenshots ?? []),
-            'trailers' => array_values($game->videos ?? []),
-            'genres' => array_values($game->genres ?? []),
-            'platforms' => array_values($game->platforms ?? []),
-            'notability' => (int) $game->hype_score,
-
-            // The one thing this page has that no games database page does:
-            // where the thing will actually be sold.
-            'stores' => $game->storeLinks
-                ->filter(fn ($link) => filled($link->url))
-                ->map(fn ($link) => [
-                    'store' => $link->store,
-                    'label' => self::STORE_LABELS[$link->store] ?? ucfirst($link->store),
-                    'url' => $link->url,
-                ])
-                ->values()
-                ->all(),
-
-            'wishlists' => (int) ($this->wishlistCounts([$slug])[$slug] ?? 0),
-            'wishlisted' => in_array($slug, $mine['wishlisted'], true),
-            'reminder' => in_array($slug, $mine['reminders'], true),
-
-            'also_this_month' => $this->alsoThisMonth($game),
-        ]);
-    }
-
-    /**
      * GET /calendar/day/{date} — everything landing on one day.
      *
      * The month sends each day's two biggest. This is what the rest of that

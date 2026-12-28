@@ -72,7 +72,6 @@ async function dispatch(interaction: ChatInputCommandInteraction, client: Client
         case 'techplay': return handleTechplay(interaction, api);
         case 'latest': return handleLatest(interaction, api);
         case 'giveaways': return handleGiveaways(interaction, api);
-        case 'forum': return handleForum(interaction, api);
         case 'subscribe': return handleSubscribe(interaction, buffy);
         case 'gift': return handleGift(interaction, api, buffy);
         case 'admin': return handleAdmin(interaction, api, buffy, client);
@@ -536,19 +535,6 @@ async function handleGiveaways(interaction: ChatInputCommandInteraction, api: Ap
 
     const content = giveaways.map(g => `🎁 **${g.title}**\nEnds: ${g.end_date}\n[Enter Now](https://techplay.gg/giveaways/${g.slug})`).join('\n\n');
     await interaction.editReply({ content: `🎉 **Active Community Giveaways**\n\n${content}` });
-}
-
-async function handleForum(interaction: ChatInputCommandInteraction, api: ApiService) {
-    await interaction.deferReply();
-    const threads = await api.getActiveThreads();
-
-    if (threads.length === 0) {
-        await interaction.editReply('💤 The forum is quiet right now.');
-        return;
-    }
-
-    const content = threads.slice(0, 5).map(t => `💬 **${t.title}**\nReplies: ${t.replies_count || 0}\n[View Thread](https://techplay.gg/forum/threads/${t.slug})`).join('\n\n');
-    await interaction.editReply({ content: `🔥 **Trending on the Forum**\n\n${content}` });
 }
 
 async function handleSubscribe(interaction: ChatInputCommandInteraction, buffy: BuffyService) {

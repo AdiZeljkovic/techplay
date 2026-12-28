@@ -64,12 +64,8 @@ class PublicUserResource extends JsonResource
                     ],
                 ] : null;
             }),
-            'forum_reputation' => $this->forum_reputation ?? 0,
             'xp' => $this->xp ?? 0,
             // Public profile data
-            // Relations when loaded
-            'threads' => $this->whenLoaded('threads', fn () => $this->threads),
-            'posts' => $this->whenLoaded('posts', fn () => $this->posts),
         ];
     }
 }

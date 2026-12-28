@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Game;
 use App\Models\User;
-use App\Services\BountyService;
 use App\Services\RewardLedger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -63,20 +62,8 @@ class RewardFeedbackTest extends TestCase
         $ledger = app(RewardLedger::class);
         $ledger->xp(10, 'game_added');
         $ledger->xp(5, 'quest');
-        $ledger->bounty(15, 'quest');
 
-        // Three separate awards from one action is an implementation detail.
-        $this->assertSame(['xp' => 15, 'bounty' => 15], $ledger->toArray());
-    }
-
-    public function test_spending_is_not_announced(): void
-    {
-        $user = User::factory()->create(['bounty_balance' => 1000]);
-        $ledger = app(RewardLedger::class);
-
-        app(BountyService::class)->award($user, 500, 'Bought a frame', 'spend');
-
-        // "-500 bounty" flying out of a purchase button is a scolding.
-        $this->assertTrue($ledger->isEmpty());
+        // Two separate awards from one action is an implementation detail.
+        $this->assertSame(['xp' => 15], $ledger->toArray());
     }
 }

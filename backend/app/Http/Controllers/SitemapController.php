@@ -158,7 +158,6 @@ class SitemapController extends Controller
             ['/guides', 'weekly', '0.8'],
             ['/calendar', 'daily', '0.7'],
             ['/games', 'weekly', '0.7'],
-            ['/forum', 'hourly', '0.7'],
             ['/shop', 'weekly', '0.6'],
             /*
              * /giveaways is not here on purpose.
@@ -174,24 +173,7 @@ class SitemapController extends Controller
              * never a moment where the sitemap is inviting a crawler to a
              * closed door.
              */
-            ['/frontiers', 'weekly', '0.6'],
-            ['/last-disc', 'weekly', '0.6'],
-            ['/last-disc/letter', 'monthly', '0.5'],
 
-            /*
-             * The Tools menu, which was never submitted.
-             *
-             * All five entries are linked from the header and three of them
-             * appeared in no sitemap at all — including /wow-analyzer, which
-             * carries WebApplication, a five-question FAQPage and breadcrumbs,
-             * and is the best-marked single page on the site.
-             *
-             * /tools is the page that collects them, added once it existed —
-             * the header's "All Tools" link pointed at /wow-analyzer until
-             * then, because the set lived only inside that dropdown.
-             */
-            ['/tools', 'monthly', '0.7'],
-            ['/wow-analyzer', 'monthly', '0.7'],
             ['/backlog-advisor', 'monthly', '0.6'],
             ['/lists', 'daily', '0.6'],
             ['/about', 'monthly', '0.5'],
@@ -199,7 +181,6 @@ class SitemapController extends Controller
             ['/impressum', 'yearly', '0.3'],
             ['/marketing', 'monthly', '0.5'],
             ['/rating-system', 'monthly', '0.4'],
-            ['/roadmap', 'monthly', '0.4'],
             ['/support', 'monthly', '0.5'],
             ['/privacy', 'yearly', '0.2'],
             ['/terms', 'yearly', '0.2'],

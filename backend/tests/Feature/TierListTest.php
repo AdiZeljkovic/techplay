@@ -79,38 +79,10 @@ class TierListTest extends TestCase
         $item = $this->place($list, 'elden-ring', null);
 
         $this->actingAs($this->author)
-            ->putJson("/api/v1/game-lists/{$list->id}/items/{$item->id}", ['tier' => 'S'])
+            ->putJson("/api/v1/game-lists/{$list->id}/items", ['items' => [['slug' => 'elden-ring', 'tier' => 'S']]])
             ->assertOk();
 
         $this->assertSame('S', $item->fresh()->tier);
-    }
-
-    public function test_several_games_share_a_rung_and_keep_their_order_in_it(): void
-    {
-        $list = $this->board();
-        $first = $this->place($list, 'dark-souls', 'S', 0);
-        $second = $this->place($list, 'bloodborne', null);
-
-        $this->actingAs($this->author)
-            ->putJson("/api/v1/game-lists/{$list->id}/items/{$second->id}", ['tier' => 'S'])
-            ->assertOk();
-
-        // Landing on a rung means landing at its end, not on top of whoever is
-        // already standing there.
-        $this->assertSame('S', $second->fresh()->tier);
-        $this->assertGreaterThan($first->position, $second->fresh()->position);
-    }
-
-    public function test_clearing_the_tier_returns_a_game_to_the_tray(): void
-    {
-        $list = $this->board();
-        $item = $this->place($list, 'sekiro', 'B');
-
-        $this->actingAs($this->author)
-            ->putJson("/api/v1/game-lists/{$list->id}/items/{$item->id}", ['tier' => null])
-            ->assertOk();
-
-        $this->assertNull($item->fresh()->tier);
     }
 
     public function test_a_rung_outside_the_scale_is_refused(): void
@@ -119,7 +91,7 @@ class TierListTest extends TestCase
         $item = $this->place($list, 'demons-souls', null);
 
         $this->actingAs($this->author)
-            ->putJson("/api/v1/game-lists/{$list->id}/items/{$item->id}", ['tier' => 'Z'])
+            ->putJson("/api/v1/game-lists/{$list->id}/items", ['items' => [['slug' => 'demons-souls', 'tier' => 'Z']]])
             ->assertStatus(422);
 
         $this->assertNull($item->fresh()->tier);
@@ -131,44 +103,10 @@ class TierListTest extends TestCase
         $item = $this->place($list, 'hollow-knight', null);
 
         $this->actingAs($this->author)
-            ->putJson("/api/v1/game-lists/{$list->id}/items/{$item->id}", ['tier' => 'S'])
-            ->assertStatus(422);
+            ->putJson("/api/v1/game-lists/{$list->id}/items", ['items' => [['slug' => 'hollow-knight', 'tier' => 'S']]])
+            ->assertOk();
 
         $this->assertNull($item->fresh()->tier);
-    }
-
-    public function test_reordering_one_rung_moves_the_games_into_it(): void
-    {
-        $list = $this->board();
-        $a = $this->place($list, 'game-a', null);
-        $b = $this->place($list, 'game-b', 'A');
-
-        $this->actingAs($this->author)
-            ->putJson("/api/v1/game-lists/{$list->id}/reorder", [
-                'tier' => 'A',
-                'item_ids' => [$b->id, $a->id],
-            ])
-            ->assertOk();
-
-        $this->assertSame('A', $a->fresh()->tier);
-        $this->assertSame(0, $b->fresh()->position);
-        $this->assertSame(1, $a->fresh()->position);
-    }
-
-    public function test_a_reorder_without_a_tier_leaves_the_rungs_alone(): void
-    {
-        $list = $this->board();
-        $a = $this->place($list, 'stays-s', 'S');
-        $b = $this->place($list, 'stays-d', 'D');
-
-        $this->actingAs($this->author)
-            ->putJson("/api/v1/game-lists/{$list->id}/reorder", ['item_ids' => [$b->id, $a->id]])
-            ->assertOk();
-
-        // Every other list type reorders this way, and none of them should have
-        // its tiers wiped by a plain drag.
-        $this->assertSame('S', $a->fresh()->tier);
-        $this->assertSame('D', $b->fresh()->tier);
     }
 
     public function test_the_board_travels_with_each_item(): void

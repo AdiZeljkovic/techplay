@@ -17,7 +17,7 @@ class SanitizationService
 {
     /**
      * Sanitize user content - allows NO HTML tags
-     * Use for: Comments, forum posts, reports, messages
+     * Use for: Comments, reports, messages
      */
     public function sanitizePlainText(string $content): string
     {
@@ -54,16 +54,6 @@ class SanitizationService
         $clean = trim($clean);
 
         return $clean;
-    }
-
-    /**
-     * Sanitize rich content - allows SAFE HTML tags (HTMLPurifier, "forum" profile)
-     * Use for: Forum posts/threads and other user-supplied rich text.
-     * No iframes, no images, rel=nofollow on links.
-     */
-    public function sanitizeRichContent(string $content): string
-    {
-        return Purifier::clean($content, 'forum');
     }
 
     /**

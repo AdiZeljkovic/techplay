@@ -5,7 +5,7 @@ namespace App\Policies;
 use App\Models\User;
 
 /**
- * Money, personal data, site configuration and the XP/bounty economy —
+ * Money, personal data, site configuration and the XP economy —
  * orders, products, support tiers, ad campaigns, the newsletter list,
  * achievements, ranks, rewards and site settings.
  *

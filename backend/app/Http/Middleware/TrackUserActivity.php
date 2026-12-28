@@ -17,7 +17,7 @@ class TrackUserActivity
             // Record user as online using a sorted set (score = unix timestamp for easy TTL pruning).
             // Best-effort: presence tracking must never fail the request (tests run without Redis).
             try {
-                Redis::zadd('forum:users:online', now()->timestamp, $user->id);
+                Redis::zadd('users:online', now()->timestamp, $user->id);
             } catch (\Throwable) {
                 // Redis unavailable — skip
             }

@@ -7,9 +7,9 @@ use App\Models\Game;
 use App\Models\User;
 use App\Models\UserGame;
 use App\Services\AchievementService;
-use App\Services\BountyService;
 use App\Services\Chronicle\TasteProfileService;
 use App\Services\GameMatchingService;
+use App\Services\OncePerMember;
 use App\Services\QuestService;
 use App\Services\XpService;
 use App\Traits\ApiResponse;
@@ -130,7 +130,7 @@ class GameCollectionController extends Controller
 
         $wasNew = ! $entry->exists;
         // Capture BEFORE save() — save() syncs originals, which made the
-        // completion bounty unreachable for status transitions
+        // completion reward unreachable for status transitions
         $previousStatus = $wasNew ? null : $entry->getOriginal('status');
 
         // Lifecycle timestamps
@@ -202,31 +202,15 @@ class GameCollectionController extends Controller
         } catch (\Throwable) {
         }
 
-        // Bounty + XP bonus for completing a game + quest progress.
+        // XP and quest progress for finishing a game, once per game ever.
         //
-        // Gated on the ledger rather than on the status transition. The status
-        // can be moved back and forth, and the entry can be deleted and
-        // re-added, so "became completed" is not the same as "was completed for
-        // the first time" — and the quest step and XP were riding along with
-        // the bounty on every lap.
-        $completionKey = "game_completed:{$game->id}";
-        $firstCompletion = $data['status'] === 'completed'
-            && $previousStatus !== 'completed'
-            && ! app(BountyService::class)->alreadyAwarded($request->user(), $completionKey);
+        // The status can be moved back and forth, and the entry can be deleted
+        // and re-added, so "became completed" is not "was completed for the
+        // first time". The mark lives outside the row for that reason.
+        $finished = $data['status'] === 'completed' && $previousStatus !== 'completed';
 
-        if ($firstCompletion) {
+        if ($finished && app(OncePerMember::class)->claim($request->user(), "game_completed:{$game->id}")) {
             try {
-                // Paid once per game, ever. The status can move backwards, so
-                // this used to pay again on every return to `completed` — and
-                // deleting the entry and re-adding it defeated any marker kept
-                // on the row, which is why the key lives in the ledger.
-                app(BountyService::class)->award(
-                    $request->user(),
-                    50,
-                    "Game completed: {$game->name}",
-                    'milestone',
-                    reference: $completionKey,
-                );
                 app(QuestService::class)->progress($request->user(), 'game_completed', 1);
                 app(XpService::class)->awardXp($request->user(), XpService::XP_GAME_COMPLETED, 'game_completed');
             } catch (\Throwable) {
@@ -391,46 +375,6 @@ class GameCollectionController extends Controller
     }
 
     /**
-     * Auth: pin/unpin a collection game to the profile showcase (max 4).
-     * POST /collection/games/{slug}/showcase
-     */
-    public function toggleShowcase(Request $request, string $slug)
-    {
-        $game = Game::where('slug', $slug)->first();
-
-        if (! $game) {
-            return $this->error('Game not found', 404);
-        }
-
-        $entry = UserGame::where('user_id', $request->user()->id)
-            ->where('game_id', $game->id)
-            ->first();
-
-        if (! $entry) {
-            return $this->error('Game is not in your collection', 404);
-        }
-
-        if ($entry->showcase_order !== null) {
-            $entry->update(['showcase_order' => null]);
-
-            return $this->success(['showcased' => false], 'Removed from showcase');
-        }
-
-        $count = UserGame::where('user_id', $request->user()->id)
-            ->whereNotNull('showcase_order')
-            ->count();
-
-        if ($count >= 4) {
-            return $this->error('Showcase is full — unpin a game first (max 4).', 422);
-        }
-
-        $max = (int) UserGame::where('user_id', $request->user()->id)->max('showcase_order');
-        $entry->update(['showcase_order' => $max + 1]);
-
-        return $this->success(['showcased' => true], 'Pinned to your showcase');
-    }
-
-    /**
      * Auth: remove a game from the current user's collection.
      * DELETE /collection/games/{slug}
      */
@@ -487,7 +431,6 @@ class GameCollectionController extends Controller
             'id' => $ug->id,
             'status' => $ug->status,
             'is_favorite' => $ug->is_favorite,
-            'showcase_order' => $ug->showcase_order,
             'progress' => $ug->progress,
             'hours_played' => $ug->hours_played,
             'platform' => $ug->platform,

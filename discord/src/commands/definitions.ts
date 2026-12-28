@@ -128,10 +128,6 @@ export const commands = [
         description: '🎁 List active giveaways',
     },
     {
-        name: 'forum',
-        description: '💬 Show trending forum discussions',
-    },
-    {
         name: 'subscribe',
         description: '📬 Manage notification subscriptions',
         options: [

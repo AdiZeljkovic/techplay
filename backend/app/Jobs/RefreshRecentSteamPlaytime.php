@@ -5,7 +5,6 @@ namespace App\Jobs;
 use App\Models\ConnectedAccount;
 use App\Models\UserGame;
 use App\Services\GameMatchingService;
-use App\Services\SessionSuggestionService;
 use App\Services\SteamService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -43,7 +42,7 @@ class RefreshRecentSteamPlaytime implements ShouldQueue
 
     public int $timeout = 120;
 
-    public function handle(SteamService $steam, GameMatchingService $matcher, SessionSuggestionService $suggestions): void
+    public function handle(SteamService $steam, GameMatchingService $matcher): void
     {
         /*
          * `syncing` is left alone: a full sync is walking the same rows and
@@ -58,7 +57,7 @@ class RefreshRecentSteamPlaytime implements ShouldQueue
 
         foreach ($accounts as $account) {
             try {
-                $this->refresh($account, $steam, $matcher, $suggestions);
+                $this->refresh($account, $steam, $matcher);
             } catch (\Throwable $e) {
                 // One unreachable account must not stop the rest.
                 Log::warning('RefreshRecentSteamPlaytime failed', [
@@ -73,7 +72,6 @@ class RefreshRecentSteamPlaytime implements ShouldQueue
         ConnectedAccount $account,
         SteamService $steam,
         GameMatchingService $matcher,
-        SessionSuggestionService $suggestions,
     ): void {
         $recent = $steam->getRecentlyPlayedGames($account->provider_user_id);
 
@@ -120,17 +118,13 @@ class RefreshRecentSteamPlaytime implements ShouldQueue
                 continue;
             }
 
-            // The difference between this reading and the last one is a session
-            // that happened; the weekly sync makes the same call.
-            $suggestions->noticeSteamPlaytime($entry, $minutes);
-
             /*
              * Only stamped when the total actually moved, so the date means
              * "played since we last looked" rather than "was in the fortnight
              * list when we happened to ask". The weekly sync replaces it with
              * Steam's own rtime_last_played either way.
              */
-            $grew = $minutes > (int) $entry->playtime_seen_minutes;
+            $grew = $entry->playtime_seen_minutes !== null && $minutes > (int) $entry->playtime_seen_minutes;
 
             $entry->update(array_filter([
                 'hours_played' => max((int) $entry->hours_played, (int) round($minutes / 60)),

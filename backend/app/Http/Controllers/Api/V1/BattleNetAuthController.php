@@ -5,13 +5,10 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserIntegration;
-use App\Models\WowCharacter;
-use App\Services\BlizzardService;
 use App\Services\Socialite\BattleNetProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
@@ -60,7 +57,7 @@ class BattleNetAuthController extends Controller
     /**
      * Handle Battle.net OAuth callback
      */
-    public function callback(Request $request, BlizzardService $blizzardService)
+    public function callback(Request $request)
     {
         // Cache::pull, so a state cannot be spent twice.
         $region = Cache::pull($this->handshakeKey((string) $request->query('state')));
@@ -122,9 +119,6 @@ class BattleNetAuthController extends Controller
                 Log::warning('battlenet storeTokens failed: '.$e->getMessage());
             }
 
-            // Fetch user's WoW characters from Battle.net API and auto-link
-            $this->syncWowCharacters($user, $battlenetUser->token, $region, $blizzardService);
-
             // Issue Sanctum token
             $token = $user->createToken('battlenet_auth_token')->plainTextToken;
 
@@ -142,68 +136,5 @@ class BattleNetAuthController extends Controller
     private function handshakeKey(string $nonce): string
     {
         return 'battlenet:handshake:'.$nonce;
-    }
-
-    /**
-     * Sync user's WoW characters from Battle.net API
-     */
-    protected function syncWowCharacters(User $user, string $oauthToken, string $region, BlizzardService $blizzardService)
-    {
-        try {
-            // Call Blizzard API: GET /profile/user/wow (requires OAuth token, not client credentials)
-            $response = Http::withToken($oauthToken)->get("https://{$region}.api.blizzard.com/profile/user/wow", [
-                'namespace' => "profile-{$region}",
-                'locale' => 'en_US',
-            ]);
-
-            if (! $response->successful()) {
-                Log::warning('Failed to fetch WoW characters for user '.$user->id, [
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
-
-                return;
-            }
-
-            $charactersData = $response->json();
-            $wowAccounts = $charactersData['wow_accounts'] ?? [];
-
-            foreach ($wowAccounts as $account) {
-                foreach ($account['characters'] ?? [] as $char) {
-                    // Extract character data
-                    $realmSlug = $char['realm']['slug'] ?? 'unknown';
-                    $characterName = $char['name'] ?? 'Unknown';
-                    $level = $char['level'] ?? 80;
-                    $faction = $char['faction']['type'] ?? 'UNKNOWN';
-                    $characterClass = $char['playable_class']['name'] ?? null;
-
-                    // Upsert character (create or update)
-                    WowCharacter::updateOrCreate(
-                        [
-                            'user_id' => $user->id,
-                            'character_name' => $characterName,
-                            'realm_slug' => $realmSlug,
-                            'region' => $region,
-                        ],
-                        [
-                            'character_class' => $characterClass,
-                            'faction' => strtolower($faction),
-                            'level' => $level,
-                            'is_main' => false, // User can set main later
-                        ]
-                    );
-                }
-            }
-
-            Log::info('Successfully synced WoW characters for user '.$user->id, [
-                'character_count' => $user->wowCharacters()->count(),
-            ]);
-
-        } catch (\Exception $e) {
-            Log::error('WoW character sync failed: '.$e->getMessage(), [
-                'user_id' => $user->id,
-                'trace' => $e->getTraceAsString(),
-            ]);
-        }
     }
 }

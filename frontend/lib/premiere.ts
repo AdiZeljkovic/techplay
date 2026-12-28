@@ -99,11 +99,11 @@ export const getMenus = cache(async () => {
 });
 export type Menus = Awaited<ReturnType<typeof getMenus>>;
 
-/* Community: members from the public ranking who have games, each with the one they have played the most. Owner's rule: hours appear
+/* Community: public members who have games, each with the one they have played the most. Owner's rule: hours appear
    only for a public profile, and a profile that goes private leaves the wall; no answer counts as private, so the wall would rather
    be short. The picture is the game's, never the player's. */
 async function players() {
-  const top = arr((await api("/leaderboard", 600))?.data?.entries).filter((e) => e.games > 0 && !/^deleted_user_/.test(e.username)).slice(0, 10);
+  const top = arr((await api("/community", 600))?.data?.players).slice(0, 10);
   const read = await Promise.all(top.map(async (e) => {
     const u = await api(`/users/${encodeURIComponent(e.username)}`, 600), deep = u?.player_card?.deepest;
     return !u || u.is_private === true || u.can_view === false || !deep?.slug || !(deep.hours > 0) ? null : { username: e.username as string, name: clean(e.name || e.username), avatar: (e.avatar_url || undefined) as string | undefined, rank: rankTitle(e.rank_title ?? "Newcomer"), level: Number(e.level ?? 1), slug: deep.slug as string, game: clean(deep.name), hours: Number(deep.hours), cover: deep.cover_url as string | null };

@@ -159,23 +159,6 @@ class Game extends Model
     }
 
     /**
-     * Forum threads written about this game.
-     *
-     * Exists so the game page can carry a `threads_count` and skip asking for
-     * a list that is almost always empty — Googlebot alone made 18,835 of
-     * those calls in nine days and 99% came back with nothing.
-     *
-     * Deliberately unfiltered by category visibility. The count decides only
-     * whether to ask; the endpoint still applies the viewer's audience rules.
-     * An over-count means one wasted request, which is today's behaviour; an
-     * under-count would hide real threads, and this cannot under-count.
-     */
-    public function threads(): HasMany
-    {
-        return $this->hasMany(Thread::class);
-    }
-
-    /**
      * Ratings written here, by members — not the ones that arrived with the
      * catalogue.
      *

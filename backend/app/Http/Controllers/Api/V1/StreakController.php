@@ -36,10 +36,6 @@ class StreakController extends Controller
             );
         }
 
-        try {
-        } catch (\Throwable) {
-        }
-
-        return $this->success($result, "Day {$result['streak']} streak! +{$result['bounty_earned']} bounty");
+        return $this->success($result, "Day {$result['streak']} streak!");
     }
 }

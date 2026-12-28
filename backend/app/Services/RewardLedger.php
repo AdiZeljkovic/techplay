@@ -7,7 +7,7 @@ use App\Models\Rank;
 /**
  * What this request earned, so the page can say so.
  *
- * Everything the site pays out — XP, bounty, a rank promotion, an unlocked
+ * Everything the site pays out — XP, a rank promotion, an unlocked
  * achievement — happened silently on the server and appeared, if at all, on the
  * next page load. Adding a game paid ten XP and looked exactly like nothing
  * happening.
@@ -33,11 +33,6 @@ class RewardLedger
     public function xp(int $amount, ?string $reason = null): void
     {
         $this->add('xp', $amount, $reason);
-    }
-
-    public function bounty(int $amount, ?string $reason = null): void
-    {
-        $this->add('bounty', $amount, $reason);
     }
 
     /** An achievement that came true during this request. */
@@ -79,7 +74,6 @@ class RewardLedger
 
         return array_filter([
             'xp' => $totals['xp'] ?? null,
-            'bounty' => $totals['bounty'] ?? null,
             'unlocked' => $this->unlocks ?: null,
             'promoted' => $this->promotion,
         ], fn ($value) => $value !== null);

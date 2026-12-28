@@ -6,10 +6,9 @@
 //
 // Schedule::job() entries do not: onFailure there fires if the dispatch fails,
 // not if the job does, so those are answered for by the failed_jobs table and
-// `diagnose:queue`. The weekly reputation snapshot and the release sync are the
-// two worth watching hardest — when they fail nothing breaks visibly, the
-// weekly leaderboard just quietly starts measuring from nowhere and the
-// calendar quietly stops learning about new games.
+// `diagnose:queue`. The release sync is the one worth watching hardest — when it
+// fails nothing breaks visibly, the calendar just quietly stops learning about
+// new games.
 $reportFailure = function (string $task) {
     return function () use ($task) {
         Log::error("Scheduled task failed: {$task}");
@@ -35,13 +34,8 @@ Artisan::command('inspire', function () {
 
 // PERFORMANCE: Flush Redis view counters to database every 5 minutes.
 //
-// Ad views and clicks ride along in here (`views:ad:*`, `clicks:ad:*`). They
-// used to be drained by `ads:sync-metrics` on the hour as well, and the two
-// raced: this job takes a counter with GETDEL, while that command read it,
-// incremented the row, and deleted the key as three separate steps. A click
-// landing between its read and its delete was destroyed; a flush landing in the
-// same window was counted twice. Campaign billing numbers drifted every hour,
-// in both directions. The command has been removed — GETDEL is the whole point.
+// The job takes each counter with GETDEL, and it is the only thing that does. A
+// second reader that adds and then deletes loses whatever lands in between.
 Schedule::job(new FlushViewCounters)->everyFiveMinutes()->withoutOverlapping(10);
 
 // Proof of life for the cron line itself. Without this nothing inside the app
@@ -138,8 +132,7 @@ Schedule::command('seo:scan-links --limit=500')
 // Re-sync by hand, so a library linked in August still read as August in
 // December. Weekly, because a library is not fast-moving and each Steam sync
 // now costs one call per played game. Wednesday keeps it clear of Monday,
-// which already carries releases:sync, releases:merge and the reputation
-// snapshot.
+// which already carries releases:sync and releases:merge.
 Schedule::command('platforms:resync')
     ->weeklyOn(3, '04:00')
     ->withoutOverlapping(180)
@@ -236,33 +229,17 @@ Schedule::command('releases:merge')->weeklyOn(1, '05:30')->onFailure($reportFail
  */
 Schedule::command('games:sync-series')->weeklyOn(1, '06:30')->withoutOverlapping(60)->onFailure($reportFailure('games:sync-series'));
 
-// PROFILE: Snapshot reputation + monthly contribution on the 1st of each month
-Schedule::command('profile:snapshot-reputation')->monthlyOn(1, '00:30')->onFailure($reportFailure('profile:snapshot-reputation'));
-
-// LEADERBOARD: Weekly baseline snapshot every Monday (powers period=week boards)
-Schedule::command('profile:snapshot-reputation --weekly')->weeklyOn(1, '00:10')->onFailure($reportFailure('profile:snapshot-reputation --weekly'));
-
 // PROFILE: Nightly achievement sweep.
 //
 // Most achievements are granted inline by whatever caused them. A dozen have
-// no such moment — early_adopter, support_duration, long_posts,
-// comment_likes_received, thread_upvotes_received — and until this was
+// no such moment — early_adopter, support_duration,
+// comment_likes_received — and until this was
 // scheduled they could only be handed out by running the command by hand,
 // which meant they sat earned and ungranted for months.
 Schedule::command('achievements:sync')->dailyAt('04:15')->withoutOverlapping(60)->onFailure($reportFailure('achievements:sync'));
 
-// SEASONS: Conclude finished seasons (awards champion badges) — daily check
-Schedule::command('season:conclude')->dailyAt('00:20')->withoutOverlapping(30)->onFailure($reportFailure('season:conclude'));
-
 // RETENTION: Weekly digest email every Friday afternoon
 Schedule::command('profile:send-weekly-digest')->weeklyOn(5, '16:00')->onFailure($reportFailure('profile:send-weekly-digest'));
-
-// FORUM: Unpin bounty-funded self-pins once their 24h window expires
-Schedule::command('forum:clear-expired-pins')->hourly()->withoutOverlapping(10)->onFailure($reportFailure('forum:clear-expired-pins'));
-
-// CAMPAIGN: Founder badge for the first 50 full profiles — no-ops once all
-// 50 are awarded, so it can stay scheduled for the whole campaign
-Schedule::command('campaign:founders')->dailyAt('10:00')->onFailure($reportFailure('campaign:founders'));
 
 /*
  * The site's own reader count.

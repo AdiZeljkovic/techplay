@@ -170,17 +170,6 @@ return [
         'redirect' => env('BATTLENET_REDIRECT_URI', 'https://techplay.gg/api/v1/auth/battlenet/callback'),
     ],
 
-    'blizzard' => [
-        'client_id' => env('BLIZZARD_CLIENT_ID'),
-        'client_secret' => env('BLIZZARD_CLIENT_SECRET'),
-        'region' => env('BLIZZARD_DEFAULT_REGION', 'us'),
-    ],
-
-    'groq' => [
-        'api_key' => env('GROQ_API_KEY'),
-        'model' => env('GROQ_MODEL', 'llama-3.3-70b-versatile'),
-    ],
-
     /*
      * Where nginx keeps the cached /games/ pages. Empty anywhere the cache does
      * not exist (local, tests), and NginxPageCache simply does nothing then.
