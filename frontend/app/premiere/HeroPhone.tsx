@@ -46,7 +46,6 @@ function Segs({ slides, i, auto, go, next, stop }: { slides: PSlide[]; i: number
 }
 
 const size = (t: string) => (t.length > 52 ? "long" : t.length <= 24 ? "short" : undefined);
-const Facts = ({ x }: { x: PSlide }) => <p className="mh__k"><b>{x.type}</b>{x.by && <span>{x.by}</span>}{x.when && <span>{x.when}</span>}{x.read && <span>{x.read}</span>}</p>;
 
 function Poster({ slides }: { slides: PSlide[] }) {
   const d = useDeck(slides.length), s = slides[d.i] ?? slides[0];
@@ -61,7 +60,6 @@ function Poster({ slides }: { slides: PSlide[] }) {
             <div className={x.score != null ? "mha__x has-sc" : "mha__x"}>
               {x.score != null && <span className={`mha__sc sc ${x.tone}`}><b>{x.score.toFixed(1)}</b></span>}
               {x.score != null && x.word && <span className="mha__w">{x.word}<span className="sr"> out of 10</span></span>}
-              <Facts x={x} />
               <h2 className={size(x.title)}><a href={x.href}>{x.title}</a></h2>
               <a className="pill mh__go" href={x.href}>{x.cta}<span className="disc" aria-hidden="true" /></a>
             </div>

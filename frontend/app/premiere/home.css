@@ -28,6 +28,8 @@
 .hxa__copy { position: relative; z-index: 1; grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 40px; padding-top: 4px; }
 .hxa__copy > h2, .hxa__copy > .hero__by { grid-column: 1; }
 .hxa__copy > .hero__act { grid-column: 2; grid-row: 1 / span 2; margin: 0 0 2px; }
+/* no byline (the front page): one row, so the headline and the way in share a middle */
+.hxa__copy > h2 + .hero__act { grid-row: 1; }
 .hxa__copy > * { animation: rise var(--t3) var(--ease) backwards; }
 .hxa__copy > :nth-child(2) { animation-delay: 70ms; }
 .hxa__copy > :nth-child(3) { animation-delay: 140ms; }

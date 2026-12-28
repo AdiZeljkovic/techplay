@@ -15,11 +15,6 @@
   .P .mh h2.long { font-size: 25px; line-height: 30px; }
   .P .mh h2.short { font-size: 38px; line-height: 42px; }
   .P .mh h2 a { display: -webkit-box; overflow: hidden; color: #fff; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
-  /* the facts of a story: its kind first, then who and when, each set off by a small dot */
-  .P .mh__k { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 8px; color: rgba(255,255,255,.86); font: 400 13px/20px var(--body); }
-  .P .mh__k b { color: #fff; font-weight: 600; }
-  .P .mh__k span { position: relative; margin-left: 9px; padding-left: 13px; }
-  .P .mh__k span::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: rgba(255,255,255,.5); }
   /* the way in: one white bar across the thumb's reach, the red disc at its end */
   .P .mh__go { display: flex; justify-content: space-between; width: 100%; height: 56px; margin-top: 16px; padding: 0 10px 0 24px; border-radius: 28px; font-size: 16px; line-height: 20px; }
   /* the stories as short bars: the one on screen fills while it waits, a tap goes to that story */

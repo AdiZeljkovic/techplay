@@ -128,7 +128,7 @@ export async function getPremiere() {
      ground; tall: where to look when a phone cuts the wide picture to a poster (HeroPhone). */
   const slides = await Promise.all(arr(home?.data?.hero).filter((a) => a.featured_image_url).slice(0, 5).map(async (a, k): Promise<PSlide> => {
     const src = img(a.featured_image_url), score = a.review_score ? Number(a.review_score) : undefined, title = score != null ? gameOf(a.title) : clean(a.title), [field, tall] = await Promise.all([vivid(src), look(src, 180, 220)]);
-    return { id: `a${a.id}`, type: score != null ? "Review" : clean(a.category?.name ?? "Story"), when: a.published_at_human, by: clean(a.author?.display_name ?? "") || undefined, avatar: shot(a.author?.avatar_url, 64), read: a.reading_time, title, short: title, art: shot(src, k ? 1080 : 1200), thumb: shot(src, 384), pos: "50% 30%", tall, color: "#1A1420", field, href: link(a), cta: score != null ? "Read the review" : "Read the story", ...(score != null ? { score, word: word(score), tone: tone(score) } : {}) };
+    return { id: `a${a.id}`, type: score != null ? "Review" : clean(a.category?.name ?? "Story"), title, short: title, art: shot(src, k ? 1080 : 1200), thumb: shot(src, 384), pos: "50% 30%", tall, color: "#1A1420", field, href: link(a), cta: score != null ? "Read the review" : "Read the story", ...(score != null ? { score, word: word(score), tone: tone(score) } : {}) };
   }));
 
   const hardware = await Promise.all(arr(home?.data?.tech).filter((a) => a.featured_image_url).slice(0, 4).map(async (a) => {

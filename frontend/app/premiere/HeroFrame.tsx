@@ -4,7 +4,8 @@ import type { PSlide } from "@/lib/premiere";
 
 /* The front page's hero ("Okvir", chosen 2026-12-22). The story's picture stands whole and sharp in a frame, the five stories
    the editors flag wait as a list beside it, and the headline sits under the picture on a field of the story's own colour.
-   The stories, their order and every word are the portal's own. */
+   The stories, their order and every word are the portal's own.
+   The line under the headline is drawn only when a slide names its author or date: the front page sends neither. */
 export function HeroFrame({ slides }: { slides: PSlide[] }) {
   const [i, setI] = useState(0);
   const [hover, setHover] = useState(false);
@@ -39,7 +40,7 @@ export function HeroFrame({ slides }: { slides: PSlide[] }) {
         </div>
         <div className="hxa__copy" id="hero-panel" role="tabpanel" aria-labelledby={`tab-${s.id}`} key={s.id} {...hold}>
           <h2 className={s.title.length > 52 ? "long" : s.title.length <= 24 ? "short" : undefined}><a href={s.href}>{s.title}</a></h2>
-          <p className="hero__by">{s.avatar && <img src={s.avatar} alt="" width={24} height={24} />}{s.by && <b>{s.by}</b>}<span>{s.type}</span>{s.when && <span>{s.when}</span>}{s.read && <span>{s.read}</span>}</p>
+          {(s.by || s.when) && <p className="hero__by">{s.avatar && <img src={s.avatar} alt="" width={24} height={24} />}{s.by && <b>{s.by}</b>}<span>{s.type}</span>{s.when && <span>{s.when}</span>}{s.read && <span>{s.read}</span>}</p>}
           <div className="hero__act">
             <a className="pill" href={s.href}>{s.cta}<span className="disc" aria-hidden="true" /></a>
             {s.score != null && <span className={`sc sc--lg ${s.tone}`}><b>{s.score.toFixed(1)}</b><small>{s.word}</small></span>}
