@@ -1,6 +1,7 @@
 import "../premiere/premiere.css";
 import "../premiere/head.css";
 import "../premiere/home.css";
+import "../premiere/plakat.css";
 import "./feed.css";
 import { Foot } from "../premiere/Foot";
 import { menusX } from "../premiere/MenusX";

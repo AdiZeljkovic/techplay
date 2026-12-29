@@ -4,6 +4,7 @@ import type { Item } from "@/lib/section";
 import type { PSlide } from "@/lib/premiere";
 import { shot } from "@/lib/shot";
 import { HeroFrame } from "../premiere/HeroFrame";
+import { HeroPhone } from "../premiere/HeroPhone";
 import { Pager } from "./Parts";
 
 /* A section's page: News, Reviews, Hardware and Guides ("Okvir", chosen for News 2026-12-23 out of three whole-page candidates,
@@ -84,12 +85,12 @@ export function SectionPage({ d, children, after }: { d: SectionData; children?:
   const five = d.lead?.img ? all.filter((x) => x.img).slice(0, 5) : [];
   const pick = five.length >= 4 ? five : [];
   const rest = all.filter((x) => !pick.includes(x));
-  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.score != null ? "Review" : x.label || KIND[d.kind], title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: d.cta, ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
+  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.score != null ? "Review" : x.label || KIND[d.kind], title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", tall: x.tall, color: "#1A1420", field: x.amb, href: x.href, cta: d.cta, ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
   const sp = spans(rest.length);
   const none = all.length === 0;
   return (
     <>
-      {slides.length > 0 && <div className="top"><HeroFrame slides={slides} /></div>}
+      {slides.length > 0 && <div className="top"><HeroFrame slides={slides} /><HeroPhone slides={slides} /></div>}
       <div className={`${slides.length > 0 ? "fbar" : "fbar fbar--top"}${d.tabs.length > 6 ? " fbar--many" : ""}`}>
         <div className="wrap fbar__in">
           {d.up && <a className="hup" href={d.up.href}>{d.up.label}</a>}

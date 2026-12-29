@@ -17,8 +17,7 @@ import { DaySheet } from "./DaySheet";
    The other candidates (Karte, Kartice) are in _obrisano/2026-12-24/calendar-varijante-2. */
 
 export type Feat = { slug: string; name: string; src: string; pos: string; field: string; on: string; plats: string };
-type Tones = Record<string, string>;
-type Props = { init: Cal; q0: { platform: string; genre: string }; stage: Feat[]; lead: number; day0: { date: string; games: Rel[] } | null; tones0: Tones };
+type Props = { init: Cal; q0: { platform: string; genre: string }; stage: Feat[]; lead: number; day0: { date: string; games: Rel[] } | null };
 
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -124,8 +123,6 @@ export function Almanac(p: Props) {
   const [pick, setPick] = useState(""), [day, setDay] = useState("");
   const [lists, setLists] = useState<Record<string, Rel[]>>(() => (p.day0 ? { [`${p.day0.date}|${qs(p.q0.platform, p.q0.genre)}`]: p.day0.games } : {}));
   const [miss, setMiss] = useState("");
-  const [tones, setTones] = useState<Tones>(p.tones0);
-  const [tone, setTone] = useState(() => (p.day0?.games[0] && p.tones0[p.day0.games[0].slug]) || DULL);
   /* which platforms have anything this month, and the list of genres, belong to the month as a whole: a chosen filter does not rewrite them */
   const [facet, setFacet] = useState(() => ({ at: `${p.init.month.key}|${p.q0.genre}`, platforms: p.q0.platform ? [] : p.init.platforms }));
   const [gens, setGens] = useState(p.init.genres);
@@ -160,15 +157,14 @@ export function Almanac(p: Props) {
   const sel = pick.startsWith(d.month.key) && d.days.some((x) => x.date === pick && x.games.length) ? pick : d.days.find((x) => x.date >= d.today && x.games.length)?.date ?? d.days.find((x) => x.games.length)?.date ?? "";
   const dkey = `${sel}|${q}`;
 
-  /* the chosen day's first games, and the colour the day stands on */
+  /* the chosen day's first games */
   useEffect(() => {
     if (!sel || lists[dkey] || miss === dkey) return;
     let live = true;
     const t = setTimeout(() => {
-      fetch(`/api/calendar?date=${sel}&top=12${q ? `&${q}` : ""}`).then((r) => (r.ok ? r.json() : null)).then((r: { games?: Rel[]; tones?: Tones } | null) => {
+      fetch(`/api/calendar?date=${sel}&top=12${q ? `&${q}` : ""}`).then((r) => (r.ok ? r.json() : null)).then((r: { games?: Rel[] } | null) => {
         if (!live) return;
         if (!r?.games) { setMiss(dkey); return; }
-        if (r.tones) setTones((x) => ({ ...x, ...r.tones }));
         setLists((l) => ({ ...l, [dkey]: r.games as Rel[] }));
       }).catch(() => { if (live) setMiss(dkey); });
     }, 120);
@@ -181,8 +177,6 @@ export function Almanac(p: Props) {
   const dates = Array.from({ length: size }, (_, i) => `${d.month.key}-${String(i + 1).padStart(2, "0")}`);
   const has = (date: string) => !!by.get(date)?.games.length;
   const chosen = by.get(sel), list = lists[dkey] ?? chosen?.games ?? [];
-  const dayTone = list[0] ? tones[list[0].slug] : undefined;
-  useEffect(() => { if (dayTone) setTone(dayTone); }, [dayTone]);
 
   /* the months are one track; when it is narrower than its months, the chosen one is brought into it. Only the track moves, never the page */
   const track = useRef<HTMLDivElement>(null);
@@ -238,7 +232,7 @@ export function Almanac(p: Props) {
               <p>Studios announce these dates late. Try another month{filtered && <>, or <button type="button" onClick={clear}>reset the filters</button></>}.{key !== month && <> <button type="button" onClick={toToday}>Back to today</button></>}</p>
             </div>
           ) : (
-            <section className="dk" aria-label={`${label}, day by day`} style={paint(tone)}>
+            <section className="dk" aria-label={`${label}, day by day`}>
               <div className="dk__m">
                 <div className="dk__mh">
                   <h2 aria-live="polite">{d.month.label} <span>{d.month.year}</span></h2>
@@ -276,7 +270,7 @@ export function Almanac(p: Props) {
         <aside className="ad ck__ad" aria-label="Advertisement"><DisplayAd /></aside>
       </div>
 
-      {day && <DaySheet on={day} q={q} tone={tone} when={near(day, d.today)} onClose={() => setDay("")} />}
+      {day && <DaySheet on={day} q={q} when={near(day, d.today)} onClose={() => setDay("")} />}
     </div>
   );
 }

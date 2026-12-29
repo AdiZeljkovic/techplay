@@ -1,7 +1,7 @@
 import { api, SITE } from "./api";
 import { clean, dayKey, daysBetween, shortDate } from "./format";
 import { tone, word } from "./article";
-import { vivid } from "./game";
+import { look, vivid } from "./game";
 
 export const TYPES: [string, string][] = [["", "Everything"], ["news", "News"], ["reviews", "Reviews"], ["tech", "Hardware"], ["guides", "Guides"]];
 const LABEL: Record<string, string> = { news: "News", reviews: "Review", tech: "Hardware", guides: "Guide" };
@@ -20,14 +20,14 @@ function card(x: any, today: string) {
     img: (x.featured_image_url ?? undefined) as string | undefined, label: LABEL[x.section] ?? "News", cat: clean(x.category?.name ?? ""), when, href: `/${x.section === "tech" ? "hardware" : x.section}/${x.slug}`,
     author: clean(x.author?.name ?? ""), avatar: x.author?.avatar as string | undefined, score, tone: score != null ? tone(score) : undefined, word: score != null ? word(score) : undefined,
     /* the story's own colour, filled by paint(): the field a hero stands on */
-    amb: "",
+    amb: "", tall: undefined as string | undefined,
   };
 }
 export type Card = ReturnType<typeof card>;
 
-/* The five stories of the hero stand on a colour taken from their own pictures; the cards need none */
+/* The five stories of the hero stand on a colour taken from their own pictures, and a phone cuts those to a poster (tall); the cards need none */
 async function paint(items: Card[]) {
-  await Promise.all(items.filter((x) => x.img).slice(0, 5).map(async (x) => { x.amb = await vivid(x.img ?? ""); }));
+  await Promise.all(items.filter((x) => x.img).slice(0, 5).map(async (x) => { [x.amb, x.tall] = await Promise.all([vivid(x.img ?? ""), look(x.img ?? "", 180, 220)]); }));
   return items;
 }
 

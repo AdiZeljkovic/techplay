@@ -9,8 +9,8 @@ export function LibMine() {
   if (!me) return null;
   return (
     <>
-      <p className="for-member">{nf(me.games)} games, {nf(me.backlog)} in the backlog, and {nf(me.toNext)} XP to Level {me.level + 1}.</p>
-      {me.playing.length > 0 && <div className="lib__next for-member">{me.playing.slice(0, 2).map((p, i) => <a key={p.slug} href={`/games/${p.slug}`}><small>{i === 0 ? "Continue" : "Also playing"}</small><b>{p.name}</b></a>)}</div>}
+      <p className="lib__n for-member"><span><b>{nf(me.games)}</b> games</span><i>, </i><span><b>{nf(me.backlog)}</b> in the backlog</span><i>, and </i><span><b>{nf(me.toNext)}</b> XP to Level {me.level + 1}</span><i>.</i></p>
+      {me.playing.length > 0 && <div className="lib__next for-member">{me.playing.slice(0, 2).map((p, i) => <a key={p.slug} href={`/games/${p.slug}`}>{p.cover && <img src={p.cover} alt="" loading="lazy" referrerPolicy="no-referrer" />}<span><small>{i === 0 ? "Continue" : "Also playing"}</small><b>{p.name}</b></span></a>)}</div>}
     </>
   );
 }

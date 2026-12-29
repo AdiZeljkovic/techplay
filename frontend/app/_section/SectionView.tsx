@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import "../premiere/premiere.css";
 import "../premiere/head.css";
 import "../premiere/home.css";
+import "../premiere/plakat.css";
 import "../latest/feed.css";
 import "./section.css";
 import { Foot } from "../premiere/Foot";

@@ -537,6 +537,8 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   - red dugmadi koji ne staje lista se u stranu, a izabrano je u vidnom polju (`.fch` u `Chrome.tsx`, `.ovt` na profilu, `.st__nav`);
   - polja za unos imaju slova od 16 px, inače iPhone zumira stranicu; sve što se dodiruje visoko je bar 40 px;
   - podnožje je u dvije kolone jednake visine, a ispod njega je mjesta za donju traku (`--tabs`);
+  - naslovnica, Feed i sekcije otvaraju se istim vrhom: jedna priča preko ekrana, ostale se listaju (`HeroPhone`, stilovi u `plakat.css`); širi ekran ima `HeroFrame`. Gdje se slika siječe kaže `tall`, koji pune `paint()` u `lib/section.ts` i `lib/feed.ts`;
+  - biblioteka člana na naslovnici: tri broja u jednoj ploči, dvije igre jedna pored druge; Discord i dugme pored njega su u istom redu;
   - na profilu je redoslijed: ime, dugmad, kartice, konzola; na recenziji je ploča igre niska traka, da tekst počne ranije.
 - **Strane sekcije** (`/news`, `/reviews`, `/hardware`, `/guides`): prva ima 17 priča, pet u vrhu i
   tri reda po četiri u mreži, a svaka sljedeća 12, jer nema vrh. Dvije veličine drži
@@ -551,6 +553,7 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **Profil** (`main.gm.pv`): konzola i ploče na svim karticama su crvene (`--amb: var(--field)`), bez obzira na
   igru na ekranu; podloga i redovi su neutralni. Boja se više ne uzima iz slike igre ni avatara.
 - **Community na naslovnici** (`.hh`): sve konzole su crvene, a bijele pod mišem.
+- **Kalendar** (`.dk`) i prozor cijelog dana (`.cdy`) su crveni (`--field`). Boja se više ne čita iz slike prve igre, pa je `tones.ts` obrisan, a `/api/calendar?top=` vraća samo igre.
 - **Slike alata** (`public/tools/<key>.svg`) su vlasnikovi crteži na crvenoj podlozi, iste u meniju headera, na
   naslovnici i u meniju na telefonu. Slike se dugo čuvaju u pregledaču, pa izmijenjena slika dobija novo ime.
 - **Svaki klik je novo učitavanje stranice**, namjerno: linkovi su obični `<a>`, ne `next/link`. Stilovi su

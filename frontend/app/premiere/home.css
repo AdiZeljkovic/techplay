@@ -492,14 +492,20 @@ html:not([data-motion="off"]) .hh a:is(:hover, :focus-visible) { transform: tran
 .cmr .cml { flex: 1; min-width: 0; margin-top: 0; }
 .cmr .pill { flex: none; margin-left: auto; }
 @media (max-width: 760px) {
-  .cmr { flex-wrap: wrap; gap: 12px; margin-top: 14px; }
-  .cmr .cml { flex: 1 0 100%; flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; }
-  .cmr .pill { height: 48px; margin-left: 0; }
+  /* Discord and the way in share one row, the same height */
+  .cmr { gap: 10px; margin-top: 14px; }
+  .cmr .cml { flex: 1; margin: 0; padding: 0; overflow: visible; }
+  .cmr .cml a { flex: 1; min-width: 0; height: 52px; padding: 0 16px 0 14px; gap: 0 10px; border-radius: 26px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; }
+  .cmr .cml svg { grid-row: 1 / 3; align-self: center; width: 24px; height: 24px; }
+  .cmr .cml b { font-size: 15px; line-height: 19px; } .cmr .cml small { grid-column: 2; font-size: 13px; line-height: 17px; }
+  .cmr .cml small i { display: none; }
+  .cmr .pill { height: 52px; margin-left: 0; }
 }
 .cml { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .cml a { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; background: rgb(var(--x-w) / .08); color: var(--x-ink); white-space: nowrap; transition: background var(--t1); }
 .cml a:hover { background: rgb(var(--x-w) / .18); }
 .cml b { color: var(--x-ink); font: 600 14px/20px var(--body); }
+.cml small i { font-style: normal; }
 .cml small { color: rgb(var(--x-w) / .74); font: 400 14px/20px var(--body); }
 .cml svg { flex: none; width: 20px; height: 20px; }
 .cml .is-discord { background: #5865F2; } .cml .is-discord:hover { background: #6B77F5; } .cml .is-discord small { color: rgb(var(--x-w) / .9); }
@@ -528,8 +534,6 @@ html:not([data-motion="off"]) .hh a:is(:hover, :focus-visible) { transform: tran
   .hh { gap: 12px; } .hh > li { flex-basis: 218px; } .hh a { padding: 12px 12px 14px; }
   .hh__x strong { font-size: 28px; line-height: 40px; } .hh__x { min-height: 80px; }  .hh__d { width: 44px; height: 44px; } .hh__d::before { top: 15px; width: 44px; height: 14px; } .hh__d::after { left: 15px; width: 14px; height: 44px; }
   .hh__ab { width: 62px; height: 30px; } .hh__ab::before, .hh__ab::after { top: 3.5px; width: 23px; height: 23px; }
-  .cml { flex-wrap: nowrap; margin-top: 14px; margin-inline: calc(var(--g) * -1); padding-inline: var(--g); overflow-x: auto; scrollbar-width: none; } .cml::-webkit-scrollbar { display: none; }
-  .cml a { flex: none; height: 36px; padding: 0 12px; } .cml b, .cml small { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .hh a { transition: none; } .hh a:is(:hover, :focus-visible) { transform: none !important; } .hh__off em { animation: none; } }
 html[data-motion="off"] .hh a { transition: none; }

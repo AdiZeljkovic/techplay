@@ -234,6 +234,9 @@ html[data-motion="off"] .rt { transition: none !important; }
   linear-gradient(90deg, var(--xn-1f0e1a) 0, var(--xn-1f0e1a) 32%, rgb(var(--x-k) / calc(.88 * var(--x-ka))) 46%, rgb(var(--x-k) / calc(.16 * var(--x-ka))) 66%, rgb(var(--x-k) / calc(.34 * var(--x-ka))) 100%); }
 .lib__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
 .lib__next { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 520px; margin-top: 16px; }
+/* the numbers are one sentence and the games are words; on a phone they are a card (phone.css) */
+.P .lib__n b { font-weight: 400; } .lib__n i { font-style: normal; }
+.lib__next img { display: none; }
 .lib__next small { display: block; color: var(--low); font-size: 13px; line-height: 16px; }
 .lib__next b { display: block; margin-top: 4px; color: var(--x-ink); font: 500 16px/24px var(--body); transition: color var(--t1); }
 .lib__next a:hover b { color: var(--pink); }

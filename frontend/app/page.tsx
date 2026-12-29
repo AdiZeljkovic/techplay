@@ -2,6 +2,7 @@ import "./premiere/premiere.css";
 import "./premiere/home.css";
 import "./premiere/head.css";
 import "./premiere/phone.css";
+import "./premiere/plakat.css";
 import { HeroFrame } from "./premiere/HeroFrame";
 import { HeroPhone } from "./premiere/HeroPhone";
 import { Releases } from "./premiere/Releases";

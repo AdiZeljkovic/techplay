@@ -1,7 +1,7 @@
 import { api, need, SITE, STORAGE } from "./api";
 import { clean, dayKey, daysBetween, longDate } from "./format";
 import { tone, word } from "./article";
-import { vivid } from "./game";
+import { look, vivid } from "./game";
 
 const PATH: Record<string, string> = { news: "news", reviews: "reviews", tech: "hardware", guides: "guides" };
 export type Sec = { key: string; title: string; line: string; param: string; tint: string; cta: string; cats: Record<string, string> };
@@ -28,14 +28,14 @@ function item(x: any, key: string, today: string) {
     author: name, avatar: x.author?.avatar_url ?? x.author?.avatar, read: x.reading_time as string | undefined, href: `/${PATH[key] ?? "news"}/${x.slug}`, score, tone: score != null ? tone(score) : undefined, word: score != null ? word(score) : undefined,
     day, age, when: iso ? (age === 0 ? "Today" : age === 1 ? "Yesterday" : longDate(iso)) : "", difficulty: x.difficulty as string | undefined, small: false, game: x.game?.name ? clean(x.game.name) : undefined,
     /* the story's own colour, filled by paint(): the field a page top stands on */
-    amb: "",
+    amb: "", tall: undefined as string | undefined,
   };
 }
 export type Item = ReturnType<typeof item>;
 
-/* The stories of the hero stand on a colour taken from their own pictures; the cards need none */
+/* The stories of the hero stand on a colour taken from their own pictures, and a phone cuts those to a poster (tall); the cards need none */
 export async function paint(items: (Item | undefined)[]) {
-  await Promise.all(items.map(async (x) => { if (x && !x.amb) x.amb = await vivid(x.img ?? ""); }));
+  await Promise.all(items.map(async (x) => { if (x?.img && !x.amb) [x.amb, x.tall] = await Promise.all([vivid(x.img), look(x.img, 180, 220)]); }));
 }
 
 /* Stories grouped the way a newsroom thinks: by day this week, then by month */

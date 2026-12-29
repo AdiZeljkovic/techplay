@@ -20,7 +20,6 @@ import { getMenus, getReleases, PNAV } from "@/lib/premiere";
 import { generatePageMetadata } from "@/lib/seo";
 import { PeekHost } from "../games/Game";
 import { Almanac } from "./Almanac";
-import { tones } from "./tones";
 
 export const generateMetadata = () => generatePageMetadata("/calendar", { title: "Game Release Calendar", description: "Every game launch in one place. Browse upcoming and past game releases by month and platform — PC, PlayStation, Xbox and Nintendo." });
 
@@ -28,7 +27,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams, one = (k: string) => [sp[k]].flat()[0], q: CalQ = { month: one("month"), platform: one("platform"), genre: one("genre") };
   const [d, c, soon] = await Promise.all([getMenus(), getCalendar({ month: q.month, platform: q.platform, genre: q.genre }), getReleases()]);
   /* The Release Calendar: "Kalendar" (chosen 2026-12-24): the front page's frame on top, one bar in one row, and one desk
-     calendar in the chosen day's colour. It reads the same live data as production. */
+     calendar on the site's red. It reads the same live data as production. */
   if (c) {
     /* The frame holds four games of the front page's Coming up, with the same pictures. Not the menus' releases: those are only three.
        The frame takes one game from each date first, so it reaches across the months instead of stopping at the nearest day. */
@@ -40,15 +39,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     /* the frame opens on the game the calendar says most people follow */
     const lead = Math.max(0, stage.findIndex((x) => x.slug === c.led));
     const sel = c.days.find((x) => x.date >= c.today && x.games.length)?.date ?? c.days.find((x) => x.games.length)?.date ?? "";
-    /* the chosen day arrives with the page: its first games, and the colour the day stands on (its first game's) */
+    /* the chosen day arrives with the page: its first games */
     const top = sel ? (await getDay(sel, { platform: q.platform, genre: q.genre }))?.games.slice(0, 12) ?? null : null;
-    const tones0 = await tones((top ?? []).slice(0, 1));
     return (
       <Session>
         <div className="P feed">
           <a className="skip" href="#main">Skip to content</a>
           <Header wide nav={PNAV} panels={menusX(d)} />
-          <PeekHost><main id="main"><Almanac init={c} q0={{ platform: q.platform ?? "", genre: q.genre ?? "" }} stage={stage} lead={lead} day0={top ? { date: sel, games: top } : null} tones0={tones0} /></main></PeekHost>
+          <PeekHost><main id="main"><Almanac init={c} q0={{ platform: q.platform ?? "", genre: q.genre ?? "" }} stage={stage} lead={lead} day0={top ? { date: sel, games: top } : null} /></main></PeekHost>
           <Foot wide />
           <TabBar on="releases" />
           <SearchDialog />

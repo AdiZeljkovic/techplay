@@ -37,7 +37,7 @@ export function Community({ players, discord }: { players: Player[]; discord: { 
       </ol>
       <div className="cmr">
         <nav className="cml" aria-label="Where the community meets">
-          <a className="is-discord" href="https://discord.gg/wPQG9gUMXH"><Glyph n="discord" /><b>Discord</b>{discord?.online != null && <small>{nf(discord.members)} members, {nf(discord.online)} online</small>}</a>
+          <a className="is-discord" href="https://discord.gg/wPQG9gUMXH"><Glyph n="discord" /><b>Discord</b>{discord?.online != null && <small><i>{nf(discord.members)} members, </i>{nf(discord.online)} online</small>}</a>
         </nav>
         <a className="pill for-guest" href={`${SITE}/register`}>Join TechPlay<span className="disc" aria-hidden="true" /></a>
         <Quests />

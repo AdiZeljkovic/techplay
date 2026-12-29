@@ -4,6 +4,7 @@ import type { Card } from "@/lib/feed";
 import type { PSlide } from "@/lib/premiere";
 import { shot } from "@/lib/shot";
 import { HeroFrame } from "../premiere/HeroFrame";
+import { HeroPhone } from "../premiere/HeroPhone";
 
 /* The Feed ("Okvir", chosen 2026-12-23 out of three whole-page candidates), built from the front page's own parts.
    What the page is stays the portal's: everything published in one stream, a filter by section, and a stream
@@ -59,11 +60,11 @@ export function FeedPage({ first, last, total, type, counts }: { first: Card[]; 
   /* The front page's hero holds the five newest, the bar under it stays while the stream moves, rows of three and four */
   const pick = items.filter((x) => x.img).slice(0, 5);
   const rest = items.filter((x) => !pick.includes(x));
-  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.label, title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", color: "#1A1420", field: x.amb, href: x.href, cta: x.label === "Review" ? "Read the review" : x.label === "Guide" ? "Read the guide" : "Read the story", ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
+  const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.label, title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", tall: x.tall, color: "#1A1420", field: x.amb, href: x.href, cta: x.label === "Review" ? "Read the review" : x.label === "Guide" ? "Read the guide" : "Read the story", ...(x.score != null ? { score: x.score, word: x.word, tone: x.tone } : {}) }));
   const fresh = (a: Card) => !old.current.has(a.id);
   return (
     <>
-      {slides.length > 0 && <div className="top"><HeroFrame slides={slides} /></div>}
+      {slides.length > 0 && <div className="top"><HeroFrame slides={slides} /><HeroPhone slides={slides} /></div>}
       <div className={slides.length > 0 ? "fbar" : "fbar fbar--top"}>
         <div className="wrap fbar__in">
           <h1>The Feed</h1>
