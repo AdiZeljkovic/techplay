@@ -124,12 +124,21 @@ if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
         logrotate -d /etc/logrotate.d/techplay >/dev/null 2>&1 && echo "  provjerena" || echo "  UPOZORENJE: logrotate ne prihvata novi config"
     fi
 
+    # nginx-ov vlastiti config vec rotira /var/log/nginx/*.log, pa je poseban
+    # fajl za ga-hits.log bio duplikat zbog kojeg je cijeli logrotate padao.
+    if [[ -f /etc/logrotate.d/techplay-ga-hits ]]; then
+        rm -f /etc/logrotate.d/techplay-ga-hits
+        systemctl reset-failed logrotate.service 2>/dev/null || true
+    fi
+
     # Healthcheck i backup: obje skripte zive u repou, obje se izvrsavaju iz
     # /usr/local/bin, i do 29.08.2026. ih deploy nije dirao. Izmjena u repou je
     # dakle mogla stajati necitana koliko god dugo — a healthcheck je ono sto
     # jedino javlja da nesto ne valja, pa je tiho zastarjeli healthcheck gori od
     # nikakvog. Isti obrazac drifta koji je vec jednom ugrizao logrotate.
-    for pair in "healthcheck.sh:techplay-healthcheck" "backup.sh:techplay-backup"; do
+    for pair in "healthcheck.sh:techplay-healthcheck" "backup.sh:techplay-backup" \
+                "googlebot-watch.py:techplay-googlebot-watch" "cf-ranges.sh:techplay-cf-ranges" \
+                "image-cache-cap.py:techplay-image-cache-cap"; do
         src="$ROOT/deployment/${pair%%:*}"
         dst="/usr/local/bin/${pair##*:}"
 

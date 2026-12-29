@@ -21,7 +21,7 @@ class ScanBrokenLinks extends Command
         $articles = Article::where('status', 'published')
             ->orderBy('updated_at', 'desc')
             ->limit($limit)
-            ->get();
+            ->get(['id', 'content']);
 
         $this->output->progressStart($articles->count());
 
@@ -29,7 +29,8 @@ class ScanBrokenLinks extends Command
         $brokenCount = 0;
 
         foreach ($articles as $article) {
-            $links = $this->extractLinks($article->content);
+            $links = $this->extractLinks((string) $article->content);
+            $broken = [];
             $totalLinks += count($links);
 
             foreach ($links as $url) {
@@ -38,8 +39,15 @@ class ScanBrokenLinks extends Command
                 if (! $result['ok']) {
                     $brokenCount++;
                     $this->recordBrokenLink($article->id, $url, $result);
+                    $broken[] = substr($url, 0, 500);
                 }
             }
+
+            // Repaired, or taken out of the article, since the last scan.
+            BrokenLink::where('article_id', $article->id)
+                ->where('is_fixed', false)
+                ->whereNotIn('url', $broken)
+                ->update(['is_fixed' => true, 'last_checked_at' => now()]);
 
             $this->output->progressAdvance();
         }

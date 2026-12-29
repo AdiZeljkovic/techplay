@@ -6,7 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Four tables that only ever grew, trimmed to what anything still reads.
+ * Three tables that only ever grew, trimmed to what anything still reads.
  *
  * None of them is large today — the site is young — and that is exactly why
  * they are worth bounding now: each one gains rows with every reader, none has
@@ -18,7 +18,7 @@ class PruneDerivedHistory extends Command
 {
     protected $signature = 'prune:derived-history {--dry-run : Count without deleting}';
 
-    protected $description = 'Trim signal, suggestion, notification and version history to what is still read';
+    protected $description = 'Trim signal, notification and version history to what is still read';
 
     public function handle(): int
     {
@@ -35,18 +35,6 @@ class PruneDerivedHistory extends Command
                 'column' => 'day',
                 'keep' => now()->subDays(120)->toDateString(),
                 'why' => 'chronicle reads ~90 days',
-            ],
-            /*
-             * A suggestion is an offer to log a session. Unanswered after two
-             * months it is not going to be answered, and the playtime it was
-             * derived from has been overwritten several times since.
-             */
-            [
-                'table' => 'session_suggestions',
-                'column' => 'created_at',
-                'keep' => now()->subDays(60),
-                'why' => 'an unanswered suggestion expires',
-                'extra' => fn ($q) => $q->where('status', '!=', 'accepted'),
             ],
             /*
              * The bell shows twenty per page and nobody scrolls a year back.

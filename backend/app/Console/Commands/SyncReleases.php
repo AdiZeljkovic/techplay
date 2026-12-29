@@ -6,10 +6,10 @@ use App\Services\Releases\NintendoSync;
 use App\Services\Releases\PlaystationSync;
 use App\Services\Releases\SteamSync;
 use App\Services\Releases\StoreSync;
-use App\Services\Releases\TransientFailure;
 use App\Services\Releases\XboxSync;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Pulls the release window in from the stores.
@@ -46,8 +46,11 @@ class SyncReleases extends Command
             // One store being down is not a reason to skip the others.
             try {
                 $this->syncOne($name, $sync);
-            } catch (TransientFailure $e) {
+            } catch (\Throwable $e) {
+                // By name, and to the log: for three weeks in December the only
+                // alert named PlayStation while Xbox had stopped as well.
                 $this->error("  {$name} could not be read: {$e->getMessage()}");
+                Log::error("releases:sync: {$name} could not be read: {$e->getMessage()}");
                 $failed = true;
             }
 

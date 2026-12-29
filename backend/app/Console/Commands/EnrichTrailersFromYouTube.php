@@ -6,6 +6,7 @@ use App\Models\Game;
 use App\Services\Releases\TalksToStores;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 /**
  * A daily ration of YouTube searches spent on trailers — for the games
@@ -50,12 +51,13 @@ class EnrichTrailersFromYouTube extends Command
 
         $found = 0;
         $missed = 0;
+        $aborted = null;
 
         foreach ($games as $game) {
             try {
                 $this->process($game, $key) ? $found++ : $missed++;
             } catch (\Throwable $e) {
-                $this->warn($game->slug.': '.$e->getMessage());
+                $aborted = $game->slug.': '.$e->getMessage();
                 break; // quota exhausted or the API is unhappy — stop for today
             }
 
@@ -64,6 +66,15 @@ class EnrichTrailersFromYouTube extends Command
 
         $this->info(sprintf('Traileri nađeni: %d | bez pouzdanog pogotka: %d', $found, $missed));
 
+        if ($aborted !== null) {
+            // The key travels in the address, and an error message quotes the address.
+            $reason = preg_replace('/key=[^&\s]+/', 'key=***', $aborted);
+            Log::warning('Trailer search aborted', ['reason' => $reason, 'found' => $found]);
+            $this->error($reason);
+
+            return self::FAILURE;
+        }
+
         return self::SUCCESS;
     }
 
@@ -71,7 +82,7 @@ class EnrichTrailersFromYouTube extends Command
     {
         return Game::query()
             ->where('released', '>=', '2005-01-01')
-            ->where(fn ($q) => $q->whereNull('videos')->orWhereRaw("videos::text in ('[]', 'null')"))
+            ->where(fn ($q) => $q->whereNull('videos')->orWhereRaw("cast(videos as text) in ('[]', 'null')"))
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))
                 ->from('game_external_ids')
                 ->whereColumn('game_external_ids.game_id', 'games.id')
@@ -107,10 +118,16 @@ class EnrichTrailersFromYouTube extends Command
 
         $videoId = $hit['id']['videoId'] ?? null;
 
+        /*
+         * A miss needs an id of its own. The table allows one row per provider
+         * and id, so when every miss was written as '-' only the first was ever
+         * kept: from August to December the same ninety games were searched for
+         * each morning, and three or four trailers a week came of it.
+         */
         DB::table('game_external_ids')->insertOrIgnore([
             'game_id' => $game->id,
             'provider' => 'youtube',
-            'external_id' => $videoId ?? '-',
+            'external_id' => $videoId ?? "miss:{$game->id}",
             'metadata' => json_encode(['status' => $videoId ? 'found' : 'miss', 'checked_at' => now()->toIso8601String()]),
             'created_at' => now(),
             'updated_at' => now(),

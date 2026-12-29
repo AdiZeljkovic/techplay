@@ -2,15 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Jobs\SendReleaseReminders;
 use App\Models\Game;
 use App\Models\GameStoreLink;
 use App\Models\User;
 use App\Models\UserGame;
-use App\Notifications\GameReleaseNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class CalendarTest extends TestCase
@@ -285,29 +282,39 @@ class CalendarTest extends TestCase
             ->assertStatus(404);
     }
 
-    public function test_release_day_notifies_every_watcher_exactly_once(): void
+    public function test_release_day_is_announced_once_to_everybody_waiting(): void
     {
-        Notification::fake();
-
         $game = $this->entry(['slug' => 'lands-today', 'released' => now()->toDateString()]);
-
-        $watchers = collect(range(1, 2))->map(function () use ($game) {
+        $waiting = [
+            ['status' => 'wishlist', 'notify_on_release' => true],
+            ['status' => 'wishlist'],
+            ['status' => 'backlog', 'notify_on_release' => true],
+        ];
+        $users = array_map(function (array $how) use ($game) {
             $user = User::factory()->create();
-            UserGame::create(['user_id' => $user->id, 'game_id' => $game->id, 'status' => 'wishlist', 'notify_on_release' => true]);
+            UserGame::create(['user_id' => $user->id, 'game_id' => $game->id, ...$how]);
 
             return $user;
-        });
+        }, $waiting);
 
-        // Wishlisted but never asked to be told.
-        $quiet = User::factory()->create();
-        UserGame::create(['user_id' => $quiet->id, 'game_id' => $game->id, 'status' => 'wishlist']);
+        $this->artisan('wishlist:check-releases')->assertSuccessful();
+        $this->artisan('wishlist:check-releases')->assertSuccessful();
 
-        (new SendReleaseReminders)->handle();
+        foreach ($users as $user) {
+            $this->assertSame(1, $user->notifications()->count());
+        }
 
-        Notification::assertSentTo($watchers->all(), GameReleaseNotification::class);
-        Notification::assertNotSentTo($quiet, GameReleaseNotification::class);
-
-        // The flag is the pending state — a rerun sends nothing.
         $this->assertSame(0, UserGame::where('notify_on_release', true)->count());
+    }
+
+    public function test_a_game_known_only_by_its_year_is_not_out_on_the_last_day_of_it(): void
+    {
+        $user = User::factory()->create();
+        $game = $this->entry(['slug' => 'some-time-this-year', 'released' => now()->toDateString(), 'release_precision' => 'year']);
+        UserGame::create(['user_id' => $user->id, 'game_id' => $game->id, 'status' => 'wishlist']);
+
+        $this->artisan('wishlist:check-releases')->assertSuccessful();
+
+        $this->assertSame(0, $user->notifications()->count());
     }
 }

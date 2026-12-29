@@ -16,10 +16,13 @@ use Illuminate\Support\Facades\Log;
 /**
  * The slow half of games:enrich-steam.
  *
- * Each run takes a bite of candidate appids, asks Steam's appdetails about
- * them, and reschedules itself a minute later until the queue is dry.
- * Steam tolerates roughly 200 requests per five minutes from one address;
- * 25 a minute stays comfortably under while still clearing ~36k a day.
+ * Each run takes a bite of candidate appids and asks Steam's appdetails about
+ * them. The scheduler starts one every five minutes: 7,200 games a day, with
+ * the one worker busy on it for about forty seconds out of each three hundred.
+ *
+ * It used to queue its own successor. It never could: the job is unique, and
+ * its lock is still held while it runs, so the successor was dropped every
+ * time and only the hourly command kept it going, at 600 games a day.
  *
  * A candidate is believed only if appdetails says it is actually a game
  * AND its release year sits within one year of ours (unknown years pass —
@@ -39,8 +42,7 @@ class EnrichSteamBatch implements ShouldBeUnique, ShouldQueue
     public int $timeout = 300;
 
     /**
-     * One batch at a time. The job tail-dispatches its successor, so without
-     * this a slow Steam turned the chain into a fork bomb.
+     * One batch at a time, however slow Steam is.
      */
     public int $uniqueFor = 1800;
 
@@ -61,8 +63,6 @@ class EnrichSteamBatch implements ShouldBeUnique, ShouldQueue
             ->get(['id', 'game_id', 'external_id']);
 
         if ($candidates->isEmpty()) {
-            Log::info('[EnrichSteamBatch] Red je prazan — drip gotov.');
-
             return;
         }
 
@@ -76,12 +76,6 @@ class EnrichSteamBatch implements ShouldBeUnique, ShouldQueue
             }
 
             usleep(1_500_000); // ~40/min ceiling even if the batch is fast
-        }
-
-        // On the sync driver a tail dispatch would recurse through the whole
-        // queue in one process; the drip only makes sense on a real queue.
-        if (config('queue.default') !== 'sync') {
-            self::dispatch()->delay(now()->addMinute());
         }
     }
 

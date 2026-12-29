@@ -15,12 +15,12 @@ $reportFailure = function (string $task) {
     };
 };
 
+use App\Jobs\EnrichSteamBatch;
 use App\Jobs\FlushViewCounters;
 use App\Jobs\PollSteamPresence;
 use App\Jobs\RefreshRecentSteamPlaytime;
 use App\Jobs\RefreshShelfPrices;
 use App\Jobs\SendGiveawayReminders;
-use App\Jobs\SendReleaseReminders;
 use Croustibat\FilamentJobsMonitor\Models\QueueMonitor;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -40,25 +40,30 @@ Schedule::job(new FlushViewCounters)->everyFiveMinutes()->withoutOverlapping(10)
 
 // Proof of life for the cron line itself. Without this nothing inside the app
 // can tell whether `* * * * * php artisan schedule:run` was ever installed —
-// and if it was not, every scheduled task simply never happens, silently.
+// and if it was not, every scheduled task simply never happens, silently. The
+// file is for the server's own health check, which reads its age.
 Schedule::call(function () {
     Cache::put('scheduler:heartbeat', now()->toIso8601String(), 3600);
+    touch(storage_path('framework/scheduler-heartbeat'));
 })->everyMinute()->name('scheduler-heartbeat')->withoutOverlapping();
 
-// GIVEAWAYS: Send reminder emails for giveaways ending in 24 hours (runs every 6 hours)
+// GIVEAWAYS: Tell entrants, under the bell, about giveaways ending in 24 hours (runs every 6 hours)
 Schedule::job(new SendGiveawayReminders)->everySixHours();
 
-// CALENDAR: tell watchers their game landed, once, on release day
-Schedule::job(new SendReleaseReminders)->dailyAt('09:00');
-
-// One daily sip from the OpenCritic API budget — most-viewed modern games first.
-// Keep-alive for the Steam drip. The job chains itself, so a worker restart
-// mid-batch ends it silently; EnrichSteamBatch is ShouldBeUnique, so this is a
-// no-op while the chain is running and a revival when it has stopped.
-Schedule::command('games:enrich-steam')->hourly()
+/*
+ * STEAM: fill the gaps in our games from Steam's own pages.
+ *
+ * Matching reads the whole catalogue against Steam's list, which itself is
+ * fetched once a week, so once a night is enough; it ran every hour and was the
+ * third most expensive query on the database. The batches do the asking.
+ */
+Schedule::command('games:enrich-steam')->dailyAt('01:30')
     ->withoutOverlapping(30)
     ->onFailure($reportFailure('games:enrich-steam'));
 
+Schedule::job(new EnrichSteamBatch)->everyFiveMinutes();
+
+// One daily sip from the OpenCritic API budget — most-viewed modern games first.
 Schedule::command('games:enrich-opencritic')->dailyAt('05:30')->withoutOverlapping(60)->onFailure($reportFailure('games:enrich-opencritic'));
 
 // The daily ration of YouTube searches, spent on trailers Steam could not give us.
@@ -120,7 +125,7 @@ Schedule::command('prune:derived-history')
  * every night. Nothing in the codebase has ever written that key; the entry is
  * gone rather than moved.
  */
-Schedule::command('seo:scan-links --limit=500')
+Schedule::command('seo:scan-links --limit=5000')
     ->weeklyOn(0, '03:00')
     ->withoutOverlapping(120)
     ->onFailure($reportFailure('seo:scan-links'));
@@ -174,7 +179,7 @@ Schedule::job(new RefreshShelfPrices)->dailyAt('04:40')
     ->withoutOverlapping(60)
     ->onFailure($reportFailure('prices:refresh-shelves'));
 
-// WISHLIST: Notify users when wishlisted games release today (runs at 09:00 daily)
+// RELEASES: whoever waits for a game hears on the day, and three days before
 Schedule::command('wishlist:check-releases')->dailyAt('09:00')->onFailure($reportFailure('wishlist:check-releases'));
 
 /*
@@ -243,7 +248,7 @@ Schedule::command('games:sync-series')->weeklyOn(1, '06:30')->withoutOverlapping
 // which meant they sat earned and ungranted for months.
 Schedule::command('achievements:sync')->dailyAt('04:15')->withoutOverlapping(60)->onFailure($reportFailure('achievements:sync'));
 
-// RETENTION: Weekly digest email every Friday afternoon
+// RETENTION: the week's summary under the bell, every Friday afternoon
 Schedule::command('profile:send-weekly-digest')->weeklyOn(5, '16:00')->onFailure($reportFailure('profile:send-weekly-digest'));
 
 /*

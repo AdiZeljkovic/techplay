@@ -130,7 +130,7 @@ pull itself.
 
 **Real-time:** Laravel Reverb (WebSocket server) + Pusher protocol. Frontend uses `laravel-echo` + `pusher-js`. Events in `app/Events/` broadcast articles, comments and chat.
 
-**Queue jobs:** `FlushViewCounters`, `PollSteamPresence`, `PublishArticleFanout`, `SubmitIndexNow`, `SendGiveawayReminders`, `SendReleaseReminders`, `EnrichSteamBatch`, `Sync{Steam,Xbox,Gog,PlayStation,Epic}Library`. (`FetchOgData`, `MobyEnrichmentJob`, `SendChatReminder` and `PingIndexNow` were listed here and do not exist.)
+**Queue jobs:** `FlushViewCounters`, `PollSteamPresence`, `PublishArticleFanout`, `SubmitIndexNow`, `SendGiveawayReminders`, `EnrichSteamBatch`, `Sync{Steam,Xbox,Gog,PlayStation,Epic}Library`. (`FetchOgData`, `MobyEnrichmentJob`, `SendChatReminder` and `PingIndexNow` were listed here and do not exist.)
 
 **Two queues, two workers.** `default` carries the heavy work (enrichment, library syncs, the publish fan-out); `live` carries only broadcasts, and has its own process so a chat message does not wait behind a five-minute sync. Events get there through the `BroadcastsOnTheLiveQueue` trait — add it to any new `ShouldBroadcast` event. Worker config lives in `deployment/supervisor-worker.conf` and the deploy script syncs it to `/etc/supervisor/conf.d/`.
 

@@ -201,6 +201,24 @@ def check_failed_jobs():
     return n < 20, f"{n} neuspjelih poslova u redu"
 
 
+def check_scheduler():
+    """Kuca li raspored. Cron koji stane nista ne javi: sajt radi, a objave po
+    rasporedu, podsjetnici i ciscenje se vise nikad ne dese."""
+    beat = Path("/var/www/techplay/backend/storage/framework/scheduler-heartbeat")
+    if not beat.exists():
+        return False, "raspored nikad nije otkucao — provjeri crontab -l -u www-data"
+    age = int(datetime.now().timestamp() - beat.stat().st_mtime)
+    return age < 600, f"raspored stoji {age // 60} min — provjeri crontab -l -u www-data"
+
+
+def check_units():
+    """Servisi koje niko drugi ne gleda. logrotate je u decembru 2026. padao
+    svake noci, a vidjelo se samo u systemctl --failed."""
+    ok, out = sh("systemctl --failed --no-legend --plain")
+    down = [ln.split()[0] for ln in out.splitlines() if ln.strip()]
+    return (not down), "pali servisi: " + ", ".join(down) if down else ""
+
+
 def check_glitchtip():
     """Prati li nas jos iko.
 
@@ -242,6 +260,8 @@ CHECKS = [
     ("backup", check_backup),
     ("certifikat", check_certificate),
     ("redovi", check_failed_jobs),
+    ("raspored", check_scheduler),
+    ("servisi", check_units),
     ("glitchtip", check_glitchtip),
 ]
 

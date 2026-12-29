@@ -862,25 +862,48 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 |---|---|
 | svake minute | `articles:publish-scheduled` |
 | svake 2 min | `PollSteamPresence` |
-| svakih 5 min | `FlushViewCounters` |
+| svakih 5 min | `FlushViewCounters`, `EnrichSteamBatch` (25 igara po grupi) |
+| svakih 10 min | `analytics:rollup` |
 | svakih 15 min | `sitemap:generate --content` |
 | svakih 30 min | `RefreshRecentSteamPlaytime` |
-| svaki sat | `games:enrich-steam` |
 | svakih 6 sati | `SendGiveawayReminders` |
+| 00:05 UTC | `gw2:daily-fractals` |
+| 01:30 | `games:enrich-steam` (traži nove kandidate za Steam) |
 | 02:10–02:40 | čišćenje: `model:prune`, `sanctum:prune-expired`, `queue:prune-failed`, `prune:derived-history` |
 | 03:10 | `gw2:catalogue` |
-| 03:20 | `users:prune-unverified` |
+| 03:20–03:28 | `users:prune-unverified`, `gw2:prices`, `gw2:curate-achievements`, `gw2:pick-indexable` |
 | 03:30 | `sitemap:generate` (puni), `gw2:sync-accounts` |
+| 03:40 | `analytics:prune` |
 | 04:15 | `achievements:sync` |
 | 04:40 | `RefreshShelfPrices` |
 | 04:45 | `chronicle:rebuild --stale` |
 | 05:00 | `games:sync-steam-achievements` |
 | 05:30 | `games:enrich-opencritic` |
 | 06:00 | `games:enrich-trailers` |
-| 09:00 | `SendReleaseReminders`, `wishlist:check-releases` |
-| 10:00 | `campaign:founders` |
+| 07:30 | `games:announce` (nove igre Bingu) |
+| 09:00 | `wishlist:check-releases` |
+| 10:00 | `giveaways:unfinished` |
+| 23:30 UTC, pon 07:00 UTC | `gw2:sync-accounts --quick` (pred reset igre) |
 | ponedjeljak | `releases:sync` (03:00), `gta6:map-sync` (04:10), `releases:merge` (05:30), `games:sync-series` (06:30) |
+| srijeda 04:00 | `platforms:resync` |
 | petak 16:00 | `profile:send-weekly-digest` |
+| nedjelja 03:00 | `seo:scan-links` |
+
+**Izvan Laravela**, u `/etc/cron.d/` i systemd timerima na serveru. Skripte su u
+`deployment/` i deploy ih drži u koraku:
+
+| Kad (UTC) | Šta |
+|---|---|
+| svakih 5 min | `techplay-healthcheck`: procesi, sajt, backup, raspored, pali servisi → Telegram |
+| 02:30 | `techplay-backup` (systemd timer) |
+| 04:40 | `techplay-image-cache-cap` |
+| 06:20 | `techplay-googlebot-watch` |
+| ponedjeljak 03:05 | `techplay-cf-ranges` |
+
+**Prodavnice koje ne odgovaraju (30. 12. 2026.):** Xboxov `sitemap.xml` vraća 403
+i njihov `robots.txt` i dalje vodi na njega; PlayStation Store više ne šalje
+spisak igara u stranici. `releases:sync` ih javlja poimence, a Steam i Nintendo
+rade.
 
 **Nije zakazano, pokreće se ručno:** `games:purge-adult`, `games:purge-clutter`.
 

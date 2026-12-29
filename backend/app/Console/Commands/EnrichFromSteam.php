@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
  * The slow half is EnrichSteamBatch: a queue job that drips through the
  * candidates against Steam's appdetails endpoint, validates that the thing
  * really is a game from the right year, and fills ONLY empty columns.
- * Dispatched once from here; it reschedules itself until the queue is dry.
+ * The scheduler starts a batch every five minutes; this finds the candidates.
  */
 class EnrichFromSteam extends Command
 {
@@ -116,7 +116,7 @@ class EnrichFromSteam extends Command
 
         if ($total > 0) {
             EnrichSteamBatch::dispatch();
-            $this->info('Drip job krenuo — '.EnrichSteamBatch::PER_RUN.' igara u minuti, dok red ne presuši.');
+            $this->info('Prva grupa krenula — '.EnrichSteamBatch::PER_RUN.' igara svakih pet minuta, dok red ne presuši.');
         }
 
         return self::SUCCESS;
