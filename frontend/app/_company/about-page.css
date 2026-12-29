@@ -28,6 +28,13 @@
 .abt__aims h3, .abt__three h3, .abt__ways h3, .cpg__tile h3 { font-size: clamp(20px, 1.5vw, 25px); line-height: 1.22; letter-spacing: -.02em; text-wrap: balance; }
 /* the red full stop of the two large headings: a square, as the mockup draws it */
 .abt__dot { display: inline-block; width: .165em; height: .165em; margin-left: .04em; background: var(--red); }
+/* The console and the sign were cut out of black, so their dark parts are see-through: right on the dark page, washed out on the
+   light one. The light theme has its own solid pictures; the hidden one is lazy and never loads. */
+.abt .is-lt, html[data-theme="light"] .abt .is-dk { display: none; }
+html[data-theme="light"] .abt .is-lt { display: block; }
+/* the red glow is light on a dark wall; on white it is only a pink stain, so the light theme has none */
+html[data-theme="light"] .abt__touch { background: var(--card); }
+html[data-theme="light"] .cpg__hero:not(.has-art) { background: var(--xn-0a090f); }
 /* the site's buttons under a block of text */
 .abt__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: clamp(22px, 2.2vw, 36px); }
 

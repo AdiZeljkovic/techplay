@@ -79,7 +79,7 @@ export function Touch({ id = "contact", eye, head, text, note, more, mail, child
             {more}
             {note && <p className="cpg__fine">{note}</p>}
           </div>
-          <div className="abt__art" aria-hidden="true"><img src="/about/mark.webp" alt="" width={1070} height={664} loading="lazy" /></div>
+          <div className="abt__art" aria-hidden="true"><img className="is-dk" src="/about/mark.webp" alt="" width={1070} height={664} loading="lazy" /><img className="is-lt" src="/about/mark-light.webp" alt="" width={1070} height={664} loading="lazy" /></div>
         </div>
         {mail && <ul className="abt__mail">{mail.map(([t, what, m]) => <li key={m}><a href={`mailto:${m}`}><small>{t}</small><p>{what}</p><b>{m}<Go /></b></a></li>)}</ul>}
       </div>

@@ -509,6 +509,9 @@ s naloga; pregledač pamti samo da je dobrodošlica počela. Brojke su u `php ar
   zaokruženim naniže („341,000+"). Nikad ne upisivati broj rukom: tako je „140,000+" ostalo na 18 stranica.
 - **Riječ uz ocjenu** („Great", „Amazing"…) daje samo `word()` u `lib/format.ts`, pa je ista na
   člancima, naslovnici i `/rating-system`.
+- **Konzola i crveni znak imaju dvije slike**, `platform.webp` / `mark.webp` za tamnu i `…-light.webp` za svijetlu temu.
+  Tamne su izrezane iz crne podloge, pa su im tamni dijelovi providni i na svijetloj izblijede. Nova takva slika traži
+  obje verzije.
 - **Kartice na ovim stranicama nemaju ikone.** Vlasnik ih je odbio 29. 12. 2026. (crvena ikona na roze pločici iznad
   naslova). Karticu otvara njen naziv; komponenta `Chip` i crteži su obrisani iz `_company/Kit.tsx`. Ne vraćati ih.
 - **Kontakti i zajedničke rečenice** su u `app/_company/copy.ts`. Rok za odgovor je svuda isti:

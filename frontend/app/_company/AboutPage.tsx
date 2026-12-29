@@ -140,7 +140,7 @@ export function AboutPage({ d }: { d: About }) {
             )}
             <div className="abt__acts"><Pill to={BASE.more} /></div>
           </div>
-          <figure className="abt__set" {...rv(80)}><img src="/about/platform.webp" alt={BASE.alt} width={1080} height={750} loading="lazy" /></figure>
+          <figure className="abt__set" {...rv(80)}><img className="is-dk" src="/about/platform.webp" alt={BASE.alt} width={1080} height={750} loading="lazy" /><img className="is-lt" src="/about/platform-light.webp" alt={BASE.alt} width={1080} height={750} loading="lazy" /></figure>
         </div>
         <div className="abt__rule" />
         <div className="abt__lib" {...rv()}>
@@ -196,7 +196,7 @@ export function AboutPage({ d }: { d: About }) {
               <p>{TOUCH.text}</p>
               <div className="abt__acts"><Pill to={TOUCH.more} /><Btn to={PART.more} /></div>
             </div>
-            <div className="abt__art" aria-hidden="true"><img src="/about/mark.webp" alt="" width={1070} height={664} loading="lazy" /></div>
+            <div className="abt__art" aria-hidden="true"><img className="is-dk" src="/about/mark.webp" alt="" width={1070} height={664} loading="lazy" /><img className="is-lt" src="/about/mark-light.webp" alt="" width={1070} height={664} loading="lazy" /></div>
           </div>
           <ul className="abt__mail">
             {INBOX.map(([t, what, m]) => <li key={m}><a href={`mailto:${m}`}><small>{t}</small><p>{what}</p><b>{m}<Go /></b></a></li>)}
