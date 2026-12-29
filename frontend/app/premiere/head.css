@@ -242,18 +242,27 @@ html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
   html[data-hd] .mtop__join { gap: 10px; height: 40px; margin-left: 0; padding: 0 5px 0 16px; border-radius: 20px; }
   html[data-hd] .mtop__join::after { width: 30px; height: 30px; }
   /* The bar is the header's island again, at the foot: icons alone, and the page you are on is the red chip with its word.
+     The chip is one element that slides. Its place comes from --i alone, because the open tab has a fixed width (--on) and
+     the other four share the rest: no measuring, and the same numbers on every page.
      --tabs is what it takes from the bottom of the screen */
   html[data-hd] { --tabs: calc(64px + max(12px, env(safe-area-inset-bottom, 0px))); }
   html[data-hd] .P { padding-bottom: calc(var(--tabs) + 12px); }
   /* a page that ends in the footer keeps that room inside the footer, so no strip of another colour shows under it */
   html[data-hd] .P:has(> .ftx) { padding-bottom: 0; }
   html[data-hd] .ftx__base { padding-bottom: calc(var(--tabs) + 8px); }
-  html[data-hd] .tabbar { bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: flex; width: min(100% - 24px, 480px); height: 64px; margin-inline: auto; padding: 6px; border-radius: 32px; background: var(--xn-16141d); box-shadow: 0 0 0 1px rgb(var(--x-w) / .12), 0 10px 28px rgb(0 0 0 / calc(.45 * var(--x-sh))); }
-  html[data-hd] .tab { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 52px; border-radius: 26px; color: rgb(var(--x-w) / .86); font: 600 15px/20px var(--head); transition: background var(--t1), color var(--t1); }
+  html[data-hd] .tabbar { --on: 128px; --i: 0; --go: .42s cubic-bezier(.22, 1, .36, 1); bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: flex; width: min(100% - 24px, 480px); height: 64px; margin-inline: auto; padding: 6px; border-radius: 32px; background: var(--xn-16141d); box-shadow: 0 0 0 1px rgb(var(--x-w) / .12), 0 10px 28px rgb(0 0 0 / calc(.45 * var(--x-sh))); }
+  html[data-hd] .tabbar[data-at="games"] { --i: 1; } html[data-hd] .tabbar[data-at="releases"] { --i: 2; } html[data-hd] .tabbar:is([data-at="you"], [data-at="none"]) { --i: 3; } html[data-hd] .tabbar[data-at="menu"] { --i: 4; }
+  .tab__on { position: absolute; top: 6px; left: calc(6px + var(--i) * (100% - 12px - var(--on)) / 4); width: var(--on); height: 52px; border-radius: 26px; background: #B3102F; transition: left var(--go); }
+  .tabbar[data-at="none"] .tab__on { display: none; }
+  html[data-mine] .tabbar[data-at="none"] .tab__on { display: block; }
+  .tab__on.is-in { animation: tabon .3s cubic-bezier(.22, 1, .36, 1); }
+  html[data-hd] .tab { position: relative; flex: 0 0 calc((100% - var(--on)) / 4); display: flex; align-items: center; justify-content: center; gap: 0; min-width: 0; height: 52px; border-radius: 26px; color: rgb(var(--x-w) / .86); font: 600 15px/20px var(--head); transition: flex-basis var(--go), color .2s; -webkit-tap-highlight-color: transparent; }
+  html[data-hd] .tabbar[data-at="none"] .tab { flex-basis: 20%; }
+  html[data-mine] .tabbar[data-at="none"] .tab { flex-basis: calc((100% - var(--on)) / 4); }
   html[data-hd] .tab svg { flex: none; width: 25px; height: 25px; }
-  html[data-hd] .tab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  html[data-hd] .tab:is([aria-current="page"], [aria-expanded="true"]) { flex: none; padding: 0 20px; background: #B3102F; color: #fff; }
-  html[data-hd] .tab:is([aria-current="page"], [aria-expanded="true"]) span { position: static; width: auto; height: auto; clip-path: none; }
+  html[data-hd] .tab span { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; transition: max-width var(--go), margin var(--go), opacity .16s; }
+  html[data-hd] .tab.is-on, html[data-mine] .tabbar[data-at="none"] .tab.for-member { flex-basis: var(--on); color: #fff; }
+  html[data-hd] .tab.is-on span, html[data-mine] .tabbar[data-at="none"] .tab.for-member span { max-width: 76px; margin-left: 8px; opacity: 1; transition: max-width var(--go), margin var(--go), opacity .26s .08s; }
   html[data-hd] .tab[aria-current="page"]::before { display: none; }
 
   /* The menu. A phone gives it the whole screen; the pictures take what height is left */
@@ -304,8 +313,9 @@ html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
   html[data-hd] .sx__bar input { font-size: 17px; text-overflow: ellipsis; }
   html[data-hd] .sx__bar input::placeholder { text-overflow: ellipsis; }
 }
-@media (max-width: 359px) { html[data-hd] .tab:is([aria-current="page"], [aria-expanded="true"]) { gap: 6px; padding: 0 13px; } }
+@media (max-width: 359px) { html[data-hd] .tabbar { --on: 112px; } html[data-hd] .tab.is-on span { margin-left: 6px; } }
 .mnu { display: none; }
+@keyframes tabon { from { opacity: 0; transform: scale(.7); } }
 @keyframes mnu { from { opacity: 0; transform: translateY(16px); } }
 /* A tablet has room to spare: the menu is a plate over the bar */
 @media (min-width: 700px) and (max-width: 1279px) {
@@ -314,7 +324,7 @@ html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
   .mnu .mnu__apps { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .mnu .mnu__tools li { flex: 1 1 0; min-width: 0; } .mnu .mnu__tools b { padding: 10px 14px 12px; font-size: 16px; line-height: 20px; } .mnu .mnu__tools small { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .mnu__box { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .mnu__box, .tab__on.is-in { animation: none; } html[data-hd] .tab, html[data-hd] .tab span, .tab__on { transition: none; } }
 
 /* ---------- From one page to the next ----------
    A click loads a whole new page; the browser melts the old one into it instead of flashing between them.
@@ -326,3 +336,11 @@ html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
 .tabbar { view-transition-name: tabs; }
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .18s; }
 ::view-transition-group(hdr), ::view-transition-group(tabs) { z-index: 1; }
+/* The chip and the tabs are carried over one by one: when the next page comes while the chip is still under way, it goes on from
+   where it is. Taps reach the new page at once, not after the melt. */
+.tab__on { view-transition-name: tab-on; }
+a.tab:nth-of-type(1) { view-transition-name: tab-1; } a.tab:nth-of-type(2) { view-transition-name: tab-2; } a.tab:nth-of-type(3) { view-transition-name: tab-3; } .tab:is(.for-guest, .for-member) { view-transition-name: tab-4; } button.tab { view-transition-name: tab-5; }
+.tab { view-transition-class: tab; }
+::view-transition-group(tab-on), ::view-transition-group(.tab) { z-index: 2; animation-duration: .3s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-old(.tab), ::view-transition-new(.tab) { width: 100%; height: 100%; object-fit: none; }
+::view-transition { pointer-events: none; }

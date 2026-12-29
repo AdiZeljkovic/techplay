@@ -559,6 +559,10 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **Donja traka na telefonu i tabletu** je isto ostrvo (izbor vlasnika, 29. 12. 2026): samo ikone,
   a stranica na kojoj si je crvena, s riječju. Koliko zauzima od dna ekrana kaže `--tabs` u
   `head.css`; što se računa do dna (visina prve priče, GTA mapa, kartica na profilu) čita nju, ne 64px.
+  Crvena oznaka (`.tab__on`) je jedan element koji klizi. Krene na dodir, prije nego što nova stranica stigne, a
+  nova je dočeka na istom mjestu; ako stigne ranije, `view-transition-name` je nastavi odatle gdje je bila. Vlastiti
+  profil se prepozna prije prvog crtanja (`data-mine` iz skripte u `layout.tsx`), inače bi oznaka na njemu trepnula. Dva
+  elementa s istim `view-transition-name` tiho gase cijeli prelaz, zato su imena na `a.tab`, a ne na `.tab`.
   Zadnje dugme otvara **meni** (`components/Chrome.tsx`, „kao aplikacija"): crvena kartica s profilom
   ili pozivom gostu i pretragom, osam ikona, alati kao slike koje se listaju. Traka ostaje iznad menija,
   pa ga isto dugme i zatvara. Na tabletu je meni ploča iznad trake.

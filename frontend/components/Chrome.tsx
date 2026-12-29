@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent as Press, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { ThemeButton } from "./Theme";
@@ -28,11 +28,22 @@ const TOOLS = [["gta", "/gta6", "GTA 6 Hub", "Map, characters, vehicles, weapons
 /* The phone's and the tablet's navigation: the bar at the foot, and the menu its last key opens. The bar stays on top of the
    menu, so the key that opened it closes it. Red card first (the member, or the way in), then the sections as an app's icons,
    then the hubs and tools as pictures to swipe (the owner's choice, 2026-12-29) */
+type At = "home" | "games" | "releases" | "you" | "menu" | "none";
 export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "none" }) {
   const [open, setOpen] = useState(false), { me, account, user, ready, signOut, setSearchOpen } = useSession(), who = me?.username ?? account?.username;
   const path = usePathname(), home = who ? `${SITE}/profile/${encodeURIComponent(who)}` : `${SITE}/login`, mine = !!who && decodeURIComponent(path ?? "") === `/profile/${who}`, member = ready && user === "member" && !!who;
+  /* where the red chip stands. A tap sends it off at once, before the next page has answered; that page then opens with it in place */
+  const [go, setGo] = useState<At | null>(null), here: At = mine || path === "/login" ? "you" : on, at: At = go ?? (open ? "menu" : here);
+  const tab = (k: At, cls = "") => ({ className: `tab${cls}${at === k ? " is-on" : ""}`, "aria-current": here === k && !open ? "page" as const : undefined, onClick: (e: Press) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setGo(k); } });
   const btn = useRef<HTMLButtonElement>(null), bar = useRef<HTMLElement>(null), box = useRef<HTMLDivElement>(null);
   const shut = () => { setOpen(false); btn.current?.focus(); };
+
+  /* a page that never came, or one the browser kept and brings back, puts the chip where it belongs */
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => { if (e.persisted) setGo(null); }, t = go ? setTimeout(() => setGo(null), 8000) : 0;
+    addEventListener("pageshow", back);
+    return () => { removeEventListener("pageshow", back); clearTimeout(t); };
+  }, [go]);
 
   useEffect(() => {
     if (!open) return;
@@ -69,13 +80,14 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
   const search = () => { setOpen(false); setTimeout(() => setSearchOpen(true)); };
   return (
     <>
-      <nav className="tabbar" aria-label="Main" ref={bar}>
-        <a className="tab" href="/" aria-current={on === "home" && !open ? "page" : undefined}><Icon n="home" /><span>Home</span></a>
-        <a className="tab" href={`${SITE}/games`} aria-current={on === "games" && !open ? "page" : undefined}><Icon n="pad" /><span>Games</span></a>
-        <a className="tab" href={`${SITE}/calendar`} aria-current={on === "releases" && !open ? "page" : undefined}><Icon n="cal" /><span>Releases</span></a>
-        <a className="tab for-guest" href="/login"><Icon n="user" /><span>You</span></a>
-        <a className="tab for-member" href={home} aria-current={mine && !open ? "page" : undefined}><Icon n="user" /><span>You</span></a>
-        <button ref={btn} className="tab" type="button" aria-haspopup="dialog" aria-expanded={open} aria-controls="mnu" onClick={() => (open ? shut() : setOpen(true))}><Icon n={open ? "x" : "menu"} /><span>{open ? "Close" : "Menu"}</span></button>
+      <nav className="tabbar" aria-label="Main" data-at={at} ref={bar}>
+        <i className={`tab__on${go && here === "none" ? " is-in" : ""}`} key={at === "none" ? "off" : "on"} aria-hidden="true" />
+        <a href="/" {...tab("home")}><Icon n="home" /><span>Home</span></a>
+        <a href={`${SITE}/games`} {...tab("games")}><Icon n="pad" /><span>Games</span></a>
+        <a href={`${SITE}/calendar`} {...tab("releases")}><Icon n="cal" /><span>Releases</span></a>
+        <a href="/login" {...tab("you", " for-guest")}><Icon n="user" /><span>You</span></a>
+        <a href={home} {...tab("you", " for-member")}><Icon n="user" /><span>You</span></a>
+        <button ref={btn} className={`tab${at === "menu" ? " is-on" : ""}`} type="button" aria-haspopup="dialog" aria-expanded={open} aria-controls="mnu" onClick={() => { setGo(null); if (open) shut(); else setOpen(true); }}><Icon n={open ? "x" : "menu"} /><span>{open ? "Close" : "Menu"}</span></button>
       </nav>
       <div className={`mnu${open ? " is-open" : ""}`} id="mnu" role="dialog" aria-label="Menu">
         <div className="mnu__scrim" onClick={shut} />

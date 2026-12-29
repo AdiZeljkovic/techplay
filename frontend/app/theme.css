@@ -9,7 +9,7 @@
 :root,
 :where(html[data-theme="light"]) :where(
   .sc:not(.sc--lg), .sc--lg b, .disc, .shb, .ftx__dc, .cml .is-discord, .fd__t, .rvf__big, .syau, [class*="sty--"] .cm, .gh__rv, .mnu__me,
-  .tab:is([aria-current="page"], [aria-expanded="true"]), .ctg a, .dsk__d, .hh a, .rj__hit, .rj__act, .rt, .gt a, .hw a, .dk, .cdy, .gysh,
+  .tab.is-on, .ctg a, .dsk__d, .hh a, .rj__hit, .rj__act, .rt, .gt a, .hw a, .dk, .cdy, .gysh,
   .gyq, .gmf__bare, .gmf__play, .gmfb__v, .gs__v, .gpg__lb, .zv, .ql, .shc, .shk__l > li, .shk__sum, .shd, .sta__l, .std, .stf__l, .stores li,
   .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gw__in li > a[aria-current="page"],
   .gwp .tyr__go, .qs button[aria-pressed="true"], .tyr:not(.gwp), .gth, .gh__top, .ghd a, .gtc__l a, .gtc__g a, .vc--map .lm, .sygc, .syvd,
@@ -31,7 +31,7 @@ html[data-theme="light"] {
 }
 :where(html[data-theme="light"]) :where(
   .sc:not(.sc--lg), .sc--lg b, .disc, .shb, .ftx__dc, .cml .is-discord, .fd__t, .rvf__big, .syau, [class*="sty--"] .cm, .gh__rv, .mnu__me,
-  .tab:is([aria-current="page"], [aria-expanded="true"]), .ctg a, .dsk__d, .hh a, .rj__hit, .rj__act, .rt, .gt a, .hw a, .dk, .cdy, .gysh,
+  .tab.is-on, .ctg a, .dsk__d, .hh a, .rj__hit, .rj__act, .rt, .gt a, .hw a, .dk, .cdy, .gysh,
   .gyq, .gmf__bare, .gmf__play, .gmfb__v, .gs__v, .gpg__lb, .zv, .ql, .shc, .shk__l > li, .shk__sum, .shd, .sta__l, .std, .stf__l, .stores li,
   .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gw__in li > a[aria-current="page"],
   .gwp .tyr__go, .qs button[aria-pressed="true"], .tyr:not(.gwp), .gth, .gh__top, .ghd a, .gtc__l a, .gtc__g a, .vc--map .lm, .sygc, .syvd,
