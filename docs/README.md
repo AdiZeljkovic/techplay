@@ -378,6 +378,29 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
   imaju ime kao treći parametar (`throttle:3,10,contact`). Novi strogi limit dobija svoje ime.
 - `PUT /user/profile`: polje poslano prazno se briše, a polje koje nije poslano ostaje.
 
+### Discord bot (29. 12. 2026.)
+
+Bot je tanak: čita i piše isključivo kroz `/api/v1/discord/*` (tajna `DISCORD_BOT_SECRET`, provjerava je
+`discord.bot` na cijeloj grupi) i javne liste. Kod je u `discord/src`, testovi su `npm test` u `discord/`.
+
+- **Najave.** Sajt javi botu čim se nešto objavi (`DiscordAnnouncer` → `127.0.0.1:8099/publish`), a bot na 10 minuta
+  provjeri i sam. Šta je već najavljeno pamti se **po slugu** (`services/Announced.ts`), ne po najvećem ID-u: ID dobije
+  nacrt, pa je članak započet ranije a objavljen kasnije ostajao bez najave. Starije od 48 sati se ne najavljuje, pa ni
+  članak koji je skinut pa vraćen. Vodiči javljaju isto kao članci.
+- **DM obavijesti** (`/subscribe`) koriste isti spisak. Nagradna igra je `/giveaway/{slug}`, a kraj je u `timing.ends_at`.
+- **Uloge po ranku.** Mijenjaju se na `/sync`, kad neko u razgovoru dobije novi rank i na svakih 6 sati za sve povezane
+  članove (`POST /discord/membership/sync` vraća `ranks`). Bot dira samo uloge koje se zovu kao rankovi. Ako uloga ne
+  postoji na serveru, stara se ne skida; `/admin roles` pokaže šta fali.
+- **`/daily`** je isti dnevni klik kao na sajtu (`StreakService`), pa pomjera i zadatke i dane. XP (50 + 5 po danu, najviše
+  100) ide kroz `XpService` izvan dnevne granice, kao i zadaci.
+- **Poklon i ispravka XP-a** pomjeraju i rank (`XpService::refreshRank()`). Ko god mijenja `users.xp` mimo `awardXp()`
+  mora to pozvati.
+- **Profil samo za prijatelje** botu daje ime, rank i XP (`private: true`), bez police i sati.
+- **`/admin event` je samo objava.** Ranije je upisivao množilac XP-a koji ništa nije čitalo.
+- **Stanje na disku**, pored `src/` i van gita: `.poll-state.json`, `.subscription-state.json`, `.weekly-state.json`. Stari
+  `.poll-state.json` s brojevima se pročita i prebaci sam. Brisanje samo znači da bot krene od trenutnog stanja sajta.
+- **Pri objavi redizajna:** prvo pokretanje novog bota uskladi uloge svih povezanih članova na serveru.
+
 ### GTA 6 hub i mapa (29. 12. 2026.)
 
 - **`/gta6` je hub igre koja je izašla:** velika slika, mapa s listom „Your 100%”, likovi, vozila, oružja,
@@ -1217,7 +1240,7 @@ php artisan test --filter TestName
 vendor/bin/pint                         # formatiranje
 ```
 
-**1 149 testova prolazi**, 2 preskočena (29. 12. 2026, grana `redizajn`). PHPUnit, SQLite u memoriji.
+**1 145 testova prolazi**, 2 preskočena (29. 12. 2026, grana `redizajn`). PHPUnit, SQLite u memoriji.
 
 Frontend nema test alat — provjera je `npx tsc --noEmit`, `npx eslint` i
 `npm run build`. **`npm run build` lokalno pada** na `ECONNREFUSED` prema

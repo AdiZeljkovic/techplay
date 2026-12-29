@@ -7,6 +7,7 @@ use App\Jobs\SubmitIndexNow;
 use App\Models\Guide;
 use App\Services\CacheService;
 use App\Services\ContentGameLinker;
+use App\Services\DiscordAnnouncer;
 use App\Services\RevalidationService;
 use App\Services\SanitizationService;
 use Illuminate\Support\Facades\Cache;
@@ -47,6 +48,7 @@ class GuideObserver
             broadcast(new GuidePublished($guide))->toOthers();
             $this->revalidationService->revalidateArticle($guide->slug, 'guides');
             $this->pingSearchEngines($guide->slug);
+            app(DiscordAnnouncer::class)->published($guide, 'guides');
         }
 
         $this->invalidateCache($guide);
@@ -65,6 +67,7 @@ class GuideObserver
         if ($guide->status === 'published' && $guide->isDirty('status')) {
             broadcast(new GuidePublished($guide))->toOthers();
             $this->pingSearchEngines($guide->slug);
+            app(DiscordAnnouncer::class)->published($guide, 'guides');
         }
 
         $this->invalidateCache($guide);

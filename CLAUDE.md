@@ -46,6 +46,7 @@ npm run analyze         # Bundle analyzer (set ANALYZE=true)
 npm run dev             # ts-node src/index.ts (dev, with live reload)
 npm run build           # tsc
 npm start               # node dist/index.js (production)
+npm test                # build + node:test over what gets announced and moderated
 ```
 
 ### Dev environment
@@ -164,11 +165,11 @@ Single-guild bot. Services are singletons started in the `ClientReady` event:
 
 | Service | Purpose |
 |---|---|
-| `PollingService` | Polls backend for news/giveaway updates, posts to channels |
+| `PollingService` | Checks the site for news/giveaway updates, posts what `Announced` (by slug) has not seen |
 | `XpService` | Awards 15 XP/message (60s cooldown), announces rank-ups |
 | `ServerStatsService` | Updates voice channel names with live server stats |
 | `RecapService` | Weekly activity recaps |
-| `SubscriptionService` | Manages Discord channel subscriptions for news notifications |
+| `SubscriptionService` | DMs members who asked for news or giveaways |
 | `StatusService` | Bot status rotation |
 
 Slash commands defined in `src/commands/definitions.ts`, dispatched via `src/handlers/commands.ts`. Event handlers (welcome, moderation, challenge reactions) in `src/handlers/events.ts`.

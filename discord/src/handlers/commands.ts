@@ -1,4 +1,5 @@
-import { AutocompleteInteraction, ChatInputCommandInteraction, Client, EmbedBuilder, MessageFlags, TextChannel } from 'discord.js';
+import { AutocompleteInteraction, ChatInputCommandInteraction, Client, EmbedBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { announcementChannel } from '../services/AnnouncementChannel';
 import { ApiService } from '../services/ApiService';
 import { BuffyService } from '../services/BuffyService';
 import { LinkService } from '../services/LinkService';
@@ -6,6 +7,7 @@ import { RecapService } from '../services/RecapService';
 import { RoleLadderService } from '../services/RoleLadderService';
 import { SubscriptionService } from '../services/SubscriptionService';
 import { XpService } from '../services/XpService';
+import { clip, SITE, until } from '../text';
 
 /**
  * Handles all slash command interactions.
@@ -141,8 +143,15 @@ async function handleLibrary(interaction: ChatInputCommandInteraction, api: ApiS
     if (!data) {
         const embed = targetUser.id === interaction.user.id
             ? buffy.createNotLinkedEmbed()
-            : buffy.createErrorEmbed(`${targetUser.username} has not linked a TechPlay account.`);
+            : buffy.createNoteEmbed(`${targetUser.username} has not linked a TechPlay account.`);
         await interaction.editReply({ embeds: [embed] });
+        return;
+    }
+
+    if (data.private) {
+        await interaction.editReply({ embeds: [buffy.createNoteEmbed(targetUser.id === interaction.user.id
+            ? 'Your profile is for friends only, so I will not read your shelf out here.'
+            : `${targetUser.username} keeps their shelf for friends only.`)] });
         return;
     }
 
@@ -183,8 +192,12 @@ async function handleLibrary(interaction: ChatInputCommandInteraction, api: ApiS
 
         embed.addFields({ name: 'Most recently touched', value: lines.join('\n') });
 
-        if ((counts.games_count ?? 0) > 12) {
-            embed.addFields({ name: '\u200b', value: `[See all ${(counts.games_count).toLocaleString()} on TechPlay](${data.profile_url}?tab=library)` });
+        // Counted against what was asked for: the whole shelf's size beside a
+        // list of three wishlisted games promised hundreds more of them.
+        const total = Number(status ? counts[`${status}_count`] ?? games.length : counts.games_count ?? 0);
+
+        if (total > 12) {
+            embed.addFields({ name: '\u200b', value: `[See all ${total.toLocaleString()} on TechPlay](${data.profile_url}?tab=library${status ? `&status=${status}` : ''})` });
         }
     }
 
@@ -197,7 +210,7 @@ async function handleMatch(interaction: ChatInputCommandInteraction, api: ApiSer
     const other = interaction.options.getUser('user', true);
 
     if (other.bot) {
-        await interaction.editReply({ embeds: [buffy.createErrorEmbed('Bots do not own games.')] });
+        await interaction.editReply({ embeds: [buffy.createNoteEmbed('Bots do not own games.')] });
         return;
     }
 
@@ -213,9 +226,9 @@ async function handleMatch(interaction: ChatInputCommandInteraction, api: ApiSer
         if (data.who === 'viewer') {
             await interaction.editReply({ embeds: [buffy.createNotLinkedEmbed()] });
         } else if (data.who === 'target') {
-            await interaction.editReply({ embeds: [buffy.createErrorEmbed(`${other.username} has not linked a TechPlay account.`)] });
+            await interaction.editReply({ embeds: [buffy.createNoteEmbed(`${other.username} has not linked a TechPlay account.`)] });
         } else {
-            await interaction.editReply({ embeds: [buffy.createErrorEmbed(data.message ?? 'Cannot compare those two.')] });
+            await interaction.editReply({ embeds: [buffy.createNoteEmbed(data.message ?? 'Cannot compare those two.')] });
         }
         return;
     }
@@ -228,7 +241,7 @@ async function handleMatch(interaction: ChatInputCommandInteraction, api: ApiSer
                 ? `Add ${m.needed ?? 'a few'} more games to your shelf and this will mean something.`
                 : `${data.target} has not shelved enough games yet for this to mean anything.`)
             : 'There is not enough to compare yet.';
-        await interaction.editReply({ embeds: [buffy.createErrorEmbed(why)] });
+        await interaction.editReply({ embeds: [buffy.createNoteEmbed(why)] });
         return;
     }
 
@@ -273,14 +286,14 @@ async function handleBacklog(interaction: ChatInputCommandInteraction, api: ApiS
 
     if (picks.length === 0) {
         await interaction.editReply({
-            embeds: [buffy.createErrorEmbed('Your backlog is empty. Enviable, frankly.')],
+            embeds: [buffy.createNoteEmbed('Your backlog is empty. Enviable, frankly.')],
         });
         return;
     }
 
     const embed = new EmbedBuilder()
         .setTitle('🎯 Out of what you already own')
-        .setDescription(`Three from your backlog of **${data.backlog_count}**.`)
+        .setDescription(`Picked from your backlog of **${Number(data.backlog_count).toLocaleString()}**.`)
         .setColor(0x60A5FA)
         .setFooter({ text: BuffyService.FOOTER_TEXT })
         .setTimestamp();
@@ -288,7 +301,7 @@ async function handleBacklog(interaction: ChatInputCommandInteraction, api: ApiS
     for (const pick of picks) {
         embed.addFields({
             name: pick.name,
-            value: `${(pick.genres ?? []).join(' · ') || 'No genres recorded'}\n[Open on TechPlay](https://techplay.gg/games/${pick.slug})`,
+            value: `${(pick.genres ?? []).join(' · ') || 'No genres recorded'}\n[Open on TechPlay](${SITE}/games/${pick.slug})`,
             inline: false,
         });
     }
@@ -317,7 +330,7 @@ async function handleProfile(interaction: ChatInputCommandInteraction, api: ApiS
         // the two cases say different things.
         const embed = targetUser.id === interaction.user.id
             ? buffy.createNotLinkedEmbed()
-            : buffy.createErrorEmbed(`${targetUser.username} has not linked a TechPlay account.`);
+            : buffy.createNoteEmbed(`${targetUser.username} has not linked a TechPlay account.`);
         await interaction.editReply({ embeds: [embed] });
         return;
     }
@@ -344,6 +357,7 @@ async function handleProfile(interaction: ChatInputCommandInteraction, api: ApiS
         since: card.span?.from ?? null,
         deepest: card.deepest ? { name: card.deepest.name, hours: card.deepest.hours, share: card.deepest.share } : null,
         platformAchievements: card.achievements ?? null,
+        private: data.private === true,
     });
 
     await interaction.editReply({ embeds: [embed] });
@@ -357,6 +371,11 @@ async function handleDaily(interaction: ChatInputCommandInteraction, api: ApiSer
     if (!result) {
         const embed = buffy.createNotLinkedEmbed();
         await interaction.editReply({ embeds: [embed] });
+        return;
+    }
+
+    if (result.failed) {
+        await interaction.editReply('😖 TechPlay is not answering right now. Your bonus is still waiting — try again in a few minutes.');
         return;
     }
 
@@ -379,6 +398,7 @@ async function handleDaily(interaction: ChatInputCommandInteraction, api: ApiSer
         interaction.user.username,
         result.xp_awarded || 50,
         result.streak || 1,
+        result.streak_bonus || 0,
         result.total_xp || 0
     );
 
@@ -398,7 +418,9 @@ async function handleStats(interaction: ChatInputCommandInteraction, api: ApiSer
 
     const embed = buffy.createServerStatsEmbed({
         totalMembers: guild.memberCount,
-        onlineMembers: guild.members.cache.filter(m => m.presence?.status !== 'offline').size,
+        // No presence at all means offline. Compared with 'offline' alone, it
+        // counted as online and the whole server looked awake.
+        onlineMembers: guild.members.cache.filter(m => !m.user.bot && !!m.presence && m.presence.status !== 'offline').size,
         messagesThisWeek: xpService.getWeeklyMessageCount(),
     });
 
@@ -422,13 +444,13 @@ async function handleSearch(interaction: ChatInputCommandInteraction, api: ApiSe
     const results = await api.searchArticles(query);
 
     if (results.length === 0) {
-        const embed = buffy.createErrorEmbed(`No results found for "${query}".`);
+        const embed = buffy.createNoteEmbed(`No results found for "${query}".`);
         await interaction.editReply({ embeds: [embed] });
         return;
     }
 
     const content = results.slice(0, 5).map(r =>
-        `🔹 **[${r.title}](https://techplay.gg${r.url || `/news/${r.slug}`})**\n${r.excerpt || ''}`
+        `🔹 **[${r.title}](${SITE}${r.url || `/news/${r.slug}`})**\n${r.excerpt || ''}`
     ).join('\n\n');
 
     await interaction.editReply({
@@ -443,7 +465,7 @@ async function handleGame(interaction: ChatInputCommandInteraction, api: ApiServ
     const results = await api.searchGames(name);
 
     if (results.length === 0) {
-        const embed = buffy.createErrorEmbed(`No games found for "${name}".`);
+        const embed = buffy.createNoteEmbed(`No games found for "${name}".`);
         await interaction.editReply({ embeds: [embed] });
         return;
     }
@@ -452,7 +474,7 @@ async function handleGame(interaction: ChatInputCommandInteraction, api: ApiServ
     const embed = new EmbedBuilder()
         .setColor(0xFC4100)
         .setTitle(`🎮 ${top.title}`)
-        .setURL(`https://techplay.gg${top.url}`)
+        .setURL(`${SITE}${top.url}`)
         .setDescription(top.category)
         .setFooter({ text: 'TechPlay Game Database' });
 
@@ -464,7 +486,7 @@ async function handleGame(interaction: ChatInputCommandInteraction, api: ApiServ
         embed.addFields({
             name: 'More matches',
             value: results.slice(1, 5)
-                .map(g => `[${g.title}](https://techplay.gg${g.url})`)
+                .map(g => `[${g.title}](${SITE}${g.url})`)
                 .join('\n'),
         });
     }
@@ -487,24 +509,33 @@ async function handleLatest(interaction: ChatInputCommandInteraction, api: ApiSe
     const news = await api.getLatestNews(3);
 
     if (news.length === 0) {
-        await interaction.editReply('No news found recently.');
+        await interaction.editReply('I could not get the news just now. Try again in a minute.');
         return;
     }
 
-    const content = news.map(n => `**[${n.title}](https://techplay.gg/news/${n.slug})**\n${n.excerpt}`).join('\n\n');
+    const content = news.map(n => `**[${clip(n.title, 200)}](${SITE}/news/${n.slug})**\n${clip(n.excerpt, 250)}`).join('\n\n');
     await interaction.editReply({ content: `📰 **Latest News from TechPlay.gg**\n\n${content}` });
 }
 
 async function handleGiveaways(interaction: ChatInputCommandInteraction, api: ApiService) {
     await interaction.deferReply();
-    const giveaways = await api.getActiveGiveaways();
+    const giveaways = await api.getRunningGiveaways();
+
+    if (giveaways === null) {
+        await interaction.editReply('I could not get the giveaways just now. Try again in a minute.');
+        return;
+    }
 
     if (giveaways.length === 0) {
         await interaction.editReply('🎁 No active giveaways at the moment. Check back soon!');
         return;
     }
 
-    const content = giveaways.map(g => `🎁 **${g.title}**\nEnds: ${g.end_date}\n[Enter Now](https://techplay.gg/giveaways/${g.slug})`).join('\n\n');
+    const content = giveaways.slice(0, 6).map(g => {
+        const ends = until(g.timing?.ends_at);
+
+        return `🎁 **${clip(g.title, 150)}**\n${ends ? `Ends ${ends}\n` : ''}[Enter Now](${SITE}/giveaway/${g.slug})`;
+    }).join('\n\n');
     await interaction.editReply({ content: `🎉 **Active Community Giveaways**\n\n${content}` });
 }
 
@@ -525,17 +556,18 @@ async function handleSubscribe(interaction: ChatInputCommandInteraction, buffy: 
         return;
     }
 
-    const type = sub as 'news' | 'giveaway';
-    const isCurrentlySubscribed = subscriptionService.isSubscribed(interaction.user.id, type);
+    // The site is asked before the member is answered, and Discord waits three seconds.
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-    if (isCurrentlySubscribed) {
-        await subscriptionService.unsubscribe(interaction.user.id, type);
-    } else {
-        await subscriptionService.subscribe(interaction.user.id, type);
+    const type = sub as 'news' | 'giveaway';
+    const on = !subscriptionService.isSubscribed(interaction.user.id, type);
+
+    if (!(await subscriptionService.set(interaction.user.id, type, on))) {
+        await interaction.editReply('😖 I could not save that. Nothing changed — try again in a minute.');
+        return;
     }
 
-    const embed = buffy.createSubscriptionEmbed(!isCurrentlySubscribed, type);
-    await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+    await interaction.editReply({ embeds: [buffy.createSubscriptionEmbed(on, type)] });
 }
 
 async function handleGift(interaction: ChatInputCommandInteraction, api: ApiService, buffy: BuffyService) {
@@ -569,6 +601,13 @@ async function handleGift(interaction: ChatInputCommandInteraction, api: ApiServ
 }
 
 async function handleAdmin(interaction: ChatInputCommandInteraction, api: ApiService, buffy: BuffyService, client: Client) {
+    // Asked here as well as in Discord. The command is hidden from everybody
+    // else by a server setting, and a server setting can be changed by accident.
+    if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
+        await interaction.reply({ content: '🔒 That one is for the server\'s administrators.', flags: MessageFlags.Ephemeral });
+        return;
+    }
+
     const subGroup = interaction.options.getSubcommandGroup(false);
     const sub = interaction.options.getSubcommand();
 
@@ -677,51 +716,38 @@ async function handleAdmin(interaction: ChatInputCommandInteraction, api: ApiSer
     if (sub === 'recap') {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
         const recapService = new RecapService(client);
-        await recapService.postWeeklyRecap();
-        await interaction.editReply('✅ Weekly Recap posted manually!');
+        const posted = await recapService.postWeeklyRecap();
+        await interaction.editReply(posted ? '✅ Weekly Recap posted manually!' : '❌ Nothing was posted. Check the channel and the bot\'s log.');
         return;
     }
 
     // /admin announce
     if (sub === 'announce') {
-        const message = interaction.options.getString('message', true);
-
-        const announcementChannel = interaction.guild?.channels.cache.find(
-            c => c.name === 'announcements' || c.name === 'general'
-        ) as TextChannel | undefined;
-
-        if (!announcementChannel) {
-            await interaction.reply({ content: '❌ No announcements channel found!', flags: MessageFlags.Ephemeral });
-            return;
-        }
-
-        const embed = buffy.createAnnouncementEmbed(message);
-        await announcementChannel.send({ embeds: [embed] });
-        await interaction.reply({ content: `✅ Announcement posted in #${announcementChannel.name}!`, flags: MessageFlags.Ephemeral });
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+        await announce(interaction, client, buffy.createAnnouncementEmbed(interaction.options.getString('message', true)));
         return;
     }
 
-    // /admin event
+    // /admin event — an announcement with an end date, and nothing more. It
+    // used to store an XP multiplier with it that nothing ever read, so a
+    // "Double XP" event was announced to everybody and paid single.
     if (sub === 'event') {
-        const eventName = interaction.options.getString('name', true);
-        const duration = interaction.options.getInteger('duration', true);
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+        const hours = interaction.options.getInteger('duration', true);
+        const endsAt = new Date(Date.now() + hours * 60 * 60 * 1000);
+        await announce(interaction, client, buffy.createEventEmbed(interaction.options.getString('name', true), endsAt));
+    }
+}
 
-        const success = await api.adminStartEvent(eventName, duration);
+/** Say something to the whole server, and tell the admin whether it was said. */
+async function announce(interaction: ChatInputCommandInteraction, client: Client, embed: EmbedBuilder) {
+    const channel = await announcementChannel(client);
 
-        if (success) {
-            const announcementChannel = interaction.guild?.channels.cache.find(
-                c => c.name === 'announcements' || c.name === 'general'
-            ) as TextChannel | undefined;
-
-            if (announcementChannel) {
-                const embed = buffy.createEventEmbed(eventName, `${duration} hours`, true);
-                await announcementChannel.send({ embeds: [embed] });
-            }
-
-            await interaction.reply({ content: `✅ Event "${eventName}" started for ${duration} hours!`, flags: MessageFlags.Ephemeral });
-        } else {
-            await interaction.reply({ content: '❌ Failed to start event', flags: MessageFlags.Ephemeral });
-        }
+    if (!channel) {
+        await interaction.editReply('❌ No announcements channel found!');
         return;
     }
+
+    await channel.send({ embeds: [embed] });
+    await interaction.editReply(`✅ Posted in #${channel.name}!`);
 }

@@ -1,13 +1,23 @@
 import axios, { AxiosInstance } from 'axios';
 import { config } from '../config';
 
-interface NewsItem {
+export type FeedName = 'news' | 'reviews' | 'guides' | 'tech';
+
+export interface NewsItem {
     id: number;
     slug: string;
     title: string;
-    excerpt: string;
-    created_at: string;
+    excerpt: string | null;
+    published_at?: string | null;
+    featured_image_url?: string | null;
     url?: string;
+}
+
+export interface Giveaway {
+    id: number;
+    slug: string;
+    title: string;
+    timing?: { ends_at?: string | null };
 }
 
 interface GameSearchResult {
@@ -65,29 +75,34 @@ export class ApiService {
     }
 
     /**
-     * Fetches the latest news
+     * What a section has up, newest first.
+     *
+     * Null when the site could not be asked. That is not an empty section: a
+     * service that took one for the other would treat everything as new the
+     * next time the site answered.
      */
-    public async getLatestNews(limit: number = 5): Promise<NewsItem[]> {
+    public async getFeed(feed: FeedName): Promise<NewsItem[] | null> {
+        return this.list(`/${feed}`);
+    }
+
+    /** The giveaways running right now. The list without the filter carries finished ones too. */
+    public async getRunningGiveaways(): Promise<Giveaway[] | null> {
+        return this.list('/giveaways', { status: 'active' });
+    }
+
+    private async list(path: string, params?: Record<string, string>): Promise<any[] | null> {
         try {
-            const response = await this.client.get('/news');
-            return response.data.data ? response.data.data.slice(0, limit) : [];
+            const response = await this.client.get(path, { params });
+            return Array.isArray(response.data?.data) ? response.data.data : [];
         } catch (error) {
-            console.error('[ApiService] Failed to fetch news:', error instanceof Error ? error.message : 'Unknown error');
-            return [];
+            console.error(`[ApiService] Failed to fetch ${path}:`, error instanceof Error ? error.message : 'Unknown error');
+            return null;
         }
     }
 
-    /**
-     * Fetches the latest reviews
-     */
-    public async getLatestReviews(limit: number = 5): Promise<NewsItem[]> {
-        try {
-            const response = await this.client.get('/reviews');
-            return response.data.data ? response.data.data.slice(0, limit) : [];
-        } catch (error) {
-            console.error('[ApiService] Failed to fetch reviews:', error instanceof Error ? error.message : 'Unknown error');
-            return [];
-        }
+    /** The newest stories, for a command that only wants to show them. */
+    public async getLatestNews(limit: number = 5): Promise<NewsItem[]> {
+        return ((await this.getFeed('news')) ?? []).slice(0, limit);
     }
 
     /**
@@ -118,61 +133,6 @@ export class ApiService {
     }
 
     /**
-     * Fetches the latest guides
-     */
-    public async getLatestGuides(limit: number = 5): Promise<NewsItem[]> {
-        try {
-            const response = await this.client.get('/guides');
-            return response.data.data ? response.data.data.slice(0, limit) : [];
-        } catch (error) {
-            console.error('[ApiService] Failed to fetch guides:', error instanceof Error ? error.message : 'Unknown error');
-            return [];
-        }
-    }
-
-    /**
-     * Fetches the latest tech/hardware articles
-     */
-    public async getLatestTech(limit: number = 5): Promise<NewsItem[]> {
-        try {
-            const response = await this.client.get('/tech');
-            return response.data.data ? response.data.data.slice(0, limit) : [];
-        } catch (error) {
-            console.error('[ApiService] Failed to fetch tech articles:', error instanceof Error ? error.message : 'Unknown error');
-            return [];
-        }
-    }
-
-    /**
-     * Fetches the latest giveaways
-     */
-    public async getActiveGiveaways(): Promise<any[]> {
-        try {
-            const response = await this.client.get('/giveaways');
-            return response.data.data || [];
-        } catch (error) {
-            console.error('[ApiService] Failed to fetch giveaways:', error instanceof Error ? error.message : 'Unknown error');
-            return [];
-        }
-    }
-
-    /**
-     * Fetches public user profile
-     */
-    public async getUserProfile(username: string): Promise<any | null> {
-        try {
-            const response = await this.client.get(`/users/${username}`);
-            return response.data;
-        } catch (error) {
-            console.error(`[ApiService] Failed to fetch user ${username}:`, error instanceof Error ? error.message : 'Unknown error');
-            return null;
-        }
-    }
-
-    /**
-     * Fetches user by Discord ID
-     */
-    /**
      * The rank ladder, so the bot's role map is the site's table rather than
      * a second copy of it. Fetched once and cached by the caller — twenty
      * rungs that change about once a year.
@@ -194,6 +154,9 @@ export class ApiService {
             const response = await this.client.get(`/discord/library/${discordId}${suffix}`);
             return response.data;
         } catch (error) {
+            // Private is an answer. Reported as "not linked", it sent members
+            // off to link an account they had linked long ago.
+            if (axios.isAxiosError(error) && error.response?.status === 403) return { private: true };
             return this.quiet(error, `library for ${discordId}`);
         }
     }
@@ -262,24 +225,43 @@ export class ApiService {
         }
     }
 
+    /** What somebody is playing, or null when they stopped. False when it did not arrive. */
+    public async reportPresence(discordId: string, gameName: string | null): Promise<boolean> {
+        try {
+            await this.client.post('/discord/presence', {
+                discord_id: discordId,
+                // The API takes 200 characters and refuses the rest.
+                game_name: gameName?.slice(0, 200) ?? null,
+            }, { timeout: 5000 });
+            return true;
+        } catch {
+            // Not worth a log line: it is sent again the next time presence moves.
+            return false;
+        }
+    }
+
     /**
-     * Sends the whole roster so the backend can repair its flags.
+     * Sends the whole roster so the backend can repair its flags, and gets back
+     * the rank of every linked member in it.
      *
      * Single join/leave events go missing whenever the bot is down; this is
-     * what makes that self-healing rather than permanent.
+     * what makes that self-healing rather than permanent. Null means the site
+     * did not answer, and the caller tries again.
      */
-    public async syncMembership(discordIds: string[]): Promise<void> {
+    public async syncMembership(discordIds: string[]): Promise<{ discord_id: string; rank: string }[] | null> {
         if (discordIds.length === 0) {
             console.warn('[ApiService] Refusing to sync an empty guild roster.');
-            return;
+            return null;
         }
 
         try {
             const response = await this.client.post('/discord/membership/sync', { discord_ids: discordIds });
             const data = response.data?.data;
             console.log(`👥 Guild roster synced — ${data?.roster ?? discordIds.length} members, ${data?.newly_in ?? 0} newly in, ${data?.newly_out ?? 0} newly out`);
+            return data?.ranks ?? [];
         } catch (error) {
             console.error('[ApiService] Failed to sync guild roster:', error instanceof Error ? error.message : 'Unknown error');
+            return null;
         }
     }
 
@@ -317,7 +299,9 @@ export class ApiService {
         hours_left?: number;
         xp_awarded?: number;
         streak?: number;
+        streak_bonus?: number;
         total_xp?: number;
+        failed?: boolean;
     } | null> {
         try {
             const response = await this.client.post('/discord/daily', {
@@ -357,7 +341,8 @@ export class ApiService {
                 return { rate_limited: true };
             }
             console.error('[ApiService] Failed to claim daily bonus:', error instanceof Error ? error.message : 'Unknown error');
-            return null;
+            // Null is "not linked", and a site that is down says nothing about that.
+            return { failed: true };
         }
     }
 
@@ -482,22 +467,6 @@ export class ApiService {
                 return { success: false, error: error.response.data.message };
             }
             return { success: false, error: 'Failed to remove XP' };
-        }
-    }
-
-    /**
-     * Admin: Start an event
-     */
-    public async adminStartEvent(eventName: string, durationHours: number): Promise<boolean> {
-        try {
-            await this.client.post('/discord/admin/event', {
-                name: eventName,
-                duration_hours: durationHours
-            });
-            return true;
-        } catch (error) {
-            console.error('[ApiService] Failed to start event:', error instanceof Error ? error.message : 'Unknown error');
-            return false;
         }
     }
 }

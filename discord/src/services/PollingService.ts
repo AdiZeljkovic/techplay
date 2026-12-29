@@ -1,23 +1,12 @@
 import { Client, TextChannel, EmbedBuilder } from 'discord.js';
-import fs from 'fs';
-import path from 'path';
-import { ApiService } from './ApiService';
-import { BuffyService } from './BuffyService';
+import { ApiService, FeedName, NewsItem } from './ApiService';
+import { Announced } from './Announced';
+import { StateFile } from './StateFile';
 import { config } from '../config';
-
-/**
- * Where the watermarks live between restarts.
- *
- * Beside the project rather than in dist/, which the build deletes outright.
- */
-const STATE_FILE = path.resolve(__dirname, '../../.poll-state.json');
-
-/** How many items to read when working out where a feed already stands. */
-const WINDOW = 20;
+import { clip, SITE } from '../text';
 
 interface FeedTracker {
-    lastCheckedId: number;
-    type: 'news' | 'reviews' | 'guides' | 'tech';
+    type: FeedName;
     urlPrefix: string;
     emoji: string;
     label: string;
@@ -27,7 +16,9 @@ interface FeedTracker {
 export class PollingService {
     private client: Client;
     private api: ApiService;
-    private buffy: BuffyService;
+    /** The old format was one number per feed; Announced still reads it. */
+    private readonly state = new StateFile<Record<string, string[] | number>>('poll');
+    private readonly announced = new Map<FeedName, Announced>();
     private checkInterval: NodeJS.Timeout | null = null;
 
     // Target channel name
@@ -35,7 +26,6 @@ export class PollingService {
 
     private feeds: FeedTracker[] = [
         {
-            lastCheckedId: 0,
             type: 'news',
             urlPrefix: '/news/',
             emoji: '🚨',
@@ -43,7 +33,6 @@ export class PollingService {
             color: 0x3498db,
         },
         {
-            lastCheckedId: 0,
             type: 'reviews',
             urlPrefix: '/reviews/',
             emoji: '⭐',
@@ -51,7 +40,6 @@ export class PollingService {
             color: 0x9b59b6,
         },
         {
-            lastCheckedId: 0,
             type: 'guides',
             urlPrefix: '/guides/',
             emoji: '📖',
@@ -59,7 +47,6 @@ export class PollingService {
             color: 0x2ecc71,
         },
         {
-            lastCheckedId: 0,
             type: 'tech',
             urlPrefix: '/hardware/',
             emoji: '🔧',
@@ -71,7 +58,6 @@ export class PollingService {
     constructor(client: Client) {
         this.client = client;
         this.api = ApiService.getInstance();
-        this.buffy = BuffyService.getInstance();
     }
 
     public async start() {
@@ -79,191 +65,110 @@ export class PollingService {
 
         console.log('🔄 Polling Service Started (news, reviews, guides, tech → #latest-news)');
 
-        // Await initialization so lastCheckedId is set before first poll
-        await this.initializeFeeds();
+        const saved = this.state.read() ?? {};
+        for (const feed of this.feeds) this.announced.set(feed.type, new Announced(saved[feed.type]));
+
+        // The first look also catches up: whatever went out while the bot was
+        // restarting is announced now rather than lost.
+        await this.checkAllFeeds();
 
         this.checkInterval = setInterval(() => this.checkAllFeeds(), config.checkInterval);
     }
 
     /**
-     * Where each feed already stands, from disk and from the API.
-     *
-     * ── The bug this replaces ────────────────────────────────────────────
-     *
-     * This took `items[0].id` from a single-item fetch, and the feed is
-     * ordered by **publish date** while the watermark is an **id**. Those are
-     * two different orderings, and an article published with a backdated date
-     * sits below a lower id while carrying a higher one.
-     *
-     * Article 717 did exactly that: `published_at` an hour before its own
-     * `created_at`. Every start set the watermark to 716, the next poll found
-     * 717 "new", and Professor Buffy announced the same piece again. Three
-     * times in one day, once per restart, and it would have gone on forever.
-     *
-     * Two changes close it. The watermark is the **highest id in a window**
-     * rather than the first row, so ordering no longer matters. And it is
-     * written to disk, so a restart resumes instead of reverting — without
-     * that, a backdated article deeper than the window repeats the whole
-     * story on the next deploy.
-     *
-     * The larger of the two wins. A fresh install with no file falls back to
-     * the API and announces no backlog; a restart keeps whatever it had
-     * already reached.
-     */
-    private async initializeFeeds() {
-        const saved = this.readState();
-
-        for (const feed of this.feeds) {
-            const items = await this.fetchFeed(feed.type, WINDOW);
-            const fromApi = items.length > 0 ? Math.max(...items.map((n: any) => n.id)) : 0;
-            const fromDisk = saved[feed.type] ?? 0;
-
-            feed.lastCheckedId = Math.max(fromApi, fromDisk);
-
-            if (feed.lastCheckedId > 0) {
-                console.log(
-                    `🔄 [PollingService] ${feed.type} initialized — last ID: ${feed.lastCheckedId}` +
-                        ` (api: ${fromApi}, saved: ${fromDisk})`,
-                );
-            } else {
-                console.warn(`⚠️ [PollingService] ${feed.type} init returned 0 items`);
-            }
-        }
-
-        this.writeState();
-    }
-
-    /** @returns the watermark per feed, or an empty map if there is no file yet. */
-    private readState(): Record<string, number> {
-        try {
-            if (!fs.existsSync(STATE_FILE)) return {};
-
-            const parsed = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
-
-            return typeof parsed === 'object' && parsed !== null ? parsed : {};
-        } catch (error) {
-            // A corrupt file must not stop the bot: the API fallback above is
-            // still correct, it only costs the resume.
-            console.warn('⚠️ [PollingService] could not read poll state:', error instanceof Error ? error.message : error);
-
-            return {};
-        }
-    }
-
-    private writeState(): void {
-        try {
-            const state: Record<string, number> = {};
-            for (const feed of this.feeds) state[feed.type] = feed.lastCheckedId;
-
-            fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
-        } catch (error) {
-            // Losing the file costs a repeat after the next restart, which is
-            // the old behaviour — not a reason to stop announcing.
-            console.warn('⚠️ [PollingService] could not write poll state:', error instanceof Error ? error.message : error);
-        }
-    }
-
-    private async fetchFeed(type: string, limit: number): Promise<any[]> {
-        switch (type) {
-            case 'news': return this.api.getLatestNews(limit);
-            case 'reviews': return this.api.getLatestReviews(limit);
-            case 'guides': return this.api.getLatestGuides(limit);
-            case 'tech': return this.api.getLatestTech(limit);
-            default: return [];
-        }
-    }
-
-    /**
      * Announce one item the moment the site publishes it.
      *
-     * The poll below is the fallback now, not the mechanism. Four feeds every
-     * sixty seconds is 5,760 requests a day for something that happens a few
-     * times a day, and it still arrived up to a minute late. The site knows
-     * exactly when an article goes out, so it says so.
+     * The poll below is the fallback, not the mechanism: the site knows exactly
+     * when a piece goes out, so it says so. Either way it is remembered by
+     * name, so the two never post the same piece twice.
      *
-     * The id is recorded either way, so an item pushed here is not posted a
-     * second time when the poll next runs.
+     * "known" is a normal answer: a piece put back up after an edit, or an old
+     * one published again.
      */
-    public async announce(type: string, item: { id: number; title: string; slug: string; excerpt?: string; featured_image_url?: string }): Promise<boolean> {
+    public async announce(type: string, item: NewsItem): Promise<'posted' | 'known' | 'failed'> {
         const feed = this.feeds.find(f => f.type === type);
+        const seen = feed && this.announced.get(feed.type);
 
-        if (!feed) {
+        if (!feed || !seen) {
             console.warn(`⚠️ [PollingService] no feed named "${type}"`);
-            return false;
+            return 'failed';
         }
 
-        // Already covered. The site pushes on publish and the poll is the
-        // safety net behind it, so the same piece can legitimately arrive
-        // twice — the watermark is what tells them apart.
-        if (item.id <= feed.lastCheckedId) {
-            console.log(`⏭️  [PollingService] ${type} #${item.id} already announced — skipping`);
+        if (seen.has(item.slug)) return 'known';
 
-            return false;
+        if (!seen.isFresh(item)) {
+            seen.remember(item.slug);
+            this.save();
+            return 'known';
         }
 
-        const posted = await this.postToChannel([item], feed);
-
-        if (posted) {
-            feed.lastCheckedId = item.id;
-            this.writeState();
-        }
-
-        return posted;
+        return (await this.post(item, feed, seen)) ? 'posted' : 'failed';
     }
 
     private async checkAllFeeds() {
         for (const feed of this.feeds) {
-            await this.checkFeed(feed);
-        }
-    }
-
-    private async checkFeed(feed: FeedTracker) {
-        const items = await this.fetchFeed(feed.type, 5);
-
-        if (items.length === 0) {
-            console.warn(`⚠️ [PollingService] ${feed.type} poll returned 0 items`);
-            return;
-        }
-
-        // The highest id in the window, not the first row — the feed is
-        // ordered by publish date and these are not the same thing.
-        const latestId = Math.max(...items.map((n: any) => n.id));
-        console.log(`🔍 [PollingService] ${feed.type} — latest API id: ${latestId}, lastCheckedId: ${feed.lastCheckedId}`);
-
-        /*
-         * A feed the backend was too down to initialise arms itself here.
-         *
-         * `lastCheckedId` staying at 0 used to disable the feed permanently:
-         * the filter below excluded everything while it was 0, and nothing else
-         * ever set it, so a backend that was unreachable for the few seconds
-         * around startup left that feed silent until somebody restarted the
-         * bot. The poll is the retry — it already runs on its own timer, which
-         * is why there is no second one here.
-         *
-         * Nothing is announced on the way in, exactly as at startup: the
-         * alternative is a burst of articles the server has already read.
-         */
-        if (feed.lastCheckedId === 0) {
-            feed.lastCheckedId = latestId;
-            this.writeState();
-            console.log(`🔄 [PollingService] ${feed.type} armed on a later poll — last ID: ${latestId}`);
-            return;
-        }
-
-        const newItems = items.filter(n => n.id > feed.lastCheckedId);
-
-        if (newItems.length > 0) {
-            console.log(`📢 [PollingService] ${feed.type} — ${newItems.length} new item(s) found, posting...`);
-            const posted = await this.postToChannel(newItems, feed);
-            // Only advance lastCheckedId if posting succeeded
-            if (posted) {
-                feed.lastCheckedId = Math.max(...newItems.map(n => n.id));
-                this.writeState();
+            try {
+                await this.checkFeed(feed);
+            } catch (error) {
+                console.error(`❌ [PollingService] ${feed.type}:`, error instanceof Error ? error.message : error);
             }
         }
     }
 
-    private async postToChannel(items: any[], feed: FeedTracker): Promise<boolean> {
+    private async checkFeed(feed: FeedTracker) {
+        const items = await this.api.getFeed(feed.type);
+        const seen = this.announced.get(feed.type);
+
+        // The site did not answer. The next poll is the retry.
+        if (items === null || !seen) return;
+
+        if (!seen.armed) {
+            seen.arm(items);
+            this.save();
+        }
+
+        const fresh = seen.fresh(items);
+
+        for (const item of fresh) {
+            // One that will not post stops here, so the order holds and the
+            // next poll picks up where this one ended.
+            if (!(await this.post(item, feed, seen))) break;
+        }
+
+        this.save();
+    }
+
+    /** Remembered before it is sent, so a push and a poll in the same second cannot both send it. */
+    private async post(item: NewsItem, feed: FeedTracker, seen: Announced): Promise<boolean> {
+        seen.remember(item.slug);
+
+        try {
+            if (await this.postToChannel(item, feed)) {
+                this.save();
+                return true;
+            }
+        } catch (error) {
+            console.error(`❌ [PollingService] could not post "${item.title}":`, error instanceof Error ? error.message : error);
+        }
+
+        seen.forget(item.slug);
+
+        return false;
+    }
+
+    private save(): void {
+        const state: Record<string, string[]> = {};
+        // A feed the site has not answered for yet keeps what is on disk.
+        const before = this.state.read() ?? {};
+
+        for (const [type, seen] of this.announced) {
+            state[type] = seen.armed ? seen.toJSON() : before[type] as string[];
+        }
+
+        this.state.write(state);
+    }
+
+    private async postToChannel(item: NewsItem, feed: FeedTracker): Promise<boolean> {
         // Prefer channel ID from env (reliable), fallback to name search
         const channelId = process.env.LATEST_NEWS_CHANNEL_ID;
         let channel: TextChannel | undefined;
@@ -285,23 +190,22 @@ export class PollingService {
             return false;
         }
 
-        for (const item of items.reverse()) {
-            const embed = new EmbedBuilder()
-                .setTitle(`${feed.emoji} ${feed.label}`)
-                .setDescription(`**${item.title}**\n${item.excerpt || ''}`)
-                .setURL(`https://techplay.gg${feed.urlPrefix}${item.slug}`)
-                .setColor(feed.color)
-                .setFooter({ text: `TechPlay.gg • ${feed.type.charAt(0).toUpperCase() + feed.type.slice(1)}` })
-                .setTimestamp();
+        const embed = new EmbedBuilder()
+            .setTitle(`${feed.emoji} ${feed.label}`)
+            .setDescription(`**${clip(item.title, 300)}**\n${clip(item.excerpt, 600)}`)
+            .setURL(`${SITE}${feed.urlPrefix}${item.slug}`)
+            .setColor(feed.color)
+            .setFooter({ text: `TechPlay.gg • ${feed.type.charAt(0).toUpperCase() + feed.type.slice(1)}` })
+            .setTimestamp();
 
-            // API returns featured_image_url, not image
-            if (item.featured_image_url) {
-                embed.setImage(item.featured_image_url);
-            }
-
-            await channel.send({ embeds: [embed] });
-            console.log(`✅ [PollingService] Posted "${item.title}" to #${this.CHANNEL_NAME}`);
+        // Discord takes a full address or refuses the whole message.
+        if (item.featured_image_url && /^https?:\/\//.test(item.featured_image_url)) {
+            embed.setImage(item.featured_image_url);
         }
+
+        await channel.send({ embeds: [embed] });
+        console.log(`✅ [PollingService] Posted "${item.title}" to #${this.CHANNEL_NAME}`);
+
         return true;
     }
 }

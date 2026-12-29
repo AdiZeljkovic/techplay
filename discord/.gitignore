@@ -4,4 +4,4 @@ dist/
 
 # Where the poller remembers what it has already announced. Machine state,
 # not source: committing it would hand every deploy somebody else's watermark.
-.poll-state.json
+.*-state.json

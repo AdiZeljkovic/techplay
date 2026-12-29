@@ -1,14 +1,11 @@
 import { Client, User } from 'discord.js';
 import { ApiService } from './ApiService';
+import { Announced } from './Announced';
 import { BuffyService } from './BuffyService';
+import { StateFile } from './StateFile';
+import { SITE } from '../text';
 
 export type SubscriptionType = 'news' | 'giveaway';
-
-interface Subscription {
-    discordId: string;
-    type: SubscriptionType;
-    subscribedAt: Date;
-}
 
 /**
  * Manages user subscriptions for news and giveaway notifications.
@@ -20,17 +17,28 @@ export class SubscriptionService {
     private api: ApiService;
     private buffy: BuffyService;
 
-    // In-memory subscription store (will be synced with backend)
+    // A copy of the backend's list, refreshed on every pass.
     private subscriptions: Map<string, Set<SubscriptionType>> = new Map();
 
-    // Track last seen content to detect new items
-    private lastNewsId: number | null = null;
-    private lastGiveawayId: number | null = null;
+    /*
+     * What the subscribers have been told, by name and on disk.
+     *
+     * This compared the first row with the last one it had seen, and "is a
+     * different row" is not "is new": a giveaway that ended put an older one on
+     * top, and an article taken down did the same, so everybody was sent a
+     * message about something they had already heard. Nothing survived a
+     * restart either, so whatever went out during one was never sent.
+     */
+    private readonly state = new StateFile<Record<string, string[]>>('subscription');
+    private readonly told: Record<SubscriptionType, Announced>;
 
     private constructor(client: Client) {
         this.client = client;
         this.api = ApiService.getInstance();
         this.buffy = BuffyService.getInstance();
+
+        const saved = this.state.read();
+        this.told = { news: new Announced(saved?.news), giveaway: new Announced(saved?.giveaway) };
     }
 
     public static getInstance(client?: Client): SubscriptionService {
@@ -40,25 +48,10 @@ export class SubscriptionService {
         return SubscriptionService.instance;
     }
 
-    /**
-     * Initialize the service - load subscriptions and set initial content IDs
-     */
     public async start() {
-        // Load subscriptions from backend
-        await this.loadSubscriptions();
+        await this.checkForNewContent();
 
-        // Get initial content IDs
-        const news = await this.api.getLatestNews(1);
-        if (news.length > 0) {
-            this.lastNewsId = news[0].id;
-        }
-
-        const giveaways = await this.api.getActiveGiveaways();
-        if (giveaways.length > 0) {
-            this.lastGiveawayId = giveaways[0].id;
-        }
-
-        // Start polling for new content every 5 minutes
+        // Every 5 minutes
         setInterval(() => this.checkForNewContent(), 5 * 60 * 1000);
 
         console.log('📬 Subscription Service started');
@@ -86,38 +79,18 @@ export class SubscriptionService {
     }
 
     /**
-     * Subscribe a user to notifications
+     * Turn one kind of notification on or off. False when the site did not
+     * take it: the switch is only moved once it is saved, because a message
+     * saying "enabled" that the next restart forgets is a promise broken later.
      */
-    public async subscribe(discordId: string, type: SubscriptionType): Promise<boolean> {
-        // Update local cache
-        if (!this.subscriptions.has(discordId)) {
-            this.subscriptions.set(discordId, new Set());
-        }
+    public async set(discordId: string, type: SubscriptionType, on: boolean): Promise<boolean> {
+        const saved = on ? await this.api.subscribe(discordId, type) : await this.api.unsubscribe(discordId, type);
 
-        if (this.subscriptions.get(discordId)!.has(type)) {
-            return false; // Already subscribed
-        }
+        if (!saved) return false;
 
-        this.subscriptions.get(discordId)!.add(type);
-
-        // Save to backend
-        await this.api.subscribe(discordId, type);
-
-        return true;
-    }
-
-    /**
-     * Unsubscribe a user from notifications
-     */
-    public async unsubscribe(discordId: string, type: SubscriptionType): Promise<boolean> {
-        if (!this.subscriptions.has(discordId) || !this.subscriptions.get(discordId)!.has(type)) {
-            return false; // Not subscribed
-        }
-
-        this.subscriptions.get(discordId)!.delete(type);
-
-        // Remove from backend
-        await this.api.unsubscribe(discordId, type);
+        const types = this.subscriptions.get(discordId) ?? new Set<SubscriptionType>();
+        if (on) types.add(type); else types.delete(type);
+        this.subscriptions.set(discordId, types);
 
         return true;
     }
@@ -139,63 +112,38 @@ export class SubscriptionService {
         return Array.from(this.subscriptions.get(discordId)!);
     }
 
-    /**
-     * Check for new content and notify subscribers
-     */
+    /** One pass: who wants to hear, then what there is to tell them. */
     private async checkForNewContent() {
-        await this.checkForNewNews();
-        await this.checkForNewGiveaways();
+        await this.loadSubscriptions();
+
+        await this.check('news', await this.api.getFeed('news'), n => ({
+            title: n.title,
+            excerpt: n.excerpt,
+            url: `${SITE}/news/${n.slug}`,
+        }));
+
+        await this.check('giveaway', await this.api.getRunningGiveaways(), g => ({
+            title: g.title,
+            endDate: g.timing?.ends_at,
+            url: `${SITE}/giveaway/${g.slug}`,
+        }));
+
+        this.state.write({
+            ...(this.told.news.armed ? { news: this.told.news.toJSON() } : {}),
+            ...(this.told.giveaway.armed ? { giveaway: this.told.giveaway.toJSON() } : {}),
+        });
     }
 
-    /**
-     * Check for new news articles
-     */
-    private async checkForNewNews() {
-        try {
-            const news = await this.api.getLatestNews(1);
-            if (news.length === 0) return;
+    private async check<T extends { id: number; slug: string }>(type: SubscriptionType, items: T[] | null, about: (item: T) => any) {
+        // The site did not answer; the next pass asks again.
+        if (items === null) return;
 
-            const latestNews = news[0];
+        const told = this.told[type];
+        told.arm(items);
 
-            // If we have a new article
-            if (this.lastNewsId !== null && latestNews.id !== this.lastNewsId) {
-                console.log(`📰 New article detected: ${latestNews.title}`);
-                await this.notifySubscribers('news', {
-                    title: latestNews.title,
-                    excerpt: latestNews.excerpt,
-                    url: `https://techplay.gg/news/${latestNews.slug}`
-                });
-            }
-
-            this.lastNewsId = latestNews.id;
-        } catch (error) {
-            console.error('Error checking for new news:', error);
-        }
-    }
-
-    /**
-     * Check for new giveaways
-     */
-    private async checkForNewGiveaways() {
-        try {
-            const giveaways = await this.api.getActiveGiveaways();
-            if (giveaways.length === 0) return;
-
-            const latestGiveaway = giveaways[0];
-
-            // If we have a new giveaway
-            if (this.lastGiveawayId !== null && latestGiveaway.id !== this.lastGiveawayId) {
-                console.log(`🎁 New giveaway detected: ${latestGiveaway.title}`);
-                await this.notifySubscribers('giveaway', {
-                    title: latestGiveaway.title,
-                    endDate: latestGiveaway.end_date,
-                    url: `https://techplay.gg/giveaways/${latestGiveaway.slug}`
-                });
-            }
-
-            this.lastGiveawayId = latestGiveaway.id;
-        } catch (error) {
-            console.error('Error checking for new giveaways:', error);
+        for (const item of told.fresh(items)) {
+            told.remember(item.slug);
+            await this.notifySubscribers(type, about(item));
         }
     }
 
@@ -218,7 +166,7 @@ export class SubscriptionService {
                 }
             } catch (error) {
                 // User might have DMs disabled or left the server
-                console.warn(`Could not DM user ${discordId}:`, error);
+                console.warn(`Could not DM user ${discordId}:`, error instanceof Error ? error.message : error);
             }
         }
     }

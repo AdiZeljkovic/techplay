@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Article;
+use App\Models\Guide;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -28,7 +29,7 @@ class DiscordAnnouncer
      */
     private const FEEDS = ['news', 'reviews', 'guides', 'tech'];
 
-    public function published(Article $article, string $feed): void
+    public function published(Article|Guide $article, string $feed): void
     {
         if (! in_array($feed, self::FEEDS, true)) {
             return;
@@ -55,6 +56,9 @@ class DiscordAnnouncer
                         'slug' => $article->slug,
                         'excerpt' => $article->excerpt,
                         'featured_image_url' => $article->featured_image_url ?? null,
+                        // An old piece taken down and put back up is not news.
+                        // The bot looks at this before it says anything.
+                        'published_at' => $article->published_at?->toIso8601String(),
                     ],
                 ]);
         } catch (\Throwable $e) {

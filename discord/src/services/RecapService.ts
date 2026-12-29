@@ -21,7 +21,8 @@ export class RecapService {
         console.log('📅 Weekly Recap service scheduled (Sundays at 20:00)');
     }
 
-    public async postWeeklyRecap() {
+    /** False when nothing was posted, so `/admin recap` does not report a recap nobody can see. */
+    public async postWeeklyRecap(): Promise<boolean> {
         try {
             const news = await this.api.getLatestNews(3);
             const status = await this.api.getSystemStatus();
@@ -68,9 +69,12 @@ export class RecapService {
                 // RESET weekly activity after recap
                 xpService.resetWeeklyActivity();
                 console.log('✅ Weekly recap posted and activity reset.');
+                return true;
             }
         } catch (error) {
             console.error('Failed to post weekly recap:', error);
         }
+
+        return false;
     }
 }

@@ -1,5 +1,9 @@
 import { CommandInteraction, GuildMember, MessageFlags, Role } from 'discord.js';
 import { ApiService } from './ApiService';
+import { SITE } from '../text';
+
+/** Where an account is linked, in the words on the page. */
+export const HOW_TO_LINK = `Open [your settings](${SITE}/settings?section=connections) and press **Connect** beside Discord`;
 
 /**
  * Ties a Discord member to their TechPlay account, and their rank to a role.
@@ -30,7 +34,7 @@ export class LinkService {
         await interaction.reply({
             content:
                 `🔗 **Link your TechPlay account**\n\n` +
-                `Open [your settings](https://techplay.gg/settings?section=connections) and press **Connect Discord**. Then run \`/sync\` here.\n\n` +
+                `${HOW_TO_LINK}. Then run \`/sync\` here.\n\n` +
                 `**What linking gets you**\n` +
                 `• Your rank role in this server, kept current as you climb\n` +
                 `• XP for talking here, counted toward the same ladder as the site\n` +
@@ -49,14 +53,14 @@ export class LinkService {
             await interaction.editReply({
                 content:
                     `❌ **Not linked yet.**\n\n` +
-                    `Open [your settings](https://techplay.gg/settings?section=connections) and press **Connect Discord**, then run \`/sync\` again.`,
+                    `${HOW_TO_LINK}, then run \`/sync\` again.`,
             });
             return;
         }
 
         const user = data.user;
         const member = interaction.member as GuildMember;
-        const result = await this.syncRankRole(member, user.rank);
+        const result = await this.alignRole(member, user.rank);
 
         const lines = [
             `✅ **Synced** — ${user.name} (@${user.username})`,
@@ -66,6 +70,7 @@ export class LinkService {
         if (result === 'assigned') lines.push(`Role **${user.rank}** is yours.`);
         // A rung with no role in this server is worth saying out loud: silence
         // here is what hid the broken map for months.
+        if (result === 'refused') lines.push(`⚠️ I may not hand out the **${user.rank}** role — ask a moderator to move my role above it.`);
         if (result === 'missing') lines.push(`⚠️ There is no **${user.rank}** role in this server yet — ask a moderator to add one.`);
 
         await interaction.editReply({ content: lines.join('\n') });
@@ -78,7 +83,7 @@ export class LinkService {
      * Only roles named in the ladder are touched. Somebody's Booster, staff or
      * ping roles are none of this method's business.
      */
-    private async syncRankRole(member: GuildMember, rankName: string): Promise<'assigned' | 'missing' | 'skipped'> {
+    public async alignRole(member: GuildMember, rankName: string): Promise<'assigned' | 'missing' | 'refused' | 'skipped'> {
         if (!member || !rankName) return 'skipped';
 
         const ladder = await this.ladderNames();
@@ -86,6 +91,12 @@ export class LinkService {
 
         const managed = new Set(ladder.map(n => n.toLowerCase()));
         const wanted = rankName.toLowerCase();
+
+        // Looked up first. The old role used to come off before anybody knew
+        // whether the new one existed, which left the member with neither.
+        const role = member.guild.roles.cache.find(r => r.name.toLowerCase() === wanted);
+
+        if (!role) return 'missing';
 
         const stale = member.roles.cache.filter(
             (r: Role) => managed.has(r.name.toLowerCase()) && r.name.toLowerCase() !== wanted,
@@ -100,18 +111,14 @@ export class LinkService {
             }
         }
 
-        const role = member.guild.roles.cache.find(r => r.name.toLowerCase() === wanted);
-
-        if (!role) return 'missing';
-
         if (member.roles.cache.has(role.id)) return 'assigned';
 
         try {
             await member.roles.add(role);
             return 'assigned';
         } catch (error) {
-            console.error(`[LinkService] could not assign ${rankName}:`, error);
-            return 'missing';
+            console.error(`[LinkService] could not assign ${rankName}:`, error instanceof Error ? error.message : error);
+            return 'refused';
         }
     }
 

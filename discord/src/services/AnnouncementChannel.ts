@@ -4,7 +4,7 @@ import { config } from '../config';
 /**
  * Where the bot speaks to the whole server.
  *
- * The Sunday recap is what asks. RECAP_CHANNEL_ID names the channel; without it
+ * The Sunday recap, `/admin announce` and `/admin event` ask. RECAP_CHANNEL_ID names the channel; without it
  * the bot looks for one by name.
  *
  * The id is fetched as well as read from the cache, because a cache miss on a
@@ -28,9 +28,11 @@ export async function announcementChannel(client: Client): Promise<TextChannel |
     const guild = client.guilds.cache.first();
     if (!guild) return null;
 
-    const found = guild.channels.cache.find(c =>
-        c.isTextBased() && (c.name === 'announcements' || c.name === 'general' || c.name === 'news')
-    );
+    // In this order, not whichever the cache happens to hold first.
+    for (const name of ['announcements', 'general', 'news']) {
+        const found = guild.channels.cache.find(c => c.isTextBased() && c.name === name);
+        if (found) return found as TextChannel;
+    }
 
-    return (found as TextChannel) ?? null;
+    return null;
 }

@@ -1,8 +1,7 @@
-import { Client, Events, GuildMember, Message, Presence, TextChannel } from 'discord.js';
+import { Client, Events, GuildMember, Message, PermissionFlagsBits, Presence } from 'discord.js';
 import { ApiService } from '../services/ApiService';
-import axios from 'axios';
-import { config } from '../config';
 import { BuffyService } from '../services/BuffyService';
+import { LinkService } from '../services/LinkService';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Comprehensive bad word filter for gaming community
@@ -32,15 +31,16 @@ const BAD_WORDS: string[] = [
     // Server disruption
     'raid this server', 'nuke server', 'everyone join',
 
-    // Doxxing / Personal info threats
-    'doxx', 'doxing', 'swat', 'swatting', 'i know where you live',
+    // Doxxing / Personal info threats. Not a bare 'swat': SWAT 4 and Ready or
+    // Not are games people here talk about.
+    'doxx', 'doxing', 'swatting', 'i know where you live',
 ];
 
-/**
- * Invite links, which are matched as fragments rather than words because that
- * is what they are. Note this still catches an invite back to this very server.
- */
-const BAD_FRAGMENTS = ['discord.gg/', 'discordapp.com/invite'];
+/** Invite links, which are matched as fragments rather than words because that is what they are. */
+const BAD_FRAGMENTS = ['discord.gg/', 'discord.com/invite', 'discordapp.com/invite'];
+
+/** The invite the site itself hands out. Inviting a friend here is not advertising. */
+const OWN_INVITE = /(discord\.gg|discord(app)?\.com\/invite)\/wpqg9gumxh\b/g;
 
 /**
  * Whole words, not substrings.
@@ -64,7 +64,7 @@ const BAD_WORD_PATTERN = new RegExp(
 
 /** Does this message trip the filter? Exported so XP can ask the same question. */
 export function violatesFilter(content: string): boolean {
-    const lowered = content.toLowerCase();
+    const lowered = content.toLowerCase().replace(OWN_INVITE, '');
 
     return BAD_WORD_PATTERN.test(lowered) || BAD_FRAGMENTS.some(f => lowered.includes(f));
 }
@@ -99,6 +99,10 @@ export function setupWelcome(client: Client) {
  *
  * Joins and leaves are reported as they happen, and the full roster goes over
  * on startup, which repairs anything missed while the bot was down.
+ *
+ * The answer to the roster is everybody's rank, and the roles follow it. The
+ * bot has always said a role is "kept current as you climb"; until this, only
+ * `/sync` moved one, so a rank earned on the site stayed on the site.
  */
 export function setupGuildMembership(client: Client) {
     const api = ApiService.getInstance();
@@ -111,16 +115,41 @@ export function setupGuildMembership(client: Client) {
         void api.reportMembership(member.id, false);
     });
 
-    client.once(Events.ClientReady, async () => {
+    const syncRoster = async (): Promise<boolean> => {
         try {
             const guild = client.guilds.cache.first();
-            if (!guild) return;
+            if (!guild) return false;
 
-            const members = await guild.members.fetch();
-            await api.syncMembership(members.map((m) => m.id));
+            // Asked of Discord only when the cache is short: the whole list is
+            // a request it limits hard.
+            const members = guild.members.cache.size >= guild.memberCount
+                ? guild.members.cache
+                : await guild.members.fetch();
+            const ranks = await api.syncMembership(members.map((m) => m.id));
+            if (ranks === null) return false;
+
+            const link = new LinkService();
+            for (const { discord_id, rank } of ranks) {
+                const member = members.get(discord_id);
+                if (member) await link.alignRole(member, rank);
+            }
+
+            return true;
         } catch (error) {
             console.error('⚠️ Guild roster sync failed:', error instanceof Error ? error.message : 'Unknown error');
+            return false;
         }
+    };
+
+    client.once(Events.ClientReady, async () => {
+        // A deploy restarts the site and the bot together, and the bot is up
+        // first. Asked once, the roster was simply lost on such a day.
+        const untilItLands = async () => {
+            if (!(await syncRoster())) setTimeout(untilItLands, 60_000);
+        };
+
+        await untilItLands();
+        setInterval(syncRoster, 6 * 60 * 60 * 1000);
     });
 
     console.log('👥 Guild membership handler registered');
@@ -132,6 +161,9 @@ export function setupGuildMembership(client: Client) {
 export function setupModeration(client: Client) {
     client.on(Events.MessageCreate, async (message: Message) => {
         if (message.author.bot) return;
+
+        // Whoever can delete messages themselves does not need theirs deleted.
+        if (message.member?.permissions.has(PermissionFlagsBits.ManageMessages)) return;
 
         if (violatesFilter(message.content)) {
             try {
@@ -161,6 +193,7 @@ export function setupModeration(client: Client) {
  * when what they are playing has actually changed.
  */
 export function setupPresenceTracking(client: Client) {
+    const api = ApiService.getInstance();
     const reported = new Map<string, { game: string | null; ts: number }>();
     const wanted = new Map<string, string | null>();
     const waiting = new Map<string, ReturnType<typeof setTimeout>>();
@@ -178,18 +211,8 @@ export function setupPresenceTracking(client: Client) {
         // moves rather than being remembered as delivered.
         reported.set(userId, { game: before?.game ?? null, ts: Date.now() });
 
-        try {
-            await axios.post(`${config.apiUrl}/discord/presence`, {
-                discord_id: userId,
-                game_name: gameName,
-            }, {
-                headers: { 'X-Discord-Bot-Token': config.botSecret },
-                timeout: 5000,
-            });
-
+        if (await api.reportPresence(userId, gameName)) {
             reported.set(userId, { game: gameName, ts: Date.now() });
-        } catch {
-            // Non-critical — presence update failures are silent
         }
     };
 
@@ -212,9 +235,9 @@ export function setupPresenceTracking(client: Client) {
          * state rather than a heartbeat, so all of that was rewriting the same
          * row, one `last_played_at` write per player per half minute, all
          * evening. A change, meanwhile, was never throttled at all, and that is
-         * the case that costs something: switching titles banks a play session
-         * on the site, so a launcher flickering between two of them writes
-         * sessions that were never played.
+         * the case that costs something: switching titles adds the time played
+         * to the shelf, so a launcher flickering between two of them adds time
+         * that was never played.
          *
          * So an unchanged state is silence, and a change waits out the window.
          * The wait carries whatever is current when it expires, not what

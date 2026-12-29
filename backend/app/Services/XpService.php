@@ -107,6 +107,19 @@ class XpService
         }
     }
 
+    /**
+     * Line the rank up with XP that moved without going through an award:
+     * a gift between two members, or a correction by an admin.
+     *
+     * Those wrote `users.xp` and nothing else, so a member could be given
+     * enough for the next rank and keep the old one until something else
+     * happened to pay them.
+     */
+    public function refreshRank(User $user): void
+    {
+        $this->checkRankUpdate($user);
+    }
+
     protected function checkRankUpdate(User $user): void
     {
         // Find the highest rank the user qualifies for based on XP

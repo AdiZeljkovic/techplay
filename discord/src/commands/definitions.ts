@@ -46,7 +46,7 @@ export const commands = [
                 description: 'Start typing — the catalogue suggests as you go',
                 type: ApplicationCommandOptionType.String,
                 required: true,
-                // A catalogue this size — see BuffyService.CATALOGUE_SIZE —
+                // A catalogue of several hundred thousand games
                 // makes typing a title blind and hoping for an exact match a
                 // guess rather than a search.
                 autocomplete: true,
@@ -254,7 +254,7 @@ export const commands = [
             },
             {
                 name: 'event',
-                description: 'Start a community event',
+                description: 'Announce a community event (it changes no XP)',
                 type: ApplicationCommandOptionType.Subcommand,
                 options: [
                     {

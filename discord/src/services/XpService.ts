@@ -1,6 +1,8 @@
 import { Client, Events, Message, TextChannel } from 'discord.js';
 import { ApiService } from './ApiService';
 import { BuffyService } from './BuffyService';
+import { LinkService } from './LinkService';
+import { StateFile } from './StateFile';
 import { violatesFilter } from '../handlers/events';
 
 export class XpService {
@@ -9,7 +11,13 @@ export class XpService {
     private api: ApiService;
     private buffy: BuffyService;
     private cooldowns: Set<string> = new Set();
-    private weeklyActivity: Map<string, { name: string, xp: number, messages: number }> = new Map();
+    /*
+     * On disk as well as in memory. It lived only in memory, so every restart
+     * started the week again and "Member of the Week" was whoever talked most
+     * since the last deploy.
+     */
+    private readonly state = new StateFile<Record<string, { name: string, xp: number, messages: number }>>('weekly');
+    private weeklyActivity: Map<string, { name: string, xp: number, messages: number }> = new Map(Object.entries(this.state.read() ?? {}));
 
     // Configuration
     private readonly XP_PER_MESSAGE = 15;
@@ -69,6 +77,7 @@ export class XpService {
                 xp: current.xp + awarded,
                 messages: current.messages + 1
             });
+            this.state.write(Object.fromEntries(this.weeklyActivity));
 
             const channel = message.channel as TextChannel;
 
@@ -79,7 +88,10 @@ export class XpService {
                     xpResponse.new_rank,
                     xpResponse.new_xp || 0
                 );
-                channel.send({ embeds: [embed] });
+                channel.send({ embeds: [embed] }).catch(() => { /* a channel it may not write in */ });
+
+                // The role is the same news as the message above it.
+                if (message.member) await new LinkService().alignRole(message.member, xpResponse.new_rank);
             }
 
             // Announce achievements with Buffy embed
@@ -130,5 +142,6 @@ export class XpService {
 
     public resetWeeklyActivity() {
         this.weeklyActivity.clear();
+        this.state.write({});
     }
 }

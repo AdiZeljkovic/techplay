@@ -1,4 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
+import { HOW_TO_LINK } from './LinkService';
+import { clip, until } from '../text';
 
 /**
  * Professor Buffy - TechPlay's wise owl mascot
@@ -35,17 +37,6 @@ export class BuffyService {
     private static avatarUrl: string | null = process.env.BUFFY_AVATAR_URL || null;
 
     public static readonly FOOTER_TEXT = '🦉 Professor Buffy | TechPlay Community';
-
-    /**
-     * Roughly how big the game catalogue is, for prose.
-     *
-     * Approximate on purpose, and rounded so it reads that way. There is no
-     * endpoint that counts the catalogue, and adding an API call to a help
-     * embed to put a number in a sentence would be paying request latency for
-     * decoration. `select count(*) from games` is the real answer; last checked
-     * 29 Aug 2026, when it was 332,455. Round it here when that drifts.
-     */
-    public static readonly CATALOGUE_SIZE = '332,000';
 
     /** Called once the Discord client knows who it is. */
     public static setIdentity(avatarUrl: string | null | undefined): void {
@@ -191,8 +182,8 @@ export class BuffyService {
         return this.alreadyClaimedMessages[Math.floor(Math.random() * this.alreadyClaimedMessages.length)];
     }
 
-    public createDailyBonusEmbed(username: string, xpAwarded: number, streak: number, totalXp: number): EmbedBuilder {
-        const streakBonus = streak > 1 ? `\n🔥 **${streak} Day Streak!** (+${Math.min(streak * 5, 50)} bonus XP)` : '';
+    public createDailyBonusEmbed(username: string, xpAwarded: number, streak: number, bonus: number, totalXp: number): EmbedBuilder {
+        const streakBonus = streak > 1 ? `\n🔥 **${streak} Day Streak!** (+${bonus} bonus XP)` : '';
 
         return new EmbedBuilder()
             .setTitle(`🎁 Daily Bonus Claimed!`)
@@ -213,7 +204,7 @@ export class BuffyService {
             .setTitle(`⏰ Already Claimed!`)
             .setDescription(
                 `${this.getAlreadyClaimedMessage()}\n\n` +
-                `⏳ Next bonus available in **${hoursLeft} hours**`
+                `⏳ Next bonus available in **${hoursLeft} hour${hoursLeft === 1 ? '' : 's'}**`
             )
             .setColor(BuffyService.COLORS.WARNING)
             .setThumbnail(BuffyService.AVATAR_URL)
@@ -232,7 +223,7 @@ export class BuffyService {
         { category: '🎮 Gaming', tip: 'Before buying a new game, check reviews and gameplay videos to make sure it\'s your style.' },
         { category: '🎮 Gaming', tip: 'Customize your controls! Default settings aren\'t always optimal for your playstyle.' },
         { category: '💻 Tech', tip: 'Clean your PC fans and filters every few months to prevent overheating.' },
-        { category: '💻 Tech', tip: 'Use a password manager! It\'s 2026, no more using "password123"!' },
+        { category: '💻 Tech', tip: 'Use a password manager! No more using "password123"!' },
         { category: '💻 Tech', tip: 'Enable 2FA on all your gaming accounts. Don\'t lose your progress to hackers!' },
         { category: '💻 Tech', tip: 'SSD > HDD for gaming. The loading time difference is night and day!' },
         { category: '💻 Tech', tip: 'Keep your graphics drivers updated for the best gaming performance.' },
@@ -303,6 +294,7 @@ export class BuffyService {
         since?: number | null;
         deepest?: { name: string; hours: number; share: number } | null;
         platformAchievements?: { earned: number; total: number; rate: number } | null;
+        private?: boolean;
     }): EmbedBuilder {
         const floor = data.rankMinXp ?? 0;
         const ceiling = data.nextRankMinXp ?? null;
@@ -327,6 +319,9 @@ export class BuffyService {
         if (across !== null && data.nextRank && ceiling !== null) {
             standing.push(`${this.createProgressBar(across)} ${(ceiling - data.xp).toLocaleString()} XP to ${data.nextRank}`);
         }
+
+        // The same line the site draws: the rank is public, the shelf is not.
+        if (data.private) standing.push('', '🔒 The rest of this profile is for friends only.');
 
         embed.setDescription(standing.join('\n'));
 
@@ -424,7 +419,7 @@ export class BuffyService {
 ` +
                 `**🔍 The catalogue**
 ` +
-                `\`/game\` — look up any of ${BuffyService.CATALOGUE_SIZE} games (suggests as you type)
+                `\`/game\` — look up any game (suggests as you type)
 ` +
                 `\`/search\` — find an article
 ` +
@@ -462,6 +457,18 @@ export class BuffyService {
     // ERROR MESSAGES
     // ═══════════════════════════════════════════════════════════════════
 
+    /**
+     * An ordinary answer that happens to be "no": an empty backlog, a friend
+     * who has not linked. These went out as "Oops!" with advice to call the
+     * moderators, which nobody needs for an empty backlog.
+     */
+    public createNoteEmbed(message: string): EmbedBuilder {
+        return new EmbedBuilder()
+            .setDescription(message)
+            .setColor(BuffyService.COLORS.PRIMARY)
+            .setFooter({ text: BuffyService.FOOTER_TEXT });
+    }
+
     public createErrorEmbed(message: string): EmbedBuilder {
         return new EmbedBuilder()
             .setTitle(`❌ Oops!`)
@@ -496,7 +503,7 @@ export class BuffyService {
                 `🤝 **\`/match\`** compares your taste with anyone else who has linked\n` +
                 `🎯 **Whatever you're playing** shows on your profile by itself\n\n` +
                 `**Takes about twenty seconds:**\n` +
-                `[Open your settings](https://techplay.gg/settings?section=connections) → **Connect Discord** → run \`/sync\` here.`
+                `${HOW_TO_LINK}, then run \`/sync\` here.`
             )
             .setColor(BuffyService.COLORS.WARNING)
             .setThumbnail(BuffyService.AVATAR_URL)
@@ -508,13 +515,13 @@ export class BuffyService {
     // NOTIFICATION EMBEDS (DMs)
     // ═══════════════════════════════════════════════════════════════════
 
-    public createNewsNotificationEmbed(title: string, excerpt: string, url: string): EmbedBuilder {
+    public createNewsNotificationEmbed(title: string, excerpt: string | null, url: string): EmbedBuilder {
         return new EmbedBuilder()
             .setTitle(`📰 New Article on TechPlay!`)
             .setDescription(
                 `*Hoot! Professor Buffy has news for you!*\n\n` +
                 `**${title}**\n\n` +
-                `${excerpt}\n\n` +
+                (excerpt ? `${clip(excerpt, 600)}\n\n` : '') +
                 `[📖 Read Full Article](${url})`
             )
             .setColor(BuffyService.COLORS.PRIMARY)
@@ -523,13 +530,15 @@ export class BuffyService {
             .setTimestamp();
     }
 
-    public createGiveawayNotificationEmbed(title: string, endDate: string, url: string): EmbedBuilder {
+    public createGiveawayNotificationEmbed(title: string, endDate: string | null | undefined, url: string): EmbedBuilder {
+        const ends = until(endDate);
+
         return new EmbedBuilder()
             .setTitle(`🎁 New Giveaway Started!`)
             .setDescription(
                 `*Hoot hoot! Free stuff alert!*\n\n` +
                 `**${title}**\n\n` +
-                `⏰ Ends: ${endDate}\n\n` +
+                (ends ? `⏰ Ends ${ends}\n\n` : '') +
                 `[🎯 Enter Now!](${url})\n\n` +
                 `*Don't miss your chance, young gamer!*`
             )
@@ -621,32 +630,16 @@ export class BuffyService {
             .setTimestamp();
     }
 
-    public createEventEmbed(eventName: string, duration: string, active: boolean): EmbedBuilder {
-        if (active) {
-            return new EmbedBuilder()
-                .setTitle(`🎉 Event Started: ${eventName}!`)
-                .setDescription(
-                    `*Professor Buffy waves his wand...*\n\n` +
-                    `**${eventName}** is now active!\n\n` +
-                    `⏰ Duration: **${duration}**\n\n` +
-                    `*Make the most of it, gamers!* 🚀`
-                )
-                .setColor(BuffyService.COLORS.SUCCESS)
-                .setThumbnail(BuffyService.AVATAR_URL)
-                .setFooter({ text: BuffyService.FOOTER_TEXT })
-                .setTimestamp();
-        } else {
-            return new EmbedBuilder()
-                .setTitle(`🔔 Event Ended: ${eventName}`)
-                .setDescription(
-                    `*Professor Buffy waves goodbye...*\n\n` +
-                    `**${eventName}** has ended!\n\n` +
-                    `*Thanks for participating!*`
-                )
-                .setColor(BuffyService.COLORS.WARNING)
-                .setThumbnail(BuffyService.AVATAR_URL)
-                .setFooter({ text: BuffyService.FOOTER_TEXT })
-                .setTimestamp();
-        }
+    public createEventEmbed(eventName: string, endsAt: Date): EmbedBuilder {
+        return new EmbedBuilder()
+            .setTitle(`🎉 ${clip(eventName, 200)}`)
+            .setDescription(
+                `*Professor Buffy waves his wand...*\n\n` +
+                `**${clip(eventName, 200)}** has started and ends ${until(endsAt.toISOString())}.`
+            )
+            .setColor(BuffyService.COLORS.SUCCESS)
+            .setThumbnail(BuffyService.AVATAR_URL)
+            .setFooter({ text: BuffyService.FOOTER_TEXT })
+            .setTimestamp();
     }
 }

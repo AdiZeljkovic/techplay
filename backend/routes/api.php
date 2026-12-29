@@ -186,7 +186,6 @@ Route::prefix('v1')->group(function () {
         Route::prefix('admin')->group(function () {
             Route::post('/xp/give', [DiscordAdminController::class, 'giveXp']);
             Route::post('/xp/remove', [DiscordAdminController::class, 'removeXp']);
-            Route::post('/event', [DiscordAdminController::class, 'startEvent']);
         });
     });
 

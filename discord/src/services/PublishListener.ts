@@ -85,10 +85,10 @@ export class PublishListener {
                     return;
                 }
 
-                const posted = await this.polling.announce(String(type), item);
+                const result = await this.polling.announce(String(type), item);
 
-                res.writeHead(posted ? 200 : 502, { 'Content-Type': 'application/json' });
-                res.end(JSON.stringify({ posted }));
+                res.writeHead(result === 'failed' ? 502 : 200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ result }));
             } catch (error) {
                 console.error('[PublishListener] bad request:', error instanceof Error ? error.message : error);
                 res.writeHead(400).end();

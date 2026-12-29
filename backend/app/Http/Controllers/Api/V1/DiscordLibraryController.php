@@ -116,11 +116,10 @@ class DiscordLibraryController extends Controller
             return response()->json(['message' => 'User not linked'], 404);
         }
 
-        // Shortest first among the ones with a measured length, then the rest.
-        // A backlog suggestion that opens with a 200-hour RPG is a suggestion
-        // nobody takes.
+        // Three at random, so asking again gives a different answer.
         $games = UserGame::where('user_id', $user->id)
             ->where('status', 'backlog')
+            ->whereHas('game')
             ->with(['game:id,slug,name,cover_url,genres'])
             ->inRandomOrder()
             ->limit(3)

@@ -34,8 +34,12 @@ export class StatusService {
     private async updateStatus() {
         const statuses = [
             async () => {
-                const giveaways = await this.api.getActiveGiveaways();
-                return { name: `${giveaways.length} Active Giveaways 🎁`, type: ActivityType.Watching };
+                const running = (await this.api.getRunningGiveaways())?.length ?? 0;
+
+                // "0 Active Giveaways" is not something to show the server.
+                return running > 0
+                    ? { name: `${running} Active Giveaway${running === 1 ? '' : 's'} 🎁`, type: ActivityType.Watching }
+                    : null;
             },
             async () => {
                 const status = await this.api.getSystemStatus();
@@ -55,7 +59,6 @@ export class StatusService {
                 return null;
             },
             async () => {
-                // Ideally this comes from an API, hardcoded fallback or we implement getMembersCount in API
                 const memberCount = this.client.guilds.cache.reduce((acc, g) => acc + g.memberCount, 0);
                 return { name: `${memberCount} Gamers 🎮`, type: ActivityType.Watching };
             }

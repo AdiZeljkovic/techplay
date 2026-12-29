@@ -51,9 +51,14 @@ class DiscordIntegrationController extends Controller
             return response()->json(['message' => 'User not found'], 404);
         }
 
+        // The bot draws this in a channel, so a friends-only profile gives up
+        // what the site shows a stranger: the name, the rank and the XP. The
+        // shelf and the hours used to go out regardless, while /library beside
+        // it refused.
+        $private = $user->hasPrivateProfile();
+
         $profile = app(ProfileService::class);
-        $card = $profile->playerCard($user);
-        $counts = $profile->collectionCounts($user);
+        $counts = $private ? null : $profile->collectionCounts($user);
         $next = $user->nextRank();
 
         return response()->json([
@@ -72,8 +77,9 @@ class DiscordIntegrationController extends Controller
             // The four figures the profile page leads with. Null hours mean
             // nothing was ever measured, which the bot says rather than
             // printing a zero.
-            'player_card' => $card,
-            'stats' => [
+            'private' => $private,
+            'player_card' => $private ? null : $profile->playerCard($user),
+            'stats' => $private ? null : [
                 'games' => $counts['games_count'],
                 'completed' => $counts['completed_count'],
                 'playing' => $counts['playing_count'],

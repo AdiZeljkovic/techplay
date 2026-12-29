@@ -4,36 +4,36 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Services\AchievementService;
-use Carbon\Carbon;
+use App\Services\StreakService;
+use App\Services\XpService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
+/**
+ * `/daily`: the same claim as on the site, made from Discord.
+ *
+ * The bot secret is checked by `discord.bot` on the route group.
+ */
 class DiscordDailyController extends Controller
 {
-    protected AchievementService $achievements;
+    private const BASE_XP = 50;
 
-    public function __construct(AchievementService $achievements)
-    {
-        $this->achievements = $achievements;
-    }
+    private const STREAK_STEP = 5;
+
+    private const STREAK_MAX = 50;
 
     /**
-     * Claim daily bonus XP.
-     * Expects: { "discord_id": "123" }
+     * It is one claim a day wherever it is made, so there is one place that
+     * makes it. This used to write the streak columns itself: the claim on the
+     * site then answered "already claimed", while the daily check-in quest,
+     * the active days and the streak trophies never heard about it. Claiming
+     * from Discord quietly cost the member all three.
+     *
+     * The XP goes through XpService so the rank moves with it. Outside the
+     * daily cap, like a quest: it can be had once a day and no more.
      */
-    public function claim(Request $request)
+    public function claim(Request $request, StreakService $streaks, XpService $xp): JsonResponse
     {
-        // SECURITY: Verify bot token
-        $botSecret = config('services.discord.bot_secret');
-        if (! $botSecret || ! hash_equals($botSecret, (string) $request->header('X-Discord-Bot-Token'))) {
-            Log::warning('Discord Daily: Unauthorized request', [
-                'ip' => $request->ip(),
-            ]);
-
-            return response()->json(['message' => 'Unauthorized'], 401);
-        }
-
         $discordId = $request->input('discord_id');
 
         if (! $discordId) {
@@ -46,47 +46,29 @@ class DiscordDailyController extends Controller
             return response()->json(['message' => 'User not linked'], 404);
         }
 
-        // Check if already claimed today
-        $lastClaim = $user->last_daily_claim ? Carbon::parse($user->last_daily_claim) : null;
-        $now = Carbon::now();
+        $claim = $streaks->claim($user);
 
-        if ($lastClaim && $lastClaim->isToday()) {
-            $hoursLeft = 24 - $now->diffInHours($lastClaim->startOfDay()->addDay());
-
+        if ($claim === null) {
             return response()->json([
                 'already_claimed' => true,
-                'hours_left' => max(1, $hoursLeft),
+                // Until midnight, rounded up. It used to answer with the hours
+                // of today already gone, so at nine in the evening it said 21.
+                'hours_left' => max(1, (int) ceil(now()->diffInMinutes(now()->endOfDay(), true) / 60)),
             ], 429);
         }
 
-        // Calculate streak
-        $streak = 1;
-        if ($lastClaim && $lastClaim->isYesterday()) {
-            $streak = ($user->daily_streak ?? 0) + 1;
-        }
-
-        // Calculate XP with streak bonus (max 50 bonus)
-        $baseXp = 50;
-        $streakBonus = min($streak * 5, 50);
-        $totalXpAwarded = $baseXp + $streakBonus;
-
-        // Update user
-        $user->increment('xp', $totalXpAwarded);
-        $user->update([
-            'last_daily_claim' => $now,
-            'daily_streak' => $streak,
-        ]);
+        $bonus = min($claim['streak'] * self::STREAK_STEP, self::STREAK_MAX);
+        $paid = self::BASE_XP + $bonus;
 
         $user->refresh();
-
-        // Check achievements
-        $this->achievements->checkXpAchievements($user);
+        $xp->awardXp($user, $paid, 'discord_daily', false);
 
         return response()->json([
             'already_claimed' => false,
-            'xp_awarded' => $totalXpAwarded,
-            'streak' => $streak,
-            'total_xp' => $user->xp,
+            'xp_awarded' => $paid,
+            'streak' => $claim['streak'],
+            'streak_bonus' => $bonus,
+            'total_xp' => (int) $user->fresh()->xp,
         ]);
     }
 }

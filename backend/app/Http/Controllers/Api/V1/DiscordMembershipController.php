@@ -103,6 +103,17 @@ class DiscordMembershipController extends Controller
             'roster' => count($ids),
             'newly_in' => $joined->count(),
             'newly_out' => $left,
+            // Every linked member in the server and the rank they hold, so the
+            // bot can line the roles up. A rank earned on the site changes
+            // nothing on Discord by itself.
+            'ranks' => User::with('rank:id,name')
+                ->whereNotNull('discord_id')
+                ->whereIn('discord_id', $ids)
+                ->whereNotNull('rank_id')
+                ->get(['id', 'discord_id', 'rank_id'])
+                ->map(fn (User $u) => ['discord_id' => $u->discord_id, 'rank' => $u->rank?->name])
+                ->filter(fn (array $row) => $row['rank'] !== null)
+                ->values(),
         ]);
     }
 
