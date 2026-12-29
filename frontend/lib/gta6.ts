@@ -7,23 +7,16 @@ export const TRAILERS = [
   { id: "QdBZY2fkU-0", title: "Trailer 1", date: "December 2023" },
 ];
 
-/* Checked on the PlayStation Store, Xbox and Rockstar pages on 7 November 2026 */
+/* Checked on the PlayStation Store on 29 December 2026. The month of GTA+ and the Vintage Vice City Pack were for buying early. */
 export const BUY = {
   ps: "https://www.playstation.com/en-us/games/grand-theft-auto-vi/",
   xbox: "https://www.xbox.com/en-US/games/grand-theft-auto-vi",
   rockstar: "https://www.rockstargames.com/VI",
   editions: [
-    { name: "Standard Edition", price: "$79.99", has: "The game, the Vintage Vice City Pack, one month of GTA+." },
-    { name: "Ultimate Edition", price: "$99.99", has: "Everything in Standard, plus the Ultimate Edition Upgrade." },
+    { name: "Standard Edition", price: "$79.99", has: "The full game." },
+    { name: "Ultimate Edition", price: "$99.99", has: "The full game, plus exclusive vehicles, weapons, clothes and activities." },
   ],
 };
-
-export const ROAD = [
-  { date: "2026-10-16", label: "Launch trailer", note: "Rockstar's third trailer, 90 seconds" },
-  { date: "2026-11-10", label: "Pre-load opens", note: "Up to 212 GB on PS5 and Xbox Series X|S" },
-  { date: "2026-11-12", label: "Boxes on shelves", note: "Physical code-in-box versions at selected retailers" },
-  { date: "2026-11-19", label: "Launch", note: "PlayStation 5 and Xbox Series X|S" },
-];
 
 export type Person = { slug: string; name: string; role: string; image: string; alias?: string };
 /* kind: the class or type set in the admin, may be empty. spots: how many places on the map carry the name */

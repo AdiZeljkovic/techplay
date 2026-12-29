@@ -365,6 +365,9 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 - **Vozila i oružja** su lista s vrstama, pretragom i kvačicom (`Show.tsx`). Vrsta je `vehicle_class` / `weapon_type` iz admina;
   grupe na stranici su u `GROUPS`, pa nova vrsta u adminu traži i red tamo. „26 on the map” broji `LeonidaMap::tally()`: cijela
   riječ u imenu pina. Link `?show=vehicle&q="Jugular"` na mapi traži isto, pa broj i ono što se otvori moraju ostati jednaki.
+- **`/gta6/everything-we-know` se piše rukom**, nema tabele ni admina: brojke, spisak zakrpa, PC i Online stoje u samom
+  `page.tsx`. Kad se nešto promijeni, mijenja se tamo, zajedno s `CHECKED`. Što nije potvrđeno nosi oznaku (Reported, Not
+  announced, Players' count), a procjene analitičara se ne pišu kao prodaja. Cijene i sadržaj izdanja su u `BUY` u `lib/gta6.ts`.
 - **Slike vozila su većinom 640 px** i dio ih je iz GTA V. Zato se otvaraju u prozoru od 880 px, a ne preko cijelog ekrana.
 - **`/gta6/map`** (`LeonidaMap.tsx`) je Leaflet s dva seta pločica (`public/gta6/tiles/{night,day}`) i pinovima na
   canvasu: 11 000 HTML elemenata bi zagušilo telefon. Veze: `?loc=<ključ>` otvara mjesto, `?show=card,flamingo` samo te vrste.
