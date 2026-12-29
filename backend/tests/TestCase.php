@@ -9,6 +9,27 @@ use Illuminate\Support\Sleep;
 abstract class TestCase extends BaseTestCase
 {
     /**
+     * The suite empties the database it runs on, so it runs on its own or not
+     * at all. On 30 Dec 2026 `php artisan test --env=testing` skipped the step
+     * that clears .env, reached the dev box's real database and wiped it.
+     *
+     * Checked here because RefreshDatabase starts as soon as the app exists.
+     */
+    public function createApplication()
+    {
+        $app = parent::createApplication();
+        $name = $app['config']['database.default'];
+        $database = $app['config']["database.connections.{$name}.database"];
+
+        if ($name !== 'sqlite' || $database !== ':memory:') {
+            fwrite(STDERR, "\nTests refuse to run on {$name}:{$database}. They empty the database; only sqlite :memory: is allowed.\n");
+            exit(1);
+        }
+
+        return $app;
+    }
+
+    /**
      * Nothing in a test run may actually sleep.
      *
      * Five platform integrations now build their HTTP clients with

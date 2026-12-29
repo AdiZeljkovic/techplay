@@ -36,6 +36,9 @@
         <env name="HELP_URL" value="https://help.techplay.gg"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
+        <!-- <env> gives way to a variable that is already set, <server> does not. -->
+        <server name="DB_CONNECTION" value="sqlite"/>
+        <server name="DB_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
         <!-- No test should depend on a live resolver: it makes the suite slow and
              flaky for a rule only one file is actually about. RegistrationEmailGateTest
