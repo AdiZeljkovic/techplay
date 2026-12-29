@@ -2,11 +2,12 @@ import "../../gta.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Ld } from "@/components/Ld";
-import { ORIGIN, SITE } from "@/lib/api";
+import { ORIGIN } from "@/lib/api";
 import { getCast, getPerson } from "@/lib/gta6";
 import { Shell } from "../../../studios/Shell";
-import { DoneHost, Tabs } from "../../Done";
 import { abs, crumbs } from "../../meta";
+import { Back } from "../../Parts";
+import { Faces } from "../Cast";
 
 type Q = { params: Promise<{ slug: string }> };
 export const revalidate = 3600;
@@ -30,22 +31,25 @@ export default async function Character({ params }: Q) {
   const { slug } = await params;
   const [c, cast] = await Promise.all([getPerson(slug), getCast()]);
   if (!c) notFound();
-  const i = cast.findIndex((x) => x.slug === slug), more = i < 0 || cast.length < 2 ? [] : [cast[(i - 1 + cast.length) % cast.length], cast[(i + 1) % cast.length]];
+  /* the two leads stand together, then the five who come after this one */
+  const i = cast.findIndex((x) => x.slug === slug), rest = [...cast.slice(i + 1), ...cast.slice(0, Math.max(i, 0))].slice(0, 5);
   const person = { "@context": "https://schema.org", "@type": "Person", name: c.name, ...(c.alias ? { alternateName: c.alias } : {}), ...(c.paras.length ? { description: c.paras.join("\n\n") } : {}), ...(c.image ? { image: abs(c.image) } : {}), url: `${ORIGIN}/gta6/characters/${c.slug}` };
   return (
-    <Shell><Ld of={[person, crumbs(["Characters", "/gta6/characters"], [c.name, `/gta6/characters/${c.slug}`])]} /><DoneHost>
-      <main id="main" className="vc">
-        <Tabs at="/gta6/characters" />
-        <article className="vcp">
-          <div className="vcp__i">{c.image && <img src={c.image} alt={c.name} />}</div>
-          <div className="vcp__t">
-            <p>{c.role[0].toUpperCase() + c.role.slice(1)}</p>
+    <Shell><Ld of={[person, crumbs(["Characters", "/gta6/characters"], [c.name, `/gta6/characters/${c.slug}`])]} />
+      <main id="main" className="vc vc--sub">
+        <article className="gtp wrap">
+          <div className="gtp__i">{c.image && <img src={c.image} alt={c.name} />}</div>
+          <div className="gtp__t">
+            <Back to={[["Characters", "/gta6/characters"]]} />
             <h1>{c.name}</h1>
-            {c.paras.length ? c.paras.map((t) => <p key={t.slice(0, 40)} className="vcp__b">{t}</p>) : <p className="vcp__b">There is no profile for this character yet.</p>}
-            {more.length > 0 && <nav aria-label="More characters">{more.map((x, k) => <a key={k} className="vc__ln" href={`${SITE}/gta6/characters/${x.slug}`}>{x.name}</a>)}</nav>}
+            <p className="gtp__r">{c.role === "protagonist" ? "Protagonist" : "Supporting character"}{c.alias && `, also known as ${c.alias}`}</p>
+            <div className="gtp__b">
+              {c.paras.length ? c.paras.map((t, k) => (c.heads.includes(k) ? <h2 key={k}>{t}</h2> : <p key={k}>{t}</p>)) : <p>There is no profile for this character yet.</p>}
+            </div>
           </div>
         </article>
+        {rest.length > 0 && <section className="gts wrap"><h2>More of the cast</h2><Faces people={rest} /></section>}
       </main>
-    </DoneHost></Shell>
+    </Shell>
   );
 }

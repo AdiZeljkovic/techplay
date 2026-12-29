@@ -95,6 +95,25 @@ class LeonidaMap
         });
     }
 
+    /**
+     * How many pins of one kind carry each name, as whole words: "Jugular" is also on "Ocelot Jugular (garage)".
+     * The map's search does the same to a name in quotes, so the number and what a link opens agree.
+     *
+     * @param  iterable<string>  $names
+     * @return array<string, int>
+     */
+    public function tally(string $kind, iterable $names): array
+    {
+        $pins = GtaMapSpot::where('kind', $kind)->pluck('name')->implode("\n");
+        $count = [];
+        foreach ($names as $name) {
+            $word = '(?<![\p{L}\p{N}])'.preg_quote($name, '/').'(?![\p{L}\p{N}])';
+            $count[$name] = (int) preg_match_all("/^.*{$word}.*$/imu", $pins);
+        }
+
+        return $count;
+    }
+
     /** @return array<string, array<string, mixed>> */
     private function merge(array $locations, array $places): array
     {

@@ -1,9 +1,8 @@
 import "../gta.css";
 import { Ld } from "@/components/Ld";
-import { SITE } from "@/lib/api";
 import { getCast } from "@/lib/gta6";
 import { Shell } from "../../studios/Shell";
-import { DoneHost, Tabs } from "../Done";
+import { More } from "../Parts";
 import { crumbs, game, gtaMeta, listOf } from "../meta";
 import { Cast } from "./Cast";
 
@@ -16,5 +15,5 @@ export const generateMetadata = () => gtaMeta("/gta6/characters", "characters", 
 
 export default async function Characters() {
   const cast = await getCast();
-  return <Shell><Ld of={[crumbs(["Characters", "/gta6/characters"]), game(), ...(cast.length ? [listOf("GTA 6 Characters", cast, "/gta6/characters")] : [])]} /><DoneHost><main id="main" className="vc"><Tabs at="/gta6/characters" /><Cast cast={cast} site={SITE} /></main></DoneHost></Shell>;
+  return <Shell><Ld of={[crumbs(["Characters", "/gta6/characters"]), game(), ...(cast.length ? [listOf("GTA 6 Characters", cast, "/gta6/characters")] : [])]} /><main id="main" className="vc vc--sub"><Cast cast={cast} /><More at="/gta6/characters" /></main></Shell>;
 }

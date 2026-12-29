@@ -26,7 +26,8 @@ export const ROAD = [
 ];
 
 export type Person = { slug: string; name: string; role: string; image: string; alias?: string };
-export type Thing = { slug: string; name: string; image: string };
+/* kind: the class or type set in the admin, may be empty. spots: how many places on the map carry the name */
+export type Thing = { slug: string; name: string; image: string; kind: string; spots: number };
 
 const img = (s: string | null | undefined) => (!s ? "" : s.startsWith("http") || s.startsWith("/") ? s : STORAGE + s);
 /* How many of each kind of place the map holds. The map itself asks for the places from the browser. */
@@ -40,15 +41,28 @@ export async function getCast(): Promise<Person[]> {
   return ((r?.data ?? []) as any[]).map((c) => ({ slug: c.slug, name: clean(c.name), role: c.role ?? "supporting", image: img(c.image), alias: c.alias ? clean(c.alias) : undefined }));
 }
 
+/* Paragraphs stand apart by an empty line. A short line with no full stop, right above one, is its heading. */
+function profile(text: string) {
+  const paras: string[] = [], heads: number[] = [];
+  for (const block of text.replace(/\r/g, "").split(/\n\s*\n/)) {
+    const [first, ...more] = block.trim().split("\n");
+    const head = more.length > 0 && first.length < 60 && !/[.!?:;,]$/.test(first.trim());
+    if (head) { heads.push(paras.length); paras.push(clean(first).trim()); }
+    const rest = clean(head ? more.join("\n") : block).trim();
+    if (rest) paras.push(rest);
+  }
+  return { paras, heads };
+}
+
 export async function getPerson(slug: string) {
   const r = await need(`/gta6/characters/${encodeURIComponent(slug)}`, 86400), c = r?.data;
   if (!c) return null;
-  return { slug: c.slug as string, name: clean(c.name), role: (c.role ?? "supporting") as string, image: img(c.image), alias: c.alias ? clean(c.alias) : undefined, paras: String(c.description ?? "").split(/\n\s*\n/).map((p) => clean(p).trim()).filter(Boolean) };
+  return { slug: c.slug as string, name: clean(c.name), role: (c.role ?? "supporting") as string, image: img(c.image), alias: c.alias ? clean(c.alias) : undefined, ...profile(String(c.description ?? "")) };
 }
 
 export async function getThings(what: "vehicles" | "weapons"): Promise<Thing[]> {
   const r = await api(`/gta6/${what}`, 86400);
-  return ((r?.data ?? []) as any[]).filter((v) => v.image).map((v) => ({ slug: v.slug, name: clean(v.name), image: v.image as string }));
+  return ((r?.data ?? []) as any[]).filter((v) => v.image).map((v) => ({ slug: v.slug, name: clean(v.name), image: v.image as string, kind: clean(v.vehicle_class ?? v.weapon_type ?? ""), spots: Number(v.spots ?? 0) }));
 }
 
 export type Story = { title: string; href: string; image: string | null; label: string };

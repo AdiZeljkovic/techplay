@@ -1,10 +1,9 @@
 import "../gta.css";
 import { Ld } from "@/components/Ld";
-import { SITE } from "@/lib/api";
 import { BUY, getReview, ROAD, TRAILERS } from "@/lib/gta6";
 import { Shell } from "../../studios/Shell";
-import { DoneHost, Tabs } from "../Done";
 import { crumbs, gtaMeta } from "../meta";
+import { Head, More } from "../Parts";
 
 export const revalidate = 3600;
 export const generateMetadata = () => gtaMeta("/gta6/everything-we-know", "everything-we-know", {
@@ -15,7 +14,7 @@ export const generateMetadata = () => gtaMeta("/gta6/everything-we-know", "every
 
 const day = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 
-/* Each line says how sure it is, because the hub's promise is confirmed, not rumoured */
+/* Each line knows how sure it is, and says so when it is anything less than confirmed */
 const FACTS: [string, string, "Confirmed" | "Reported" | "Not announced"][] = [
   ["Released", "November 19, 2026.", "Confirmed"],
   ["Platforms", "PlayStation 5 and Xbox Series X|S.", "Confirmed"],
@@ -27,6 +26,8 @@ const FACTS: [string, string, "Confirmed" | "Reported" | "Not announced"][] = [
   ["PC version", "No PC version has been announced. GamesBeat reports the first quarter of 2027, citing four sources.", "Reported"],
   ["Map size", "Rockstar has not released official measurements.", "Not announced"],
 ];
+/* the launch trailer has its own day in ROAD */
+const road = [...TRAILERS.slice(1).reverse().map((t) => [t.date, t.title, t.title === "Trailer 1" ? "The reveal" : "The second look"]), ...ROAD.map((x) => [day(x.date), x.label, x.note])];
 const FAQ: [string, string][] = [
   ["When did GTA 6 come out?", "Grand Theft Auto VI came out on November 19, 2026 on PlayStation 5 and Xbox Series X|S."],
   ["Is GTA 6 on PC?", "Not yet. Rockstar has only released it on PlayStation 5 and Xbox Series X|S. GamesBeat reports a PC version for the first quarter of 2027, but nothing is official."],
@@ -39,29 +40,22 @@ const FAQ: [string, string][] = [
 
 export default async function Know() {
   const r = await getReview();
-  const faq: [string, string][] = r ? [...FAQ.slice(0, 4), ["Is GTA 6 good?", `TechPlay scored it ${r.score.toFixed(1)}, ${r.word.toLowerCase()}. ${r.conclusion}`], ...FAQ.slice(4)] : FAQ;
+  const faq: [string, string][] = r ? [...FAQ.slice(0, 4), ["Is GTA 6 good?", `TechPlay scored it ${r.score.toFixed(1)}, ${r.word.toLowerCase()}. ${r.conclusion}`], ...FAQ.slice(4)] : FAQ, half = Math.ceil(faq.length / 2);
   return (
-    <Shell><Ld of={[{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, crumbs(["Facts and FAQ", "/gta6/everything-we-know"])]} /><DoneHost>
-      <main id="main" className="vc">
-        <Tabs at="/gta6/everything-we-know" />
-        <section className="vck">
-          <img src="/gta6/card-everything.webp" alt="" />
-          <div className="wrap"><h1>GTA 6: Facts and FAQ</h1><p>Out since 19 November 2026. Every detail here is confirmed by Rockstar or marked for what it is.</p></div>
+    <Shell><Ld of={[{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }, crumbs(["Facts and FAQ", "/gta6/everything-we-know"])]} />
+      <main id="main" className="vc vc--sub">
+        <Head art="/gta6/card-everything.webp" pos="50% 62%" title="GTA 6 facts and FAQ">Confirmed by Rockstar, or marked for what it is.</Head>
+        <section className="gtf wrap">
+          <div><h2>The facts</h2><dl>{FACTS.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd>{s !== "Confirmed" && <em className={`is-${s[0].toLowerCase()}`}>{s}</em>}{v}</dd></div>)}</dl></div>
+          <div><h2>The road to launch</h2><ol>{road.map(([when, what, note]) => <li key={when}><small>{when}</small><b>{what}</b><span>{note}</span></li>)}</ol></div>
         </section>
-        <section className="vck2 wrap">
-          <dl>{FACTS.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd>{v}</dd><dd className={`vck__s is-${s[0].toLowerCase()}`}>{s}</dd></div>)}</dl>
-          <div><h2>How it launched</h2><ol>{ROAD.map((r) => <li key={r.date}><b>{day(r.date)}</b><span>{r.label}</span><small>{r.note}</small></li>)}</ol></div>
+        <section className="gts wrap">
+          <h2>Questions people ask</h2>
+          {/* two columns that open on their own, so an answer never leaves a hole beside it */}
+          <div className="gtq">{[faq.slice(0, half), faq.slice(half)].map((col, i) => <div key={i}>{col.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>)}</div>
         </section>
-        <section className="vck3 wrap">
-          <article><h2>The setting: Vice City and Leonida</h2><p>GTA 6 returns to Vice City, Rockstar's take on Miami, for the first time since 2002. This time the city sits within the wider state of Leonida, a sun-soaked, neon-lit reimagining of Florida packed with beaches, swamps, keys and sprawling suburbs.</p><a className="vc__ln" href={`${SITE}/gta6/map`}>Explore the map</a></article>
-          <article><h2>The protagonists: Jason and Lucia</h2><p>Jason Duval and Lucia Caminos are bound together in a relationship and a life of crime, in what Rockstar frames as a modern Bonnie and Clyde story.</p><a className="vc__ln" href={`${SITE}/gta6/characters`}>Meet the cast</a></article>
-          <article><h2>The trailers</h2><p>{TRAILERS.length} official trailers came before launch, from the December 2023 reveal to the launch trailer in October 2026.</p><a className="vc__ln" href={`${SITE}/gta6#trailers`}>Watch them</a></article>
-        </section>
-        <section className="vck4 wrap">
-          <h2>Frequently asked questions</h2>
-          {faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-        </section>
+        <More at="/gta6/everything-we-know" />
       </main>
-    </DoneHost></Shell>
+    </Shell>
   );
 }

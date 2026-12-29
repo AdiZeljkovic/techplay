@@ -1,13 +1,14 @@
 "use client";
 import "leaflet/dist/leaflet.css";
 import "./map.css";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { Map as LMap } from "leaflet";
 import { API, store } from "@/lib/client";
 import { DISTRICTS, GROUPS, KINDS } from "@/lib/gtaKinds";
 import { Compare } from "./Compare";
 import { GOT, useDone } from "./Done";
 import { KindIcon } from "./KindIcon";
+import { Back } from "./Parts";
 import { pinSize, sprites, type Sprites } from "./pins";
 
 /* The map of Leonida. The ground is two sets of tiles drawn by Open GTA 6 Map, kept in public/gta6/tiles; the pins come from our own
@@ -59,7 +60,8 @@ export function LeonidaMap({ counts, total }: { counts: Record<string, number>; 
 
   /* What was open last time, or what the link asks for */
   useEffect(() => {
-    const show = new URLSearchParams(location.search).get("show")?.split(",").filter((k) => BY.has(k));
+    const ask = new URLSearchParams(location.search); if (ask.get("q")) setQ(ask.get("q")!);
+    const show = ask.get("show")?.split(",").filter((k) => BY.has(k));
     try {
       const m = JSON.parse(store.get(KEEP) ?? "{}");
       if (Array.isArray(m.on) && !show?.length) setOn(new Set<string>(m.on.filter((k: string) => BY.has(k))));
@@ -87,10 +89,12 @@ export function LeonidaMap({ counts, total }: { counts: Record<string, number>; 
   }, []);
   useEffect(load, [load]);
 
+  /* the header lies over the map, so what is brought into view lands below it */
+  const head = () => 12 + (parseFloat(getComputedStyle(root.current!).getPropertyValue("--hdb")) || 0);
   const fit = useCallback((fly = true) => {
     const m = map.current; if (!m) return;
     const wide = m.getSize().x >= 1100;
-    const o = { paddingTopLeft: [wide ? 404 : 12, 20] as [number, number], paddingBottomRight: [wide ? 24 : 12, wide ? 20 : 76] as [number, number] };
+    const o = { paddingTopLeft: [wide ? 404 : 12, head()] as [number, number], paddingBottomRight: [wide ? 24 : 12, wide ? 20 : 76] as [number, number] };
     if (fly) m.flyToBounds(LAND, { ...o, duration: .7 }); else m.fitBounds(LAND, { ...o, animate: false });
   }, []);
 
@@ -133,13 +137,31 @@ export function LeonidaMap({ counts, total }: { counts: Record<string, number>; 
     if (old) next.once("load", () => old.remove());
   }, [ready, style]);
 
-  const shown = useMemo(() => (spots ?? []).filter((s) => on.has(s.kind) && (!hide || !done.has(`p:${s.k}`))), [spots, on, hide, done]);
+  /* Kinds, then districts, then places; every word typed has to be somewhere. In quotes, as the links from vehicles and weapons
+     come: that name, whole, among the kinds that are on. */
+  const asked = useDeferredValue(q);
+  const hits = useMemo(() => {
+    const exact = /^"(.+)"$/.exec(asked.trim())?.[1];
+    if (exact) {
+      const word = new RegExp(`(?<![\\p{L}\\p{N}])${exact.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu");
+      return { kinds: [], districts: [], list: (spots ?? []).filter((s) => on.has(s.kind) && word.test(s.name)) };
+    }
+    const first = low(asked).trim(), words = first.split(/\s+/).filter(Boolean); if (!words.length) return null;
+    const all = (t: string) => { const h = low(t); return words.every((w) => h.includes(w)); };
+    const rank = (s: Spot) => { const n = low(s.name), what = low(`${s.name} ${s.type} ${s.area}`); return n.startsWith(first) ? 0 : n.includes(first) ? 1 : words.every((w) => what.includes(w)) ? 2 : 3; };
+    const list = (spots ?? []).filter((s) => all(`${s.name} ${s.type} ${BY.get(s.kind)?.name} ${s.area} ${s.real} ${s.text}`)).map((s) => [rank(s), s] as const).sort((a, b) => a[0] - b[0]).map(([, s]) => s);
+    return { kinds: KINDS.filter((k) => counts[k.k] && all(k.name)).slice(0, 6), districts: DISTRICTS.filter(([n]) => all(n)), list };
+  }, [asked, spots, counts, on]);
+
+  /* While something is being searched for, the map shows what was found and nothing else */
+  const found = hits?.list.length ? hits.list : null;
+  const shown = useMemo(() => (found ?? (spots ?? []).filter((s) => on.has(s.kind))).filter((s) => !hide || !done.has(`p:${s.k}`)), [found, spots, on, hide, done]);
   const sig = useRef("");
   useEffect(() => {
     const L = lib.current, g = group.current; if (!ready || !L || !g || !spots) return;
     live.current = { n: shown.length, done };
     /* Ticking one off only changes how its pin looks, unless found ones are hidden */
-    const now = `${[...on].sort()}|${hide}|${shown.length}`;
+    const now = `${[...on].sort()}|${hide}|${shown.length}|${found ? asked : ""}`;
     if (now === sig.current) { const c = canvas.current; c._redrawBounds = null; c._redraw?.(); return; }
     sig.current = now;
     const Pin = L.CircleMarker.extend({
@@ -151,12 +173,12 @@ export function LeonidaMap({ counts, total }: { counts: Record<string, number>; 
     });
     g.clearLayers();
     for (const s of shown) g.addLayer(new Pin([-s.y, s.x], { renderer: canvas.current, spot: s }));
-  }, [ready, spots, shown, on, hide, done]);
+  }, [ready, spots, shown, on, hide, done, found, asked]);
 
   const url = (k: string | null) => {
     const u = new URL(location.href);
     if (k) u.searchParams.set("loc", k); else u.searchParams.delete("loc");
-    u.searchParams.delete("show"); history.replaceState(null, "", u);
+    u.searchParams.delete("show"); u.searchParams.delete("q"); history.replaceState(null, "", u);
   };
   const pick = (k: string, fly = true) => {
     const s = byKey.get(k), m = map.current, L = lib.current; if (!s || !m || !L) return;
@@ -207,15 +229,6 @@ export function LeonidaMap({ counts, total }: { counts: Record<string, number>; 
     return () => window.removeEventListener("keydown", key);
   }, []);
 
-  /* Kinds, then districts, then places; every word typed has to be somewhere */
-  const hits = useMemo(() => {
-    const first = low(q).trim(), words = first.split(/\s+/).filter(Boolean); if (!words.length) return null;
-    const all = (t: string) => { const h = low(t); return words.every((w) => h.includes(w)); };
-    const rank = (s: Spot) => { const n = low(s.name), what = low(`${s.name} ${s.type} ${s.area}`); return n.startsWith(first) ? 0 : n.includes(first) ? 1 : words.every((w) => what.includes(w)) ? 2 : 3; };
-    const list = (spots ?? []).filter((s) => all(`${s.name} ${s.type} ${BY.get(s.kind)?.name} ${s.area} ${s.real} ${s.text}`)).map((s) => [rank(s), s] as const).sort((a, b) => a[0] - b[0]).map(([, s]) => s);
-    return { kinds: KINDS.filter((k) => counts[k.k] && all(k.name)).slice(0, 6), districts: DISTRICTS.filter(([n]) => all(n)), list };
-  }, [q, spots, counts]);
-
   const info = cur && parts(cur.text), kind = cur && BY.get(cur.kind), isDone = !!cur && done.has(`p:${cur.k}`);
   const same = (ks: string[]) => ks.length === on.size && ks.every((k) => on.has(k));
   const have = KINDS.filter((k) => counts[k.k]).map((k) => k.k), hundred = KINDS.filter((k) => k.full && counts[k.k]).map((k) => k.k);
@@ -226,6 +239,7 @@ export function LeonidaMap({ counts, total }: { counts: Record<string, number>; 
 
       <aside className={`lm__p${drawer ? " is-open" : ""}`} aria-label="What the map shows">
         <header>
+          <Back />
           <h1>GTA 6 map</h1>
           <p>{total > 0 ? `${nf(total)} places in Leonida` : "All of Leonida"}</p>
           <button type="button" className="lm__shut" onClick={() => setDrawer(false)} aria-label="Close">×</button>
@@ -275,7 +289,7 @@ export function LeonidaMap({ counts, total }: { counts: Record<string, number>; 
       </aside>
 
       {drawer && <button type="button" className="lm__shade" aria-label="Close the list" onClick={() => setDrawer(false)} />}
-      <button type="button" className="lm__open" onClick={() => setDrawer(true)}>Filter and search</button>
+      <button type="button" className="lm__open" onClick={() => setDrawer(true)}>{found ? `${nf(found.length)} found` : "Filter and search"}</button>
 
       {cur && kind && info && (
         <section className="lm__card" aria-label={cur.name} key={cur.k}>

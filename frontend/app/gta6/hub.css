@@ -16,7 +16,7 @@
 .P .gh__rv b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--field); color: #fff; font: 700 17px/1 var(--head); font-variant-numeric: tabular-nums; }
 .gh__h { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .gh .gh__h h2, .gh .ghr h2, .gh .ghw h2 { color: #fff; font: 700 30px/38px var(--head); font-stretch: 106%; letter-spacing: -.016em; }
-.ghm, .ghc, .ghd, .ghr, .ghw { padding-top: 64px; }
+.ghm, .ghc, .ghr, .ghw { padding-top: 64px; }
 
 /* The map and what is left on it */
 .ghm { padding-top: 40px; }
@@ -40,16 +40,8 @@
 .ghm__list ul { margin-bottom: 10px; }
 .ghm__all:hover { background: #353140; }
 
-/* The other pages of the hub */
-.ghd { padding-top: 20px; }
-.ghd ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
-.ghd a { position: relative; display: block; height: 220px; overflow: hidden; border-radius: 22px; color: #fff; isolation: isolate; }
-.ghd img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease); }
-.ghd a:hover img { transform: scale(1.04); }
-.ghd a::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, #1D1A27 0, rgba(29,26,39,.72) 30%, transparent 68%); }
-.ghd span { position: absolute; right: 16px; bottom: 16px; left: 18px; }
-.ghd b { display: block; font: 700 22px/28px var(--head); font-stretch: 104%; letter-spacing: -.012em; }
-.ghd small { display: block; color: rgba(255,255,255,.92); font: 400 15px/22px var(--body); }
+/* The other pages of the hub (gta.css), close under the map they belong with */
+.gh .ghd { padding-top: 20px; }
 
 /* Our review: one plate, the score on the left, what it is made of on the right */
 .ghr__b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; padding: 32px 36px 36px; border-radius: 22px; background: #1D1A27; color: #fff; }
@@ -107,7 +99,6 @@
   .ghm__b, .ghr__b, .ghw { grid-template-columns: minmax(0, 1fr); }
   .ghm__map { min-height: 0; aspect-ratio: 16 / 10; }
   .ghr__b { gap: 32px; }
-  .ghd ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .gh { padding-bottom: 104px; }
@@ -117,11 +108,10 @@
   .gh__v { gap: 8px; } .gh__v .pill { flex: 1; justify-content: space-between; }
   .gh__rv { padding-right: 18px; }
   .ghm__map { aspect-ratio: 1; }
-  .ghd ul { gap: 10px; } .ghd a { height: 168px; border-radius: 16px; } .ghd span { left: 14px; bottom: 12px; } .ghd b { font-size: 19px; line-height: 24px; } .ghd small { font-size: 14px; line-height: 20px; }
   .ghr__b, .ghw__t, .ghw__b { padding: 20px; }
   .ghr__d dl > div { grid-template-columns: 104px minmax(0, 1fr) 24px; }
   .ghr__p { gap: 16px; }
   .ghw__k { grid-template-columns: minmax(0, 1fr); }
   .gh .ghw__k button { display: flex; align-items: baseline; justify-content: space-between; }
 }
-@media (prefers-reduced-motion: reduce) { .ghm__map img, .ghd img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ghm__map img { transition: none; } }

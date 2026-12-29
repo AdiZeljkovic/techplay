@@ -6,9 +6,10 @@ import { BUY, TRAILERS, type Person, type Review, type Story } from "@/lib/gta6"
 import { KINDS } from "@/lib/gtaKinds";
 import { GOT, useDone } from "./Done";
 import { KindIcon } from "./KindIcon";
+import { DOORS, Doors } from "./Parts";
 
 /* The hub of a game people are playing: the map and what is left to find, then everything else.
-   No tab bar here, unlike the pages under it: the four cards below the map are the way to them.
+   The four cards below the map are the way to the other pages.
    Before launch it was a countdown; what sold the game (trailers, editions) now sits at the bottom. */
 const nf = (n: number) => n.toLocaleString("en-GB");
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -89,12 +90,12 @@ function Watch() {
 export function HubView({ counts, total, cast, things, news, review }: Props) {
   const { done } = useDone();
   const cars = [...done].filter((k) => k.startsWith("vehicles:")).length, guns = [...done].filter((k) => k.startsWith("weapons:")).length;
-  const doors = [
-    { h: "/gta6/characters", art: "/gta6/hero.jpg", pos: "62% 20%", t: "Characters", s: cast.length > 2 ? `Jason, Lucia and ${cast.length - 2} more` : "Jason, Lucia and the rest" },
-    { h: "/gta6/vehicles", art: "/gta6/card-vehicles.webp", pos: "50% 60%", t: "Vehicles", s: cars ? `${cars} of ${things.vehicles} driven` : things.vehicles ? `${things.vehicles} in the garage` : "The garage" },
-    { h: "/gta6/weapons", art: "/gta6/card-weapons.webp", pos: "50% 40%", t: "Weapons", s: guns ? `${guns} of ${things.weapons} used` : things.weapons ? `${things.weapons} in the arsenal` : "The arsenal" },
-    { h: "/gta6/everything-we-know", art: "/gta6/card-everything.webp", pos: "50% 70%", t: "Facts and FAQ", s: "Platforms, price, storage, PC" },
-  ];
+  const says: Record<string, string> = {
+    "/gta6/characters": cast.length > 2 ? `Jason, Lucia and ${cast.length - 2} more` : "",
+    "/gta6/vehicles": cars ? `${cars} of ${things.vehicles} driven` : things.vehicles ? `${things.vehicles} in the garage` : "",
+    "/gta6/weapons": guns ? `${guns} of ${things.weapons} used` : things.weapons ? `${things.weapons} in the arsenal` : "",
+  };
+  const doors = DOORS.filter((d) => d.h !== "/gta6/map").map((d) => ({ ...d, s: says[d.h] || d.s }));
 
   return (
     <main id="main" className="vc gh">
@@ -118,9 +119,7 @@ export function HubView({ counts, total, cast, things, news, review }: Props) {
         </div>
       </section>
 
-      <section className="ghd wrap" aria-label="More in the hub">
-        <ul>{doors.map((d) => <li key={d.h}><a href={d.h}><img src={d.art} alt="" style={{ objectPosition: d.pos }} loading="lazy" /><span><b>{d.t}</b><small>{d.s}</small></span></a></li>)}</ul>
-      </section>
+      <Doors items={doors} />
 
       {review && <Verdict r={review} />}
 

@@ -2,7 +2,7 @@ import "../gta.css";
 import { Ld } from "@/components/Ld";
 import { getMapCounts } from "@/lib/gta6";
 import { Shell } from "../../studios/Shell";
-import { DoneHost, Tabs } from "../Done";
+import { DoneHost } from "../Done";
 import { LeonidaMap } from "../LeonidaMap";
 import { crumbs, game, gtaMeta } from "../meta";
 
@@ -15,5 +15,5 @@ export const generateMetadata = () => gtaMeta("/gta6/map", "map", {
 
 export default async function GtaMap() {
   const m = await getMapCounts();
-  return <Shell><Ld of={[game(), crumbs(["Interactive Map", "/gta6/map"])]} /><DoneHost><main id="main" className="vc vc--map"><Tabs at="/gta6/map" /><LeonidaMap counts={m.counts} total={m.total} /></main></DoneHost></Shell>;
+  return <Shell><Ld of={[game(), crumbs(["Interactive Map", "/gta6/map"])]} /><DoneHost><main id="main" className="vc vc--map"><LeonidaMap counts={m.counts} total={m.total} /></main></DoneHost></Shell>;
 }

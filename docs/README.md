@@ -359,10 +359,16 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 ### GTA 6 hub i mapa (29. 12. 2026.)
 
 - **`/gta6` je hub igre koja je izašla:** velika slika, mapa s listom „Your 100%”, likovi, vozila, oružja,
-  recenzija, vijesti, trejleri i kupovina. Traka s linkovima stoji samo na stranicama ispod huba; na hubu su put do njih
-  četiri kartice.
+  recenzija, vijesti, trejleri i kupovina. Trake s linkovima nema nigdje: na hubu su put do ostalih stranica kartice ispod
+  mape, a na njima link „GTA 6 Hub” iznad naslova i iste kartice na dnu (`Parts.tsx`; ne zvati ga `Page.tsx`, na Windowsu je to
+  isti fajl kao `page.tsx`).
+- **Vozila i oružja** su lista s vrstama, pretragom i kvačicom (`Show.tsx`). Vrsta je `vehicle_class` / `weapon_type` iz admina;
+  grupe na stranici su u `GROUPS`, pa nova vrsta u adminu traži i red tamo. „26 on the map” broji `LeonidaMap::tally()`: cijela
+  riječ u imenu pina. Link `?show=vehicle&q="Jugular"` na mapi traži isto, pa broj i ono što se otvori moraju ostati jednaki.
+- **Slike vozila su većinom 640 px** i dio ih je iz GTA V. Zato se otvaraju u prozoru od 880 px, a ne preko cijelog ekrana.
 - **`/gta6/map`** (`LeonidaMap.tsx`) je Leaflet s dva seta pločica (`public/gta6/tiles/{night,day}`) i pinovima na
   canvasu: 11 000 HTML elemenata bi zagušilo telefon. Veze: `?loc=<ključ>` otvara mjesto, `?show=card,flamingo` samo te vrste.
+  Dok se nešto traži, na mapi je samo ono što je nađeno.
 - **Izvor je Open GTA 6 Map** (github.com/fbritoferreira/gta6), licenca **CC BY 4.0**: komercijalna upotreba je dozvoljena uz
   vidljivo navođenje izvora i licence. **Red u dnu mape je taj uslov, ne brisati ga.** Njihovi snimci ekrana su Rockstarovi i
   nisu pod tom licencom, pa ih ne preuzimamo.
@@ -575,6 +581,8 @@ nisu puštene (`products`, `orders`, `support_tiers`), dio je mrtav ostatak
 - API **nikad** ne proksira živi zahtjev prema prodavnici
 - `reward_marks` (`user_id`, `reference`, unique zajedno): šta je članu već jednom plaćeno, npr.
   `game_completed:123`. Preuzeta iz Bounty knjige, da se poslije njenog brisanja ništa ne plati ponovo
+- **`gta6_vehicles.vehicle_class` i `gta6_weapons.weapon_type`** puni migracija `2026_12_29_110000`, samo gdje je prazno. Oceanic i
+  speargun su ostali prazni jer ne znamo šta su. Ista migracija skida ostatke tuđe stranice s početka teksta o Brianu Hederu.
 - **`gta_map_spots`** (29. 12. 2026, migracija `2026_12_29_100000`) zamijenila je `gta_locations`. Migracija briše
   staru tabelu i odmah puni novu iz `database/data/gta6_map.json.gz`, pa mreža pri deployu ne treba. Jedan red je jedno
   mjesto na mapi: `key`, `kind`, `type`, `name`, `description`, `area`, `real_place`, `edition`, `x`, `y`.

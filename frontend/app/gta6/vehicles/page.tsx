@@ -2,7 +2,8 @@ import "../gta.css";
 import { Ld } from "@/components/Ld";
 import { getThings } from "@/lib/gta6";
 import { Shell } from "../../studios/Shell";
-import { DoneHost, Tabs } from "../Done";
+import { DoneHost } from "../Done";
+import { Head, More } from "../Parts";
 import { Show } from "../Show";
 import { crumbs, game, gtaMeta, listOf } from "../meta";
 
@@ -15,5 +16,5 @@ export const generateMetadata = () => gtaMeta("/gta6/vehicles", "vehicles", {
 
 export default async function Vehicles() {
   const items = await getThings("vehicles");
-  return <Shell><Ld of={[crumbs(["Vehicles", "/gta6/vehicles"]), game(), ...(items.length ? [listOf("GTA 6 Vehicles", items)] : [])]} /><DoneHost><main id="main" className="vc"><Tabs at="/gta6/vehicles" /><Show items={items} what="vehicles" title="GTA 6 Vehicles" lead="Cars, motorcycles, boats and aircraft of Leonida." verb="Mark as driven" verbOn="Driven" /></main></DoneHost></Shell>;
+  return <Shell><Ld of={[crumbs(["Vehicles", "/gta6/vehicles"]), game(), ...(items.length ? [listOf("GTA 6 Vehicles", items)] : [])]} /><DoneHost><main id="main" className="vc vc--sub"><Head art="/gta6/card-vehicles.webp" pos="50% 62%" title="GTA 6 vehicles">Cars, motorcycles, boats and aircraft of Leonida. Tick off what you have driven.</Head><Show items={items} what="vehicles" verb="driven" /><More at="/gta6/vehicles" /></main></DoneHost></Shell>;
 }

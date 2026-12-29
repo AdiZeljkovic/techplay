@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Gta6Weapon;
 use App\Services\CacheService;
+use App\Services\Gta6\LeonidaMap;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,14 +18,14 @@ class Gta6WeaponsController extends Controller
     /**
      * GET /api/v1/gta6/weapons
      */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, LeonidaMap $map): JsonResponse
     {
         $search = $request->input('search');
         $type = $request->input('type');
 
         $cacheKey = 'gta6.weapons.'.md5(serialize(compact('search', 'type')));
 
-        $data = Cache::remember($cacheKey, CacheService::TTL_DAY, function () use ($search, $type) {
+        $data = Cache::remember($cacheKey, CacheService::TTL_DAY, function () use ($search, $type, $map) {
             $query = Gta6Weapon::query()->where('is_published', true);
 
             if ($type) {
@@ -35,11 +36,14 @@ class Gta6WeaponsController extends Controller
                 $query->where('name', 'ilike', '%'.$search.'%');
             }
 
-            return $query
+            $items = $query
                 ->select(['id', 'slug', 'name', 'weapon_type', 'image', 'status'])
                 ->orderBy('sort_order')
                 ->orderBy('name')
                 ->get();
+            $spots = $map->tally('weapon', $items->pluck('name'));
+
+            return $items->each(fn (Gta6Weapon $i) => $i->setAttribute('spots', $spots[$i->name]));
         });
 
         return $this->success($data);

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Gta6Vehicle;
 use App\Models\GtaMapSpot;
 use App\Services\Gta6\LeonidaMap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -56,6 +57,20 @@ class Gta6MapTest extends TestCase
 
         $spot = GtaMapSpot::sole();
         $this->assertSame(['Safe', 'A player reports xa trapdoor. Two players report a code.', 'other'], [$spot->name, $spot->description, $spot->kind]);
+    }
+
+    public function test_a_vehicle_knows_how_often_it_is_on_the_map(): void
+    {
+        $car = fn (string $id, string $name, string $kind = 'vehicle') => $this->spot(['id' => $id, 'kind' => $kind, 'name' => $name, 'x' => 500 + (int) $id]);
+        app(LeonidaMap::class)->store([$car('1', 'Ocelot Jugular (garage)'), $car('2', 'JUGULAR'), $car('3', 'Jugulars'), $car('4', 'Jugular', 'shop'), $car('5', 'Fighter Jets')], []);
+        foreach (['Jugular' => 'Sports', 'Jet' => null] as $name => $class) {
+            Gta6Vehicle::create(['slug' => strtolower($name), 'name' => $name, 'vehicle_class' => $class, 'is_published' => true]);
+        }
+
+        // Whole words, and only among vehicles
+        $this->getJson('/api/v1/gta6/vehicles')->assertOk()
+            ->assertJsonPath('data.0.name', 'Jet')->assertJsonPath('data.0.spots', 0)
+            ->assertJsonPath('data.1.spots', 2)->assertJsonPath('data.1.vehicle_class', 'Sports');
     }
 
     public function test_a_broken_download_changes_nothing(): void
