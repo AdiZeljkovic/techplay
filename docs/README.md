@@ -495,6 +495,9 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   sebe, nego njen prvi blok u boji sam napravi mjesto: `padding-top: var(--hdb)` (88px, ispod
   1280px 68px), nikad broj. Stil je u `app/premiere/head.css`. Traka koja ostaje pod headerom ide
   na `top: var(--hdb)` i treba podlogu iza ostrva, kao `.fbar` na Feedu.
+- **Donja traka na telefonu i tabletu** je isto ostrvo (izbor vlasnika, 29. 12. 2026): samo ikone,
+  a stranica na kojoj si je crvena, s riječju. Koliko zauzima od dna ekrana kaže `--tabs` u
+  `head.css`; što se računa do dna (visina prve priče, GTA mapa, kartica na profilu) čita nju, ne 64px.
 - **Strane sekcije** (`/news`, `/reviews`, `/hardware`, `/guides`): prva ima 17 priča, pet u vrhu i
   tri reda po četiri u mreži, a svaka sljedeća 12, jer nema vrh. Dvije veličine drži
   `App\Support\SectionPage`; ko ih mijenja, mijenja i mrežu u `app/_section/Section.tsx`.

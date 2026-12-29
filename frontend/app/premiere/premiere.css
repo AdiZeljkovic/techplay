@@ -344,7 +344,7 @@ kbd { padding: 1px 6px; border-radius: 4px; background: var(--s3); font: 500 12p
 @media (max-width: 1540px) { .hsearch { width: 248px; } .nav__list { gap: 8px; } .hdr__in { gap: 20px; } .me__lv { display: none; } .door { padding: 0 12px; gap: 8px; } }
 @media (max-width: 1279px) {
   .P { --g: 32px; padding-bottom: 64px; }
-  html { scroll-padding-top: 80px; scroll-padding-bottom: 88px; }
+  html { scroll-padding-top: 80px; scroll-padding-bottom: 96px; }
   .hdr { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
   .hdr__in, .panel { display: none; }
   .mtop { display: flex; align-items: center; gap: 4px; height: 56px; }

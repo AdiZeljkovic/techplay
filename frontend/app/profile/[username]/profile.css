@@ -147,7 +147,7 @@ body:has(.gm__dock) { padding-bottom: 44px; }
 @media (max-width: 1000px) {
   .gm__bar > .wrap { flex-wrap: wrap; gap: 0 12px; padding-block: 4px; }
   .gm__acts .kb { display: none; }
-  .gm__item { position: fixed; z-index: 90; left: 0; right: 0; top: auto; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); max-height: calc(100svh - 136px); padding: 16px; border-radius: 16px 16px 0 0; background: #17151F; box-shadow: 0 -16px 32px rgba(0,0,0,.6); transform: translateY(105%); visibility: hidden; transition: transform 240ms var(--ease), visibility 240ms; }
+  .gm__item { position: fixed; z-index: 90; left: 12px; right: 12px; top: auto; bottom: calc(var(--tabs, 76px) + 8px); max-height: calc(100svh - 168px); padding: 16px; border-radius: 22px; background: #17151F; box-shadow: 0 -16px 32px rgba(0,0,0,.6); transform: translateY(105%); visibility: hidden; transition: transform 240ms var(--ease), visibility 240ms; }
   .gm__item.is-open { transform: none; visibility: visible; }
   .gm__x { position: absolute; z-index: 1; right: 8px; top: 8px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.1); color: #fff; font: 500 24px/1 var(--body); }
   .gm__item { grid-template-columns: 96px minmax(0, 1fr); align-content: start; }
@@ -282,7 +282,7 @@ body:has(.gm__dock) { padding-bottom: 44px; }
   .pcl__chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding: 2px 20px; }
   .pcl__main { grid-template-columns: minmax(0, 1fr); }
   .pcl__side { position: static; max-height: none; overflow: visible; }
-  .pcl__item.gm__item { position: fixed; grid-template-columns: minmax(0, 1fr); border-radius: 22px 22px 0 0; max-height: calc(100svh - 136px); overflow-y: auto; }
+  .pcl__item.gm__item { position: fixed; grid-template-columns: minmax(0, 1fr); border-radius: 22px; max-height: calc(100svh - 168px); overflow-y: auto; }
   .pcl__item.gm__item > * { grid-column: 1 / -1; }
   .P .pcl__item h2 { padding-right: 44px; }
   .pcl__ih > img, .pcl__ih > i { width: 80px; }

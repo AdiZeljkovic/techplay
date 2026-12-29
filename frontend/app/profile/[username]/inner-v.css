@@ -386,7 +386,7 @@ html[data-motion="off"] .pdc__d { transition: none; }
 @media (max-width: 1000px) { .gm.pv .ptr__grid.sv__ach { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; }
   .gm.pv .pcl__main { grid-template-columns: minmax(0, 1fr); }
   .gm.pv .pcl__side { max-height: none; padding-bottom: 0; }
-  .gm.pv .pcl__item.gm__item { padding: 14px 14px 18px; overflow-y: auto; border-radius: 26px 26px 0 0; box-shadow: var(--sh-shell); }
+  .gm.pv .pcl__item.gm__item { padding: 14px 14px 18px; overflow-y: auto; border-radius: 26px; box-shadow: var(--sh-shell); }
   .gm.pv .pcl__links { padding-right: 0; }
   .gm.pv .pcl__chips { margin: 0; padding: 0; }
   .gm.pv .ptl__tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }

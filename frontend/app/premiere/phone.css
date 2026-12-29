@@ -30,7 +30,7 @@
   .P .mh--a { border-radius: 0 0 28px 28px; }
   .P .mha { position: relative; display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .P .mha::-webkit-scrollbar { display: none; }
-  .P .mha__s { position: relative; flex: 0 0 100%; display: flex; flex-direction: column; min-width: 0; height: calc(100svh - var(--hdb) + 6px - 64px - 42px - env(safe-area-inset-bottom, 0px)); min-height: 452px; max-height: 820px; padding: 10px 10px 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .P .mha__s { position: relative; flex: 0 0 100%; display: flex; flex-direction: column; min-width: 0; height: calc(100svh - var(--hdb) + 6px - var(--tabs) - 42px); min-height: 452px; max-height: 820px; padding: 10px 10px 0; scroll-snap-align: start; scroll-snap-stop: always; }
   .P .mha__pic { position: relative; display: block; flex: 1 1 0; min-height: 0; overflow: hidden; border-radius: 22px; background: rgba(0,0,0,.3); box-shadow: 0 22px 40px -22px rgba(0,0,0,.8); }
   .P .mha__pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .P .mha__pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); pointer-events: none; }

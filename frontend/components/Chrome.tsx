@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Icon } from "./ui";
 import { useSession } from "./Session";
 import { FOOTER, NAV } from "@/lib/nav";
@@ -7,6 +8,7 @@ import { SITE } from "@/lib/api";
 
 export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "none" }) {
   const [open, setOpen] = useState(false), { me, account, user, ready, signOut } = useSession(), who = me?.username ?? account?.username;
+  const path = usePathname(), mine = !!who && decodeURIComponent(path ?? "") === `/profile/${who}`;
   const btn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const shut = () => { setOpen(false); btn.current?.focus(); };
@@ -34,8 +36,8 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
         <a className="tab" href={`${SITE}/games`} aria-current={on === "games" ? "page" : undefined}><Icon n="pad" /><span>Games</span></a>
         <a className="tab" href={`${SITE}/calendar`} aria-current={on === "releases" ? "page" : undefined}><Icon n="cal" /><span>Releases</span></a>
         <a className="tab for-guest" href="/login"><Icon n="user" /><span>You</span></a>
-        <a className="tab for-member" href={who ? `${SITE}/profile/${who}` : `${SITE}/login`}><Icon n="user" /><span>You</span></a>
-        <button ref={btn} className="tab" type="button" data-sheet="" aria-expanded={open} aria-controls="sheet" onClick={() => setOpen(true)}><Icon n="menu" /><span>More</span></button>
+        <a className="tab for-member" href={who ? `${SITE}/profile/${who}` : `${SITE}/login`} aria-current={mine ? "page" : undefined}><Icon n="user" /><span>You</span></a>
+        <button ref={btn} className="tab" type="button" data-sheet="" aria-expanded={open} aria-controls="sheet" onClick={() => setOpen(true)}><Icon n="menu" /><span>Menu</span></button>
       </nav>
       <div className={`sheet${open ? " is-open" : ""}`} id="sheet" role="dialog" aria-modal="true" aria-label="Everything on TechPlay">
         <div className="sheet__scrim" onClick={shut} />
