@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Cookie;
 
 /**
- * Ties a trip to Discord, Google or Battle.net to the browser that began it.
+ * Ties a trip to Discord or Google to the browser that began it.
  *
  * `state` alone proves that somebody started a sign-in here, not who. Without
  * the second half, a finished callback address can be sent to another person:

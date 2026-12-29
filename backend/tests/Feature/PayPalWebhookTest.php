@@ -2,21 +2,19 @@
 
 namespace Tests\Feature;
 
-use App\Models\SupportTier;
+use App\Models\Order;
 use App\Models\User;
-use App\Models\UserSupport;
+use App\Services\PayPalService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /**
- * The subscription half of the PayPal webhook.
+ * What a PayPal event may do to a shop order.
  *
- * Everything here was found by reading the handler and is checked by running
- * it, because "the code looks right" is not a claim anyone should make about
- * money. Signature verification is stubbed — PayPal's verify endpoint is a
- * network call and is not what these tests are about.
+ * Checked by running it, because "the code looks right" is not a claim anyone
+ * should make about money. Signature verification is stubbed: PayPal's verify
+ * endpoint is a network call and is not what these tests are about.
  */
 class PayPalWebhookTest extends TestCase
 {
@@ -46,173 +44,84 @@ class PayPalWebhookTest extends TestCase
         ])->postJson('/api/v1/webhooks/paypal', $payload);
     }
 
-    private function subscriber(string $agreement = 'I-SUB-1'): User
+    private function order(string $status = 'pending'): Order
     {
-        $user = User::factory()->create([
-            'paypal_subscription_id' => $agreement,
-            'subscription_ends_at' => now()->addDays(3),
+        return Order::create([
+            'user_id' => User::factory()->create()->id, 'status' => $status, 'total_price' => 50,
+            'payment_method' => 'paypal', 'shipping_address' => 'Somewhere 1',
         ]);
-
-        $tier = SupportTier::create([
-            'name' => 'Fan', 'price' => 4.99, 'currency' => 'USD', 'is_active' => true,
-        ]);
-
-        UserSupport::create([
-            'user_id' => $user->id, 'support_tier_id' => $tier->id,
-            'payment_id' => 'PAY-1', 'amount' => 4.99, 'status' => 'active',
-            'is_recurring' => true, 'expires_at' => now()->addDays(3),
-        ]);
-
-        return $user;
     }
 
-    /**
-     * The bug that cost the most: a renewal arrives as PAYMENT.SALE.COMPLETED
-     * with no custom_id, the handler logged a warning and stopped, and the
-     * paid-through date never moved while PayPal kept charging.
-     */
-    public function test_a_renewal_payment_extends_the_period(): void
+    private function paid(Order $order, array $over = [], string $event = 'WH-EVT-1'): array
     {
-        $user = $this->subscriber();
-
-        $this->hook([
-            'id' => 'WH-EVT-renewal',
-            'event_type' => 'PAYMENT.SALE.COMPLETED',
-            'resource' => [
-                'id' => 'SALE-9',
-                'billing_agreement_id' => 'I-SUB-1',
-                'billing_info' => ['next_billing_time' => now()->addMonth()->toIso8601String()],
-            ],
-        ])->assertOk();
-
-        $this->assertTrue(
-            $user->fresh()->subscription_ends_at->greaterThan(now()->addWeeks(3)),
-            'a payment that renews must move the date it renews'
-        );
+        return ['id' => $event, 'event_type' => 'PAYMENT.SALE.COMPLETED', 'resource' => array_replace([
+            'id' => 'SALE-1', 'custom_id' => $order->id,
+            'amount' => ['total' => app(PayPalService::class)->toPayableAmount(50), 'currency' => config('paypal.currency')],
+        ], $over)];
     }
 
-    /** The date comes from PayPal, not from a hardcoded month. */
-    public function test_activation_takes_the_period_paypal_sends(): void
+    public function test_a_payment_completes_the_order_it_is_for(): void
     {
-        $user = $this->subscriber();
-        $yearOut = now()->addYear()->startOfSecond();
+        $order = $this->order();
 
-        $this->hook([
-            'id' => 'WH-EVT-activate',
-            'event_type' => 'BILLING.SUBSCRIPTION.ACTIVATED',
-            'resource' => [
-                'id' => 'I-SUB-1',
-                'billing_info' => ['next_billing_time' => $yearOut->toIso8601String()],
-            ],
-        ])->assertOk();
+        $this->hook($this->paid($order))->assertOk();
 
-        $this->assertEquals(
-            $yearOut->toDateString(),
-            $user->fresh()->subscription_ends_at->toDateString(),
-            'a yearly plan was being granted one month'
-        );
+        $this->assertSame('completed', $order->fresh()->status);
+        $this->assertSame('SALE-1', $order->fresh()->paypal_transaction_id);
     }
 
-    /** Cancelled means "will not renew", not "is over now". */
-    public function test_cancelling_leaves_the_paid_period_alone(): void
+    public function test_the_wrong_amount_or_currency_completes_nothing(): void
     {
-        $user = $this->subscriber();
-        $endsAt = $user->subscription_ends_at;
+        $order = $this->order();
 
-        $this->hook([
-            'id' => 'WH-EVT-cancel',
-            'event_type' => 'BILLING.SUBSCRIPTION.CANCELLED',
-            'resource' => ['id' => 'I-SUB-1'],
-        ])->assertOk();
+        $this->hook($this->paid($order, ['amount' => ['total' => 0.01, 'currency' => config('paypal.currency')]], 'WH-EVT-a'))->assertOk();
+        $this->hook($this->paid($order, ['amount' => ['total' => app(PayPalService::class)->toPayableAmount(50), 'currency' => 'JPY']], 'WH-EVT-b'))->assertOk();
 
-        $fresh = $user->fresh();
-        $this->assertNotNull($fresh->subscription_ends_at, 'they paid through this date');
-        $this->assertEquals($endsAt->toDateString(), $fresh->subscription_ends_at->toDateString());
-        $this->assertNotNull($fresh->paypal_subscription_id, 'the later EXPIRED event still has to find them');
-        $this->assertFalse((bool) UserSupport::where('user_id', $user->id)->first()->is_recurring);
+        $this->assertSame('pending', $order->fresh()->status);
     }
 
-    /** Expired is the event that ends it. */
-    public function test_expiry_ends_the_subscription(): void
+    public function test_a_cancelled_order_does_not_come_back(): void
     {
-        $user = $this->subscriber();
+        $order = $this->order('cancelled');
 
-        $this->hook([
-            'id' => 'WH-EVT-expire',
-            'event_type' => 'BILLING.SUBSCRIPTION.EXPIRED',
-            'resource' => ['id' => 'I-SUB-1'],
-        ])->assertOk();
+        $this->hook($this->paid($order))->assertOk();
 
-        $fresh = $user->fresh();
-        $this->assertNull($fresh->subscription_ends_at);
-        $this->assertNull($fresh->paypal_subscription_id);
-        $this->assertSame('expired', UserSupport::where('user_id', $user->id)->first()->status);
+        $this->assertSame('cancelled', $order->fresh()->status);
     }
 
-    /**
-     * PayPal redelivers until it gets a 2xx, and this handler answers 500 on
-     * any exception — so a redelivery is the normal path. Before the dedupe,
-     * each one moved the date again.
-     */
-    public function test_the_same_event_twice_moves_nothing_twice(): void
+    /** PayPal redelivers until it gets a 2xx, so the same event twice is the normal path. */
+    public function test_the_same_event_is_handled_once(): void
     {
-        $user = $this->subscriber();
-        $payload = [
-            'id' => 'WH-EVT-dup',
-            'event_type' => 'BILLING.SUBSCRIPTION.ACTIVATED',
-            'resource' => [
-                'id' => 'I-SUB-1',
-                'billing_info' => ['next_billing_time' => now()->addMonth()->toIso8601String()],
-            ],
-        ];
+        $payload = $this->paid($this->order());
 
-        $this->hook($payload)->assertOk();
-        $first = $user->fresh()->subscription_ends_at;
-
-        $second = $this->hook($payload);
-        $second->assertOk();
-        $this->assertSame('duplicate', $second->json('status'));
-        $this->assertEquals($first->toIso8601String(), $user->fresh()->subscription_ends_at->toIso8601String());
+        $this->assertSame('success', $this->hook($payload)->assertOk()->json('status'));
+        $this->assertSame('duplicate', $this->hook($payload)->assertOk()->json('status'));
     }
 
     /** A claimed event that then fails must be claimable again. */
     public function test_a_failed_event_can_be_redelivered(): void
     {
-        Cache::add('paypal:event:WH-EVT-retry', true, now()->addDay());
-        Cache::forget('paypal:event:WH-EVT-retry');
+        $order = $this->order();
+        $fail = true;
+        Order::updating(function () use (&$fail) {
+            throw_if($fail, new \RuntimeException('the database went away'));
+        });
 
-        $user = $this->subscriber();
+        $this->hook($this->paid($order))->assertStatus(500);
+        $this->assertSame('pending', $order->fresh()->status);
 
-        $this->hook([
-            'id' => 'WH-EVT-retry',
-            'event_type' => 'BILLING.SUBSCRIPTION.ACTIVATED',
-            'resource' => [
-                'id' => 'I-SUB-1',
-                'billing_info' => ['next_billing_time' => now()->addMonth()->toIso8601String()],
-            ],
-        ])->assertOk();
-
-        $this->assertTrue($user->fresh()->subscription_ends_at->greaterThan(now()->addWeeks(3)));
+        $fail = false;
+        $this->hook($this->paid($order))->assertOk();
+        $this->assertSame('completed', $order->fresh()->status);
     }
 
-    /** Never shortens: two events can arrive out of order. */
-    public function test_an_older_event_cannot_shorten_a_longer_period(): void
+    public function test_a_refund_marks_the_order_refunded(): void
     {
-        $user = $this->subscriber();
-        $user->update(['subscription_ends_at' => now()->addYear()]);
+        $order = $this->order('completed');
+        $order->update(['paypal_transaction_id' => 'SALE-1']);
 
-        $this->hook([
-            'id' => 'WH-EVT-late',
-            'event_type' => 'BILLING.SUBSCRIPTION.ACTIVATED',
-            'resource' => [
-                'id' => 'I-SUB-1',
-                'billing_info' => ['next_billing_time' => now()->addMonth()->toIso8601String()],
-            ],
-        ])->assertOk();
+        $this->hook(['id' => 'WH-EVT-r', 'event_type' => 'PAYMENT.SALE.REFUNDED', 'resource' => ['id' => 'REF-1', 'sale_id' => 'SALE-1']])->assertOk();
 
-        $this->assertTrue(
-            $user->fresh()->subscription_ends_at->greaterThan(now()->addMonths(6)),
-            'the longer paid period is the one they bought'
-        );
+        $this->assertSame('refunded', $order->fresh()->status);
     }
 }

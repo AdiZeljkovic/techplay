@@ -56,6 +56,7 @@ class ResyncConnectedPlatforms extends Command
     public function handle(): int
     {
         $accounts = ConnectedAccount::query()
+            ->proven()
             ->when($this->option('user'), fn ($q) => $q->where('user_id', $this->option('user')))
             ->when($this->option('provider'), fn ($q) => $q->where('provider', $this->option('provider')))
             /*

@@ -81,7 +81,7 @@ class GoogleAuthController extends Controller
     {
         // A state that came along was given to one browser, and this has to be it.
         if ($request->filled('state') && ! OauthHandshake::matches($request)) {
-            return $this->toFrontend('/settings', ['error' => 'That took too long. Press Connect again.']);
+            return $this->toFrontend('/settings', ['error' => 'oauth_expired', 'with' => 'google']);
         }
 
         $state = $request->filled('state') ? (string) $request->query('state') : Str::random(40);
@@ -101,7 +101,18 @@ class GoogleAuthController extends Controller
     public function callback(Request $request)
     {
         if (! OauthHandshake::matches($request)) {
-            return $this->toFrontend('/login', ['error' => 'oauth_expired']);
+            return $this->toFrontend('/login', ['error' => 'oauth_expired', 'with' => 'google']);
+        }
+
+        // Read before anything can go wrong: a member who is signed in has to
+        // land in Settings, because the sign-in page sends them straight on.
+        $linkedUserId = Cache::pull($this->linkKey((string) $request->query('state', '')));
+        $linker = $linkedUserId ? User::find($linkedUserId) : null;
+        $from = $linker ? '/settings' : '/login';
+
+        // Pressing Cancel is not a failure.
+        if ($request->filled('error')) {
+            return $this->toFrontend($from, ['error' => $request->query('error') === 'access_denied' ? 'oauth_cancelled' : 'oauth_failed', 'with' => 'google']);
         }
 
         try {
@@ -109,7 +120,7 @@ class GoogleAuthController extends Controller
         } catch (\Throwable $e) {
             Log::channel('connections')->error('Google OAuth failed: '.$e->getMessage());
 
-            return $this->toFrontend('/login', ['error' => 'Google sign-in failed. Please try again.']);
+            return $this->toFrontend($from, ['error' => 'oauth_failed', 'with' => 'google']);
         }
 
         /*
@@ -118,9 +129,7 @@ class GoogleAuthController extends Controller
          * First, on purpose. Everything below identifies people by address,
          * and this is the one case where the address is the wrong question.
          */
-        $linkedUserId = Cache::pull($this->linkKey((string) $request->query('state', '')));
-
-        if ($linkedUserId && ($linker = User::find($linkedUserId))) {
+        if ($linker) {
             return $this->linkToSignedInMember($linker, $googleUser);
         }
 
@@ -147,15 +156,11 @@ class GoogleAuthController extends Controller
 
         // Everything below creates or claims an account from an address.
         if (! $googleUser->getEmail()) {
-            return $this->toFrontend('/login', [
-                'error' => 'Google did not share an email address. Try signing in with your password.',
-            ]);
+            return $this->toFrontend('/login', ['error' => 'oauth_email_missing', 'with' => 'google']);
         }
 
         if (! $this->addressIsVerified($googleUser)) {
-            return $this->toFrontend('/login', [
-                'error' => 'That Google address is not verified. Verify it with Google first, then try again.',
-            ]);
+            return $this->toFrontend('/login', ['error' => 'oauth_email_unverified', 'with' => 'google']);
         }
 
         $onThatAddress = User::where('email', $googleUser->getEmail())->first();
@@ -180,9 +185,7 @@ class GoogleAuthController extends Controller
                 'requested_by' => $linker->id,
             ]);
 
-            return $this->toFrontend('/settings', [
-                'error' => 'That Google account is already connected to another TechPlay account.',
-            ]);
+            return $this->toFrontend('/settings', ['error' => 'oauth_account_taken', 'with' => 'google']);
         }
 
         $linker->forceFill([
@@ -212,9 +215,7 @@ class GoogleAuthController extends Controller
                 'user_id' => $user->id,
             ]);
 
-            return $this->toFrontend('/login', [
-                'error' => 'An account already uses that address. Sign in with your password and connect Google from Settings.',
-            ]);
+            return $this->toFrontend('/login', ['error' => 'oauth_email_taken', 'with' => 'google']);
         }
 
         $user->forceFill([
@@ -294,7 +295,7 @@ class GoogleAuthController extends Controller
         return $base.Str::lower(Str::random(8));
     }
 
-    /** Back to the site, with one parameter, escaped. */
+    /** Back to the site with a reason: a code, whose words are in the frontend, lib/signin.ts. */
     private function toFrontend(string $path, array $query)
     {
         return redirect(config('app.frontend_url').$path.'?'.http_build_query($query));

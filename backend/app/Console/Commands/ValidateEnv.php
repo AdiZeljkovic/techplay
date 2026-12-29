@@ -106,9 +106,6 @@ class ValidateEnv extends Command
         $this->flagFeature('sign-in: Discord', 'DISCORD_CLIENT_ID + DISCORD_CLIENT_SECRET',
             filled(config('services.discord.client_id')) && filled(config('services.discord.client_secret')));
 
-        $this->flagFeature('sign-in: Battle.net', 'BATTLENET_CLIENT_ID + BATTLENET_CLIENT_SECRET',
-            filled(config('services.battlenet.client_id')) && filled(config('services.battlenet.client_secret')));
-
         $this->flagFeature('sign-up defence', 'TURNSTILE_SECRET_KEY (verification fails closed without it)',
             ! config('services.turnstile.enabled') || filled(config('services.turnstile.secret_key')));
 

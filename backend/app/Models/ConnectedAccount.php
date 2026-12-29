@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Crypt;
@@ -54,6 +55,24 @@ class ConnectedAccount extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Leaves out the gamertags nobody has shown to be theirs.
+     *
+     * Every other store is told who you are by the store itself. A gamertag is
+     * typed, so since 29 Dec 2026 an Xbox account is connected only after its
+     * owner puts our code in the bio. The rows from before that stay, but are
+     * neither shown to others nor imported from until the same is done for them.
+     */
+    public function scopeProven(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->where('provider', '!=', 'xbox')->orWhereNotNull('metadata->verified_at'));
+    }
+
+    public function isProven(): bool
+    {
+        return $this->provider !== 'xbox' || data_get($this->metadata, 'verified_at') !== null;
     }
 
     public function setAccessTokenAttribute(?string $value): void

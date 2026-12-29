@@ -57,7 +57,7 @@
 /* Other ways in */
 .acc__or { display: flex; align-items: center; gap: 16px; color: var(--low); font-size: 13px; line-height: 18px; }
 .acc__or::before, .acc__or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.acc__so { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.acc__so { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .acc__so a { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 12px; background: var(--s1); box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .12); color: var(--x-ink); font: 600 14px/20px var(--body); transition: background var(--t1), box-shadow var(--t1); }
 .acc__so a:hover { background: var(--s2); box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .28); }
 .acc__sw { padding-top: 20px; border-top: 1px solid var(--line); color: var(--mid); font-size: 14px; line-height: 20px; }
@@ -87,7 +87,6 @@ html[data-motion="off"] .acc__col > div { animation: none; }
   .acc__card { padding: 28px 20px; border-radius: 20px; }
   .acc__hd h1 { font-size: 28px; line-height: 34px; }
   .acc__rules { grid-template-columns: 1fr; }
-  .acc__so a { font-size: 13px; gap: 6px; }
   .acc__wall-in { width: 1100px; --g: 12px; }
 }
 

@@ -477,7 +477,6 @@ Next.js 16, App Router, React 19, TypeScript. **Redizajn (grana `redizajn`, od 2
 /lists                  /[user]/[slug] /tag/[t]
 /giveaways /giveaway/[slug]
 /shop /shop/[slug] /shop/checkout /cart
-/support /support/checkout?tier=ID      ← donacije, NE help
 /help /help/[topic]/[slug] /help/search ← help centar, služi se s help.techplay.gg
 /gta6                   /characters /vehicles /weapons /map /everything-we-know
 /gw2/*                  vidi §21
@@ -490,14 +489,14 @@ Next.js 16, App Router, React 19, TypeScript. **Redizajn (grana `redizajn`, od 2
 ```
 
 **Nema i vraća 404:** `/forum`, `/leaderboard`, `/wow-analyzer`, `/last-disc`, `/tools`,
-`/frontiers`, `/roadmap`, `/social`. Nisu ni u sitemapu.
+`/frontiers`, `/roadmap`, `/social`, `/support`. Nisu ni u sitemapu.
 
 **Prvi koraci** (`lib/newcomer.ts`): nov je član mlađi od 14 dana s praznom policom. Poslije prijave
 jednom dobije `/welcome`, a naslovna mu drži spisak koraka dok ih ne završi ili ne sakrije. Sve se čita
 s naloga; pregledač pamti samo da je dobrodošlica počela. Brojke su u `php artisan analytics:funnel`.
 
-**Zamka u imenima:** `techplay.gg/support` su **donacije**, a
-`help.techplay.gg` je **pomoć**. U navigaciji: „Support us” i „Help centre”.
+**Podrške (donacija) nema od 29. 12. 2026:** stranica, paketi, tabele `support_tiers` i `user_supports`, pretplatni dio
+PayPal webhooka i dva trofeja su obrisani; nijedan član nikad nije platio. Pomoć je na `help.techplay.gg`.
 
 ### Pravne stranice i stranice o nama (29. 12. 2026.)
 
@@ -530,11 +529,8 @@ s naloga; pregledač pamti samo da je dobrodošlica počela. Brojke su u `php ar
 - **Naslovi i opisi za Google** su u tabeli `page_seo`. Tekst je na jednom mjestu, `database/data/page_seo.php`; čitaju ga i
   migracija `2026_12_29_220000` i `PageSeoSeeder`. Za kasniju izmjenu promijeni taj fajl i dodaj novu migraciju.
 - **`{year}` u `page_seo`** daje tekuću godinu, a u decembru već sljedeću, jer se tad traže liste za nju. Godinu ne upisivati rukom.
-- **Brisanje naloga briše i `user_integrations`** (Discord i Battle.net tokeni). Do 29. 12. su
+- **Brisanje naloga briše i `user_integrations`** (Discord tokeni). Do 29. 12. su
   ostajali, iako je politika tvrdila suprotno.
-- **Pogodnosti za podržavaoce koje `/support` nabraja nisu napravljene u kodu.** Prije objave
-  ih treba ili napraviti ili skinuti sa stranice. Vlasnik, 29. 12: sistem za podršku se pravi na kraju. Do tada
-  niko nije platio (0 redova u `user_supports` na produkciji).
 
 ### Ocjena recenzije (29. 12. 2026, model glavnog urednika)
 
@@ -711,8 +707,8 @@ Content Studio i ostalo.
 
 ## 8. Baza
 
-PostgreSQL 16, **120 tabela**, **2 031 MB** na produkciji. Na grani `redizajn` ih je **121**: 30 je
-obrisano (vidi „Uklonjeno” u §5), a dodana je `reward_marks`.
+PostgreSQL 16, **120 tabela**, **2 031 MB** na produkciji. Na grani `redizajn` ih je **120** (testna baza, 29. 12.): 32 su
+obrisane (vidi „Uklonjeno” u §5), a dodana je `reward_marks`.
 
 ### Stvarne brojke (7. 9. 2026.)
 
@@ -737,7 +733,7 @@ obrisano (vidi „Uklonjeno” u §5), a dodana je `reward_marks`.
 | `users` | 60 |
 
 **73 od 120 tabela je prazno.** To nisu sve greške — dio je za funkcije koje još
-nisu puštene (`products`, `orders`, `support_tiers`), dio je mrtav ostatak
+nisu puštene (`products`, `orders`), dio je mrtav ostatak
 (`faq_items`, `seo_metas`). Vidi §17.
 
 ### Konvencije
@@ -859,14 +855,13 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 | Servis | Za šta | Ključ u `.env` |
 |---|---|---|
 | **Steam** | biblioteka, prisutnost, dostignuća, cijene | `STEAM_KEY` |
-| **OpenXBL** | Xbox biblioteka po gamertagu | `OPENXBL_API_KEY` |
+| **OpenXBL** | Xbox biblioteka po gamertagu, i bio profila za dokaz da je gamertag njihov | `OPENXBL_API_KEY` |
 | **PlayStation** | trofeji preko `npsso` | `PSN_ENABLED` |
 | **GOG** | biblioteka preko koda | `GOG_ENABLED` |
 | **Epic** | biblioteka preko koda | `EPIC_ENABLED` |
 | **Google** | prijava „Sign in with Google" | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` |
 | **Discord** | OAuth prijava, bot, objave | `DISCORD_*` |
-| **Battle.net** | OAuth prijava | `BATTLENET_*` |
-| **PayPal** | shop i pretplate | `PAYPAL_*` (**sandbox**) |
+| **PayPal** | shop | `PAYPAL_*` (**sandbox**) |
 | **Cloudflare Turnstile** | zaštita registracije | `TURNSTILE_*` |
 | **OpenCritic** | ocjene igara | `OPENCRITIC_KEY` |
 | **YouTube** | trejleri | `YOUTUBE_KEY` |
@@ -1172,15 +1167,23 @@ reload curi konekcije na bazu (197 zombija u avgustu 2026).
 ## 14. Sigurnost i tajne
 
 - **Sanctum bearer tokeni**, token u `localStorage`. Nema server-side sesije za API.
-- **Token nikad ne ide u adresu.** Poslije Googlea, Discorda i Battle.neta adresa nosi kod koji važi
+- **Token nikad ne ide u adresu.** Poslije Googlea i Discorda adresa nosi kod koji važi
   jednom i dvije minute (`SignInHandover`), a stranica ga mijenja za token na `POST /auth/exchange`.
   Adrese s `token`, `code`, `email` ili `signature` ne idu u Analytics ni Clarity, a te stranice šalju
   `Referrer-Policy: strict-origin`.
 - **Vanjsku prijavu završava samo pregledač koji ju je počeo.** `OauthHandshake` ostavi kolačić `tp_oauth`
   (HttpOnly, 10 minuta); povratak bez njega ide na `/login?error=oauth_expired`.
+- **Greška vanjske prijave je u adresi samo kod** (`oauth_cancelled`, `oauth_email_taken`…, i `with=discord|google`), a
+  rečenice su u `frontend/lib/signin.ts`. Nikad ne ispisivati tekst iz adrese: stranica za prijavu traži lozinku.
+  Član koji je već prijavljen vraća se u Postavke, jer ga `/login` odmah šalje dalje i poruka se izgubi.
+- **Discord** ubacuje člana na server samo pri prvom povezivanju, ne pri svakoj prijavi. Skida se na `DELETE /auth/discord`
+  (Postavke, Connections). Battle.net prijava je obrisana 29. 12. 2026; niko je nije koristio.
+- **Xbox se veže tek kad je dokazan.** `xbox/connect` samo vrati kod i čeka u kešu 24 sata, a red u `connected_accounts`
+  nastane kad `xbox/verify/confirm` pročita kod iz biografije profila. Stari redovi bez `metadata.verified_at` ostaju, ali
+  se ne uvoze i ne vide na profilu (`ConnectedAccount::proven()`); pravi vlasnik takav red preuzima.
 - **Javno se vidi `display_name`, inače `username`.** Kolona `name` drži ime s Googlea ili Discorda i ne izlazi
   uz komentar, ocjenu ni prema botu. Urednici ispod članaka su izuzetak.
-- **Novac se provjerava kod nas:** podrška samo za plan, valutu i stanje koje PayPal potvrdi, webhook
+- **Novac se provjerava kod nas:** webhook
   zatvara narudžbu samo kad se iznos i valuta slažu, najviše tri otvorene narudžbe s plaćanjem pouzećem.
 - **Slike:** najviše 8192 px po strani; zamijenjena slika profila ili liste briše se s diska.
 - **Otvoreno:** Xbox gamertag se može upisati i kad nije tvoj (`ConnectedAccountController::xboxConnect`).
@@ -1243,7 +1246,8 @@ Testovi koji čuvaju skupo naučene stvari:
 | `Gw2SessionPlanTest` | zadati budžet se ne prekoračuje; pravilo bez procjene nije besplatno |
 | `SignInHandoverTest` | kod za prijavu važi jednom, dvije minute, i token nikad nije u adresi |
 | `OauthHandshakeTest` | tuđi povratni link ne prijavi nikoga |
-| `SupportPledgeTest` | tuđa, neaktivna ili pretplata u pogrešnoj valuti ne daje paket |
+| `XboxOwnershipVerificationTest` | upisan gamertag ne veže ništa dok kod nije u biografiji; pravi vlasnik preuzima |
+| `DiscordSignInTest` | odustajanje nije greška, povratnik se ne vraća na server, veza se može skinuti |
 | `ReviewScoreTest` | primjer iz specifikacije daje 9,1; stara recenzija ne gubi ništa kad se otvori i snimi |
 | `Gta6ProgressTest` | dva uređaja pune jednu listu; niko ne čita ni ne mijenja tuđu; briše se s nalogom |
 | `PageSeoCountsTheGamesTest` | broj igara u opisima je živ, i nijedan ukucan nije ostao |
@@ -1523,7 +1527,7 @@ Mrtvo, prazno ili nedovršeno — da niko ne gradi na tome.
 | `ImageOptimizationService` | traži `intervention/image`, koje **nije u composer.json** — prijavljuje se kao nedostupan i svaki pozivalac tiho ne uradi ništa. Instaliraj paket ili obriši servis; **ne dodaj četvrti**. |
 | `maintenance_mode` postavka | middleware i `/coming-soon` obrisani; postavka je preživjela i **spojena je ni na šta**. Za gašenje sajta koristi `php artisan down` ili nginx. |
 | `faq_items`, `seo_metas` | prazne tabele bez modela; audit kaže da ih treba obrisati. **Nije urađeno** — brisanje tabela na produkciji traži izričitu odluku. |
-| `products`, `orders`, `support_tiers` | prazne jer shop **nije pušten**. PayPal je u sandboxu, bez plan id-ova. |
+| `products`, `orders` | prazne jer shop **nije pušten**. PayPal je u sandboxu. |
 | Registar listing ključeva | mašinerija koju je trebao file store, a Redis je ne treba. Bezopasna, nije razmotana. |
 | `template/` | Next starter s kojim je sajt počeo. **Obrisan 7. 9. 2026** — niko ga nije referencirao od 20. juna. |
 | `Vehicles/`, `weapons/` u korijenu | izvorne kopije GTA 6 slika. Iste slike su u `frontend/public/gta6/` i baza referencira **njih**. Nisu u gitu; ostavljene namjerno. |

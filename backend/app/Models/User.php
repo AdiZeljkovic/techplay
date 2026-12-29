@@ -68,9 +68,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         // are unaffected; Laravel creates models unguarded.
         'gamertags',
         'pc_specs',
-        'paypal_subscription_id',
-        'paypal_customer_id',
-        'subscription_ends_at',
         'last_seen_at',
         'discord_id',
         'google_id',
@@ -80,9 +77,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'daily_streak',
         'author_slug',
         'author_social_links',
-        'battlenet_id',
-        'battlenet_region',
-        'battletag',
         'profile_visibility',
         'email_notifications',
         'auto_add_played_games',
@@ -105,9 +99,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'email_verified_at',        // Internal
         'two_factor_secret',        // Security
         'two_factor_recovery_codes', // Security
-        'paypal_subscription_id',   // Payment sensitive
-        'paypal_customer_id',       // Payment sensitive
-        'subscription_ends_at',     // Internal
         'is_banned',                // Internal moderation
         'ban_reason',               // Internal moderation
         'banned_until',             // Internal moderation
@@ -132,7 +123,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'playstyle_tags' => 'array',
             'settings' => 'array',
             'author_social_links' => 'array',
-            'subscription_ends_at' => 'datetime',
             'last_seen_at' => 'datetime',
             'last_daily_claim' => 'datetime',
             /*
@@ -274,25 +264,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function articles()
     {
         return $this->hasMany(Article::class, 'author_id');
-    }
-
-    public function supports()
-    {
-        return $this->hasMany(UserSupport::class);
-    }
-
-    public function activeSupport()
-    {
-        // `status` alone is not "active": nothing ever flips a lapsed pledge,
-        // so a single month of support unlocked every tier-gated cosmetic
-        // permanently. PremiumService has always checked the date; the
-        // cosmetic gate did not.
-        return $this->hasOne(UserSupport::class)
-            ->where('status', 'active')
-            ->where(function ($q) {
-                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
-            })
-            ->latest();
     }
 
     public function comments()

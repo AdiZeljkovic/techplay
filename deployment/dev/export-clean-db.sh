@@ -25,7 +25,7 @@ gw2_achievements gw2_catalog_meta gw2_changes gw2_events gw2_forge_recipes gw2_g
 gw2_item_prices gw2_items gw2_masteries gw2_products gw2_recipes gw2_reference gw2_rules gw2_sources
 help_articles help_categories mail_templates media migrations model_has_permissions model_has_roles
 page_seo permissions products quests ranks redirects role_has_permissions roles seasons
-seo_metas studios support_tiers videos"
+seo_metas studios videos"
 
 # The owner's own rows, nobody else's.
 OWN="quest_progress steam_achievements user_achievements user_games"
@@ -68,7 +68,7 @@ for t in $FULL; do TABLES+=(-t "public.$t"); done
 
 # People. Everybody becomes "User 123"; whoever signs articles or works in the
 # admin keeps the name the site already prints. Columns left out here take their
-# default: Discord, Battle.net, Google and PayPal ids, location, specs, settings.
+# default: Discord and Google ids, location, specs, settings.
 # '!' is no bcrypt hash, so nobody can log in until dev-user.php sets a password.
 PUBLIC="(exists (select 1 from model_has_roles m where m.model_id = u.id) or exists (select 1 from articles a where a.author_id = u.id))"
 rows users \

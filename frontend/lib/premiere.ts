@@ -165,5 +165,5 @@ export const FOOT = [
   ["Games", [["Game Database", "/games"], ["Release Calendar", "/calendar"], ["Studios", "/studios"], ["Game Lists", "/lists"]]],
   ["Read", [["News", "/news"], ["Reviews", "/reviews"], ["Guides", "/guides"], ["Hardware", "/hardware"]]],
   ["Hubs & Tools", [["GTA 6 Hub", "/gta6"], ["GW2 Advisor", "/gw2"], ["What to play next", "/backlog-advisor"]]],
-  ["TechPlay", [["About Us", "/about"], ["Contact", "/contact"], ["Advertise", "/marketing"], ["Rating System", "/rating-system"], ["Shop", "/shop"], ["Support Us", "/support"]]],
+  ["TechPlay", [["About Us", "/about"], ["Contact", "/contact"], ["Advertise", "/marketing"], ["Rating System", "/rating-system"], ["Shop", "/shop"]]],
 ] as const;

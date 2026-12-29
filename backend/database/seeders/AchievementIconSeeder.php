@@ -114,11 +114,9 @@ class AchievementIconSeeder extends Seeder
             'The Vault' => 'the-vault',
             'Museum Curator' => 'museum-curator',
 
-            // 13. Shop & support
+            // 13. Shop
             'Collector' => 'collector',
             'Gear Collector' => 'gear-collector',
-            'TechPlay Patron' => 'techplay-patron',
-            'Legacy Supporter' => 'legacy-supporter',
         ];
     }
 }

@@ -163,10 +163,6 @@ class AchievementService
 
             'email_verified' => $user->hasVerifiedEmail() ? 1 : 0,
 
-            'support_tier' => $this->resolveSupportTier($user),
-
-            'support_duration' => $this->resolveSupportDuration($user),
-
             'orders_count' => $this->resolveOrdersCount($user),
 
             // Linking an account and being in the server are different
@@ -250,29 +246,6 @@ class AchievementService
                 ->join('comment_likes', 'comments.id', '=', 'comment_likes.comment_id')
                 ->where('comment_likes.type', 'up')
                 ->count();
-        } catch (\Throwable) {
-            return 0;
-        }
-    }
-
-    private function resolveSupportTier(User $user): int
-    {
-        try {
-            return $user->activeSupport ? 1 : 0;
-        } catch (\Throwable) {
-            return 0;
-        }
-    }
-
-    private function resolveSupportDuration(User $user): int
-    {
-        try {
-            $support = $user->activeSupport;
-            if (! $support || ! $support->started_at) {
-                return 0;
-            }
-
-            return (int) $support->started_at->diffInMonths(now());
         } catch (\Throwable) {
             return 0;
         }

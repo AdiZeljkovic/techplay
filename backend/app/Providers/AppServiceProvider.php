@@ -43,7 +43,6 @@ use App\Observers\SiteSettingObserver;
 use App\Observers\UserDropdownObserver;
 use App\Services\LoggingService;
 use App\Services\RewardLedger;
-use App\Services\Socialite\BattleNetProvider;
 use App\Services\Socialite\DiscordProvider;
 use Filament\Forms\Components\FileUpload;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -317,12 +316,6 @@ class AppServiceProvider extends ServiceProvider
          * The same numbers as the global floor, for the same reason.
          */
         $guzzle = ['guzzle' => ['timeout' => 10, 'connect_timeout' => 3]];
-
-        $socialite->extend('battlenet', function ($app) use ($socialite, $guzzle) {
-            $config = array_merge(config('services.battlenet'), $guzzle);
-
-            return $socialite->buildProvider(BattleNetProvider::class, $config);
-        });
 
         // Without this, Socialite::driver('discord') throws — which is what
         // both "Sign in with Discord" buttons have been doing.

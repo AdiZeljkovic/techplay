@@ -57,8 +57,6 @@ class AchievementController extends Controller
         'special' => 'Social',
 
         'orders_count' => 'Shop',
-        'support_tier' => 'Shop',
-        'support_duration' => 'Shop',
     ];
 
     /**

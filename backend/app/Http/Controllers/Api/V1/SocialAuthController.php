@@ -9,6 +9,7 @@ use App\Services\OauthHandshake;
 use App\Services\SignInHandover;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -77,6 +78,39 @@ class SocialAuthController extends Controller
         return $this->success(['state' => $nonce])->withCookie(OauthHandshake::cookie($request, $nonce));
     }
 
+    /**
+     * DELETE /auth/discord — take Discord off the account.
+     *
+     * The terms say any connected account can be disconnected in Settings, and
+     * this one could not be. The way back in is the password, or the reset
+     * link: every account with Discord on it has a confirmed address.
+     */
+    public function disconnect(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user->discord_id) {
+            return $this->error('Discord is not connected.', 422);
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            return $this->error('Confirm your email address first, or you would have no way to sign in.', 422);
+        }
+
+        $user->forceFill([
+            'discord_id' => null,
+            'discord_avatar' => null,
+            'discord_guild_member' => false,
+            'discord_guild_joined_at' => null,
+            'discord_guild_checked_at' => null,
+            'gamertags' => array_diff_key($user->gamertags ?? [], ['discord' => true]),
+        ])->save();
+
+        UserIntegration::where('user_id', $user->id)->where('provider', 'discord')->delete();
+
+        return $this->success(null, 'Discord is disconnected.');
+    }
+
     public function redirect(Request $request)
     {
         // An actual redirect, not JSON. The frontend navigates the browser
@@ -90,7 +124,7 @@ class SocialAuthController extends Controller
         // one. Socialite in stateless mode adds none of its own, and `with()`
         // is merged over the code fields. See App\Services\OauthHandshake.
         if ($request->filled('state') && ! OauthHandshake::matches($request)) {
-            return redirect(config('app.frontend_url').'/settings?error='.urlencode('That took too long. Press Connect again.'));
+            return $this->back('/settings', 'oauth_expired');
         }
 
         $state = $request->filled('state') ? (string) $request->query('state') : Str::random(40);
@@ -103,6 +137,18 @@ class SocialAuthController extends Controller
         $response->headers->setCookie(OauthHandshake::cookie($request, $state));
 
         return $response;
+    }
+
+    /**
+     * Back to the site with a reason.
+     *
+     * A code, not a sentence: a page that prints whatever its address says is a
+     * page anybody can write on, and this one asks for a password. The words
+     * are in the frontend, lib/signin.ts.
+     */
+    private function back(string $path, string $reason): RedirectResponse
+    {
+        return redirect(config('app.frontend_url').$path.'?'.http_build_query(['error' => $reason, 'with' => 'discord']));
     }
 
     /**
@@ -129,7 +175,9 @@ class SocialAuthController extends Controller
     private function uniqueUsername(?string $preferred): string
     {
         $base = strtolower(preg_replace('/[^a-zA-Z0-9_]/', '', (string) $preferred));
-        $base = substr($base, 0, 20) ?: 'player';
+        $base = substr($base, 0, 20);
+        // Three is the shortest name our own form takes.
+        $base = strlen($base) < 3 ? 'player' : $base;
 
         if (! User::byUsername($base)->exists()) {
             return $base;
@@ -198,7 +246,21 @@ class SocialAuthController extends Controller
     public function callback(Request $request)
     {
         if (! OauthHandshake::matches($request)) {
-            return redirect(config('app.frontend_url').'/login?error=oauth_expired');
+            return $this->back('/login', 'oauth_expired');
+        }
+
+        /*
+         * Who pressed Connect, if anybody did. Read before anything can go
+         * wrong, because a member who is signed in has to land in Settings: the
+         * sign-in page sends them straight on, and the reason with it.
+         */
+        $linkedUserId = Cache::pull($this->linkKey((string) $request->query('state', '')));
+        $linker = $linkedUserId ? User::find($linkedUserId) : null;
+        $from = $linker ? '/settings' : '/login';
+
+        // Discord came back without a code. Pressing Cancel is not a failure.
+        if ($request->filled('error')) {
+            return $this->back($from, $request->query('error') === 'access_denied' ? 'oauth_cancelled' : 'oauth_failed');
         }
 
         try {
@@ -206,8 +268,7 @@ class SocialAuthController extends Controller
         } catch (\Exception $e) {
             Log::error('Discord OAuth failed: '.$e->getMessage());
 
-            // Redirect to frontend with error instead of JSON (browser redirect)
-            return redirect(config('app.frontend_url').'/login?error='.urlencode('Discord authentication failed. Please try again.'));
+            return $this->back($from, 'oauth_failed');
         }
 
         /*
@@ -222,9 +283,7 @@ class SocialAuthController extends Controller
          * account; guessing from it is what attached a second, empty account to
          * a member with 1,895 XP and made his level look reset.
          */
-        $linkedUserId = Cache::pull($this->linkKey((string) $request->query('state', '')));
-
-        if ($linkedUserId && ($linker = User::find($linkedUserId))) {
+        if ($linker) {
             $takenBy = User::where('discord_id', $discordUser->getId())
                 ->where('id', '!=', $linker->id)
                 ->first();
@@ -236,9 +295,7 @@ class SocialAuthController extends Controller
                     'requested_by' => $linker->id,
                 ]);
 
-                return redirect(config('app.frontend_url').'/settings?error='.urlencode(
-                    'That Discord account is already connected to another TechPlay account.'
-                ));
+                return $this->back('/settings', 'oauth_account_taken');
             }
 
             $linker->update([
@@ -275,24 +332,17 @@ class SocialAuthController extends Controller
                 $existingUser->forceFill(['email_verified_at' => now()])->save();
             }
 
-            // Try to add user to our Discord server (they might have left)
-            $this->addUserToGuild($discordUser->getId(), $discordUser->token);
-
             return redirect(SignInHandover::address($token));
         }
 
         // Everything below creates or claims an account from an address, so
         // an unproven address is where it stops.
         if (! $discordUser->getEmail()) {
-            return redirect(config('app.frontend_url').'/login?error='.urlencode(
-                'Discord did not share an email address. Add one to your Discord account, or sign in with your password.'
-            ));
+            return $this->back('/login', 'oauth_email_missing');
         }
 
         if (! $this->providerEmailIsVerified($discordUser)) {
-            return redirect(config('app.frontend_url').'/login?error='.urlencode(
-                'Verify your email with Discord first, then try again.'
-            ));
+            return $this->back('/login', 'oauth_email_unverified');
         }
 
         // SCENARIO 2: an account already exists on that address.
@@ -309,9 +359,7 @@ class SocialAuthController extends Controller
                     'user_id' => $userWithEmail->id,
                 ]);
 
-                return redirect(config('app.frontend_url').'/login?error='.urlencode(
-                    'An account already uses that address. Sign in with your password and link Discord from Settings.'
-                ));
+                return $this->back('/login', 'oauth_email_taken');
             }
 
             // Link Discord to existing email account

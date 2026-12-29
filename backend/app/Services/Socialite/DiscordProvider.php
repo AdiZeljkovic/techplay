@@ -11,7 +11,7 @@ use Laravel\Socialite\Two\User;
  * Socialite has no Discord driver and no provider package was ever installed,
  * so `Socialite::driver('discord')` threw "Driver [discord] not supported" on
  * every call — both login buttons led to a 500. Written here rather than pulled
- * in as a dependency, the same way Battle.net already is.
+ * in as a dependency.
  *
  * `verified` is carried through deliberately: Discord hands out addresses the
  * owner has not confirmed, and the callback links accounts by email. Without it
@@ -34,11 +34,8 @@ class DiscordProvider extends AbstractProvider
      * fair description of what happens next, and the alternative was a button
      * that quietly did three-quarters of what it claimed.
      *
-     * Worth knowing: the call sits on all three branches of the callback — new
-     * account, account linked by email, and returning member — so it runs on
-     * every Discord sign-in, not only the first. Someone who leaves the server
-     * and signs in again is put back. Discord answers 204 for a member who is
-     * already there, so the repeat costs one request and changes nothing.
+     * It runs once, when a Discord account is first attached. A member who later
+     * leaves the server has made a choice, and signing in does not undo it.
      */
     protected $scopes = ['identify', 'email', 'guilds.join'];
 

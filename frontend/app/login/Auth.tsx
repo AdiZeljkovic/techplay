@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { useSession } from "@/components/Session";
 import { API, ApiError, send, useApi, why } from "@/lib/client";
 import { landing } from "@/lib/newcomer";
+import { signinSays } from "@/lib/signin";
 import { CHECKED, Turnstile } from "./Turnstile";
 import type { Mode } from "./data";
 
@@ -18,10 +19,9 @@ const PATHS: Record<Mode, string> = { login: "/login", register: "/register", fo
 const MODE_OF: Record<string, Mode> = Object.fromEntries(Object.entries(PATHS).map(([m, p]) => [p, m as Mode]));
 const mail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 
-/* Brand marks for the three sign-in providers the live site offers */
+/* Brand marks of the services that can sign a member in */
 const Google = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z" /><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3a7.2 7.2 0 0 1-10.8-3.8h-4v3.1A12 12 0 0 0 12 24z" /><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8z" /><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1A7.2 7.2 0 0 1 12 4.8z" /></svg>;
 const Discord = () => <svg viewBox="0 0 127.14 96.36" width="20" height="16" aria-hidden="true"><path fill="#5865F2" d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0a105.09 105.09 0 0 0-26.25 8.09C2.79 32.65-1.71 56.6.54 80.21a105.73 105.73 0 0 0 32.17 16.15 77.11 77.11 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1 105.89 105.89 0 0 0 32.19-16.14c2.64-27.38-4.51-51.11-18.9-72.15zM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53s-5.05 12.69-11.44 12.69zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53s-5.04 12.69-11.43 12.69z" /></svg>;
-const Shield = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="#3AAEF5" strokeWidth="2" strokeLinejoin="round"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" /></svg>;
 const Tick = () => <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>;
 
 /* Signing in and creating an account: one centred form, the way the big platforms do it, over a dimmed wall of real game covers.
@@ -39,7 +39,7 @@ export function Auth({ mode: start, q, members, wall }: Props) {
   const go = (m: Mode, e?: { preventDefault(): void }) => {
     e?.preventDefault(); if (m === mode) return;
     setMode(m); setErr({}); setSent(false); setShow({}); setLate(false); setSaid("");
-    const s = new URLSearchParams(location.search); ["reset", "error", "verification_required", "verified"].forEach((k) => s.delete(k));
+    const s = new URLSearchParams(location.search); ["reset", "error", "with", "verification_required", "verified"].forEach((k) => s.delete(k));
     history.pushState(history.state, "", `${PATHS[m]}${s.size ? `?${s}` : ""}`);
   };
 
@@ -90,7 +90,7 @@ export function Auth({ mode: start, q, members, wall }: Props) {
     setErr(x);
     const bad = (Object.keys(x) as Key[]).find((k) => x[k]); if (bad) { document.getElementById(`acc-${bad}`)?.focus(); return; }
     const checked = CHECKED && (mode === "login" || mode === "register"), email = f.email.trim();
-    if (checked && !token) { setErr({ form: token === null ? "The security check could not load. Something in your browser may be blocking it. Reload the page, or use Google, Discord or Battle.net below." : "The security check has not finished yet. Give it a moment and try again." }); return; }
+    if (checked && !token) { setErr({ form: token === null ? "The security check could not load. Something in your browser may be blocking it. Reload the page, or use Google or Discord below." : "The security check has not finished yet. Give it a moment and try again." }); return; }
     setBusy(true);
     try {
       if (mode === "login") {
@@ -147,8 +147,8 @@ export function Auth({ mode: start, q, members, wall }: Props) {
       <div className="acc__so">
         <a href={`${API}/auth/google/redirect`} rel="nofollow" onClick={leave}><Google />Google</a>
         <a href={`${API}/auth/discord/redirect`} rel="nofollow" onClick={leave}><Discord />Discord</a>
-        <a href={`${API}/auth/battlenet/redirect?region=eu`} rel="nofollow" onClick={leave}><Shield />Battle.net</a>
       </div>
+      <p className="acc__hint">Discord also adds you to our server. You can leave it any time.</p>
     </>
   );
 
@@ -162,7 +162,7 @@ export function Auth({ mode: start, q, members, wall }: Props) {
           {mode === "login" && <form onSubmit={submit} noValidate>
             <header className="acc__hd"><h1 id="acc-h">Sign in to TechPlay</h1><p>Good to see you again.</p></header>
             {q.reset && <p className="acc__msg is-ok" role="status">Your password has been reset. Sign in with the new one.</p>}
-            {q.error && <p className="acc__msg is-bad" role="alert">{q.error === "oauth_failed" ? "That sign-in did not complete. Please try again." : q.error === "oauth_expired" ? "That sign-in took too long. Please try again." : q.error}</p>}
+            {q.error && <p className="acc__msg is-bad" role="alert">{signinSays(q.error, q.with)}</p>}
             {field("email", "Email", "email", { auto: "email" })}
             {field("password", "Password", "password", { auto: "current-password", aside: <a className="acc__lk" href="/forgot-password" onClick={(e) => go("forgot", e)}>Forgot password?</a> })}
             {check}

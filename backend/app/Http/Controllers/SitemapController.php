@@ -240,7 +240,6 @@ class SitemapController extends Controller
             ['/impressum', 'yearly', '0.3'],
             ['/marketing', 'monthly', '0.5'],
             ['/rating-system', 'monthly', '0.4'],
-            ['/support', 'monthly', '0.5'],
             ['/privacy', 'yearly', '0.2'],
             ['/terms', 'yearly', '0.2'],
             ['/cookies', 'yearly', '0.2'],

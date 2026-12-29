@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 /**
  * Carries a fresh session from a provider's callback to the browser.
  *
- * Discord, Google and Battle.net send the visitor back to our API, and the API
+ * Discord and Google send the visitor back to our API, and the API
  * has to pass the token on to another domain. It used to go in the address, and
  * an address is written down in places nobody thinks of: the browser's history,
  * the analytics page view, the access log. A token there is a working key for

@@ -7,7 +7,7 @@
 # Nothing here can reach production or a reader. Mail goes to a log, jobs run in
 # the request, there is no scheduler, and every outside key is left empty: PayPal
 # falls back to the sandbox, and Discord, IndexNow, Telegram, Cloudflare and
-# error reporting do nothing without theirs. PayPal and Blizzard are written
+# error reporting do nothing without theirs. PayPal is written
 # out as empty rather than left out: their services take a string, not null.
 set -euo pipefail
 
@@ -124,8 +124,6 @@ TURNSTILE_ENABLED=false
 PAYPAL_MODE=sandbox
 PAYPAL_CLIENT_ID=
 PAYPAL_SECRET=
-BLIZZARD_CLIENT_ID=
-BLIZZARD_CLIENT_SECRET=
 REVALIDATE_SECRET_TOKEN=$TOKEN
 INTERNAL_API_TOKEN=$TOKEN
 ANALYTICS_INGEST_TOKEN=$TOKEN

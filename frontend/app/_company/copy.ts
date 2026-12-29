@@ -86,7 +86,7 @@ export const PRACTICE: { name: string; text: string }[] = [
 ];
 export const FIRM: { name: string; text: string; more: [string, string] }[] = [
   { name: "Publisher & ownership", text: "Futura Digital LLC publishes TechPlay and looks after hosting, legal matters and partnerships. The newsroom works from Sarajevo.", more: ["Company details", "/impressum"] },
-  { name: "How we\u2019re funded", text: "Advertising and reader support pay for TechPlay. Neither one buys a say in a review or its score.", more: ["Support TechPlay", "/support"] },
+  { name: "How we\u2019re funded", text: "Advertising pays for TechPlay. It does not buy a say in a review or its score.", more: ["Advertise with us", "/marketing"] },
 ];
 
 export const PART = {

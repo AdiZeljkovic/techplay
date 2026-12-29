@@ -33,7 +33,7 @@ export const FOOTER: { title: string; links: PLink[] }[] = [
   { title: "Games", links: [L("Game Database", "/games"), L("Release Calendar", "/calendar"), L("Studios", "/studios"), L("Game Lists", "/lists")] },
   { title: "Read", links: [L("News", "/news"), L("Reviews", "/reviews"), L("Guides", "/guides"), L("Hardware", "/hardware")] },
   { title: "Hubs & Tools", links: [L("GTA 6 Hub", "/gta6"), L("GW2 Advisor", "/gw2"), L("What to play next", "/backlog-advisor")] },
-  { title: "TechPlay", links: [L("About Us", "/about"), L("Help Centre", HELP), L("Contact", "/contact"), L("Advertise With Us", "/marketing"), L("Our Rating System", "/rating-system"), L("Shop", "/shop"), L("Support Us", "/support")] },
+  { title: "TechPlay", links: [L("About Us", "/about"), L("Help Centre", HELP), L("Contact", "/contact"), L("Advertise With Us", "/marketing"), L("Our Rating System", "/rating-system"), L("Shop", "/shop")] },
 ];
 
 export const DESTINATIONS: (PLink & { keys: string })[] = [

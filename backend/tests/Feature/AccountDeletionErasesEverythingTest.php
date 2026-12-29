@@ -54,9 +54,6 @@ class AccountDeletionErasesEverythingTest extends TestCase
         'last_seen_at' => 'not personal',
         'email_notifications' => 'a flag',
         'settings' => 'preferences, no handle in them',
-        'subscription_ends_at' => 'financial record',
-        'paypal_customer_id' => 'financial record — kept for accounting, not display',
-        'paypal_subscription_id' => 'financial record',
         'remember_token' => 'cleared on save by Laravel, not identity',
         'playstyle_tags' => 'a set of labels, not a handle',
 
@@ -197,7 +194,7 @@ class AccountDeletionErasesEverythingTest extends TestCase
      * The keys to other people's services, in both tables that hold them.
      *
      * `connected_accounts` was always cleared. `user_integrations` was not, and
-     * it keeps the access and refresh tokens of Discord and Battle.net.
+     * it keeps the access and refresh tokens of Discord.
      */
     public function test_no_key_to_another_service_survives_deletion(): void
     {

@@ -57,14 +57,6 @@ class PublicUserResource extends JsonResource
                     'icon' => $this->rank->icon,
                 ];
             }),
-            'active_support' => $this->whenLoaded('activeSupport', function () {
-                return $this->activeSupport ? [
-                    'tier' => [
-                        'name' => $this->activeSupport->tier->name,
-                        'color' => $this->activeSupport->tier->badge_color ?? $this->activeSupport->tier->color ?? '#F59E0B',
-                    ],
-                ] : null;
-            }),
             'xp' => $this->xp ?? 0,
             // Public profile data
         ];

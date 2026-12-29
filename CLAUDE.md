@@ -106,7 +106,7 @@ pull itself.
 
 **API structure:** All endpoints are versioned under `/api/v1/` in `backend/routes/api.php`. Controllers live in `app/Http/Controllers/Api/V1/`. The `ApiResponse` trait (`app/Traits/ApiResponse.php`) standardizes `{ success, data, message }` JSON responses — use it in all controllers.
 
-**Auth:** Laravel Sanctum with Bearer tokens. Token stored in frontend `localStorage`. Discord OAuth and Battle.net OAuth via `SocialAuthController` / `BattleNetAuthController`. No server-side session auth for API routes.
+**Auth:** Laravel Sanctum with Bearer tokens. Token stored in frontend `localStorage`. Google and Discord OAuth via `GoogleAuthController` / `SocialAuthController`. No server-side session auth for API routes.
 
 **Content model:** The central article type is `Article` (news, reviews, tech/hardware, guides, videos all share this model via polymorphic category association). `Game` is a standalone model populated by the store aggregator (`Services/Releases/BlindCatalogueSync`, `SteamService`, `PlayStationService`), not from MobyGames — that source was retired in the 08/2026 catalogue rebuild. **332,455 rows** (305,581 with a description) since the IGDB import of 20 Aug 2026 — the figure has been wrong in three docs at once, so read it from the database rather than from prose.
 
@@ -125,7 +125,7 @@ pull itself.
 - `ImageOptimizer` (GD, writes `_thumb`/`_medium`/`_large`) and `ImageDimensionService` (measures a cover so a share card can declare its size). There is no `ImageService`. A third one, `ImageOptimizationService`, needs `intervention/image`, which is **not in composer.json** — so it reports itself unavailable and every caller no-ops, and the media library ships originals only. Install the package or delete the service; do not add a fourth.
 - `IndexNowService` — pings Bing/Yandex on publish via the `SubmitIndexNow` job
 - `SchemaService` — generates JSON-LD structured data
-- `PayPalService` + `PayPalWebhookController` — shop orders and subscriptions (signature-verified webhooks)
+- `PayPalService` + `PayPalWebhookController` — shop orders (signature-verified webhooks)
 - `CacheService` / `RevalidationService` — response caching with on-demand Next.js revalidation. The store is **Redis** (`CACHE_STORE=redis`, verified at runtime 28 Aug 2026 — this line has claimed `file` and, before that, Redis; it is Redis). Listing keys are still kept in a register as they are written, which is machinery a file store needed and Redis does not; it is harmless and has not been unwound. **Article cache keys are built by `CacheService::articleShowKey()` and cleared by `forgetArticle()` / `forgetListings()` — never write one out by hand, in code or in a test.** They were spelled in three places once, the versions drifted, and edits stopped reaching readers for an hour while a test that hardcoded the stale key reported green (fixed 19 Aug 2026).
 
 **Real-time:** Laravel Reverb (WebSocket server) + Pusher protocol. Frontend uses `laravel-echo` + `pusher-js`. Events in `app/Events/` broadcast articles, comments and chat.

@@ -170,11 +170,9 @@ class AchievementSeeder extends Seeder
             ['name' => 'The Vault', 'description' => 'Unlock 40 achievements', 'points' => 500, 'criteria_type' => 'achievements_count', 'criteria_value' => 40],
             ['name' => 'Museum Curator', 'description' => 'Unlock 60 achievements', 'points' => 1000, 'criteria_type' => 'achievements_count', 'criteria_value' => 60],
 
-            // ── 13. Shop & supporting the platform ───────────────────────────
+            // ── 13. Shop ─────────────────────────────────────────────────────
             ['name' => 'Collector', 'description' => 'Make your first purchase in the TechPlay Shop', 'points' => 50, 'criteria_type' => 'orders_count', 'criteria_value' => 1],
             ['name' => 'Gear Collector', 'description' => 'Complete 5 successful purchases', 'points' => 250, 'criteria_type' => 'orders_count', 'criteria_value' => 5],
-            ['name' => 'TechPlay Patron', 'description' => 'Become an active TechPlay supporter or subscriber', 'points' => 500, 'criteria_type' => 'support_tier', 'criteria_value' => 1],
-            ['name' => 'Legacy Supporter', 'description' => 'Support TechPlay for at least 12 months', 'points' => 1000, 'criteria_type' => 'support_duration', 'criteria_value' => 12],
         ];
     }
 }

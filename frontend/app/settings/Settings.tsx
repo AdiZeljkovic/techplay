@@ -4,6 +4,7 @@ import { Members, useSession, type Account } from "@/components/Session";
 import { ApiError, refresh, say, send, why } from "@/lib/client";
 import { asset } from "@/lib/profile";
 import { STEAM_BACK } from "@/lib/newcomer";
+import { signinSays } from "@/lib/signin";
 import { ThemePick } from "@/components/Theme";
 import { Connections } from "./Connections";
 import { SECTIONS, sectionOf, type Section } from "./sections";
@@ -26,7 +27,7 @@ function Board({ start }: { start: Section }) {
     else if (bad) setNote({ ok: false, text: "Steam could not confirm that sign-in. Please try again." });
     else if (q.get("discord") === "linked") setNote({ ok: true, text: "Discord is connected." });
     else if (q.get("google") === "linked") setNote({ ok: true, text: "Google is connected. You can sign in with it from now on." });
-    else if (q.get("error")) setNote({ ok: false, text: q.get("error")!.slice(0, 200) });
+    else if (q.get("error")) setNote({ ok: false, text: signinSays(q.get("error")!, q.get("with"), true) });
     else return;
     history.replaceState(history.state, "", "/settings?section=connections");
     void renew();
@@ -180,7 +181,7 @@ function Privacy({ a }: { a: Account }) {
   );
 }
 
-/* An account made with Google, Discord or Battle.net has a password nobody knows. Both the change and the deletion ask for the
+/* An account made with Google or Discord has a password nobody knows. Both the change and the deletion ask for the
    current one, so the way through for those members is the reset link. */
 function SetOne({ a }: { a: Account }) {
   const [busy, setBusy] = useState(false), [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
@@ -191,7 +192,7 @@ function SetOne({ a }: { a: Account }) {
   };
   return (
     <div className="st__alt">
-      <p>Joined with Google, Discord or Battle.net, or forgot the password? We can email you a link to set one.</p>
+      <p>Joined with Google or Discord, or forgot the password? We can email you a link to set one.</p>
       {said?.ok ? <p className="st__msg is-ok" role="status">{said.text}</p> : <><button type="button" className="btn" disabled={busy} onClick={() => void mail()}>{busy ? "Sending" : "Email me a link"}</button>{said && <p className="st__fe" role="alert">{said.text}</p>}</>}
     </div>
   );

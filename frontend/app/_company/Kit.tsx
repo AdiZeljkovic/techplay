@@ -88,11 +88,6 @@ export function Touch({ id = "contact", eye, head, text, note, more, mail, child
   );
 }
 
-/* a list where every line starts with a tick; --c on the list recolours the ticks (the supporter tiers use their own colour) */
-export const Checks = ({ items }: { items: string[] }) => (
-  <ul className="cpg__checks">{items.map((x) => <li key={x}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-6.5" /></svg><span>{x}</span></li>)}</ul>
-);
-
 /* a person's picture in a circle, or their initials where the server has no picture */
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 export const Face = ({ name, avatar, size }: { name: string; avatar: string | null; size: number }) => <span className="abt__face">{avatar ? <img src={shot(avatar, 256)} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" /> : initials(name)}</span>;

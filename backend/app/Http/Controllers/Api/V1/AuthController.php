@@ -113,7 +113,7 @@ class AuthController extends Controller
         ], 'User registered successfully. Please verify your email.');
     }
 
-    /** The last step of signing in with Discord, Google or Battle.net. */
+    /** The last step of signing in with Discord or Google. */
     public function exchange(Request $request)
     {
         $code = $request->input('code');
@@ -376,7 +376,7 @@ class AuthController extends Controller
     {
         // PERFORMANCE: Use loadCount to avoid N+1 queries for counts
         $user = User::byUsername($username)
-            ->with(['rank', 'activeSupport.tier', 'achievements'])
+            ->with(['rank', 'achievements'])
             ->withCount([
                 'comments as approved_comments_count' => fn ($q) => $q->where('status', 'approved'),
                 'articles as published_articles_count' => fn ($q) => $q->where('status', 'published'),
@@ -552,7 +552,7 @@ class AuthController extends Controller
                 'claimed_today' => $user->last_daily_claim && Carbon::parse($user->last_daily_claim)->isToday(),
             ],
             // V3 — which external accounts are linked (providers only, no tokens)
-            'connected_accounts' => ConnectedAccount::where('user_id', $user->id)->where('visibility', 'public')->pluck('provider')->values(),
+            'connected_accounts' => ConnectedAccount::where('user_id', $user->id)->where('visibility', 'public')->proven()->pluck('provider')->values(),
             // Discord links through the users table rather than
             // connected_accounts, and being linked is not the same as being in
             // the server — the bot reports the second.
@@ -789,7 +789,7 @@ class AuthController extends Controller
         foreach ([
             'gamertags',
             'steam_id', 'psn_id', 'xbox_gamertag', 'discord_username',
-            'battlenet_id', 'battletag', 'battlenet_region', 'discord_avatar',
+            'discord_avatar',
             // Google, dodan 10.09.2026. Test brisanja naloga ga je uhvatio isti
             // dan kad je kolona nastala — probni podatak je prezivio brisanje,
             // sto je tacno ono za sta taj test i postoji.
@@ -818,7 +818,7 @@ class AuthController extends Controller
         ConnectedAccount::where('user_id', $id)->delete();
 
         // The sign-in links are a second table holding the same kind of secret:
-        // access and refresh tokens for Discord and Battle.net. They outlived
+        // access and refresh tokens for Discord. They outlived
         // the account until 29 Dec 2026, while the privacy policy and the help
         // centre both said they were deleted.
         UserIntegration::where('user_id', $id)->delete();

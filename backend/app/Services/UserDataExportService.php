@@ -68,7 +68,6 @@ class UserDataExportService
         'giveaway_entries' => ['column' => 'user_id', 'as' => 'giveaway_entries'],
         'giveaway_tier_winners' => ['column' => 'user_id', 'as' => 'giveaways_won'],
         'orders' => ['column' => 'user_id', 'as' => 'orders'],
-        'user_supports' => ['column' => 'user_id', 'as' => 'support_given'],
 
         /*
          * Guild Wars 2. The one below it matters more than it looks.

@@ -144,33 +144,6 @@ return [
     ],
 
     /*
-     * Sign in with Battle.net.
-     *
-     * Same credentials as `blizzard` below, and that is not a shortcut: the
-     * Blizzard developer portal issues one client per application, used both
-     * for the game API (client-credentials) and for signing people in
-     * (authorization-code). This block asked for BATTLENET_* variables that
-     * have never existed in any .env — checked against five archived copies —
-     * so `client_id` and `client_secret` resolved to null and Socialite could
-     * not build the provider at all.
-     *
-     * The redirect defaulted to https://techplay.gg/auth/callback, which is a
-     * frontend page — and that page only knows how to read `?token=`, which is
-     * what the *backend* sends it after the exchange. Battle.net would have
-     * delivered `?code=` there and the page would have shrugged. Exactly the
-     * fault the comment on `discord.redirect` below records, left standing on
-     * this provider.
-     *
-     * The value here must match the redirect URI registered in the Blizzard
-     * portal, character for character.
-     */
-    'battlenet' => [
-        'client_id' => env('BATTLENET_CLIENT_ID', env('BLIZZARD_CLIENT_ID')),
-        'client_secret' => env('BATTLENET_CLIENT_SECRET', env('BLIZZARD_CLIENT_SECRET')),
-        'redirect' => env('BATTLENET_REDIRECT_URI', 'https://techplay.gg/api/v1/auth/battlenet/callback'),
-    ],
-
-    /*
      * Where nginx keeps the cached /games/ pages. Empty anywhere the cache does
      * not exist (local, tests), and NginxPageCache simply does nothing then.
      */

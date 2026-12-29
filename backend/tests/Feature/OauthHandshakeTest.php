@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Services\OauthHandshake;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -16,7 +15,7 @@ class OauthHandshakeTest extends TestCase
 
     public static function providers(): array
     {
-        return [['discord'], ['google'], ['battlenet']];
+        return [['discord'], ['google']];
     }
 
     #[DataProvider('providers')]
@@ -35,9 +34,6 @@ class OauthHandshakeTest extends TestCase
     #[DataProvider('providers')]
     public function test_a_callback_address_sent_to_someone_else_signs_nobody_in(string $provider): void
     {
-        // A state this app really issued, only not to this browser.
-        Cache::put("battlenet:handshake:{$provider}-state", 'eu', 600);
-
         $location = (string) $this->get("/api/v1/auth/{$provider}/callback?code=theirs&state={$provider}-state")
             ->assertRedirect()->headers->get('Location');
 
@@ -53,7 +49,7 @@ class OauthHandshakeTest extends TestCase
             $this->assertSame($state, $answer->getCookie(OauthHandshake::COOKIE, false)?->getValue());
 
             $elsewhere = (string) $this->get("/api/v1/auth/{$provider}/redirect?state={$state}")->headers->get('Location');
-            $this->assertStringContainsString('/settings?error=', $elsewhere);
+            $this->assertStringContainsString('/settings?error=oauth_expired', $elsewhere);
         }
     }
 }

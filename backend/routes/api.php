@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\V1\AnalyticsIngestController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AuthorController;
 use App\Http\Controllers\Api\V1\BacklogAdvisorController;
-use App\Http\Controllers\Api\V1\BattleNetAuthController;
 use App\Http\Controllers\Api\V1\CalendarController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ChatController;
@@ -66,7 +65,6 @@ use App\Http\Controllers\Api\V1\SocialAuthController;
 use App\Http\Controllers\Api\V1\SteamAchievementController;
 use App\Http\Controllers\Api\V1\StreakController;
 use App\Http\Controllers\Api\V1\StudioController;
-use App\Http\Controllers\Api\V1\SupportController;
 use App\Http\Controllers\Api\V1\SystemController;
 use App\Http\Controllers\Api\V1\TasteMatchController;
 use App\Http\Controllers\Api\V1\TechController;
@@ -127,6 +125,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/discord/link-intent', [SocialAuthController::class, 'linkIntent'])
             ->middleware('auth:sanctum');
         Route::get('/auth/discord/callback', [SocialAuthController::class, 'callback']);
+        Route::delete('/auth/discord', [SocialAuthController::class, 'disconnect'])
+            ->middleware('auth:sanctum');
 
         // Sign in with Google.
         //
@@ -140,11 +140,7 @@ Route::prefix('v1')->group(function () {
             ->middleware('auth:sanctum');
         Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback']);
 
-        // Social Auth (Battle.net)
-        Route::get('/auth/battlenet/redirect', [BattleNetAuthController::class, 'redirect']);
-        Route::get('/auth/battlenet/callback', [BattleNetAuthController::class, 'callback']);
-
-        // Where all three of the above end: the page trades its one-time code
+        // Where both of the above end: the page trades its one-time code
         // for the session. See App\Services\SignInHandover.
         Route::post('/auth/exchange', [AuthController::class, 'exchange'])
             ->middleware('throttle:20,1,exchange');
@@ -351,9 +347,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/', [ConnectedAccountController::class, 'index']);
             Route::get('/steam/connect', [ConnectedAccountController::class, 'steamConnectUrl']);
             Route::middleware('throttle:10,1')->post('/xbox/connect', [ConnectedAccountController::class, 'xboxConnect']);
-            // Proving the gamertag is actually yours — a code in the Xbox bio,
-            // read back by us. Linking alone never proved anything.
-            Route::middleware('throttle:10,1')->post('/xbox/verify', [ConnectedAccountController::class, 'xboxVerifyStart']);
+            // Nothing is connected until the code we gave is read back out of the
+            // Xbox bio, which only the owner of the gamertag can write.
             Route::middleware('throttle:20,1')->post('/xbox/verify/confirm', [ConnectedAccountController::class, 'xboxVerifyConfirm']);
             // Sony offers no consent screen, so the reader pastes their own npsso.
             Route::middleware('throttle:6,1')->post('/playstation/connect', [ConnectedAccountController::class, 'playstationConnect']);
@@ -382,12 +377,6 @@ Route::prefix('v1')->group(function () {
             Route::post('/game-lists/{id}/comments', [GameListController::class, 'addComment']);
             Route::delete('/game-lists/{id}/comments/{commentId}', [GameListController::class, 'deleteComment']);
         });
-
-        // Support Plans
-        // (create-plan removed: it pointed at a SupportController method that
-        // was never written, so every call 500'd. No frontend caller existed.)
-        Route::post('/support/pledge', [SupportController::class, 'pledge'])->middleware('throttle:10,10,pledge');
-        Route::get('/support/mine', [SupportController::class, 'mySupport']);
     });
 
     // Public Routes (High Rate Limit - 3000 per minute for production traffic)
@@ -512,9 +501,6 @@ Route::prefix('v1')->group(function () {
         // Shop
         Route::get('/shop/products', [ShopController::class, 'index']);
         Route::get('/shop/products/{slug}', [ShopController::class, 'show']);
-
-        // Support (Public view)
-        Route::get('/support/tiers', [SupportController::class, 'index']);
 
         // Site Settings (Public)
         Route::get('/settings', [SettingsController::class, 'index']);

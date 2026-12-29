@@ -8,44 +8,11 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Two things on this site are called support, and they mean opposite things.
- *
- * `techplay.gg/support` takes PayPal donations. The help centre is at
- * help.techplay.gg. For eight months the `/support` row in `page_seo` read
- *
- *     Expert Support Center & FAQs | 2026 Technical Help | TechPlay
- *
- * so anyone who clicked that search result arrived at a page asking them for
- * money — and there were no FAQs anywhere on the site to arrive at instead.
- *
- * The migration fixed the live row. This guards the other half: the seeder
- * carried the same copy, and a re-seed would have put it straight back with
- * nothing failing and nobody noticing until it turned up in search again.
+ * What the company pages and the help centre say about themselves in search.
  */
-class SupportPageSeoTest extends TestCase
+class CompanyPagesSeoTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_the_donation_page_no_longer_advertises_a_support_centre(): void
-    {
-        $this->seed(PageSeoSeeder::class);
-
-        $row = DB::table('page_seo')->where('page_path', '/support')->first();
-
-        $this->assertNotNull($row);
-
-        $copy = mb_strtolower($row->meta_title.' '.$row->meta_description);
-
-        foreach (['support center', 'support centre', 'faq', 'troubleshoot', 'help center'] as $claim) {
-            $this->assertStringNotContainsString(
-                $claim,
-                $copy,
-                "The donation page still promises \"{$claim}\" — that is the help centre, on another host."
-            );
-        }
-
-        $this->assertStringContainsString('support us', mb_strtolower($row->page_name.' '.$row->meta_title));
-    }
 
     /**
      * The company pages once promised a media kit, registration details, a
@@ -56,10 +23,10 @@ class SupportPageSeoTest extends TestCase
         $this->seed(PageSeoSeeder::class);
 
         $rows = DB::table('page_seo')->whereIn('page_path', [
-            '/about', '/contact', '/marketing', '/rating-system', '/support', '/impressum', '/privacy', '/terms', '/cookies',
+            '/about', '/contact', '/marketing', '/rating-system', '/impressum', '/privacy', '/terms', '/cookies',
         ])->get();
 
-        $this->assertCount(9, $rows);
+        $this->assertCount(8, $rows);
 
         foreach ($rows as $row) {
             $copy = mb_strtolower($row->meta_title.' '.$row->meta_description);

@@ -38,10 +38,8 @@ use App\Models\Rank;
 use App\Models\Redirect;
 use App\Models\Report;
 use App\Models\SiteSetting;
-use App\Models\SupportTier;
 use App\Models\User;
 use App\Models\UserGame;
-use App\Models\UserSupport;
 use App\Policies\AdminOnlyPolicy;
 use App\Policies\ArticlePolicy;
 use App\Policies\ContentPolicy;
@@ -112,12 +110,10 @@ class AuthServiceProvider extends ServiceProvider
         Rank::class => AdminOnlyPolicy::class,
         SiteSetting::class => AdminOnlyPolicy::class,
         BrokenLink::class => AdminOnlyPolicy::class,
-        SupportTier::class => AdminOnlyPolicy::class,
         UserGame::class => AdminOnlyPolicy::class,
 
         // `manage users` — Editor-in-Chief holds this by design.
         User::class => UserManagementPolicy::class,
-        UserSupport::class => AdminOnlyPolicy::class,
 
         // Three resources that were added after the tiering above and never
         // joined it. Filament allows everything for an unmapped model, so

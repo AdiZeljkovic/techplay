@@ -9,8 +9,8 @@ import { ToTop } from "./ToTop";
    the small print on its own strip. `wide` follows a page whose sections run 1680 wide on large screens (the front page). */
 const DISCORD = "https://discord.gg/wPQG9gUMXH";
 const LEGAL = [["Privacy", "/privacy"], ["Terms", "/terms"], ["Cookies", "/cookies"], ["Impressum", "/impressum"]];
-/* Production's own footer list, in its order and with its labels. Help Centre answers questions, Support Us takes donations. */
-const ABOUT: [string, string][] = [["About Us", "/about"], ["Help Centre", HELP], ["Contact", "/contact"], ["Advertise With Us", "/marketing"], ["Our Rating System", "/rating-system"], ["Shop", "/shop"], ["Support Us", "/support"]];
+/* Production's own footer list, in its order and with its labels. */
+const ABOUT: [string, string][] = [["About Us", "/about"], ["Help Centre", HELP], ["Contact", "/contact"], ["Advertise With Us", "/marketing"], ["Our Rating System", "/rating-system"], ["Shop", "/shop"]];
 const GROUPS: [string, [string, string][]][] = [...FOOT.slice(0, 3).map(([t, ls]) => [t, ls.map(([l, h]) => [l, h])] as [string, [string, string][]]), ["TechPlay", ABOUT]];
 const url = (h: string) => (h.startsWith("http") ? h : SITE + h);
 const n = (v: number) => v.toLocaleString("en-US");

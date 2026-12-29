@@ -168,18 +168,35 @@ class ConnectedAccountController extends Controller
         return redirect(config('app.frontend_url').'/settings?section=connections&steam_connected=1');
     }
 
+    /** Hours a code waits to be put in the bio. */
+    private const XBOX_CLAIM_HOURS = 24;
+
+    private function xboxClaimKey(Request $request): string
+    {
+        return 'xbox:claim:'.$request->user()->id;
+    }
+
+    /** Has somebody else already shown that this gamertag is theirs? */
+    private function xboxTaken(string $xuid, Request $request): bool
+    {
+        return ConnectedAccount::where('provider', 'xbox')
+            ->where('provider_user_id', $xuid)
+            ->where('user_id', '!=', $request->user()->id)
+            ->proven()
+            ->exists();
+    }
+
     /**
-     * POST /connected-accounts/xbox/connect — link an Xbox account by gamertag.
-     * Public Xbox Live data (title history, achievements) is read via OpenXBL,
-     * so no OAuth round-trip is needed.
+     * POST /connected-accounts/xbox/connect — "this gamertag is mine".
      *
-     * UNVERIFIED BY DESIGN — and that is a hole, not a shortcut. Typing any
-     * gamertag links it: the profile then shows someone else's handle and
-     * gamerscore, their library is imported into the claimant's collection
-     * (feeding collection achievements and leaderboards), and the genuine
-     * owner is locked out. Closing it needs an XSTS/OAuth round-trip, or a
-     * one-time nonce the user places in their Xbox bio and we read back.
-     * Steam does this correctly via OpenID; Xbox never got the equivalent.
+     * Xbox has no sign-in for other sites and OpenXBL answers about anybody, so
+     * a typed gamertag proves nothing. Until 29 Dec 2026 it connected all the
+     * same: the profile showed somebody else's handle, their library landed on
+     * the claimant's shelf, and the real owner was told it was taken.
+     *
+     * So this answers with a code and connects nothing. The claim waits outside
+     * the table, because a row there is already an account to the profile, the
+     * weekly import, the quests and the trophies.
      */
     public function xboxConnect(Request $request, OpenXblService $xbl): JsonResponse
     {
@@ -191,29 +208,74 @@ class ConnectedAccountController extends Controller
             return $this->error("Couldn't find that gamertag on Xbox Live. Check the spelling — and note the profile must not be private.", 404);
         }
 
-        // First claimant wins on (provider, provider_user_id), so without this
-        // the real owner's attempt died on an integrity constraint — a 500
-        // instead of an answer. It does not prove ownership; see the note on
-        // this method. It only stops the collision being a crash.
-        $takenByAnother = ConnectedAccount::where('provider', 'xbox')
-            ->where('provider_user_id', $profile['xuid'])
-            ->where('user_id', '!=', $request->user()->id)
-            ->exists();
-
-        if ($takenByAnother) {
+        if ($this->xboxTaken($profile['xuid'], $request)) {
             return $this->error('That gamertag is already linked to another TechPlay account.', 409);
         }
+
+        // Asking twice gives the same code: the first one may be in the bio by now.
+        $before = Cache::get($this->xboxClaimKey($request));
+        $code = data_get($before, 'xuid') === $profile['xuid']
+            ? $before['code']
+            : 'TP-'.strtoupper(Str::random(6));
+
+        Cache::put($this->xboxClaimKey($request), [...$profile, 'code' => $code], now()->addHours(self::XBOX_CLAIM_HOURS));
+
+        return $this->success([
+            'gamertag' => $profile['gamertag'],
+            'code' => $code,
+        ], 'Put the code in your Xbox bio to finish.');
+    }
+
+    /**
+     * POST /connected-accounts/xbox/verify/confirm — read the code back and connect.
+     */
+    public function xboxVerifyConfirm(Request $request, OpenXblService $xbl): JsonResponse
+    {
+        $claim = Cache::get($this->xboxClaimKey($request));
+
+        if (! $claim) {
+            return $this->error('That code has expired. Enter your gamertag again for a new one.', 422);
+        }
+
+        $summary = $xbl->playerSummary($claim['xuid']);
+
+        // Xbox itself is unreachable — a different answer from "the code is
+        // not there", and one the reader can do nothing about by editing
+        // their bio again.
+        if ($summary === null) {
+            return $this->error("Couldn't reach Xbox just now. Try again in a moment.", 503);
+        }
+
+        if (! str_contains(strtoupper((string) data_get($summary, 'bio', '')), $claim['code'])) {
+            return $this->error("The code isn't in that Xbox bio yet. Xbox can take a minute to show a change, and the bio has to be visible to everyone.", 422);
+        }
+
+        if ($this->xboxTaken($claim['xuid'], $request)) {
+            return $this->error('That gamertag is already linked to another TechPlay account.', 409);
+        }
+
+        // Whoever only typed this gamertag, back when that was enough, makes way.
+        ConnectedAccount::where('provider', 'xbox')
+            ->where('provider_user_id', $claim['xuid'])
+            ->where('user_id', '!=', $request->user()->id)
+            ->delete();
 
         $account = ConnectedAccount::updateOrCreate(
             ['user_id' => $request->user()->id, 'provider' => 'xbox'],
             [
-                'provider_user_id' => $profile['xuid'],
-                'display_name' => $profile['gamertag'],
+                'provider_user_id' => $claim['xuid'],
+                'display_name' => $claim['gamertag'],
                 'sync_status' => 'pending',
                 'visibility' => 'public',
-                'metadata' => ['gamerscore' => $profile['gamerscore'], 'avatar' => $profile['avatar']],
+                'metadata' => [
+                    'gamerscore' => $claim['gamerscore'],
+                    'avatar' => $claim['avatar'],
+                    'verified_at' => now()->toIso8601String(),
+                ],
             ]
         );
+
+        Cache::forget($this->xboxClaimKey($request));
 
         SyncXboxLibrary::dispatch($account->id)->onQueue('default');
 
@@ -224,10 +286,10 @@ class ConnectedAccountController extends Controller
         } catch (\Throwable) {
         }
 
-        return $this->success([
-            'gamertag' => $profile['gamertag'],
-            'gamerscore' => $profile['gamerscore'],
-        ], "Connected as {$profile['gamertag']} — importing your library now.");
+        return $this->success(
+            ['gamertag' => $account->display_name],
+            "Connected as {$account->display_name} — importing your library now. You can take the code out of your bio."
+        );
     }
 
     /**
@@ -482,76 +544,6 @@ class ConnectedAccountController extends Controller
     }
 
     /**
-     * POST /connected-accounts/xbox/verify — start proving the gamertag is yours.
-     *
-     * Linking an Xbox account has only ever needed the gamertag typed in,
-     * because OpenXBL reads public data and does not care who is asking. First
-     * claimant wins, which stops the collision being a crash but proves
-     * nothing. This is the same trick PSNProfiles uses: put a code somewhere
-     * only the account owner can write, then go and read it back.
-     */
-    public function xboxVerifyStart(Request $request): JsonResponse
-    {
-        $account = ConnectedAccount::where('user_id', $request->user()->id)
-            ->where('provider', 'xbox')
-            ->firstOrFail();
-
-        $code = 'TP-'.strtoupper(Str::random(6));
-
-        $account->update([
-            'metadata' => array_merge($account->metadata ?? [], [
-                'verification_code' => $code,
-                'verification_started_at' => now()->toIso8601String(),
-            ]),
-        ]);
-
-        return $this->success([
-            'code' => $code,
-            'instructions' => 'Put this code in your Xbox profile bio, then come back and press Verify. You can remove it afterwards.',
-        ]);
-    }
-
-    /**
-     * POST /connected-accounts/xbox/verify/confirm — go and read it back.
-     */
-    public function xboxVerifyConfirm(Request $request, OpenXblService $xbl): JsonResponse
-    {
-        $account = ConnectedAccount::where('user_id', $request->user()->id)
-            ->where('provider', 'xbox')
-            ->firstOrFail();
-
-        $code = data_get($account->metadata, 'verification_code');
-
-        if (! $code) {
-            return $this->error('Start the verification first.', 422);
-        }
-
-        $summary = $xbl->playerSummary($account->provider_user_id);
-
-        // Xbox itself is unreachable — a different answer from "the code is
-        // not there", and one the reader can do nothing about by editing
-        // their bio again.
-        if ($summary === null) {
-            return $this->error("Couldn't reach Xbox just now. Try again in a moment.", 503);
-        }
-
-        $bio = (string) data_get($summary, 'bio', '');
-
-        if (! str_contains(strtoupper($bio), $code)) {
-            return $this->error("Couldn't find the code in that Xbox profile yet. Xbox can take a minute to publish a bio change.", 422);
-        }
-
-        $account->update([
-            'metadata' => array_merge($account->metadata ?? [], [
-                'verified_at' => now()->toIso8601String(),
-                'verification_code' => null,
-            ]),
-        ]);
-
-        return $this->success(null, 'Verified — that gamertag is yours.');
-    }
-
-    /**
      * POST /connected-accounts/{id}/sync — re-trigger a sync.
      */
     public function sync(Request $request, int $id): JsonResponse
@@ -574,6 +566,10 @@ class ConnectedAccountController extends Controller
         if ($account->sync_status === 'syncing'
             && $account->updated_at?->gt(now()->subHours(self::STALE_SYNC_HOURS))) {
             return $this->error('Sync already in progress', 422);
+        }
+
+        if (! $account->isProven()) {
+            return $this->error('Show that this gamertag is yours first.', 422);
         }
 
         $account->update(['sync_status' => 'pending']);

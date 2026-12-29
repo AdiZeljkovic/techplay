@@ -33,6 +33,8 @@ class PlatformResyncTest extends TestCase
             'sync_status' => $status,
             'last_synced_at' => $syncedAt,
             'visibility' => 'public',
+            // A gamertag counts only once its owner has shown it is theirs.
+            'metadata' => $provider === 'xbox' ? ['verified_at' => now()->toIso8601String()] : null,
         ]);
     }
 
