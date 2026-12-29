@@ -78,6 +78,8 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
   const root = useRef<HTMLElement>(null);
   const meBtn = useRef<HTMLButtonElement>(null);
   const who = me?.username ?? account?.username ?? "";
+  /* The account card is in every page's markup, a guest's too: without a name it would hand Google links to nobody's profile. */
+  const mine = (tab = "") => who ? `${SITE}/profile/${encodeURIComponent(who)}${tab && `?tab=${tab}`}` : `${SITE}/login`;
   const rankPct = me?.next ? Math.max(0, Math.min(100, Math.round((((me.xp ?? 0) - (me.rankMin ?? 0)) / Math.max(1, (me.nextMin ?? 0) - (me.rankMin ?? 0))) * 100))) : 100;
 
   const close = useCallback((refocus = false) => {
@@ -229,7 +231,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
       <div className={`menu${menu ? " is-open" : ""}`} id="menu-me" onKeyDown={menuKeys}>
         {/* One card, one link to the profile. The face and the name are on the key above, so the card holds only what the key
             cannot: where you stand (the owl, the rank, the bar, what is left to the next rank) and the way to the profile */}
-        <a className="acct__id" href={`${SITE}/profile/${encodeURIComponent(who)}`} aria-label={`Your profile${me?.rank ? `, ${rankTitle(me.rank)}` : ""}`}>
+        <a className="acct__id" href={mine()} aria-label={`Your profile${me?.rank ? `, ${rankTitle(me.rank)}` : ""}`}>
           <span className="acct__who">
             {me?.rank && <img className="acct__owl" src={rankMini(me.rank)} alt="" width={52} height={52} />}
             <b>{me?.rank ? rankTitle(me.rank) : me?.name ?? who}</b>
@@ -241,7 +243,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
           </span>}
         </a>
         <ul className="acct__go">
-          {GO.map(([label, tab]) => <li key={label}><a href={`${SITE}/profile/${encodeURIComponent(who)}?tab=${tab}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{GLYPH[label]}</svg>{label}</a></li>)}
+          {GO.map(([label, tab]) => <li key={label}><a href={mine(tab)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{GLYPH[label]}</svg>{label}</a></li>)}
         </ul>
         <div className="acct__ft">
           <a href={`${SITE}/settings`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{GLYPH.Settings}</svg>Settings</a>
