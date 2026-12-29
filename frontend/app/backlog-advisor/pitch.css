@@ -2,21 +2,21 @@
    here stands only what a guest has instead of the filters: the promise, the way in, and the three steps. Root .adv.adp. */
 .adp .adv__bar { justify-content: space-between; gap: 12px 56px; min-height: 84px; }
 .adp .adv__bar h1 { margin: 0; font-size: 40px; line-height: 46px; letter-spacing: -.016em; white-space: normal; text-wrap: balance; }
-.adp__lead { flex: 0 1 500px; color: rgba(255,255,255,.92); font: 400 16px/24px var(--body); text-wrap: pretty; }
+.adp__lead { flex: 0 1 500px; color: rgb(var(--x-w) / .92); font: 400 16px/24px var(--body); text-wrap: pretty; }
 .adp .adv__top { justify-content: flex-end; }
-.adp .adv__past.is-0 em { color: #fff; font-weight: 600; }
+.adp .adv__past.is-0 em { color: var(--x-ink); font-weight: 600; }
 /* the deck is not dealt from here, so it does not answer the pointer */
 .adp .adv__deck:hover .adv__pile i:last-child, .adp .adv__deck:active .adv__pile i:last-child { transform: translate(calc(var(--n) * 1.5px), calc(var(--n) * -4px)); }
 .adp .adv__under > .pill { grid-column: 2; }
-.adp__in { grid-column: 3; justify-self: end; color: rgba(255,255,255,.84); font: 400 14px/20px var(--body); }
-.adp__in a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.adp__in { grid-column: 3; justify-self: end; color: rgb(var(--x-w) / .84); font: 400 14px/20px var(--body); }
+.adp__in a { color: var(--x-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Three steps under the table, each in a recess like the piles', its number on a small card in the colour of the card above it */
 .adp__how { counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 40px; }
-.adp__how li { --c: #1A1724; counter-increment: s; display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 20px; padding: 22px 24px 22px 22px; border-radius: 24px; background: rgba(8,6,14,.34); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
-.adp__how li::before { content: counter(s); grid-row: 1 / 3; display: grid; place-items: center; align-self: start; height: 76px; border-radius: 12px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); color: #fff; font: 600 26px/32px var(--head); font-stretch: 116%; }
-.adp__how h3 { color: #fff; font: 600 21px/27px var(--head); font-stretch: 114%; letter-spacing: -.01em; }
-.adp__how p { margin-top: 5px; color: rgba(255,255,255,.88); font: 400 15px/22px var(--body); text-wrap: pretty; }
+.adp__how li { --c: var(--xn-1a1724); counter-increment: s; display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 20px; padding: 22px 24px 22px 22px; border-radius: 24px; background: rgb(var(--x-k) / calc(.34 * var(--x-ka))); box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .12); }
+.adp__how li::before { content: counter(s); grid-row: 1 / 3; display: grid; place-items: center; align-self: start; height: 76px; border-radius: 12px; background: var(--c); box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .16); color: #fff; font: 600 26px/32px var(--head); font-stretch: 116%; }
+.adp__how h3 { color: var(--x-ink); font: 600 21px/27px var(--head); font-stretch: 114%; letter-spacing: -.01em; }
+.adp__how p { margin-top: 5px; color: rgb(var(--x-w) / .88); font: 400 15px/22px var(--body); text-wrap: pretty; }
 @media (max-width: 1439px) {
   .adp .adv__bar h1 { font-size: 32px; line-height: 38px; }
   .adp__lead { flex-basis: 440px; font-size: 15px; line-height: 22px; }

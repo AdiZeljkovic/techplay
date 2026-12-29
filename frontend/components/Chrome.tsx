@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
+import { ThemeButton } from "./Theme";
 import { Icon } from "./ui";
 import { useSession } from "./Session";
 import { NAV } from "@/lib/nav";
@@ -80,7 +81,7 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
             ) : (
               <div className="mnu__in"><b>All your games in one place</b><p><a className="pill" href={`${SITE}/register`}>Join TechPlay<span className="disc" aria-hidden="true" /></a><a className="mnu__sign" href={`${SITE}/login`}>Sign in</a></p></div>
             )}
-            <button className="mnu__find" type="button" onClick={search}><Icon n="search" />Search games and stories</button>
+            <div className="mnu__row"><button className="mnu__find" type="button" onClick={search}><Icon n="search" />Search games and stories</button><ThemeButton className="mnu__set" /></div>
           </div>
           <ul className="mnu__apps">{apps.map(([n, href]) => <li key={n}><a href={SITE + href}><i><Mark n={n} /></i>{n}</a></li>)}</ul>
           <ul className="mnu__tools" aria-label="Hubs and tools">{TOOLS.map(([k, href, n, line]) => <li key={k}><a href={SITE + href}><span><Image src={`/tools/${k}.webp`} alt="" fill sizes="560px" /></span><b>{n}</b><small>{line}</small></a></li>)}</ul>

@@ -2,48 +2,48 @@
    Drawn as one of the header's plates (app/premiere/head.css): the island's own colour,
    what is unread is a lifted tile and a row under the pointer turns white. A person is round, a thing sits on a dark tile. ---------- */
 .bell { position: relative; }
-.bell__p { position: absolute; z-index: 60; right: 0; top: calc(100% + 12px); width: 452px; padding: 10px; border-radius: 22px; background: var(--nf, #16141D); box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 40px 80px rgba(0,0,0,.6); color: #fff; text-align: left; animation: bell-in var(--t2, 220ms) var(--ease, ease) both; }
+.bell__p { position: absolute; z-index: 60; right: 0; top: calc(100% + 12px); width: 452px; padding: 10px; border-radius: 22px; background: var(--nf, var(--xn-16141d)); box-shadow: 0 0 0 1px rgb(var(--x-w) / .09), 0 40px 80px rgb(0 0 0 / calc(.6 * var(--x-sh))); color: var(--x-ink); text-align: left; animation: bell-in var(--t2, 220ms) var(--ease, ease) both; }
 /* in the island: one gap below it (the button is 12 from its foot) */
 .hdr__tools .bell__p { top: calc(100% + 20px); border-radius: 28px; }
 @keyframes bell-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
 .bell__h { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 2px 2px 8px 12px; }
-.bell__p .bell__h b { color: #fff; font: 600 20px/28px var(--head, inherit); font-stretch: 116%; }
-.bell__p .bell__h button { flex: none; height: 36px; padding: 0 16px; border-radius: 18px; background: var(--card, #272431); color: #fff; font: 600 13px/18px var(--body, inherit); transition: background var(--t1, 120ms), color var(--t1, 120ms); }
-.bell__p .bell__h button:hover { background: #fff; color: #0C0B11; }
+.bell__p .bell__h b { color: var(--x-ink); font: 600 20px/28px var(--head, inherit); font-stretch: 116%; }
+.bell__p .bell__h button { flex: none; height: 36px; padding: 0 16px; border-radius: 18px; background: var(--card, var(--xn-272431)); color: var(--x-ink); font: 600 13px/18px var(--body, inherit); transition: background var(--t1, 120ms), color var(--t1, 120ms); }
+.bell__p .bell__h button:hover { background: var(--x-inv); color: var(--x-on); }
 .bell__p .bell__h button:disabled { opacity: .5; pointer-events: none; }
 
 .bell__p ul { display: grid; gap: 4px; max-height: min(468px, calc(100dvh - 230px)); overflow-y: auto; overscroll-behavior: contain; }
-.bell__p li > a, .bell__p li > button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px 12px 12px; border-radius: 16px; color: #fff; text-align: left; transition: background var(--t1, 120ms); }
+.bell__p li > a, .bell__p li > button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 16px 12px 12px; border-radius: 16px; color: var(--x-ink); text-align: left; transition: background var(--t1, 120ms); }
 .bell .bell__p li > :focus-visible { border-radius: 16px; outline-offset: -2px; }
-.bell__p li.is-new > a, .bell__p li.is-new > button { background: var(--card, #272431); }
+.bell__p li.is-new > a, .bell__p li.is-new > button { background: var(--card, var(--xn-272431)); }
 
 /* the picture of what the notification is about */
-.bell__i { display: grid; flex: none; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 14px; background: rgba(0,0,0,.38); }
+.bell__i { display: grid; flex: none; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 14px; background: rgb(var(--x-k) / calc(.38 * var(--x-ka))); }
 .bell__i img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .bell__i.is-owl img { width: 56px; height: 56px; }
 .bell__i.is-badge img { width: 50px; height: 50px; }
 .bell__i.is-face { border-radius: 50%; }
 .bell__i.is-face img, .bell__i.is-cover img { object-fit: cover; }
 /* a person without a picture is their letter, a thing without one is its sign */
-.bell__i em { color: #fff; font: 600 22px/1 var(--head, inherit); font-style: normal; }
-.bell__i svg { width: 26px; height: 26px; color: #fff; }
+.bell__i em { color: var(--x-ink); font: 600 22px/1 var(--head, inherit); font-style: normal; }
+.bell__i svg { width: 26px; height: 26px; color: var(--x-ink); }
 .bell__i .ic .a { fill: currentColor; } .bell__i .ic .as { stroke: currentColor; }
 
 .bell__t { display: grid; flex: 1; min-width: 0; }
-.bell__p .bell__t b { color: #fff; font: 600 15px/20px var(--body, inherit); overflow-wrap: anywhere; }
-.bell__p li:not(.is-new) .bell__t b { color: rgba(255,255,255,.88); }
-.bell__t small { margin-top: 1px; color: rgba(255,255,255,.8); font: 400 14px/20px var(--body, inherit); overflow-wrap: anywhere; }
-.bell__t time { margin-top: 5px; color: rgba(255,255,255,.64); font: 400 12px/16px var(--body, inherit); }
+.bell__p .bell__t b { color: var(--x-ink); font: 600 15px/20px var(--body, inherit); overflow-wrap: anywhere; }
+.bell__p li:not(.is-new) .bell__t b { color: rgb(var(--x-w) / .88); }
+.bell__t small { margin-top: 1px; color: rgb(var(--x-w) / .8); font: 400 14px/20px var(--body, inherit); overflow-wrap: anywhere; }
+.bell__t time { margin-top: 5px; color: rgb(var(--x-w) / .64); font: 400 12px/16px var(--body, inherit); }
 .bell__p li i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--red, #DC143C); }
 
-.bell__p li > a:hover, .bell__p li > button:hover { background: #fff; }
-.bell__p li > a:hover .bell__t b, .bell__p li > button:hover .bell__t b { color: #0C0B11; }
-.bell__p li > a:hover small, .bell__p li > button:hover small { color: #3F3B49; }
-.bell__p li > a:hover time, .bell__p li > button:hover time { color: #5B5766; }
-.bell__p li > a:hover .bell__i, .bell__p li > button:hover .bell__i { background: #17141F; }
+.bell__p li > a:hover, .bell__p li > button:hover { background: var(--x-inv); }
+.bell__p li > a:hover .bell__t b, .bell__p li > button:hover .bell__t b { color: var(--x-on); }
+.bell__p li > a:hover small, .bell__p li > button:hover small { color: var(--x-on); }
+.bell__p li > a:hover time, .bell__p li > button:hover time { color: var(--x-on-low); }
+.bell__p li > a:hover .bell__i, .bell__p li > button:hover .bell__i { background: var(--xn-17141f); }
 
-.bell__0 { padding: 28px 12px; color: rgba(255,255,255,.8); font: 400 14px/20px var(--body, inherit); text-align: center; }
+.bell__0 { padding: 28px 12px; color: rgb(var(--x-w) / .8); font: 400 14px/20px var(--body, inherit); text-align: center; }
 
 @media (max-width: 760px) {
   .bell__p, .hdr__tools .bell__p { position: fixed; left: 12px; right: 12px; top: 68px; width: auto; border-radius: 22px; }

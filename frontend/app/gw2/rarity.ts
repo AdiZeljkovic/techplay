@@ -1,2 +1,2 @@
-/* The game's rarity colours. In its own file so server pages and client islands can both read it. */
-export const RARITY: Record<string, string> = { Junk: "#AAAAAA", Basic: "#FFFFFF", Fine: "#62A4DA", Masterwork: "#1A9306", Rare: "#FCD00B", Exotic: "#FFA405", Ascended: "#FB3E8D", Legendary: "#C78BFF" };
+/* The game's rarity colours, by name: app/theme.css holds the game's own for the dark and deeper ones for the light. In its own file so server pages and client islands can both read it. */
+export const RARITY: Record<string, string> = { Junk: "var(--x-r0)", Basic: "var(--x-ink)", Fine: "var(--x-r2)", Masterwork: "var(--x-r3)", Rare: "var(--x-r4)", Exotic: "var(--x-r5)", Ascended: "var(--x-r6)", Legendary: "var(--x-r7)" };

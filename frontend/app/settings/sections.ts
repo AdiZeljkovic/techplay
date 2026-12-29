@@ -2,6 +2,7 @@ export const SECTIONS = [
   ["profile", "Profile", "Your name and picture"],
   ["connections", "Connections", "Steam, Xbox, PlayStation and the rest"],
   ["notifications", "Notifications", "What may reach your inbox"],
+  ["look", "Appearance", "Light or dark"],
   ["privacy", "Privacy", "Who can open your profile"],
   ["security", "Security", "Your password"],
   ["data", "Your data", "Export it or delete it"],

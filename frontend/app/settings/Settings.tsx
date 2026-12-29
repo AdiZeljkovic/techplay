@@ -4,6 +4,7 @@ import { Members, useSession, type Account } from "@/components/Session";
 import { ApiError, refresh, say, send, why } from "@/lib/client";
 import { asset } from "@/lib/profile";
 import { STEAM_BACK } from "@/lib/newcomer";
+import { ThemePick } from "@/components/Theme";
 import { Connections } from "./Connections";
 import { SECTIONS, sectionOf, type Section } from "./sections";
 
@@ -47,7 +48,7 @@ function Board({ start }: { start: Section }) {
           {note && <p className={`st__msg${note.ok ? " is-ok" : " is-bad"}`} role={note.ok ? "status" : "alert"}>{note.text}</p>}
           {!account ? <p className="st__none" role="status">Loading your account.</p>
             : at === "profile" ? <Profile a={account} /> : at === "connections" ? <Connections a={account} /> : at === "notifications" ? <Notifications a={account} />
-            : at === "privacy" ? <Privacy a={account} /> : at === "security" ? <Security a={account} /> : <Data a={account} />}
+            : at === "look" ? <Card title="Theme" text="Kept in this browser, so your phone and your computer can differ."><ThemePick /></Card> : at === "privacy" ? <Privacy a={account} /> : at === "security" ? <Security a={account} /> : <Data a={account} />}
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./v5.css";
+import "./theme.css";
 import { Archivo, Barlow_Condensed, IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Sans } from "next/font/google";
 import { api, LIVE, ORIGIN, STORAGE } from "@/lib/api";
 import { ROBOTS_INDEX } from "@/lib/seo";
@@ -40,7 +41,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, maxi
 
 /* Guest or member is decided before the first paint, from the token this browser holds, so the page never shows one and then the
    other. The server's HTML is the same for everyone. The scroll part turns the smooth glide off while Back restores a position. */
-const PREPAINT = `(function(){var d=document.documentElement,t,k=null;try{k=localStorage.getItem('token')}catch(e){}d.dataset.user=k?'member':'guest';addEventListener('popstate',function(){d.style.scrollBehavior='auto';clearTimeout(t);t=setTimeout(function(){d.style.scrollBehavior=''},400)})})()`;
+const PREPAINT = `(function(){var d=document.documentElement,t,k=null;try{k=localStorage.getItem('token')}catch(e){}d.dataset.user=k?'member':'guest';try{var h=localStorage.getItem('theme');if(h==='light'||(h==='system'&&matchMedia('(prefers-color-scheme: light)').matches))d.dataset.theme='light'}catch(e){}addEventListener('popstate',function(){d.style.scrollBehavior='auto';clearTimeout(t);t=setTimeout(function(){d.style.scrollBehavior=''},400)})})()`;
 
 /* Measuring is for the live site only: a visit to a dev box or a preview would otherwise be counted as a reader. */
 const GA = process.env.NEXT_PUBLIC_GA_ID || "G-0J974Y0X23";
@@ -77,7 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href={new URL(STORAGE).origin} crossOrigin="anonymous" />
         {LIVE && <Measure />}
       </head>
-      <body style={{ margin: 0, background: "#05070A" }} suppressHydrationWarning>
+      <body style={{ margin: 0, background: "var(--x-page)" }} suppressHydrationWarning>
         {LIVE && <ConsentAwareAnalytics />}
         <AdSenseScript />
         {children}

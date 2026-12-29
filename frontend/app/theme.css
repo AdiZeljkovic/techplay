@@ -1,0 +1,67 @@
+/* The two themes. Every colour that depends on the theme has a name here, and no stylesheet writes one out by hand:
+     --x-ink      words and marks                    --x-w     the same as three numbers, for rgb(var(--x-w) / .14)
+     --x-inv      a chip or button turned over       --x-on    the words on it (--x-on-low: the quiet ones)
+     --x-k, --x-ka   a wash and how strong it is     --x-sh    how strong a shadow is
+     --x-tint     how much of a picture's own colour a page takes on: all of it in the dark, a breath of it in the light
+     --xn-1d1a27  a surface, named after its dark value          --xt-7fe3a8  a coloured word, likewise
+   What stands on a picture or on a full colour keeps the dark set in both themes: add it to the first list (and to the same list
+   below, which gives it its light words). A plate on a tinted page takes a white wash instead of a grey one: the "tinted" list. */
+:root,
+:where(html[data-theme="light"]) :where(
+  .sc:not(.sc--lg), .sc--lg b, .disc, .shb, .ftx__dc, .cml .is-discord, .lte__c:first-child, .fd__c:first-child, .rvf__big, .gh__rv, .mnu__me,
+  .tab:is([aria-current="page"], [aria-expanded="true"]), .ctg a, .dsk__d, .hh a, .rj__hit, .rj__act, .rt, .gt a, .hw a, .dk, .cdy, .gysh,
+  .gyq, .gmf__bare, .gmf__play, .gmfb__v, .gs__v, .gpg__lb, .zv, .ql, .shc, .shk__l > li, .shk__sum, .shd, .sta__l, .std, .stf__l, .stores li,
+  .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gds:not(.gds--p) li:first-child a, .gw__in li > a[aria-current="page"],
+  .gwp .tyr__go, .qs button[aria-pressed="true"], .tyr:not(.gwp), .gth, .gh__top, .ghd a, .gtc__l a, .gtc__g a, .vc--map .lm, .sygc, .syvd,
+  .gh__hero, .gd__hero, .abt__hero, .cpg__hero.has-art, .hs, .rm, .o3, .ru, .rvp__sc > b, .say p.is-bad, .ct__err, .whl__go:hover, .ghw__b a,
+  .cq__shot button, .rp__lf i, .pvc, .aup, .qd__a, .gm.pv .pdk, .gm.pv .gm__item, .gm.pv .gm__dlg, .hxa__row[aria-selected="true"] .cka__lf i,
+  .sv__tick) {
+  color-scheme: dark;
+  --x-ink: #fff; --x-w: 255 255 255; --x-inv: #fff; --x-inv-h: #E6E3EE; --x-on: #0C0B11; --x-on-low: #5B5766; --x-k: 8 6 14; --x-hot: #FF3B47;
+  --x-r0: #AAAAAA; --x-r2: #62A4DA; --x-r3: #1A9306; --x-r4: #FCD00B; --x-r5: #FFA405; --x-r6: #FB3E8D; --x-r7: #C78BFF; --x-ka: 1; --x-sh: 1; --x-tint: 100%; --x-page: #05070A;
+  --bg: var(--xn-100e17); --s1: var(--xn-191722); --s2: var(--xn-221f2c); --s3: var(--xn-2b2835); --ink: var(--x-ink); --mid: rgb(var(--x-w) / .78); --low: rgb(var(--x-w) / .62); --line: rgb(var(--x-w) / .1); --pink: #FF3B47;
+  --xn-060509: #060509; --xn-06050a: #06050A; --xn-06402c: #06402C; --xn-07060b: #07060B; --xn-070a0f: #070A0F; --xn-08070c: #08070C; --xn-090a10: #090A10; --xn-0a090d: #0A090D; --xn-0a090f: #0A090F; --xn-0a0910: #0A0910; --xn-0a4a0c: #0A4A0C; --xn-0b090f: #0B090F; --xn-0b0a10: #0B0A10; --xn-0c0b11: #0C0B11; --xn-0d0c12: #0D0C12; --xn-0d0e14: #0D0E14; --xn-0e0c12: #0E0C12; --xn-0e0c14: #0E0C14; --xn-0e0d13: #0E0D13; --xn-0e1a24: #0E1A24; --xn-0e1b28: #0E1B28; --xn-0f0d15: #0F0D15; --xn-100e17: #100E17; --xn-111522: #111522; --xn-121019: #121019; --xn-131a2c: #131A2C; --xn-14111b: #14111B; --xn-14121b: #14121B; --xn-141417: #141417; --xn-14161a: #14161A; --xn-14263a: #14263A; --xn-151019: #151019; --xn-15131c: #15131C; --xn-16141d: #16141D; --xn-16141f: #16141F; --xn-17141f: #17141F; --xn-17151f: #17151F; --xn-17161e: #17161E; --xn-191722: #191722; --xn-1a0f1a: #1A0F1A; --xn-1a1226: #1A1226; --xn-1a1724: #1A1724; --xn-1b0b13: #1B0B13; --xn-1b1520: #1B1520; --xn-1b1823: #1B1823; --xn-1b1826: #1B1826; --xn-1d0a10: #1D0A10; --xn-1d1a27: #1D1A27; --xn-1f0e1a: #1F0E1A; --xn-1f1c2b: #1F1C2B; --xn-211e2b: #211E2B; --xn-22101d: #22101D; --xn-221e2c: #221E2C; --xn-221f2c: #221F2C; --xn-24222c: #24222C; --xn-262334: #262334; --xn-272431: #272431; --xn-2a0a14: #2A0A14; --xn-2a0b12: #2A0B12; --xn-2a0f1c: #2A0F1C; --xn-2a1430: #2A1430; --xn-2a2536: #2A2536; --xn-2a2632: #2A2632; --xn-2a2733: #2A2733; --xn-2a2734: #2A2734; --xn-2a2737: #2A2737; --xn-2b2440: #2B2440; --xn-2b2637: #2B2637; --xn-2b2835: #2B2835; --xn-2c0e18: #2C0E18; --xn-34313f: #34313F; --xn-353140: #353140; --xn-383442: #383442; --xn-3a0e1c: #3A0E1C; --xn-3a3448: #3A3448; --xn-3a3546: #3A3546; --xn-3a3645: #3A3645; --xn-3a3a40: #3A3A40; --xn-433d52: #433D52; --xn-4a0c1e: #4A0C1E; --xn-4a0d1a: #4A0D1A; --xn-4a4558: #4A4558; --xn-4a4657: #4A4657; --xn-5a5664: #5A5664; --xn-5e2f00: #5E2F00; --xt-2fd07a: #2FD07A; --xt-5ee08f: #5EE08F; --xt-5fb8ff: #5FB8FF; --xt-6fe3a0: #6FE3A0; --xt-7fe0a0: #7FE0A0; --xt-7fe3a8: #7FE3A8; --xt-8fa3ff: #8FA3FF; --xt-a9b2bf: #A9B2BF; --xt-b9f2cf: #B9F2CF; --xt-c9c5c2: #C9C5C2; --xt-d9d6e2: #D9D6E2; --xt-e4e1de: #E4E1DE; --xt-e4e1ec: #E4E1EC; --xt-f2c14e: #F2C14E; --xt-f2cf7e: #F2CF7E; --xt-f3f2f7: #F3F2F7; --xt-f4f1e8: #F4F1E8; --xt-f4f2f0: #F4F2F0; --xt-ff3b47: #FF3B47; --xt-ff6b75: #FF6B75; --xt-ff9daf: #FF9DAF; --xt-ffb36b: #FFB36B; --xt-ffd34d: #FFD34D;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --x-ink: #17141F; --x-w: 23 20 31; --x-inv: #17141F; --x-inv-h: #353046; --x-on: #fff; --x-on-low: #CFCADB; --x-k: 23 20 31; --x-hot: #C8102E;
+  --x-r0: #6B6B6B; --x-r2: #1D5F99; --x-r3: #147004; --x-r4: #846400; --x-r5: #A35400; --x-r6: #C2185B; --x-r7: #7A2FD0; --x-ka: .16; --x-sh: .22; --x-tint: 22%; --x-page: #F1EFF5;
+  --bg: var(--xn-100e17); --s1: var(--xn-191722); --s2: var(--xn-221f2c); --s3: var(--xn-2b2835); --ink: var(--x-ink); --mid: rgb(var(--x-w) / .8); --low: rgb(var(--x-w) / .68); --line: rgb(var(--x-w) / .12); --pink: #C8102E;
+  --xn-060509: #F1EFF5; --xn-06050a: #F1EFF5; --xn-06402c: #E3F7F0; --xn-07060b: #F1EFF5; --xn-070a0f: #F1EFF5; --xn-08070c: #F1EFF5; --xn-090a10: #F1EFF5; --xn-0a090d: #F1EFF5; --xn-0a090f: #F1EFF5; --xn-0a0910: #F1EFF5; --xn-0a4a0c: #E3F7E4; --xn-0b090f: #F1EFF5; --xn-0b0a10: #F1EFF5; --xn-0c0b11: #F1EFF5; --xn-0d0c12: #F1EFF5; --xn-0d0e14: #F1EFF5; --xn-0e0c12: #F1EFF5; --xn-0e0c14: #F1EFF5; --xn-0e0d13: #F1EFF5; --xn-0e1a24: #FFFFFF; --xn-0e1b28: #E3EDF7; --xn-0f0d15: #F1EFF5; --xn-100e17: #F1EFF5; --xn-111522: #FFFFFF; --xn-121019: #FFFFFF; --xn-131a2c: #E3E9F7; --xn-14111b: #FFFFFF; --xn-14121b: #FFFFFF; --xn-141417: #FFFFFF; --xn-14161a: #FFFFFF; --xn-14263a: #E3EDF7; --xn-151019: #FFFFFF; --xn-15131c: #FFFFFF; --xn-16141d: #FFFFFF; --xn-16141f: #FFFFFF; --xn-17141f: #FFFFFF; --xn-17151f: #FFFFFF; --xn-17161e: #FFFFFF; --xn-191722: #FFFFFF; --xn-1a0f1a: #FFFFFF; --xn-1a1226: #FFFFFF; --xn-1a1724: #FFFFFF; --xn-1b0b13: #F1EFF5; --xn-1b1520: #FFFFFF; --xn-1b1823: #FFFFFF; --xn-1b1826: #FFFFFF; --xn-1d0a10: #F1EFF5; --xn-1d1a27: #FFFFFF; --xn-1f0e1a: #FFFFFF; --xn-1f1c2b: #FFFFFF; --xn-211e2b: #FFFFFF; --xn-22101d: #FFFFFF; --xn-221e2c: #FFFFFF; --xn-221f2c: #FFFFFF; --xn-24222c: #FFFFFF; --xn-262334: #ECE9F2; --xn-272431: #ECE9F2; --xn-2a0a14: #F7E3E9; --xn-2a0b12: #F7E3E8; --xn-2a0f1c: #F7E3ED; --xn-2a1430: #F3E3F7; --xn-2a2536: #ECE9F2; --xn-2a2632: #ECE9F2; --xn-2a2733: #ECE9F2; --xn-2a2734: #ECE9F2; --xn-2a2737: #ECE9F2; --xn-2b2440: #DED9E7; --xn-2b2637: #ECE9F2; --xn-2b2835: #ECE9F2; --xn-2c0e18: #F7E3EA; --xn-34313f: #DED9E7; --xn-353140: #DED9E7; --xn-383442: #DED9E7; --xn-3a0e1c: #F7E3EA; --xn-3a3448: #DED9E7; --xn-3a3546: #DED9E7; --xn-3a3645: #DED9E7; --xn-3a3a40: #DED9E7; --xn-433d52: #B9B2C7; --xn-4a0c1e: #F7E3E9; --xn-4a0d1a: #F7E3E8; --xn-4a4558: #B9B2C7; --xn-4a4657: #B9B2C7; --xn-5a5664: #B9B2C7; --xn-5e2f00: #F7EDE3; --xt-2fd07a: #1C7D49; --xt-5ee08f: #187E3E; --xt-5fb8ff: #1072C0; --xt-6fe3a0: #198145; --xt-7fe0a0: #0A6636; --xt-7fe3a8: #0A6636; --xt-8fa3ff: #4261F0; --xt-a9b2bf: #4A4557; --xt-b9f2cf: #188040; --xt-c9c5c2: #4A4557; --xt-d9d6e2: #17141F; --xt-e4e1de: #17141F; --xt-e4e1ec: #17141F; --xt-f2c14e: #91690C; --xt-f2cf7e: #7D5A00; --xt-f3f2f7: #17141F; --xt-f4f1e8: #17141F; --xt-f4f2f0: #17141F; --xt-ff3b47: #E0121F; --xt-ff6b75: #DE1220; --xt-ff9daf: #DD1237; --xt-ffb36b: #AA5A0E; --xt-ffd34d: #896A0B;
+}
+:where(html[data-theme="light"]) :where(
+  .sc:not(.sc--lg), .sc--lg b, .disc, .shb, .ftx__dc, .cml .is-discord, .lte__c:first-child, .fd__c:first-child, .rvf__big, .gh__rv, .mnu__me,
+  .tab:is([aria-current="page"], [aria-expanded="true"]), .ctg a, .dsk__d, .hh a, .rj__hit, .rj__act, .rt, .gt a, .hw a, .dk, .cdy, .gysh,
+  .gyq, .gmf__bare, .gmf__play, .gmfb__v, .gs__v, .gpg__lb, .zv, .ql, .shc, .shk__l > li, .shk__sum, .shd, .sta__l, .std, .stf__l, .stores li,
+  .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gds:not(.gds--p) li:first-child a, .gw__in li > a[aria-current="page"],
+  .gwp .tyr__go, .qs button[aria-pressed="true"], .tyr:not(.gwp), .gth, .gh__top, .ghd a, .gtc__l a, .gtc__g a, .vc--map .lm, .sygc, .syvd,
+  .gh__hero, .gd__hero, .abt__hero, .cpg__hero.has-art, .hs, .rm, .o3, .ru, .rvp__sc > b, .say p.is-bad, .ct__err, .whl__go:hover, .ghw__b a,
+  .cq__shot button, .rp__lf i, .pvc, .aup, .qd__a, .gm.pv .pdk, .gm.pv .gm__item, .gm.pv .gm__dlg, .hxa__row[aria-selected="true"] .cka__lf i,
+  .sv__tick) { color: var(--mid); }
+
+/* tinted */
+html[data-theme="light"] :is(.hxa, .hero, .mh, .syh, .gyband, .gw, .adv, .gm.pv, .mk__sheet, .acc__wall) { --x-k: 255 255 255; --x-ka: 1.7; }
+
+/* behind a dialog the page goes dim, not white */
+html[data-theme="light"] :is(.scrim, .sx__scrim, .mnu__scrim, .cq__veil) { background: rgb(23 20 31 / .44); }
+html[data-theme="light"] ::backdrop { background: rgb(23 20 31 / .44); }
+
+html[data-theme="light"] :is(.hdr__logo, .mtop__logo, .ftx__logo) img { content: url(/brand/logo-dark.png); }
+/* plates that are a faint wash in the dark are white paper in the light */
+html[data-theme="light"] :is(.hxa__row, .syh__row):not([aria-selected="true"], [aria-current]), html[data-theme="light"] :is(.sypl, .gyk__sc) { background: rgb(255 255 255 / .62); }
+@media (min-width: 761px) { html[data-theme="light"] .hxa__copy { background: rgb(255 255 255 / .62); } }
+html[data-theme="light"] .hxa__row:not([aria-selected="true"]):hover { background: #fff; }
+html[data-theme="light"] .rvf__row li:not(.is-on) a, html[data-theme="light"] .cml a:not(.is-discord) { background: #fff; }
+/* the article keeps its colour on the game and the verdict; the contents, the author and the comments are paper */
+html[data-theme="light"] :is(.syct, .syau, .sty .cm) { background: #fff; }
+/* the wine-red bands behind releases and the library */
+html[data-theme="light"] :is(.rel, .lib.lib--tiles), html[data-theme="light"] .rel::before { background: none; }
+html[data-theme="light"] :is(.abt__hero, .cpg__hero) { --hot: #FF3B47; --soft: rgb(255 255 255 / .74); }
+/* the button in the header: a sun in the dark, a moon in the light */
+.thm svg:last-child, html[data-theme="light"] .thm svg:first-child { display: none; } html[data-theme="light"] .thm svg:last-child { display: block; }
+/* the profile's console and the plates beside it stay machines in their own colour, on a light table */
+html[data-theme="light"] .gm.pv { --flat: color-mix(in oklab, var(--amb) 10%, #fff); --flat2: color-mix(in oklab, var(--amb) 20%, #fff); }
+html[data-theme="light"] .gm.pv :is(.pdk, .gm__item, .gm__dlg) { --key: color-mix(in oklab, var(--amb) 85%, #fff); --ink: color-mix(in oklab, var(--amb) 22%, #0B0A10); --flat: color-mix(in oklab, var(--amb) 34%, #0E0C14); --flat2: color-mix(in oklab, var(--amb) 54%, #0E0C14); --sh-shell: inset 0 2px 0 rgb(255 255 255 / .26), inset 1px 0 0 rgb(255 255 255 / .07), inset -1px 0 0 rgb(0 0 0 / .14); --sh-pit: inset 0 3px 0 rgb(0 0 0 / .26), 0 1px 0 rgb(255 255 255 / .18); --sh-scr: inset 0 0 0 1px rgb(255 255 255 / .07), 0 1px 0 rgb(255 255 255 / .2); }
+html[data-theme="light"] .acc__card { background: #fff; box-shadow: 0 24px 64px rgb(23 20 31 / .14); }
+/* the phone's menu covers the page, so its veil is the page's own ground */
+@media (max-width: 699px) { html[data-theme="light"] .mnu__scrim { background: rgb(241 239 245 / .96); } }

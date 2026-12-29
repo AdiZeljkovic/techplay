@@ -1,6 +1,6 @@
 /* The rank-up moment: a full screen, dark, lit from below in the era's colour. Owl up top, the words under it. */
-.ru { position: fixed; inset: 0; width: 100vw; height: 100svh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: radial-gradient(60% 50% at 50% 50%, color-mix(in srgb, var(--era) 22%, transparent), transparent 70%), radial-gradient(120% 80% at 50% 110%, color-mix(in srgb, var(--era) 18%, transparent), transparent 60%), #08070C; color: #fff; overflow: hidden; }
-.ru::backdrop { background: #08070C; }
+.ru { position: fixed; inset: 0; width: 100vw; height: 100svh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: radial-gradient(60% 50% at 50% 50%, color-mix(in srgb, var(--era) 22%, transparent), transparent 70%), radial-gradient(120% 80% at 50% 110%, color-mix(in srgb, var(--era) 18%, transparent), transparent 60%), var(--xn-08070c); color: #fff; overflow: hidden; }
+.ru::backdrop { background: var(--xn-08070c); }
 .ru[open] { animation: ruIn 380ms ease-out; }
 @keyframes ruIn { from { opacity: 0; } }
 .ru__stage { position: absolute; inset: 0; cursor: grab; touch-action: none; }
@@ -14,7 +14,7 @@
 .ru.is-landed .ru__flash { animation: ruFlash 900ms ease-out; }
 @keyframes ruFlash { 0% { opacity: .75; } 100% { opacity: 0; } }
 
-.ru__eb { position: absolute; top: max(28px, 4.5vh); left: 0; right: 0; color: color-mix(in srgb, var(--era) 75%, #fff); font: 700 14px/20px var(--body); letter-spacing: .32em; text-align: center; text-transform: uppercase; pointer-events: none; animation: ruUp 500ms 120ms both ease-out; }
+.ru__eb { position: absolute; top: max(28px, 4.5vh); left: 0; right: 0; color: color-mix(in srgb, var(--era) 75%, var(--x-ink)); font: 700 14px/20px var(--body); letter-spacing: .32em; text-align: center; text-transform: uppercase; pointer-events: none; animation: ruUp 500ms 120ms both ease-out; }
 .ru__txt { position: absolute; left: 50%; bottom: max(28px, 4vh); width: min(560px, calc(100vw - 40px)); transform: translateX(-50%); text-align: center; pointer-events: none; }
 .ru__txt > * { opacity: 0; }
 .ru__txt a, .ru__txt button { pointer-events: auto; }
@@ -27,34 +27,34 @@
 .ru.is-landed .ru__txt > :nth-child(7) { animation-delay: 900ms; }
 @keyframes ruUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes ruTitle { from { opacity: 0; transform: scale(1.18); letter-spacing: .08em; filter: blur(6px); } to { opacity: 1; transform: none; letter-spacing: 0; filter: none; } }
-.ru__you { color: rgba(255,255,255,.72); font: 500 16px/22px var(--body); }
-.ru h2 { margin: 2px 0 4px; color: #fff; font: 700 clamp(40px, 6.4vw, 72px)/1.02 var(--head); font-stretch: 112%; text-shadow: 0 0 40px color-mix(in srgb, var(--era) 55%, transparent); }
-.ru__meta { color: rgba(255,255,255,.72); font: 500 15px/22px var(--body); }
+.ru__you { color: rgb(var(--x-w) / .72); font: 500 16px/22px var(--body); }
+.ru h2 { margin: 2px 0 4px; color: var(--x-ink); font: 700 clamp(40px, 6.4vw, 72px)/1.02 var(--head); font-stretch: 112%; text-shadow: 0 0 40px color-mix(in srgb, var(--era) 55%, transparent); }
+.ru__meta { color: rgb(var(--x-w) / .72); font: 500 15px/22px var(--body); }
 
 /* The ladder: twenty steps, the reached ones in their era's colour, the new one lit last */
 .ru__lad { display: flex; justify-content: center; gap: 5px; margin: 16px 0 18px; }
-.ru__lad li { width: 16px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); }
+.ru__lad li { width: 16px; height: 6px; border-radius: 3px; background: rgb(var(--x-w) / .14); }
 .ru__lad li.is-got { background: var(--c); opacity: .75; }
-.ru__lad li.is-now { background: var(--c); box-shadow: 0 0 12px var(--c), 0 0 2px #fff; }
+.ru__lad li.is-now { background: var(--c); box-shadow: 0 0 12px var(--c), 0 0 2px var(--x-ink); }
 .ru.is-landed .ru__lad li.is-got { animation: ruPip 300ms both ease-out; animation-delay: calc(420ms + var(--i) * 35ms); }
 .ru.is-landed .ru__lad li.is-now { animation: ruNow 700ms both cubic-bezier(.2,.8,.2,1); animation-delay: calc(460ms + var(--i) * 35ms); }
-@keyframes ruPip { from { background: rgba(255,255,255,.14); } }
-@keyframes ruNow { 0% { background: rgba(255,255,255,.14); transform: scaleY(1); box-shadow: none; } 40% { transform: scaleY(2.4); } 100% { transform: none; } }
+@keyframes ruPip { from { background: rgb(var(--x-w) / .14); } }
+@keyframes ruNow { 0% { background: rgb(var(--x-w) / .14); transform: scaleY(1); box-shadow: none; } 40% { transform: scaleY(2.4); } 100% { transform: none; } }
 
-.ru__next p { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: rgba(255,255,255,.72); font: 500 14px/20px var(--body); text-align: left; }
+.ru__next p { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: rgb(var(--x-w) / .72); font: 500 14px/20px var(--body); text-align: left; }
 .ru__next p span:last-child { font-variant-numeric: tabular-nums; }
-.ru__next b { color: #fff; }
-.ru__bar { display: block; height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+.ru__next b { color: var(--x-ink); }
+.ru__bar { display: block; height: 8px; border-radius: 4px; background: rgb(var(--x-w) / .12); overflow: hidden; }
 .ru__bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--era) 70%, #fff), var(--era)); transform-origin: left; }
 .ru.is-landed .ru__bar i { animation: ruBar 1100ms 900ms both cubic-bezier(.2,.8,.2,1); }
 @keyframes ruBar { from { transform: scaleX(0); } }
 .ru__btns { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin-top: 22px; }
 .ru__go { background: var(--era); color: #0B0A0F; }
 .ru__go:hover { background: color-mix(in srgb, var(--era) 80%, #fff); }
-.ru__x { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px 0 18px; border-radius: 22px; background: rgba(255,255,255,.1); color: #fff; font: 600 15px/20px var(--body); transition: background 200ms ease; }
-.ru__x:hover { background: rgba(255,255,255,.18); }
-.ru__x .kb { min-width: 34px; height: 28px; padding: 0 6px; border-radius: 8px; background: rgba(255,255,255,.14); font: 600 12px/28px var(--body); text-align: center; }
-.ru__fine { margin-top: 14px; color: rgba(255,255,255,.5); font: 400 12px/18px var(--body); }
+.ru__x { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px 0 18px; border-radius: 22px; background: rgb(var(--x-w) / .1); color: var(--x-ink); font: 600 15px/20px var(--body); transition: background 200ms ease; }
+.ru__x:hover { background: rgb(var(--x-w) / .18); }
+.ru__x .kb { min-width: 34px; height: 28px; padding: 0 6px; border-radius: 8px; background: rgb(var(--x-w) / .14); font: 600 12px/28px var(--body); text-align: center; }
+.ru__fine { margin-top: 14px; color: rgb(var(--x-w) / .5); font: 400 12px/18px var(--body); }
 
 @media (max-width: 760px) {
   .ru__lad { gap: 3px; } .ru__lad li { width: 11px; }

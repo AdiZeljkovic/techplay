@@ -4,28 +4,28 @@
    this file adds only what a section needs. Most read is gone from every section (asked 2026-12-23). */
 
 /* a category's way back to its section */
-.hup { display: inline-flex; align-items: center; gap: 10px; flex: none; color: rgba(255,255,255,.86); font: 600 15px/20px var(--body); white-space: nowrap; transition: color var(--t1); }
-.hup::after { content: ""; width: 7px; height: 7px; margin-right: 2px; border-top: 2px solid rgba(255,255,255,.5); border-right: 2px solid rgba(255,255,255,.5); transform: rotate(45deg); }
-.hup:hover { color: #fff; }
+.hup { display: inline-flex; align-items: center; gap: 10px; flex: none; color: rgb(var(--x-w) / .86); font: 600 15px/20px var(--body); white-space: nowrap; transition: color var(--t1); }
+.hup::after { content: ""; width: 7px; height: 7px; margin-right: 2px; border-top: 2px solid rgb(var(--x-w) / .5); border-right: 2px solid rgb(var(--x-w) / .5); transform: rotate(45deg); }
+.hup:hover { color: var(--x-ink); }
 
 /* what a wider card has room for: the story's first lines, and how long it reads */
-.hdk { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 10px; color: rgba(255,255,255,.9); font: 400 16px/24px var(--body); font-style: normal; text-wrap: pretty; }
+.hdk { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 10px; color: rgb(var(--x-w) / .9); font: 400 16px/24px var(--body); font-style: normal; text-wrap: pretty; }
 .hbn .lte__by span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.hbn .lte__by i { position: relative; flex: none; margin-left: 2px; padding-left: 14px; color: rgba(255,255,255,.82); font-style: normal; font-weight: 400; }
-.hbn .lte__by i::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: rgba(255,255,255,.5); }
+.hbn .lte__by i { position: relative; flex: none; margin-left: 2px; padding-left: 14px; color: rgb(var(--x-w) / .82); font-style: normal; font-weight: 400; }
+.hbn .lte__by i::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: rgb(var(--x-w) / .5); }
 
 /* pages: each has its own address, as on the portal. The numbers are round, newer and older are the site's outline button */
 .hbn .pg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-top: 32px; }
-.hbn .pg a, .hbn .pg b { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; border-radius: 22px; color: #fff; font: 500 15px/20px var(--body); font-variant-numeric: tabular-nums; transition: background var(--t1), box-shadow var(--t1); }
-.hbn .pg a:hover { background: rgba(255,255,255,.12); }
-.hbn .pg b { background: #fff; color: #0C0B11; font-weight: 600; }
-.hbn .pg span { padding-inline: 4px; color: rgba(255,255,255,.7); }
-.hbn .pg a:not([aria-label]) { margin-inline: 8px; padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.36); font-weight: 600; }
-.hbn .pg a:not([aria-label]):hover { box-shadow: inset 0 0 0 1.5px #fff; }
+.hbn .pg a, .hbn .pg b { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 12px; border-radius: 22px; color: var(--x-ink); font: 500 15px/20px var(--body); font-variant-numeric: tabular-nums; transition: background var(--t1), box-shadow var(--t1); }
+.hbn .pg a:hover { background: rgb(var(--x-w) / .12); }
+.hbn .pg b { background: var(--x-inv); color: var(--x-on); font-weight: 600; }
+.hbn .pg span { padding-inline: 4px; color: rgb(var(--x-w) / .7); }
+.hbn .pg a:not([aria-label]) { margin-inline: 8px; padding: 0 20px; box-shadow: inset 0 0 0 1.5px rgb(var(--x-w) / .36); font-weight: 600; }
+.hbn .pg a:not([aria-label]):hover { box-shadow: inset 0 0 0 1.5px var(--x-ink); }
 
 .hbn__ad { margin: 56px 0 72px; }
-.hbn__0 { padding-block: 64px; color: rgba(255,255,255,.9); font: 400 17px/24px var(--body); text-align: center; }
-.hbn__0 a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.hbn__0 { padding-block: 64px; color: rgb(var(--x-w) / .9); font: 400 17px/24px var(--body); text-align: center; }
+.hbn__0 a { color: var(--x-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
 @media (min-width: 761px) {
   /* two to a row, and one alone: only where the count of stories asks for it */
@@ -52,9 +52,9 @@
 }
 
 /* Reviews: the way to what members wrote, one quiet panel under the pages */
-.hrd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 32px; margin-top: 56px; padding: 24px 28px 26px 30px; border-radius: 22px; background: #1B1823; }
-.hrd h2 { color: #fff; font: 600 26px/32px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
-.hrd p { max-width: 600px; margin-top: 6px; color: rgba(255,255,255,.88); font: 400 16px/24px var(--body); text-wrap: pretty; }
+.hrd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 32px; margin-top: 56px; padding: 24px 28px 26px 30px; border-radius: 22px; background: var(--xn-1b1823); }
+.hrd h2 { color: var(--x-ink); font: 600 26px/32px var(--head); font-stretch: 116%; letter-spacing: -.012em; }
+.hrd p { max-width: 600px; margin-top: 6px; color: rgb(var(--x-w) / .88); font: 400 16px/24px var(--body); text-wrap: pretty; }
 .hrd + .hbn__ad { margin-top: 40px; }
 
 /* ---------- tablets, phones ---------- */

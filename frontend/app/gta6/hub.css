@@ -1,21 +1,21 @@
 /* The GTA 6 hub's front page. The art opens it; below, the site's own cards and plates (home.css .lte, #1D1A27). */
 .gh { padding-bottom: 72px; }
-.gh__top { position: relative; display: flex; flex-direction: column; height: min(76svh, 820px); min-height: 600px; overflow: hidden; isolation: isolate; color: #fff; }
+.gh__top { position: relative; display: flex; flex-direction: column; height: min(76svh, 820px); min-height: 600px; overflow: hidden; isolation: isolate; color: var(--x-ink); }
 .gh__art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 22%; }
 /* only what the words need: the left edge and the foot */
-.gh__top::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(16,8,22,.78) 0, rgba(16,8,22,.5) 26%, transparent 48%), linear-gradient(0deg, #0B0A10 0, transparent 22%); }
+.gh__top::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgb(var(--x-k) / calc(.78 * var(--x-ka))) 0, rgb(var(--x-k) / calc(.5 * var(--x-ka))) 26%, transparent 48%), linear-gradient(0deg, var(--xn-0b0a10) 0, transparent 22%); }
 .gh__in { margin-top: auto; padding-bottom: 64px; }
 /* the file has air around the letters */
 .gh__in h1 img { width: auto; height: clamp(120px, 19svh, 190px); margin-left: -20px; }
 .gh__in > p span { white-space: nowrap; }
-.gh__in > p { margin-top: 18px; color: #fff; font: 500 19px/28px var(--body); }
+.gh__in > p { margin-top: 18px; color: var(--x-ink); font: 500 19px/28px var(--body); }
 .gh__v { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
-.gh__rv { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 22px 0 6px; border-radius: 26px; background: #191722; color: #fff; font: 600 17px/24px var(--body); transition: background var(--t2); }
+.gh__rv { display: inline-flex; align-items: center; gap: 12px; height: 52px; padding: 0 22px 0 6px; border-radius: 26px; background: var(--xn-191722); color: var(--x-ink); font: 600 17px/24px var(--body); transition: background var(--t2); }
 .gh__rv span { white-space: nowrap; }
-.gh__rv:hover { background: #353140; }
+.gh__rv:hover { background: var(--xn-353140); }
 .P .gh__rv b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--field); color: #fff; font: 700 17px/1 var(--head); font-variant-numeric: tabular-nums; }
 .gh__h { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.gh .gh__h h2, .gh .ghr h2, .gh .ghw h2 { color: #fff; font: 700 30px/38px var(--head); font-stretch: 106%; letter-spacing: -.016em; }
+.gh .gh__h h2, .gh .ghr h2, .gh .ghw h2 { color: var(--x-ink); font: 700 30px/38px var(--head); font-stretch: 106%; letter-spacing: -.016em; }
 .ghm, .ghc, .ghr, .ghw { padding-top: 64px; }
 
 /* The map and what is left on it */
@@ -24,74 +24,74 @@
 .ghm__map { position: relative; display: block; min-height: 480px; overflow: hidden; border-radius: 22px; background: #015A90; color: #fff; }
 .ghm__map img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease); }
 .ghm__map:hover img { transform: scale(1.03); }
-.ghm__map span { position: absolute; right: 16px; bottom: 16px; left: 16px; width: fit-content; padding: 12px 18px; border-radius: 16px; background: #191722; color: #fff; font: 400 15px/22px var(--body); }
+.ghm__map span { position: absolute; right: 16px; bottom: 16px; left: 16px; width: fit-content; padding: 12px 18px; border-radius: 16px; background: var(--xn-191722); color: var(--x-ink); font: 400 15px/22px var(--body); }
 .ghm__map span b { font: 700 17px/22px var(--head); }
-.ghm__list { display: flex; flex-direction: column; padding: 22px 12px 12px; border-radius: 22px; background: #1D1A27; }
-.ghm__list h3 { padding: 0 12px; color: #fff; font: 700 22px/28px var(--head); font-stretch: 104%; letter-spacing: -.012em; }
-.ghm__list > p { padding: 2px 12px 10px; color: rgba(255,255,255,.84); font: 400 15px/22px var(--body); }
+.ghm__list { display: flex; flex-direction: column; padding: 22px 12px 12px; border-radius: 22px; background: var(--xn-1d1a27); }
+.ghm__list h3 { padding: 0 12px; color: var(--x-ink); font: 700 22px/28px var(--head); font-stretch: 104%; letter-spacing: -.012em; }
+.ghm__list > p { padding: 2px 12px 10px; color: rgb(var(--x-w) / .84); font: 400 15px/22px var(--body); }
 .ghm__list li a { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 7px 12px; border-radius: 14px; transition: background var(--t1); }
-.ghm__list li a:hover { background: #2B2637; }
+.ghm__list li a:hover { background: var(--xn-2b2637); }
 .ghm__list .lmk { grid-row: span 2; }
 .ghm__list b { overflow: hidden; font: 500 15px/20px var(--body); white-space: nowrap; text-overflow: ellipsis; }
-.ghm__list small { color: rgba(255,255,255,.84); font: 400 13px/20px var(--body); font-variant-numeric: tabular-nums; }
-.ghm__list li a > i:last-child { grid-column: 2 / -1; display: block; height: 4px; overflow: hidden; border-radius: 2px; background: #353140; }
+.ghm__list small { color: rgb(var(--x-w) / .84); font: 400 13px/20px var(--body); font-variant-numeric: tabular-nums; }
+.ghm__list li a > i:last-child { grid-column: 2 / -1; display: block; height: 4px; overflow: hidden; border-radius: 2px; background: var(--xn-353140); }
 .ghm__list u { display: block; height: 100%; background: var(--vp); }
-.ghm__all { display: grid; place-items: center; height: 48px; margin: auto 0 0; border-radius: 14px; background: #2B2637; color: #fff; font: 600 15px/20px var(--body); transition: background var(--t1); }
+.ghm__all { display: grid; place-items: center; height: 48px; margin: auto 0 0; border-radius: 14px; background: var(--xn-2b2637); color: var(--x-ink); font: 600 15px/20px var(--body); transition: background var(--t1); }
 .ghm__list ul { margin-bottom: 10px; }
-.ghm__all:hover { background: #353140; }
+.ghm__all:hover { background: var(--xn-353140); }
 
 /* The other pages of the hub (gta.css), close under the map they belong with */
 .gh .ghd { padding-top: 20px; }
 
 /* Our review: one plate, the score on the left, what it is made of on the right */
-.ghr__b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; padding: 32px 36px 36px; border-radius: 22px; background: #1D1A27; color: #fff; }
+.ghr__b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; padding: 32px 36px 36px; border-radius: 22px; background: var(--xn-1d1a27); color: var(--x-ink); }
 .ghr__n { display: flex; align-items: center; gap: 16px; margin-top: 14px; font: 700 26px/32px var(--head); }
 .P .ghr__n > b { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--red); color: #fff; font: 700 34px/1 var(--head); font-variant-numeric: tabular-nums; }
-.ghr__n small { display: block; color: rgba(255,255,255,.84); font: 500 15px/20px var(--body); }
-.ghr__c { margin: 18px 0 22px; color: rgba(255,255,255,.92); font: 400 17px/27px var(--body); }
+.ghr__n small { display: block; color: rgb(var(--x-w) / .84); font: 500 15px/20px var(--body); }
+.ghr__c { margin: 18px 0 22px; color: rgb(var(--x-w) / .92); font: 400 17px/27px var(--body); }
 .ghr__d dl { display: grid; gap: 14px; }
 .ghr__d dl > div { display: grid; grid-template-columns: 120px minmax(0, 1fr) 28px; align-items: center; gap: 14px; }
 .ghr__d dt { grid-row: 1; font: 500 15px/20px var(--body); }
 .ghr__d dd { grid-column: 3; grid-row: 1; text-align: right; font: 700 17px/20px var(--head); font-variant-numeric: tabular-nums; }
-.ghr__d i { grid-column: 2; grid-row: 1; display: block; height: 6px; overflow: hidden; border-radius: 3px; background: #353140; }
-.ghr__d u { display: block; height: 100%; background: #fff; }
-.ghr__p { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 24px; padding-top: 22px; box-shadow: inset 0 1px 0 #353140; }
-.ghr__p h3 { color: #fff; font: 700 16px/24px var(--head); }
-.ghr__p li { margin-top: 6px; color: rgba(255,255,255,.92); font: 400 15px/22px var(--body); }
+.ghr__d i { grid-column: 2; grid-row: 1; display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--xn-353140); }
+.ghr__d u { display: block; height: 100%; background: var(--x-inv); }
+.ghr__p { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 24px; padding-top: 22px; box-shadow: inset 0 1px 0 var(--xn-353140); }
+.ghr__p h3 { color: var(--x-ink); font: 700 16px/24px var(--head); }
+.ghr__p li { margin-top: 6px; color: rgb(var(--x-w) / .92); font: 400 15px/22px var(--body); }
 
 /* Trailers and the shops */
-.ghw { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: 20px; color: #fff; }
-.ghw__t, .ghw__b { display: flex; flex-direction: column; min-width: 0; padding: 24px; border-radius: 22px; background: #1D1A27; }
-.ghw__v { position: relative; aspect-ratio: 16 / 9; margin-top: 14px; overflow: hidden; border-radius: 14px; background: #0F0D15; }
+.ghw { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); gap: 20px; color: var(--x-ink); }
+.ghw__t, .ghw__b { display: flex; flex-direction: column; min-width: 0; padding: 24px; border-radius: 22px; background: var(--xn-1d1a27); }
+.ghw__v { position: relative; aspect-ratio: 16 / 9; margin-top: 14px; overflow: hidden; border-radius: 14px; background: var(--xn-0f0d15); }
 .ghw__v iframe, .ghw__v button, .ghw__v img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
-.ghw__v i { position: absolute; top: 50%; left: 50%; width: 76px; height: 76px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); transition: transform var(--t2) var(--ease); }
-.ghw__v i::after { content: ""; position: absolute; top: 50%; left: 54%; border-style: solid; border-width: 12px 0 12px 19px; border-color: transparent transparent transparent #0D0E14; transform: translate(-50%, -50%); }
+.ghw__v i { position: absolute; top: 50%; left: 50%; width: 76px; height: 76px; border-radius: 50%; background: var(--x-inv); transform: translate(-50%, -50%); transition: transform var(--t2) var(--ease); }
+.ghw__v i::after { content: ""; position: absolute; top: 50%; left: 54%; border-style: solid; border-width: 12px 0 12px 19px; border-color: transparent transparent transparent var(--xn-0d0e14); transform: translate(-50%, -50%); }
 .ghw__v button:hover i { transform: translate(-50%, -50%) scale(1.06); }
 .ghw__k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-.gh .ghw__k button { padding: 10px 14px; border-radius: 14px; background: #2B2637; text-align: left; }
-.gh .ghw__k button:hover { background: #353140; }
-.gh .ghw__k button[aria-pressed="true"] { background: #fff; }
+.gh .ghw__k button { padding: 10px 14px; border-radius: 14px; background: var(--xn-2b2637); text-align: left; }
+.gh .ghw__k button:hover { background: var(--xn-353140); }
+.gh .ghw__k button[aria-pressed="true"] { background: var(--x-inv); }
 .ghw__k b, .ghw__k small { display: block; }
 .ghw__k b { font: 600 15px/20px var(--body); }
-.ghw__k small { color: rgba(255,255,255,.84); font: 400 13px/18px var(--body); }
-.P .ghw__k [aria-pressed="true"] b, .ghw__k [aria-pressed="true"] small { color: #0D0E14; }
-.ghw__b li { padding: 16px 0; box-shadow: inset 0 -1px 0 #353140; }
+.ghw__k small { color: rgb(var(--x-w) / .84); font: 400 13px/18px var(--body); }
+.P .ghw__k [aria-pressed="true"] b, .ghw__k [aria-pressed="true"] small { color: var(--x-on); }
+.ghw__b li { padding: 16px 0; box-shadow: inset 0 -1px 0 var(--xn-353140); }
 .ghw__b li b { display: flex; justify-content: space-between; gap: 12px; font: 600 17px/24px var(--body); }
 .ghw__b li b span { font: 700 20px/24px var(--head); font-variant-numeric: tabular-nums; }
-.ghw__b li small { display: block; margin-top: 4px; color: rgba(255,255,255,.84); font: 400 15px/22px var(--body); }
+.ghw__b li small { display: block; margin-top: 4px; color: rgb(var(--x-w) / .84); font: 400 15px/22px var(--body); }
 .ghw__b div { display: grid; gap: 10px; margin-top: auto; padding-top: 20px; }
 /* each shop in its own colour, the ones the game pages use (gamefile.css, .gmf__st) */
 .ghw__b a { display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 26px; background: var(--a); color: #fff; font: 600 16px/24px var(--body); transition: background var(--t1), color var(--t1); }
 .ghw__b .is-playstation { --a: #0A78DC; }
 .ghw__b .is-xbox { --a: #15881A; }
-.ghw__b a:hover { background: #fff; color: #0C0B11; }
+.ghw__b a:hover { background: var(--x-inv); color: var(--x-on); }
 .ghw__b svg { flex: none; width: 22px; height: 22px; }
-.ghw__b > p { margin-top: 12px; color: rgba(255,255,255,.8); font: 400 13px/19px var(--body); }
+.ghw__b > p { margin-top: 12px; color: rgb(var(--x-w) / .8); font: 400 13px/19px var(--body); }
 
 @media (max-width: 1100px) {
   .gh__top { height: 72svh; min-height: 560px; }
   .gh__art { object-position: 58% 20%; }
-  .gh__top::after { background: linear-gradient(0deg, #0B0A10 0, rgba(11,10,16,.72) 32%, transparent 62%); }
+  .gh__top::after { background: linear-gradient(0deg, var(--xn-0b0a10) 0, rgb(var(--x-k) / calc(.72 * var(--x-ka))) 32%, transparent 62%); }
   .gh__in { padding-bottom: 28px; }
   .gh__in h1 img { height: 112px; }
   .ghm, .ghc, .ghr, .ghw { padding-top: 48px; }

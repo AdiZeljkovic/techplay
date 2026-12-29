@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Icon } from "./ui";
 import { Bell } from "./Bell";
+import { ThemeButton } from "./Theme";
 import { CartBtn } from "./CartBtn";
 import { Chats } from "./chat/Chats";
 import { COUNTS, type Counts } from "./chat/data";
@@ -193,6 +194,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
           <div className="hdr__tools" onMouseEnter={leave} onClickCapture={() => { if (open) close(); }}>
             <button className="hsearch" type="button" aria-label="Search TechPlay" onClick={() => setSearchOpen(true)}><Icon n="search" /><span className="hsearch__l">Search games, news, guides...</span><span className="hsearch__s">Search</span></button>
             <CartBtn />
+            <ThemeButton />
             <a className="signin for-guest" href={`${SITE}/login`}>Sign in</a>
             <a className="cmd cmd--sm for-guest" href={`${SITE}/register`}>Join TechPlay</a>
             <button className="iconbtn for-member" type="button" aria-haspopup="dialog" aria-label={unread ? `Messages, ${unread} unread` : "Messages"} onClick={() => openChat()}><Icon n="mail" />{unread > 0 && <span className="dot" aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}</button>

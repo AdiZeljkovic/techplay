@@ -148,7 +148,7 @@ pull itself.
 
 **API client:** `lib/api.ts` exports `getApiUrl()` which replaces `localhost` with `127.0.0.1` to avoid IPv6 issues in Node.js SSR. All fetch calls use `process.env.NEXT_PUBLIC_API_URL`.
 
-**Client state:** `useSession()` (member, library, reminders) and `lib/client.ts` (`send`, `useApi`, `say`, `why`). The site is dark only.
+**Client state:** `useSession()` (member, library, reminders) and `lib/client.ts` (`send`, `useApi`, `say`, `why`). Two themes, dark by default: every colour is a role token in `app/theme.css` (never a literal `#fff` in new CSS), the switch is `lib/theme.ts` + `components/Theme.tsx`.
 
 **SEO:** `GlobalSeo` component renders dynamic meta tags. `SchemaService` (backend) and inline JSON-LD in `layout.tsx` provide Organization + WebSite structured data. `SeoMeta` / `PageSeo` models allow per-page SEO overrides via the admin panel.
 

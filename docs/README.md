@@ -511,6 +511,18 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   tamne. Isto važi za fascikle vodiča (`.fd__c`) i veliku recenziju na naslovnici (`.rvf__big`).
   Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).
   U menijima headera (`.mxc`) sve su kartice tamne, bez crvene.
+- **Dvije teme, tamna i svijetla** (29. 12. 2026). Tamna je zadana. Izbor je u headeru (sunce/mjesec),
+  u crvenoj kartici menija na telefonu i u `/settings?section=look`, gdje postoji i „kao uređaj".
+  Čuva se u `localStorage` (`theme`), a `app/layout.tsx` postavlja `data-theme` na `<html>` prije
+  prvog crtanja, da ne bljesne tamna. Logika je u `lib/theme.ts`, dugmad u `components/Theme.tsx`.
+  - Sve boje su uloge u `app/theme.css`, s vrijednošću za svaku temu. **Novi CSS ne smije pisati
+    `#fff` ili `rgb(255 255 255 / .1)`**: tekst je `--x-ink`, blaga ploča
+    `rgb(var(--x-k) / calc(.1 * var(--x-ka)))`, obrnuta ploča (bijelo dugme) `--x-inv` s tekstom
+    `--x-on`. Broj napisan rukom radi samo u jednoj temi.
+  - **Ostrva** (`:where(...)` spisak u istom fajlu) ostaju tamna i u svijetloj temi: sve što stoji
+    na slici, na crvenoj ili na boji iz igre. Novi element preko slike dodati na taj spisak.
+  - Namjerno tamni u obje: početni ekran GW2 s mapom, Mastery insights i GTA mapa.
+  - U svijetloj su kartice članaka bijele umjesto tamnih; prva u nizu je crvena u obje.
 - **Boja iz slike** (`lib/colour.ts`): sve što se čita sa slike ide kroz `once()`, jer se slika ne
   smije keširati (megabajti), a obični `no-store` fetch u stranici tu stranicu pretvori u
   dinamičku. Ne pisati novi `fetch(slika, { cache: "no-store" })` u stranici.

@@ -1,46 +1,46 @@
 /* Game Lists: a board you play. The next game waits big, one key sends it to its row, and the top of your list colours the room. */
-.P .lst { position: relative; margin: 0; padding: 0; background: #0A090D; }
+.P .lst { position: relative; margin: 0; padding: 0; background: var(--xn-0a090d); }
 .P .lst::before, .P .lst::after { content: none; display: none; }
 
 .lst__bg { position: absolute; z-index: -1; inset: 0; }
 .lst__bg img { position: absolute; inset: -80px; width: calc(100% + 160px); height: calc(100% + 160px); max-width: none; object-fit: cover; filter: blur(40px) saturate(1.5) brightness(.82); animation: lstbg 900ms var(--ease); }
 .lst__bg img.is-art { inset: 0; width: 100%; height: 100%; filter: brightness(.5); }
 @keyframes lstbg { from { opacity: 0; transform: scale(1.08); } }
-.lst__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,7,10,.72) 0, rgba(8,7,10,.16) 220px, rgba(8,7,10,.16) 60%, rgba(8,7,10,.8) 100%); }
+.lst__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(var(--x-k) / calc(.72 * var(--x-ka))) 0, rgb(var(--x-k) / calc(.16 * var(--x-ka))) 220px, rgb(var(--x-k) / calc(.16 * var(--x-ka))) 60%, rgb(var(--x-k) / calc(.8 * var(--x-ka))) 100%); }
 
 /* A published list */
 .P .lvw { position: relative; min-height: max(100svh, 720px); overflow: hidden; isolation: isolate; }
 .lvw .lst__bg img { position: fixed; }
 .lvw__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; gap: 64px; padding-top: 120px; padding-bottom: 72px; }
-.lvw__h { position: sticky; top: 120px; color: #fff; }
+.lvw__h { position: sticky; top: 120px; color: var(--x-ink); }
 .lvw__h .lob__g { margin-bottom: 12px; }
-.lvw__h h1 { color: #fff; font: 600 clamp(44px, 5vw, 80px)/1.08 var(--head); font-stretch: 112%; text-shadow: 0 2px 24px rgba(0,0,0,.5); text-wrap: balance; }
+.lvw__h h1 { color: var(--x-ink); font: 600 clamp(44px, 5vw, 80px)/1.08 var(--head); font-stretch: 112%; text-shadow: 0 2px 24px rgb(0 0 0 / calc(.5 * var(--x-sh))); text-wrap: balance; }
 .lvw__h .whl__go { margin-top: 24px; }
-.lvw__h .frb__eb a { color: #fff; font-weight: 600; } .lvw__h .frb__eb a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lvw__h .frb__eb a { color: var(--x-ink); font-weight: 600; } .lvw__h .frb__eb a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lvw__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.lvw__tags a { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 16px; background: rgba(10,9,13,.72); color: #fff; font: 500 13px/16px var(--body); transition: background 200ms var(--ease); }
-.lvw__tags a:hover { background: rgba(255,255,255,.2); }
-.lvw__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; color: #fff; font: 500 14px/20px var(--body); }
-.lvw__do :is(a, button) { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 22px; background: rgba(10,9,13,.6); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.4); color: #fff; font: 600 14px/20px var(--body); transition: background 200ms var(--ease), box-shadow 200ms var(--ease), color 200ms var(--ease); }
-.lvw__do :is(a, button):hover { box-shadow: inset 0 0 0 1.5px #fff; }
-.lvw__do [aria-pressed="true"] { background: #fff; box-shadow: none; color: #0D0E14; }
+.lvw__tags a { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 16px; background: rgb(var(--x-k) / calc(.72 * var(--x-ka))); color: var(--x-ink); font: 500 13px/16px var(--body); transition: background 200ms var(--ease); }
+.lvw__tags a:hover { background: rgb(var(--x-w) / .2); }
+.lvw__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; color: var(--x-ink); font: 500 14px/20px var(--body); }
+.lvw__do :is(a, button) { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 22px; background: rgb(var(--x-k) / calc(.6 * var(--x-ka))); box-shadow: inset 0 0 0 1.5px rgb(var(--x-w) / .4); color: var(--x-ink); font: 600 14px/20px var(--body); transition: background 200ms var(--ease), box-shadow 200ms var(--ease), color 200ms var(--ease); }
+.lvw__do :is(a, button):hover { box-shadow: inset 0 0 0 1.5px var(--x-ink); }
+.lvw__do [aria-pressed="true"] { background: var(--x-inv); box-shadow: none; color: var(--x-on); }
 .lvw__do b { font: inherit; font-variant-numeric: tabular-nums; }
 .lvw__do svg { width: 16px; height: 16px; }
-.lvw__un { margin: 8px 0; color: #fff; font: 600 18px/24px var(--head); font-stretch: 106%; }
-.lvw__0 { color: rgba(255,255,255,.92); font: 400 18px/28px var(--body); }
+.lvw__un { margin: 8px 0; color: var(--x-ink); font: 600 18px/24px var(--head); font-stretch: 106%; }
+.lvw__0 { color: rgb(var(--x-w) / .92); font: 400 18px/28px var(--body); }
 .lvw__l { display: grid; gap: 6px; }
-.lvw__l a { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 8px 20px 8px 8px; border-radius: 12px; background: rgba(10,9,13,.72); color: #fff; transition: background 200ms var(--ease), color 200ms var(--ease); }
-.lvw__l a:hover { background: #fff; color: #0D0E14; }
-.lvw__l a:hover small, .lvw__l a:hover em { color: rgba(13,14,20,.74); }
-.lvw__l img { width: 64px; height: 80px; border-radius: 6px; object-fit: cover; object-position: 50% 100%; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+.lvw__l a { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 8px 20px 8px 8px; border-radius: 12px; background: rgb(var(--x-k) / calc(.72 * var(--x-ka))); color: var(--x-ink); transition: background 200ms var(--ease), color 200ms var(--ease); }
+.lvw__l a:hover { background: var(--x-inv); color: var(--x-on); }
+.lvw__l a:hover small, .lvw__l a:hover em { color: color-mix(in srgb, var(--x-on) 74%, transparent); }
+.lvw__l img { width: 64px; height: 80px; border-radius: 6px; object-fit: cover; object-position: 50% 100%; box-shadow: 0 6px 16px rgb(0 0 0 / calc(.45 * var(--x-sh))); }
 .lvw__n { width: 48px; color: inherit; font: 600 32px/1 var(--head); font-stretch: 110%; text-align: center; font-variant-numeric: tabular-nums; }
 .lvw__l--rank li:first-child a { padding-block: 14px; }
 .lvw__l--rank li:first-child .lvw__n { color: var(--red); font-size: 48px; }
 .lvw__l--rank li:first-child a:hover .lvw__n { color: var(--red); }
 .lvw__l--rank li:first-child img { width: 96px; height: 120px; }
 .lvw__l strong { display: block; font: 600 18px/24px var(--head); font-stretch: 106%; }
-.lvw__l small { display: block; color: rgba(255,255,255,.84); font-size: 14px; line-height: 20px; }
-.lvw__l em { display: block; margin-top: 4px; color: rgba(255,255,255,.92); font-size: 14px; line-height: 20px; font-style: normal; }
+.lvw__l small { display: block; color: rgb(var(--x-w) / .84); font-size: 14px; line-height: 20px; }
+.lvw__l em { display: block; margin-top: 4px; color: rgb(var(--x-w) / .92); font-size: 14px; line-height: 20px; font-style: normal; }
 .lvw__l:not(.lvw__l--rank) a { grid-template-columns: auto minmax(0, 1fr); }
 .lvw__tiers { display: grid; gap: 8px; }
 .lvw__t { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
@@ -52,7 +52,7 @@
 }
 
 /* What people say under a published list: the shared thread on a dark panel over the list's art */
-.lvw__cm { grid-column: 2; padding: 8px 28px 20px; border-radius: 16px; background: rgba(10,9,13,.82); backdrop-filter: blur(12px); }
+.lvw__cm { grid-column: 2; padding: 8px 28px 20px; border-radius: 16px; background: rgb(var(--x-k) / calc(.82 * var(--x-ka))); backdrop-filter: blur(12px); }
 .lvw__cm .cm { margin-top: 20px; }
 @media (max-width: 1100px) { .lvw__cm { grid-column: 1; } }
 @media (max-width: 760px) { .lvw__cm { padding: 4px 16px 16px; } .lvw__cm .cm h2 { font-size: 24px; line-height: 32px; } }

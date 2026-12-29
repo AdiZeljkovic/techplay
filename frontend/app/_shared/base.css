@@ -1,11 +1,11 @@
 /* The board you are in */
-.frb__eb { margin-bottom: 4px; color: rgba(255,255,255,.88); font: 500 16px/24px var(--body); text-shadow: 0 1px 12px rgba(0,0,0,.6); }
-.frb__n { margin-top: 20px; color: #fff; font: 500 16px/24px var(--body); text-shadow: 0 1px 12px rgba(0,0,0,.6); }
+.frb__eb { margin-bottom: 4px; color: rgb(var(--x-w) / .88); font: 500 16px/24px var(--body); text-shadow: 0 1px 12px rgb(0 0 0 / calc(.6 * var(--x-sh))); }
+.frb__n { margin-top: 20px; color: var(--x-ink); font: 500 16px/24px var(--body); text-shadow: 0 1px 12px rgb(0 0 0 / calc(.6 * var(--x-sh))); }
 
 /* A thread inside its room */
 .rm { position: relative; display: flex; align-items: flex-end; min-height: 520px; padding-block: 112px 24px; overflow: hidden; isolation: isolate; }
-.rm::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, var(--bg) 0, rgba(16,14,23,.72) 30%, rgba(16,14,23,.1) 62%), linear-gradient(180deg, rgba(8,7,12,.76) 0, transparent 200px), linear-gradient(90deg, rgba(8,7,12,.72) 0, transparent 66%); }
-.rm h1 { color: #fff; font: 600 72px/80px var(--head); font-stretch: 116%; }
+.rm::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, var(--bg) 0, rgb(var(--x-k) / calc(.72 * var(--x-ka))) 30%, rgb(var(--x-k) / calc(.1 * var(--x-ka))) 62%), linear-gradient(180deg, rgb(var(--x-k) / calc(.76 * var(--x-ka))) 0, transparent 200px), linear-gradient(90deg, rgb(var(--x-k) / calc(.72 * var(--x-ka))) 0, transparent 66%); }
+.rm h1 { color: var(--x-ink); font: 600 72px/80px var(--head); font-stretch: 116%; }
 .th { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; padding-top: 24px; padding-bottom: 72px; }
 @media (max-width: 760px) {
   .rm { min-height: 360px; padding-top: 96px; }

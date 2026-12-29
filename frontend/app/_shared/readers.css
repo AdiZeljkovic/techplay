@@ -1,17 +1,17 @@
 /* Reader review cards: the way to a review, wherever reviews are listed */
-.rc { display: grid; gap: 10px; padding: 18px 20px; border-radius: 16px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); color: #fff; transition: background var(--t1), box-shadow var(--t1); }
-.rc:hover { background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.rc { display: grid; gap: 10px; padding: 18px 20px; border-radius: 16px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); color: var(--x-ink); transition: background var(--t1), box-shadow var(--t1); }
+.rc:hover { background: rgb(var(--x-w) / .07); box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .16); }
 .rc__g { display: flex; align-items: center; gap: 12px; }
 .rc__g img { width: 36px; height: 48px; border-radius: 4px; object-fit: cover; }
 .rc__g b { font: 600 17px/22px var(--head); font-stretch: 106%; }
 .rc__h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.rc__av { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: rgba(255,255,255,.12); color: #fff; font: 600 13px/1 var(--body); font-style: normal; }
+.rc__av { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: rgb(var(--x-w) / .12); color: var(--x-ink); font: 600 13px/1 var(--body); font-style: normal; }
 .rc__h > b { font: 600 15px/20px var(--body); }
 .rc__h > small { color: var(--mid); font-size: 13px; line-height: 16px; }
 .rc__sc { margin-left: auto; color: var(--mid); font: 500 13px/16px var(--body); white-space: nowrap; }
-.rc__sc b { color: #fff; font: 700 20px/1 var(--head); }
+.rc__sc b { color: var(--x-ink); font: 700 20px/1 var(--head); }
 .rc__sc em { margin-left: 4px; color: var(--pink); font: 600 11px/16px var(--body); font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
-.rc__t { display: -webkit-box; color: rgba(255,255,255,.9); font-size: 15px; line-height: 24px; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rc__t { display: -webkit-box; color: rgb(var(--x-w) / .9); font-size: 15px; line-height: 24px; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .rc__f { display: flex; align-items: center; gap: 16px; }
 .rc__go { font: 600 13px/16px var(--body); transition: color var(--t1); }
 .rc:hover .rc__go { color: var(--pink); }
@@ -22,7 +22,7 @@
 .rc__cv { display: block; width: 44px; height: 58px; border-radius: 4px; object-fit: cover; background: var(--s2); }
 .rc--mini b { display: block; font: 600 14px/20px var(--body); }
 .rc--mini small { display: block; color: var(--mid); font-size: 13px; line-height: 16px; }
-.rc--mini .rc__q { display: block; margin-top: 2px; overflow: hidden; color: rgba(255,255,255,.82); font-size: 13px; line-height: 18px; white-space: nowrap; text-overflow: ellipsis; }
+.rc--mini .rc__q { display: block; margin-top: 2px; overflow: hidden; color: rgb(var(--x-w) / .82); font-size: 13px; line-height: 18px; white-space: nowrap; text-overflow: ellipsis; }
 
 /* A block of them: heading, cards, and the honest empty state */
 .rcs { display: grid; gap: 10px; }
@@ -30,10 +30,10 @@
 /* The reader reviews page: a calm column, the game's cover beside the title */
 .rdp .rdp__in { max-width: calc(820px + 2 * var(--g)); padding-top: 120px; padding-bottom: 112px; }
 .rdp__up { color: var(--mid); font: 500 14px/20px var(--body); }
-.rdp__up a { color: #fff; } .rdp__up a:hover { color: var(--pink); }
+.rdp__up a { color: var(--x-ink); } .rdp__up a:hover { color: var(--pink); }
 .rdp__h { display: flex; align-items: center; gap: 20px; margin: 16px 0 32px; }
-.rdp__h img { flex: none; width: 72px; height: 96px; border-radius: 8px; object-fit: cover; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
-.rdp__h h1 { color: #fff; font: 600 clamp(32px, 4vw, 48px)/1.1 var(--head); font-stretch: 112%; text-wrap: balance; }
+.rdp__h img { flex: none; width: 72px; height: 96px; border-radius: 8px; object-fit: cover; box-shadow: 0 8px 24px rgb(0 0 0 / calc(.45 * var(--x-sh))); }
+.rdp__h h1 { color: var(--x-ink); font: 600 clamp(32px, 4vw, 48px)/1.1 var(--head); font-stretch: 112%; text-wrap: balance; }
 .rdp__pg { display: flex; justify-content: center; gap: 12px; margin-top: 28px; }
 .rdp__h p { max-width: 600px; margin-top: 8px; color: var(--mid); font-size: 16px; line-height: 24px; text-wrap: pretty; }
 @media (max-width: 760px) { .rdp .rdp__in { padding-top: 88px; } .rdp__h { align-items: flex-start; gap: 14px; } .rdp__h img { width: 56px; height: 75px; } }
@@ -41,10 +41,10 @@
 /* No reviews yet: an invitation, not a footnote. The red edge and the button say there is something to do here. */
 .rcs__cta { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 24px 24px 24px 28px; overflow: hidden; border-radius: 20px; background: linear-gradient(100deg, rgba(220,20,60,.22) 0, rgba(220,20,60,.08) 38%, var(--s1) 70%); box-shadow: inset 0 0 0 1px rgba(255,59,71,.28); }
 .rcs__cta::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--red); }
-.rcs__ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: rgba(220,20,60,.2); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,59,71,.35); }
+.rcs__ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: rgba(220,20,60,.2); color: var(--x-ink); box-shadow: inset 0 0 0 1px rgba(255,59,71,.35); }
 .rcs__ic svg { width: 28px; height: 28px; }
-.rcs__cta h3 { color: #fff; font: 600 20px/26px var(--head); font-stretch: 110%; text-wrap: balance; }
-.rcs__cta p { margin-top: 4px; color: rgba(255,255,255,.8); font-size: 15px; line-height: 22px; text-wrap: pretty; }
+.rcs__cta h3 { color: var(--x-ink); font: 600 20px/26px var(--head); font-stretch: 110%; text-wrap: balance; }
+.rcs__cta p { margin-top: 4px; color: rgb(var(--x-w) / .8); font-size: 15px; line-height: 22px; text-wrap: pretty; }
 .rcs__cta .pill { flex: none; }
 @media (max-width: 760px) {
   .rcs__cta { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 20px 18px 20px 22px; }

@@ -4,10 +4,10 @@
    (roster.css), the cartridges are the front page's (home.css), the shelves are the database's (gdb.css).
    Here only what a studio adds: the band that follows the chosen game, the count on the plate's disc, its mark in the frame,
    the chosen game in the card, its family as rows in the side card. */
-.stf .stp b { color: #0C0B11; font: 600 15px/18px var(--head); font-stretch: 112%; text-transform: uppercase; }
+.stf .stp b { color: var(--x-on); font: 600 15px/18px var(--head); font-stretch: 112%; text-transform: uppercase; }
 
 /* ---------- the band: the chosen game's colour, changing as the front page's hero does (--amb is registered in premiere.css) ---------- */
-.stf .gyband { background: linear-gradient(180deg, var(--amb) 0, color-mix(in srgb, var(--amb) 64%, var(--bg)) 58%, var(--bg) 100%); transition: --amb 600ms; }
+.stf .gyband { background: linear-gradient(180deg, color-mix(in oklab, var(--amb) var(--x-tint), #fff) 0, color-mix(in srgb, color-mix(in oklab, var(--amb) var(--x-tint), #fff) 64%, var(--bg)) 58%, var(--bg) 100%); transition: --amb 600ms; }
 
 /* ---------- the plate: the count of its games on the white disc ---------- */
 .stf .gyk__d.is-3 b { font-size: 19px; line-height: 24px; }
@@ -19,17 +19,17 @@
 .stf .gyk__lg img { width: 78%; height: 66%; }
 
 /* ---------- the frame: the studio's mark on the chosen game's colour, beside it that game ---------- */
-.stf__w { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 6px; background: #0B0A10; }
+.stf__w { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 6px; background: var(--xn-0b0a10); }
 .stf__w.is-bare { grid-template-columns: minmax(0, 1fr); }
 .stf__l { display: grid; place-items: center; min-width: 0; min-height: 0; background: var(--c); transition: background-color 420ms var(--ease); }
-.stf__l .stp { width: 70%; aspect-ratio: 16 / 9; border-radius: 16px; box-shadow: 0 20px 36px -22px rgba(0,0,0,.7); }
+.stf__l .stp { width: 70%; aspect-ratio: 16 / 9; border-radius: 16px; box-shadow: 0 20px 36px -22px rgb(0 0 0 / calc(.7 * var(--x-sh))); }
 .stf__w.is-bare .stf__l .stp { width: min(44%, 400px); }
 .stf .stf__l .stp b { font-size: 34px; line-height: 38px; }
-.stf__b { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; background: #15131C; }
+.stf__b { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; background: var(--xn-15131c); }
 .stf__b img { display: block; width: 100%; height: 100%; object-fit: cover; animation: stf-in 360ms var(--ease) both; transition: transform 700ms var(--ease); }
 @keyframes stf-in { from { opacity: 0; } }
 a.stf__b:hover img { transform: scale(1.03); }
-a.stf__b:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
+a.stf__b:focus-visible { outline: 2px solid var(--x-ink); outline-offset: -6px; }
 
 /* ---------- the card: the chosen game's box and name, the record's facts; the bar: its family, and its own site ---------- */
 .stf__card { transition: background-color 420ms var(--ease); }
@@ -37,31 +37,31 @@ a.stf__b:focus-visible { outline: 2px solid #fff; outline-offset: -6px; }
 .stf .gysh__when > b { text-wrap: balance; }
 .stf .gysh__when > b a { color: inherit; }
 .stf .gysh__when > b a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.stf a.gmf__cov:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.stf__fam { min-width: 0; margin: 0; padding-inline: 6px; color: rgba(255,255,255,.94); font: 400 15px/22px var(--body); }
-.stf__fam a { margin-left: 6px; color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(255,255,255,.44); text-underline-offset: 4px; white-space: nowrap; }
-.stf__fam a:hover { text-decoration-color: #fff; }
+.stf a.gmf__cov:focus-visible { outline: 2px solid var(--x-ink); outline-offset: 3px; }
+.stf__fam { min-width: 0; margin: 0; padding-inline: 6px; color: rgb(var(--x-w) / .94); font: 400 15px/22px var(--body); }
+.stf__fam a { margin-left: 6px; color: var(--x-ink); font-weight: 600; text-decoration: underline; text-decoration-color: rgb(var(--x-w) / .44); text-underline-offset: 4px; white-space: nowrap; }
+.stf__fam a:hover { text-decoration-color: var(--x-ink); }
 .stf .gysh__bar .stf__site { margin-left: auto; }
 
 /* ---------- the family: rows in the page's side card (.gysd, gamepage.css). All of them open from the key on its darker bar ---------- */
 .stf__kin { scroll-margin-top: 96px; }
 .fam__g { margin-top: 16px; }
-.stf .fam__g h3 { margin: 0 0 6px; color: rgba(255,255,255,.76); font: 400 13px/18px var(--body); }
+.stf .fam__g h3 { margin: 0 0 6px; color: rgb(var(--x-w) / .76); font: 400 13px/18px var(--body); }
 .fam__g ul { display: grid; gap: 2px; margin: 0 -8px; padding: 0; list-style: none; }
-.fam__m { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 14px; padding: 7px 8px; border-radius: 14px; color: #fff; transition: background var(--t1); }
-.fam__m:hover { background: rgba(255,255,255,.08); }
+.fam__m { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 14px; padding: 7px 8px; border-radius: 14px; color: var(--x-ink); transition: background var(--t1); }
+.fam__m:hover { background: rgb(var(--x-w) / .08); }
 .fam__m .stp { width: 60px; height: 44px; border-radius: 10px; }
 .fam__m .stp img { inset: 16% 14%; width: 72%; height: 68%; }
 .stf .fam__m .stp b { font-size: 13px; line-height: 16px; }
 .fam__x { min-width: 0; }
-.stf .fam__x b { display: block; overflow: hidden; color: #fff; font: 600 16px/22px var(--body); white-space: nowrap; text-overflow: ellipsis; }
-.fam__x small { display: block; overflow: hidden; color: rgba(255,255,255,.8); font: 400 14px/20px var(--body); white-space: nowrap; text-overflow: ellipsis; }
-.fam__x small i { color: #fff; font-style: normal; font-weight: 600; }
-.P a.fam__m:focus-visible { outline: 2px solid #fff; outline-offset: 0; border-radius: 14px; }
+.stf .fam__x b { display: block; overflow: hidden; color: var(--x-ink); font: 600 16px/22px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.fam__x small { display: block; overflow: hidden; color: rgb(var(--x-w) / .8); font: 400 14px/20px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.fam__x small i { color: var(--x-ink); font-style: normal; font-weight: 600; }
+.P a.fam__m:focus-visible { outline: 2px solid var(--x-ink); outline-offset: 0; border-radius: 14px; }
 /* the key on the bar: the whole bar opens the rest */
 .fam__all { flex-wrap: nowrap; justify-content: space-between; padding: 0 20px 0 18px; font: 600 15px/20px var(--body); cursor: pointer; transition: background var(--t1); }
-.fam__all:hover { background: rgba(255,255,255,.1); }
-.fam__all i { flex: none; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg); transition: transform var(--t1); }
+.fam__all:hover { background: rgb(var(--x-w) / .1); }
+.fam__all i { flex: none; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--x-ink); border-bottom: 2px solid var(--x-ink); transform: rotate(45deg); transition: transform var(--t1); }
 .fam__all[aria-expanded="true"] i { margin-top: 4px; transform: rotate(225deg); }
 .P .fam__all:focus-visible { border-radius: 16px; }
 @media (min-width: 761px) and (max-width: 1099px) { .fam__g ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; } }

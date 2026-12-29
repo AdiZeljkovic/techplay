@@ -4,30 +4,30 @@
    what is sunk into the shell (the face's well, the owl's well, the XP groove, the speaker) is the shell's colour darkened (--pit),
    what stands out of it (the three keys) is the shell's colour lightened (--key), the d-pad is the ink of the front page's
    handhelds, and the screen is black. No art behind the page, no glass, no key hints. */
-.gm.pv { --amb: hsl(262 30% 24%); background: linear-gradient(180deg, color-mix(in srgb, var(--amb) 44%, #100E17) 0, #100E17 860px); transition: --amb 500ms var(--ease); }
+.gm.pv { --amb: hsl(262 30% 24%); background: linear-gradient(180deg, color-mix(in srgb, color-mix(in oklab, var(--amb) var(--x-tint), #fff) 44%, var(--xn-100e17)) 0, var(--xn-100e17) 860px); transition: --amb 500ms var(--ease); }
 /* the tabs sit in the flow here, so a second row of them (a visitor has more buttons) pushes the page down instead of covering the name */
 .gm.pv.is-over .gm__bar { position: relative; left: auto; right: auto; top: auto; margin-top: 0; padding-top: var(--hdb); background: none; }
-.pv .ovt button { background: rgba(8,6,14,.3); box-shadow: none; color: #fff; }
-.pv .ovt button:hover { background: rgba(8,6,14,.52); box-shadow: none; }
-.pv .ovt button small { color: rgba(255,255,255,.72); }
-.pv .ovt button[aria-current="page"] { background: #fff; color: #100E17; }
-.pv .ovt button[aria-current="page"] small { color: rgba(16,14,23,.6); }
-.pvx { padding-top: 24px; padding-bottom: 88px; color: #fff; }
+.pv .ovt button { background: rgb(var(--x-k) / calc(.3 * var(--x-ka))); box-shadow: none; color: var(--x-ink); }
+.pv .ovt button:hover { background: rgb(var(--x-k) / calc(.52 * var(--x-ka))); box-shadow: none; }
+.pv .ovt button small { color: rgb(var(--x-w) / .72); }
+.pv .ovt button[aria-current="page"] { background: var(--x-inv); color: var(--x-on); }
+.pv .ovt button[aria-current="page"] small { color: color-mix(in srgb, var(--x-on) 60%, transparent); }
+.pvx { padding-top: 24px; padding-bottom: 88px; color: var(--x-ink); }
 
-.P .pv h1 { margin: 0; color: #fff; font: 600 56px/60px var(--head); font-stretch: 116%; letter-spacing: -.012em; text-wrap: balance; }
+.P .pv h1 { margin: 0; color: var(--x-ink); font: 600 56px/60px var(--head); font-stretch: 116%; letter-spacing: -.012em; text-wrap: balance; }
 .pv h1 .sv__tick { width: 26px; height: 26px; margin-left: 12px; font-size: 15px; vertical-align: 14px; }
-.pv__by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin: 10px 0 0; color: rgba(255,255,255,.92); font: 400 16px/24px var(--body); }
+.pv__by { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin: 10px 0 0; color: rgb(var(--x-w) / .92); font: 400 16px/24px var(--body); }
 /* the name and the line about the member share one row; they part only where the row is too narrow */
 .pv__top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
 .pv__top .pv__by { margin-top: 8px; }
-.pv__by > span + span::before { content: "\00B7"; margin: 0 10px; color: rgba(255,255,255,.6); }
-.pv__live { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 14px; background: rgba(8,6,14,.36); color: #fff; font: 600 14px/20px var(--body); }
+.pv__by > span + span::before { content: "\00B7"; margin: 0 10px; color: rgb(var(--x-w) / .6); }
+.pv__live { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 10px; border-radius: 14px; background: rgb(var(--x-k) / calc(.36 * var(--x-ka))); color: var(--x-ink); font: 600 14px/20px var(--body); }
 .pv__live i { width: 8px; height: 8px; border-radius: 50%; background: #5EE08F; }
 
 /* ---------- the shell ---------- */
-.pvc { --wall: color-mix(in oklab, var(--amb) 56%, #000); --pit: color-mix(in oklab, var(--amb) 64%, #000); --key: color-mix(in oklab, var(--amb) 85%, #fff); --ink: color-mix(in oklab, var(--amb) 22%, #0B0A10);
-  display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; align-items: stretch; gap: 28px; margin-top: 26px; padding: 24px 32px 32px; border-radius: 36px 36px 96px 36px; background: var(--amb);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.26), inset 1px 0 0 rgba(255,255,255,.07), inset -1px 0 0 rgba(0,0,0,.14), 0 12px 0 var(--wall); animation: pvup 560ms var(--ease) both; }
+.pvc { --wall: color-mix(in oklab, var(--amb) 56%, #000); --pit: color-mix(in oklab, var(--amb) 64%, #000); --key: color-mix(in oklab, var(--amb) 85%, var(--x-ink)); --ink: color-mix(in oklab, var(--amb) 22%, var(--xn-0b0a10));
+  display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; align-items: stretch; gap: 28px; margin-top: 26px; padding: 24px 32px 32px; border-radius: 36px 36px 96px 36px; background: color-mix(in oklab, var(--amb) var(--x-tint), #fff);
+  box-shadow: inset 0 2px 0 rgb(var(--x-w) / .26), inset 1px 0 0 rgb(var(--x-w) / .07), inset -1px 0 0 rgb(0 0 0 / calc(.14 * var(--x-sh))), 0 12px 0 var(--wall); animation: pvup 560ms var(--ease) both; }
 @keyframes pvup { from { opacity: 0; transform: translateY(18px); } }
 @keyframes pvin { from { opacity: 0; } }
 
@@ -35,50 +35,50 @@
    on the line where the rank's name stands on the other side; the d-pad under them */
 .pvc__l { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .pvm { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.pvm__well { flex: none; display: block; width: 172px; height: 172px; margin-top: 4px; padding: 9px; border-radius: 50%; background: var(--pit); box-shadow: inset 0 3px 0 rgba(0,0,0,.26), 0 1px 0 rgba(255,255,255,.18); }
+.pvm__well { flex: none; display: block; width: 172px; height: 172px; margin-top: 4px; padding: 9px; border-radius: 50%; background: var(--pit); box-shadow: inset 0 3px 0 rgb(0 0 0 / calc(.26 * var(--x-sh))), 0 1px 0 rgb(var(--x-w) / .18); }
 .pvm__well :is(img, i) { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.pvm__well i { display: grid; place-items: center; background: var(--ink); color: #fff; font: 600 56px/1 var(--head); font-style: normal; }
+.pvm__well i { display: grid; place-items: center; background: var(--ink); color: var(--x-ink); font: 600 56px/1 var(--head); font-style: normal; }
 .pvm__no { display: flex; align-items: baseline; justify-content: center; gap: 7px; margin: 12px 0 0; }
-.pvm__no small { color: rgba(255,255,255,.9); font: 600 14px/20px var(--body); }
-.P .pvm__no b { color: #fff; font: 600 24px/30px var(--head); font-stretch: 116%; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-.pvc__pad { position: relative; flex: none; width: 118px; height: 118px; margin: auto 0; filter: drop-shadow(0 4px 0 rgba(0,0,0,.32)); }
+.pvm__no small { color: rgb(var(--x-w) / .9); font: 600 14px/20px var(--body); }
+.P .pvm__no b { color: var(--x-ink); font: 600 24px/30px var(--head); font-stretch: 116%; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.pvc__pad { position: relative; flex: none; width: 118px; height: 118px; margin: auto 0; filter: drop-shadow(0 4px 0 rgb(var(--x-k) / calc(.32 * var(--x-ka)))); }
 .pvc__pad::before { content: ""; position: absolute; left: 40px; top: 0; width: 38px; height: 118px; border-radius: 9px; background: var(--ink); }
-.pvc__pad::after { content: ""; position: absolute; left: 51px; top: 51px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0,0,0,.5); pointer-events: none; }
-.pvc__pad button { position: absolute; top: 40px; width: 50px; height: 38px; padding: 0; background: var(--ink); color: #fff; cursor: pointer; transition: background var(--t1), color var(--t1); }
+.pvc__pad::after { content: ""; position: absolute; left: 51px; top: 51px; width: 16px; height: 16px; border-radius: 50%; background: rgb(var(--x-k) / calc(.5 * var(--x-ka))); pointer-events: none; }
+.pvc__pad button { position: absolute; top: 40px; width: 50px; height: 38px; padding: 0; background: var(--ink); color: var(--x-ink); cursor: pointer; transition: background var(--t1), color var(--t1); }
 .pvc__pad .is-l { left: 0; border-radius: 9px 0 0 9px; } .pvc__pad .is-r { right: 0; border-radius: 0 9px 9px 0; }
 .pvc__pad button::before { content: ""; position: absolute; top: 50%; width: 0; height: 0; margin-top: -7px; border: 7px solid transparent; }
 .pvc__pad .is-l::before { left: 12px; border-left-width: 0; border-right: 9px solid currentColor; }
 .pvc__pad .is-r::before { right: 12px; border-right-width: 0; border-left: 9px solid currentColor; }
 .pvc__pad button:hover:not(:disabled) { background: color-mix(in oklab, var(--ink) 78%, #fff); }
 .pvc__pad button:active:not(:disabled) { background: #000; }
-.pvc__pad button:disabled { color: rgba(255,255,255,.24); cursor: default; }
-.P .pvc__pad button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pvc__pad button:disabled { color: rgb(var(--x-w) / .24); cursor: default; }
+.P .pvc__pad button:focus-visible { outline: 2px solid var(--x-ink); outline-offset: 2px; }
 
 /* the screen: the game in a frame, the dock of games in play, the game in words */
-.pvc__scr { display: flex; flex-direction: column; min-width: 0; padding: 16px 18px 20px; border-radius: 18px 18px 60px 18px; background: #0B0A10; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 1px 0 rgba(255,255,255,.2); }
-.pvc__pic { position: relative; flex: none; display: block; height: clamp(280px, calc(100svh - 572px), 430px); overflow: hidden; border-radius: 10px; background: #17151F; }
+.pvc__scr { display: flex; flex-direction: column; min-width: 0; padding: 16px 18px 20px; border-radius: 18px 18px 60px 18px; background: var(--xn-0b0a10); box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .07), 0 1px 0 rgb(var(--x-w) / .2); }
+.pvc__pic { position: relative; flex: none; display: block; height: clamp(280px, calc(100svh - 572px), 430px); overflow: hidden; border-radius: 10px; background: var(--xn-17151f); }
 .pvc__pic > span { position: absolute; inset: 0; display: block; animation: pvin 420ms var(--ease) both; }
 .pvc__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease); }
 .pvc__pic img.is-cover { padding: 22px; object-fit: contain; }
-.pvc__pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); pointer-events: none; }
+.pvc__pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .14); pointer-events: none; }
 .pvc__pic:hover img:not(.is-cover) { transform: scale(1.02); }
-.P .pvc__pic:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.P .pvc__pic:focus-visible { outline: 2px solid var(--x-ink); outline-offset: 3px; }
 .pvc__dock { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
 .pvc__dock li { display: flex; min-width: 0; }
-.pvc__dock button { position: relative; flex: 1; min-width: 0; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border-radius: 8px; background: #17151F; cursor: pointer; }
+.pvc__dock button { position: relative; flex: 1; min-width: 0; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; border-radius: 8px; background: var(--xn-17151f); cursor: pointer; }
 .pvc__dock img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: .56; transition: opacity var(--t2), transform 500ms var(--ease); }
-.pvc__dock button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); pointer-events: none; transition: box-shadow var(--t1); }
+.pvc__dock button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .16); pointer-events: none; transition: box-shadow var(--t1); }
 .pvc__dock button:hover img { opacity: 1; transform: scale(1.05); }
 .pvc__dock button[aria-pressed="true"] img { opacity: 1; }
-.pvc__dock button[aria-pressed="true"]::after { box-shadow: inset 0 0 0 2px #fff; }
-.P .pvc__dock button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pvc__dock button[aria-pressed="true"]::after { box-shadow: inset 0 0 0 2px var(--x-ink); }
+.P .pvc__dock button:focus-visible { outline: 2px solid var(--x-ink); outline-offset: 2px; }
 .pvc__cap { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 14px; padding: 0 4px; }
 .pvc__cap .pill { flex: none; margin-right: 26px; }
 .pvn { min-width: 0; animation: pvin 320ms var(--ease) both; }
-.pvn > small { display: block; color: rgba(255,255,255,.84); font: 400 14px/20px var(--body); }
-.P .pvn > b { display: block; margin-top: 1px; overflow: hidden; color: #fff; font: 600 28px/34px var(--head); font-stretch: 116%; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
+.pvn > small { display: block; color: rgb(var(--x-w) / .84); font: 400 14px/20px var(--body); }
+.P .pvn > b { display: block; margin-top: 1px; overflow: hidden; color: var(--x-ink); font: 600 28px/34px var(--head); font-stretch: 116%; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
 .pvn > p { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
-.pvn > p span { height: 26px; padding: 0 10px; border-radius: 13px; background: rgba(255,255,255,.14); color: #fff; font: 500 12px/26px var(--body); white-space: nowrap; }
+.pvn > p span { height: 26px; padding: 0 10px; border-radius: 13px; background: rgb(var(--x-w) / .14); color: var(--x-ink); font: 500 12px/26px var(--body); white-space: nowrap; }
 /* the platform and the service the hours come from wear their own colours, the ones the store buttons use across the site */
 .pvn > p span[class] { font-weight: 600; }
 .pvn > p .is-pc { background: #0078D4; }
@@ -89,42 +89,42 @@
 .pvn > p .is-discord { background: #5865F2; }
 .pvn > p .is-techplay { background: var(--red); }
 .pvc__off { flex: 1; display: grid; place-content: center; justify-items: center; gap: 20px; min-height: clamp(280px, calc(100svh - 500px), 430px); text-align: center; }
-.pvc__off p { margin: 0; color: rgba(255,255,255,.86); font: 400 17px/26px var(--body); }
+.pvc__off p { margin: 0; color: rgb(var(--x-w) / .86); font: 400 17px/26px var(--body); }
 
 /* right grip: the owl in its well, the way to the next rank, three keys */
 .pvc__r { display: flex; flex-direction: column; min-width: 0; }
 .pvr { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.pvr__well { flex: none; display: grid; place-items: center; width: 172px; height: 172px; margin-top: 4px; border-radius: 50%; background: var(--pit); box-shadow: inset 0 3px 0 rgba(0,0,0,.26), 0 1px 0 rgba(255,255,255,.18); }
+.pvr__well { flex: none; display: grid; place-items: center; width: 172px; height: 172px; margin-top: 4px; border-radius: 50%; background: var(--pit); box-shadow: inset 0 3px 0 rgb(0 0 0 / calc(.26 * var(--x-sh))), 0 1px 0 rgb(var(--x-w) / .18); }
 .pvr__owl { position: relative; display: grid; place-items: center; width: 132px; height: 132px; }
 .pvr__owl :is(img, .o3__open) { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pvr__owl .o3__open { position: relative; padding: 0; border-radius: 18px; background: none; cursor: zoom-in; }
-.pvr__owl .o3__open em { position: absolute; right: -10px; bottom: 0; padding: 0 7px; border-radius: 9px; background: #fff; color: #0C0B11; font: 700 11px/18px var(--body); font-style: normal; letter-spacing: .04em; transition: transform var(--t2) var(--ease); }
+.pvr__owl .o3__open em { position: absolute; right: -10px; bottom: 0; padding: 0 7px; border-radius: 9px; background: var(--x-inv); color: var(--x-on); font: 700 11px/18px var(--body); font-style: normal; letter-spacing: .04em; transition: transform var(--t2) var(--ease); }
 .pvr__owl .o3__open:hover em, .pvr__owl .o3__open:focus-visible em { transform: translateY(-2px); }
 .pvr__h { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; margin: 12px 0 0; }
-.P .pvr__h b { overflow: hidden; color: #fff; font: 600 24px/30px var(--head); font-stretch: 116%; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
-.pvr__h span { flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: #fff; color: #0C0B11; font: 700 12px/24px var(--body); }
+.P .pvr__h b { overflow: hidden; color: var(--x-ink); font: 600 24px/30px var(--head); font-stretch: 116%; letter-spacing: -.01em; white-space: nowrap; text-overflow: ellipsis; }
+.pvr__h span { flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--x-inv); color: var(--x-on); font: 700 12px/24px var(--body); }
 .pvr__t { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; }
-.pvr__bar { flex: 1; display: block; height: 10px; border-radius: 5px; background: var(--pit); box-shadow: inset 0 2px 0 rgba(0,0,0,.26), 0 1px 0 rgba(255,255,255,.16); }
-.pvr__bar u { display: block; height: 100%; border-radius: 5px; background: #fff; transition: width 900ms var(--ease); }
+.pvr__bar { flex: 1; display: block; height: 10px; border-radius: 5px; background: var(--pit); box-shadow: inset 0 2px 0 rgb(0 0 0 / calc(.26 * var(--x-sh))), 0 1px 0 rgb(var(--x-w) / .16); }
+.pvr__bar u { display: block; height: 100%; border-radius: 5px; background: var(--x-inv); transition: width 900ms var(--ease); }
 .pvr__next { flex: none; width: 34px; height: 34px; object-fit: contain; filter: grayscale(1); opacity: .8; }
-.pvr__xp { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin: 2px 0 0; color: rgba(255,255,255,.9); font: 400 13px/18px var(--body); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.P .pvr__xp b { color: #fff; font-weight: 600; }
+.pvr__xp { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin: 2px 0 0; color: rgb(var(--x-w) / .9); font: 400 13px/18px var(--body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.P .pvr__xp b { color: var(--x-ink); font-weight: 600; }
 
 /* the keys: they stand out of the shell, go down when pressed, and turn white under the pointer like the store buttons */
 .pvf { display: grid; gap: 11px; margin: auto 0 0; padding: 18px 0 0; list-style: none; }
-.pvf button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: 100%; min-width: 0; padding: 9px 16px 10px; border-radius: 16px; background: var(--key); color: #fff; text-align: left; cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 4px 0 var(--wall); transition: transform var(--t1), box-shadow var(--t1), background var(--t1); }
-.P .pvf small { grid-column: 1; color: #fff; font: 600 14px/20px var(--body); }
-.P .pvf b { grid-column: 2; grid-row: 1 / span 2; color: #fff; font: 600 26px/32px var(--head); font-stretch: 116%; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.P .pvf b small { color: rgba(255,255,255,.72); font: inherit; font-size: .6em; }
-.pvf em { grid-column: 1; display: -webkit-box; overflow: hidden; color: rgba(255,255,255,.88); font: 400 13px/17px var(--body); font-style: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.pvf button:hover, .pvf button:focus-visible { background: #fff; }
-.P .pvf button:is(:hover, :focus-visible) :is(small, b, em) { color: #0C0B11; }
-.P .pvf button:is(:hover, :focus-visible) b small { color: rgba(12,11,17,.6); }
-.pvf button:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 1px 0 var(--wall); }
+.pvf button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: 100%; min-width: 0; padding: 9px 16px 10px; border-radius: 16px; background: var(--key); color: var(--x-ink); text-align: left; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(var(--x-w) / .24), 0 4px 0 var(--wall); transition: transform var(--t1), box-shadow var(--t1), background var(--t1); }
+.P .pvf small { grid-column: 1; color: var(--x-ink); font: 600 14px/20px var(--body); }
+.P .pvf b { grid-column: 2; grid-row: 1 / span 2; color: var(--x-ink); font: 600 26px/32px var(--head); font-stretch: 116%; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.P .pvf b small { color: rgb(var(--x-w) / .72); font: inherit; font-size: .6em; }
+.pvf em { grid-column: 1; display: -webkit-box; overflow: hidden; color: rgb(var(--x-w) / .88); font: 400 13px/17px var(--body); font-style: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pvf button:hover, .pvf button:focus-visible { background: var(--x-inv); }
+.P .pvf button:is(:hover, :focus-visible) :is(small, b, em) { color: var(--x-on); }
+.P .pvf button:is(:hover, :focus-visible) b small { color: color-mix(in srgb, var(--x-on) 60%, transparent); }
+.pvf button:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgb(var(--x-w) / .24), 0 1px 0 var(--wall); }
 /* the speaker and the light: lit while they are online */
 .pvc__m { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 9px; height: 20px; margin-top: 16px; padding-right: 52px; }
-.pvc__m i { width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--pit); box-shadow: inset 0 1px 0 rgba(0,0,0,.3); }
+.pvc__m i { width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--pit); box-shadow: inset 0 1px 0 rgb(0 0 0 / calc(.3 * var(--x-sh))); }
 .pvc__m i.is-on { background: #5EE08F; box-shadow: none; }
 .pvc__m u { width: 20px; height: 5px; border-radius: 3px; background: var(--pit); transform: rotate(-26deg); }
 
@@ -158,7 +158,7 @@
   .P .pv h1 { font-size: 34px; line-height: 38px; }
   .pv h1 .sv__tick { width: 20px; height: 20px; margin-left: 8px; font-size: 12px; vertical-align: 8px; }
   .pv__by { font-size: 14px; line-height: 22px; } .pv__by { gap: 4px 14px; } .pv__by > span + span::before { content: none; }
-  .pvc { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 20px; padding: 12px 12px 24px; border-radius: 24px 24px 60px 24px; box-shadow: inset 0 2px 0 rgba(255,255,255,.26), inset 1px 0 0 rgba(255,255,255,.07), inset -1px 0 0 rgba(0,0,0,.14), 0 9px 0 var(--wall); }
+  .pvc { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 20px; padding: 12px 12px 24px; border-radius: 24px 24px 60px 24px; box-shadow: inset 0 2px 0 rgb(var(--x-w) / .26), inset 1px 0 0 rgb(var(--x-w) / .07), inset -1px 0 0 rgb(0 0 0 / calc(.14 * var(--x-sh))), 0 9px 0 var(--wall); }
   .pvc__scr { padding: 10px 10px 16px; border-radius: 14px 14px 36px 14px; }
   .pvc__dock { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
   .pvc__cap { flex-direction: column; align-items: stretch; gap: 14px; margin-top: 12px; }

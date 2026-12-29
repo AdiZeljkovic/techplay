@@ -14,7 +14,7 @@ const address = (id: number, n: number) => `/gw2/planner?item=${id}${n > 1 ? `&n
 
 function Branch({ n, depth }: { n: PlanNode; depth: number }) {
   const kids = n.children ?? [], [open, setOpen] = useState(depth < 2);
-  const body = <>{n.icon && <img src={n.icon} alt="" width={32} height={32} loading="lazy" />}<span style={{ color: RARITY[n.rarity ?? ""] ?? "#fff" }}>{label(n)}</span><b>{n.owned > 0 && depth > 0 ? <><s>{money(n, n.needed)}</s> {n.missing ? money(n, n.missing) : "Owned"}</> : money(n, n.needed)}</b></>;
+  const body = <>{n.icon && <img src={n.icon} alt="" width={32} height={32} loading="lazy" />}<span style={{ color: RARITY[n.rarity ?? ""] ?? "var(--x-ink)" }}>{label(n)}</span><b>{n.owned > 0 && depth > 0 ? <><s>{money(n, n.needed)}</s> {n.missing ? money(n, n.missing) : "Owned"}</> : money(n, n.needed)}</b></>;
   return (
     <li className={n.missing === 0 && depth > 0 ? "is-have" : ""}>
       {kids.length ? <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><i aria-hidden="true">{open ? "−" : "+"}</i>{body}</button> : <div><i aria-hidden="true" />{body}</div>}
@@ -93,7 +93,7 @@ export function Planner() {
               <ul className="ls">{lines.map((l) => (
                 <li key={`${l.item_id}-${l.currency_id ?? ""}`} className={l.missing === 0 ? "is-dim" : ""}>
                   <Pic src={l.icon} />
-                  <div><b style={{ color: RARITY[l.rarity ?? ""] ?? "#fff" }}><Out w={l.wiki}>{label(l)}</Out></b>{counted && !l.currency_id && <Bar a={l.owned} b={l.needed} />}<small>{l.currency_id ? "A currency, not a material" : counted ? `${nf(l.owned)} of ${nf(l.needed)} yours` : "Needed"}</small></div>
+                  <div><b style={{ color: RARITY[l.rarity ?? ""] ?? "var(--x-ink)" }}><Out w={l.wiki}>{label(l)}</Out></b>{counted && !l.currency_id && <Bar a={l.owned} b={l.needed} />}<small>{l.currency_id ? "A currency, not a material" : counted ? `${nf(l.owned)} of ${nf(l.needed)} yours` : "Needed"}</small></div>
                   <em>{l.missing === 0 ? <span className="is-ok">Done</span> : money(l, l.missing)}</em>
                 </li>
               ))}</ul>

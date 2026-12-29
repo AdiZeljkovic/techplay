@@ -2,38 +2,38 @@
    stands on the game's own colour, as the game's page does. The picture is framed, the words are off it, the score is the red
    disc, the hours and the facts lie on darker sheets, the games like this one are the site's discs. The old .qk rules stay in
    games.css only for the pages that borrowed a few of them. */
-.ql { --c: #1B1823; --pit: color-mix(in srgb, var(--c) 60%, #000); --wall: color-mix(in srgb, var(--c) 74%, #000);
+.ql { --c: var(--xn-1b1823); --pit: color-mix(in srgb, var(--c) 60%, #000); --wall: color-mix(in srgb, var(--c) 74%, #000);
   position: fixed; inset: 12px 12px 12px auto; width: min(640px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 28px; overflow: hidden; background: var(--c); color: #fff; transition: background-color var(--t3) var(--ease); }
 .ql[open] { display: flex; flex-direction: column; animation: qlin 280ms var(--ease); }
-.ql::backdrop { background: rgba(8,7,12,.74); }
+.ql::backdrop { background: rgb(var(--x-k) / calc(.74 * var(--x-ka))); }
 @keyframes qlin { from { transform: translateX(48px); opacity: 0; } }
 .ql__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* the bar: round keys on the card's colour. The name shows here only once the big one has scrolled away */
 .ql__bar { position: relative; z-index: 1; flex: none; display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 14px 0 24px; transition: box-shadow var(--t1); }
-.ql__bar.is-up { box-shadow: 0 1px 0 rgba(0,0,0,.3); }
-.P .ql__bar > b { flex: 1; min-width: 0; overflow: hidden; color: #fff; font: 600 16px/24px var(--head); font-stretch: 116%; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transform: translateY(4px); transition: opacity var(--t1), transform var(--t2) var(--ease); }
+.ql__bar.is-up { box-shadow: 0 1px 0 rgb(0 0 0 / calc(.3 * var(--x-sh))); }
+.P .ql__bar > b { flex: 1; min-width: 0; overflow: hidden; color: var(--x-ink); font: 600 16px/24px var(--head); font-stretch: 116%; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transform: translateY(4px); transition: opacity var(--t1), transform var(--t2) var(--ease); }
 .P .ql__bar.is-up > b { opacity: 1; transform: none; }
-.ql__k { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,.3); color: #fff; transition: background var(--t1), color var(--t1); }
-.ql__k:hover { background: #fff; color: #0C0B11; }
+.ql__k { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgb(var(--x-k) / calc(.3 * var(--x-ka))); color: var(--x-ink); transition: background var(--t1), color var(--t1); }
+.ql__k:hover { background: var(--x-inv); color: var(--x-on); }
 .ql__k:disabled { opacity: .4; pointer-events: none; }
 .ql__k svg { width: 20px; height: 20px; }
 .ql__bar > .ql__k:first-child { margin-left: -10px; }
 /* the site's focus ring squares its target off; these keep their own shape */
-.P .ql__k:focus-visible { border-radius: 50%; } .P .ql__p:focus-visible { border-radius: 24px; } .P .ql__t button:focus-visible { border-radius: 10px; outline-color: #fff; } .P .ql__f .pill:focus-visible { border-radius: 26px; } .P .ql__f .shb2:focus-visible { border-radius: 24px; }
+.P .ql__k:focus-visible { border-radius: 50%; } .P .ql__p:focus-visible { border-radius: 24px; } .P .ql__t button:focus-visible { border-radius: 10px; outline-color: var(--x-ink); } .P .ql__f .pill:focus-visible { border-radius: 26px; } .P .ql__f .shb2:focus-visible { border-radius: 24px; }
 
-.ql__s { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.3) transparent; }
+.ql__s { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(var(--x-w) / .3) transparent; }
 
 /* the picture, framed as every picture on the site is */
-.ql__m { position: relative; margin: 0 16px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px; background: #0B0A10; }
-.ql__m::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); pointer-events: none; }
+.ql__m { position: relative; margin: 0 16px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 18px; background: var(--xn-0b0a10); }
+.ql__m::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .16); pointer-events: none; }
 .ql__m > img, .ql__m iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
 .ql__m .ql__c { object-fit: contain; }
 /* a game with nothing but its box: the box stands in a darker bay */
 .ql__m.is-c { display: flex; align-items: center; justify-content: center; aspect-ratio: auto; height: 300px; padding: 20px; background: var(--pit); }
 .ql__m.is-c > img { width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 10px; }
-.ql__p { position: absolute; z-index: 1; inset: 0; margin: auto; width: max-content; display: inline-flex; align-items: center; gap: 12px; height: 48px; padding: 0 22px 0 6px; border-radius: 24px; background: #fff; color: #0C0B11; font: 600 15px/20px var(--body); transition: background var(--t1), transform var(--t1) var(--ease); }
-.ql__p:hover { background: #E6E3EE; }
+.ql__p { position: absolute; z-index: 1; inset: 0; margin: auto; width: max-content; display: inline-flex; align-items: center; gap: 12px; height: 48px; padding: 0 22px 0 6px; border-radius: 24px; background: var(--x-inv); color: var(--x-on); font: 600 15px/20px var(--body); transition: background var(--t1), transform var(--t1) var(--ease); }
+.ql__p:hover { background: var(--x-inv-h); }
 .ql__p:active { transform: scale(.97); }
 .ql__p i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--red); color: #fff; }
 .ql__p svg { width: 18px; height: 18px; }
@@ -41,51 +41,51 @@
 /* the other pictures: the chosen one wears the white ring */
 .ql__t { display: flex; gap: 8px; margin: 0 12px; padding: 12px 4px 4px; overflow-x: auto; scrollbar-width: none; }
 .ql__t::-webkit-scrollbar { display: none; }
-.ql__t button { flex: 0 0 calc((100% - 32px) / 5); aspect-ratio: 16 / 9; padding: 0; border-radius: 10px; overflow: hidden; background: #0B0A10; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color var(--t1); }
+.ql__t button { flex: 0 0 calc((100% - 32px) / 5); aspect-ratio: 16 / 9; padding: 0; border-radius: 10px; overflow: hidden; background: var(--xn-0b0a10); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color var(--t1); }
 .ql__t img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ql__t button:hover { outline-color: rgba(255,255,255,.5); }
-.ql__t [aria-pressed="true"] { outline-color: #fff; }
+.ql__t button:hover { outline-color: rgb(var(--x-w) / .5); }
+.ql__t [aria-pressed="true"] { outline-color: var(--x-ink); }
 
 /* the name, the red disc, what it is */
 .ql__b { padding: 22px 24px 28px; }
 .ql__hd { display: flex; align-items: flex-start; gap: 16px; }
-.P .ql__hd h2 { flex: 1; min-width: 0; color: #fff; font: 600 32px/38px var(--head); font-stretch: 116%; letter-spacing: -.014em; text-wrap: balance; }
+.P .ql__hd h2 { flex: 1; min-width: 0; color: var(--x-ink); font: 600 32px/38px var(--head); font-stretch: 116%; letter-spacing: -.014em; text-wrap: balance; }
 .ql__sc { flex: none; display: grid; place-items: center; width: 56px; height: 56px; margin: -2px 0 0; border-radius: 50%; background: var(--red); }
-.P .ql__sc b { color: #fff; font: 700 20px/24px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.P .ql__sc b { color: var(--x-ink); font: 700 20px/24px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; }
 .ql__l { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.ql__l span { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 15px; background: rgba(0,0,0,.28); color: #fff; font: 500 13px/18px var(--body); white-space: nowrap; }
+.ql__l span { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 15px; background: rgb(var(--x-k) / calc(.28 * var(--x-ka))); color: var(--x-ink); font: 500 13px/18px var(--body); white-space: nowrap; }
 .ql__l span:first-child { font-weight: 600; font-variant-numeric: tabular-nums; }
-.ql__x { margin-top: 16px; color: rgba(255,255,255,.92); font: 400 15px/24px var(--body); text-wrap: pretty; }
-.ql__w, .ql__e { margin-top: 14px; color: rgba(255,255,255,.84); font: 400 14px/20px var(--body); }
+.ql__x { margin-top: 16px; color: rgb(var(--x-w) / .92); font: 400 15px/24px var(--body); text-wrap: pretty; }
+.ql__w, .ql__e { margin-top: 14px; color: rgb(var(--x-w) / .84); font: 400 14px/20px var(--body); }
 .ql__e { padding: 0 24px 24px; }
 
 .ql__b section { margin-top: 26px; }
-.P .ql__b h3 { color: #fff; font: 600 17px/24px var(--head); font-stretch: 116%; }
+.P .ql__b h3 { color: var(--x-ink); font: 600 17px/24px var(--head); font-stretch: 116%; }
 
 /* time to beat: one darker tile for each pace */
 .ql__h { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
 .ql__h li { padding: 14px 16px 12px; border-radius: 16px; background: var(--pit); }
-.P .ql__h b { display: block; color: #fff; font: 600 28px/32px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; }
-.ql__h b i { margin-left: 3px; color: rgba(255,255,255,.84); font: 600 15px/20px var(--body); font-style: normal; }
-.ql__h small { display: block; margin-top: 2px; color: rgba(255,255,255,.84); font: 500 13px/18px var(--body); }
-.ql__n { display: block; margin-top: 8px; color: rgba(255,255,255,.8); font: 400 13px/18px var(--body); }
+.P .ql__h b { display: block; color: var(--x-ink); font: 600 28px/32px var(--head); font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.ql__h b i { margin-left: 3px; color: rgb(var(--x-w) / .84); font: 600 15px/20px var(--body); font-style: normal; }
+.ql__h small { display: block; margin-top: 2px; color: rgb(var(--x-w) / .84); font: 500 13px/18px var(--body); }
+.ql__n { display: block; margin-top: 8px; color: rgb(var(--x-w) / .8); font: 400 13px/18px var(--body); }
 
 /* the facts: one darker sheet */
 .ql__d { margin: 26px 0 0; padding: 3px 16px; border-radius: 16px; background: var(--pit); }
 .ql__b section + .ql__d { margin-top: 8px; }
 .ql__d > div { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-block: 12px; font: 400 14px/20px var(--body); }
-.ql__d > div + div { box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
-.ql__d dt { flex: none; color: rgba(255,255,255,.8); }
-.ql__d dd { min-width: 0; margin: 0; color: #fff; font-weight: 600; text-align: right; }
+.ql__d > div + div { box-shadow: inset 0 1px 0 rgb(var(--x-w) / .09); }
+.ql__d dt { flex: none; color: rgb(var(--x-w) / .8); }
+.ql__d dd { min-width: 0; margin: 0; color: var(--x-ink); font-weight: 600; text-align: right; }
 
 /* more like this: the site's discs. A click turns the card to that game */
 .ql__y { display: flex; align-items: flex-start; gap: 14px; margin: 6px -24px 0; padding: 10px 24px 4px; overflow-x: auto; scrollbar-width: none; }
 .ql__y::-webkit-scrollbar { display: none; }
-.ql__y button { flex: 0 0 104px; min-width: 0; padding: 0; color: #fff; text-align: center; }
-.ql__dc { position: relative; display: block; aspect-ratio: 1; padding: 3px; border-radius: 50%; background: color-mix(in srgb, var(--c) 58%, #fff); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.24); transition: transform var(--t3) var(--ease), background var(--t1); }
+.ql__y button { flex: 0 0 104px; min-width: 0; padding: 0; color: var(--x-ink); text-align: center; }
+.ql__dc { position: relative; display: block; aspect-ratio: 1; padding: 3px; border-radius: 50%; background: color-mix(in srgb, var(--c) 58%, #fff); box-shadow: inset 0 1.5px 0 rgb(var(--x-w) / .24); transition: transform var(--t3) var(--ease), background var(--t1); }
 .ql__dc img, .ql__dc i { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--pit); object-fit: cover; object-position: 50% 30%; }
-.ql__dc::after { content: ""; position: absolute; top: 50%; left: 50%; width: 10%; height: 10%; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px rgba(0,0,0,.4), 0 0 0 5.5px rgba(255,255,255,.3); transform: translate(-50%, -50%); }
-.ql__y button:is(:hover, :focus-visible) .ql__dc { background: #fff; }
+.ql__dc::after { content: ""; position: absolute; top: 50%; left: 50%; width: 10%; height: 10%; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px rgb(0 0 0 / calc(.4 * var(--x-sh))), 0 0 0 5.5px rgb(var(--x-w) / .3); transform: translate(-50%, -50%); }
+.ql__y button:is(:hover, :focus-visible) .ql__dc { background: var(--x-inv); }
 html:not([data-motion="off"]) .ql__y button:is(:hover, :focus-visible) .ql__dc { transform: translateY(-6px) rotate(14deg); }
 .ql__nm { display: -webkit-box; margin-top: 10px; overflow: hidden; font: 600 13px/17px var(--body); -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
