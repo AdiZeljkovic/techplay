@@ -15,7 +15,7 @@ import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
 import { Glyph } from "@/components/Glyph";
 import { Icon } from "@/components/ui";
-import { getMenus, ground, PNAV, SITE } from "@/lib/premiere";
+import { getMenus, PNAV, SITE } from "@/lib/premiere";
 import { vivid } from "@/lib/game";
 import { getArticle, player } from "@/lib/article";
 import { Film, Helpful, InText, Library, Tools, Zoom } from "./Bits";
@@ -69,11 +69,11 @@ const Stamp = ({ a }: { a: A }) => (a.score == null ? null : (
 const size = (t: string) => (t.length > 60 ? "long" : t.length <= 28 ? "short" : undefined);
 
 /* the card that stands beside the picture in the frame; it keeps to the facts and the way to the game's page */
-function Facts({ a, field }: { a: A; field: string }) {
+function Facts({ a }: { a: A }) {
   const g = a.game!;
   const dev = g.studios.find((x: any) => x.role === "developer") ?? g.studios[0], pub = g.studios.find((x: any) => x !== dev);
   return (
-    <section className="sygc syh__card" style={css({ "--c": field })} aria-label={`About ${g.name}`}>
+    <section className="sygc syh__card" aria-label={`About ${g.name}`}>
       <a className="sygc__p" href={`${SITE}/games/${g.slug}`} aria-label={`${g.name} game page`}><img src={g.still ?? g.cover} alt="" loading="lazy" referrerPolicy="no-referrer" /></a>
       <div className="sygc__x">
         <h2><a href={`${SITE}/games/${g.slug}`}>{g.name}</a></h2>
@@ -108,12 +108,12 @@ const Steps = ({ a }: { a: A }) => (a.steps.length === 0 ? null : (
 ));
 
 /* The verdict is the front page's stamp: the score on the red disc, the word large, on the colour of the review's picture */
-function Verdict({ a, field }: { a: A; field: string }) {
+function Verdict({ a }: { a: A }) {
   const v = a.verdict;
   if (!v) return null;
   const g = a.game;
   return (
-    <section className="syvd" style={css({ "--c": field })} aria-labelledby="h-vd">
+    <section className="syvd" aria-labelledby="h-vd">
       <div className="syvd__top">
         <span className="sc syvd__disc" aria-hidden="true"><b>{a.score!.toFixed(1)}</b></span>
         <div>
@@ -150,8 +150,8 @@ function Verdict({ a, field }: { a: A; field: string }) {
 }
 
 /* who wrote it: a card on the colour of the author's own picture, in the plate's shape (the words, then a darker bar) */
-const Author = ({ a, field }: { a: A; field: string }) => (
-  <section className="syau" style={field ? css({ "--c": field }) : undefined} aria-label="About the author">
+const Author = ({ a }: { a: A }) => (
+  <section className="syau" aria-label="About the author">
     <div className="syau__top">
       <a className="syau__p" href={a.author.href} tabIndex={-1} aria-hidden="true"><Ava a={a.author} s={96} /></a>
       <div className="syau__x">
@@ -172,10 +172,8 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
   if (a.kind !== kind) permanentRedirect(`${a.sectionHref}/${slug}`);
   const d = await getMenus();
   const g = a.game;
-  /* the story's own colour, as on the front page: amb is the field the top stands on, field the ground of its cards */
-  const amb = await vivid(a.art ?? ""), field = ground(amb);
-  const gField = g ? ground(await vivid(g.still ?? g.cover ?? "")) : "";
-  const aField = a.author.avatar ? ground(await vivid(a.author.avatar)) : "";
+  /* the story's own colour is the field the top stands on; every plate below it is the site's red (story.css) */
+  const amb = await vivid(a.art ?? "");
   const related: Rel[] = a.related.filter((r: any) => r.img).map((r: any) => ({ ...r, label: a.form === "guide" ? "Guide" : /^\/reviews\//.test(r.href) ? "Review" : /^\/hardware\//.test(r.href) ? "Hardware" : "News" }));
   /* a story without a game keeps the stories to read next beside the picture; they need a full column: three at least */
   const side = !g && related.length >= 3;
@@ -185,7 +183,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
   return (
     <Session>
       <Ld of={a.ld} />
-      <div className={`P sty sty--${a.form} ${rasa.variable} ${rasaItalic.variable}`} style={css({ "--amb": amb, "--c": field })}>
+      <div className={`P sty sty--${a.form} ${rasa.variable} ${rasaItalic.variable}`} style={css({ "--amb": amb })}>
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />
         <main id="main">
@@ -200,7 +198,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
                       {related.slice(0, 4).map((r) => <a className="syh__row" key={r.href} href={r.href}><span className="syh__t"><img src={shot(r.img, 256)} alt="" loading="lazy" /></span><span><small>{r.label}</small><b>{r.title}</b></span></a>)}
                     </nav>
                   )}
-                  {g && <Facts a={a} field={gField} />}
+                  {g && <Facts a={a} />}
                   <div className="sypl">
                     <div className="sypl__top">
                       <div className="sypl__say">
@@ -226,7 +224,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
                   <div className="prose" data-size="1" dangerouslySetInnerHTML={{ __html: a.html }} />
                   <InText />
                   <Steps a={a} />
-                  <Verdict a={a} field={field} />
+                  <Verdict a={a} />
                   {a.form === "guide" && <Helpful slug={a.slug} />}
                   <aside className="ad syad" aria-label="Advertisement, after the article"><DisplayAd /></aside>
                 </div>
@@ -238,7 +236,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
                   </div>
                 </aside>
                 <div className="syg__e">
-                  <Author a={a} field={aField} />
+                  <Author a={a} />
                   <Thread id="h-cm" from="article" on={{ type: a.kind === "guides" ? "guide" : a.kind === "reviews" ? "review" : "article", id: a.id }} empty="No comments yet. Be the first to say what you think." items={a.comments} />
                 </div>
               </div>
