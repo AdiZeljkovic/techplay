@@ -37,13 +37,13 @@ class Gw2EventResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 
-    protected static ?string $navigationLabel = 'GW2 Event Times';
+    protected static ?string $navigationLabel = 'Event Times';
 
     protected static ?int $navigationSort = 41;
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Game Database';
+        return 'Guild Wars 2';
     }
 
     public static function form(Schema $schema): Schema

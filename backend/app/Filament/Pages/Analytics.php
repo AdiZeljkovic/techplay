@@ -50,7 +50,7 @@ class Analytics extends Page
 
     protected static ?int $navigationSort = 50;
 
-    protected static ?string $title = 'Analitika';
+    protected static ?string $title = 'Analytics';
 
     /** 7, 30 or 90 days. Held on the page so the whole view moves together. */
     public int $range = 30;

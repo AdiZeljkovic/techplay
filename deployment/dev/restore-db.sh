@@ -24,8 +24,8 @@ pg -d techplay_new -c "select 1 from dev_copy_complete" | grep -q 1 || { echo "T
 # Trust nothing: look for people in what actually arrived.
 LEAK=$(pg -d techplay_new -c "select (select count(*) from users where email not like '%@dev.invalid' or password <> '!')
     + (select count(*) from personal_access_tokens) + (select count(*) from connected_accounts) + (select count(*) from user_integrations)
-    + (select count(*) from messages) + (select count(*) from newsletter_subscribers) + (select count(*) from orders)
-    + (select count(*) from gw2_accounts) + (select count(*) from sessions) + (select count(*) from mail_campaign_recipients)
+    + (select count(*) from messages) + (select count(*) from orders)
+    + (select count(*) from gw2_accounts) + (select count(*) from sessions)
     + (select count(*) from giveaway_entries) + (select count(*) from analytics_events) + (select count(*) from notifications)")
 [ "$LEAK" = 0 ] || { pg -c "drop database techplay_new"; echo "Personal data in the copy ($LEAK rows). Dropped it." >&2; exit 1; }
 

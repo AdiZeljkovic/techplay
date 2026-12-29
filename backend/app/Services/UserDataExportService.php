@@ -47,9 +47,6 @@ class UserDataExportService
         'steam_achievements' => ['column' => 'user_id', 'as' => 'steam_achievements'],
         'gta6_marks' => ['column' => 'user_id', 'as' => 'gta6_progress'],
 
-        // What we sent them, and what they did with it
-        'mail_campaign_recipients' => ['column' => 'user_id', 'as' => 'newsletters_received'],
-
         // What they marked
         'comment_likes' => ['column' => 'user_id', 'as' => 'comment_likes'],
         'game_list_likes' => ['column' => 'user_id', 'as' => 'list_likes'],

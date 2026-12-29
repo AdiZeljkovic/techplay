@@ -25,11 +25,8 @@ use App\Models\Gw2Rule;
 use App\Models\Gw2Source;
 use App\Models\HelpArticle;
 use App\Models\HelpCategory;
-use App\Models\MailCampaign;
-use App\Models\MailSuppression;
 use App\Models\MailTemplate;
 use App\Models\Media;
-use App\Models\NewsletterSubscriber;
 use App\Models\Order;
 use App\Models\PageSeo;
 use App\Models\Product;
@@ -104,7 +101,6 @@ class AuthServiceProvider extends ServiceProvider
         // Money, personal data, configuration, economy
         Achievement::class => AdminOnlyPolicy::class,
         Giveaway::class => AdminOnlyPolicy::class,
-        NewsletterSubscriber::class => AdminOnlyPolicy::class,
         Order::class => AdminOnlyPolicy::class,
         Product::class => AdminOnlyPolicy::class,
         Rank::class => AdminOnlyPolicy::class,
@@ -139,17 +135,9 @@ class AuthServiceProvider extends ServiceProvider
          */
         QueueMonitor::class => AdminOnlyPolicy::class,
 
-        // Who we have been told to stop writing to. Personal data, and a
-        // list whose removal has consequences for the sending domain.
-        // The rest of the mail desk. Both went in on 21 September with no policy
-        // at all, so anyone who could open the panel could send a newsletter to
-        // every registered member or rewrite the wording of every transactional
-        // mail the site sends. Admin-only rather than editorial: this policy's
-        // own docblock already names the newsletter list, and a campaign is
-        // personal data and reputation, not an article.
-        MailCampaign::class => AdminOnlyPolicy::class,
+        // The wording of the mail that confirms an address and resets a
+        // password. Admin-only: a wrong word there reaches every new member.
         MailTemplate::class => AdminOnlyPolicy::class,
-        MailSuppression::class => AdminOnlyPolicy::class,
     ];
 
     /**

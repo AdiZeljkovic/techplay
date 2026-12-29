@@ -272,19 +272,19 @@ HTML)
             // declared one — so 'GTA 6' was landing below System, at the very
             // bottom, no matter what navigationSort its resources carried.
             /*
-             * Eight groups, and the order is the day: what you publish, what
-             * the catalogue holds, who is here, what they earn, what it makes,
+             * Nine groups, and the order is the day: what you publish, what
+             * the catalogue holds, the two games with a section of their own,
+             * who is here, what they earn, what it makes,
              * how it is found, how it is configured.
              *
-             * 'Editorial Tools' is gone — it held Release Calendar and nothing
-             * else, and a group of one is a heading with no work to do. In its
-             * place, 'Gamification': who is here and what they earn are two
-             * different jobs, usually done by two different people.
+             * A group not listed here lands at the bottom, as Jobs did under a
+             * 'Settings' of its own; PanelToolingTest catches the next one.
              */
             ->navigationGroups([
                 'Content Studio',
                 'Game Database',
                 'GTA 6',
+                'Guild Wars 2',
                 'Community',
                 'Gamification',
                 'Shop & Monetization',

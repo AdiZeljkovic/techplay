@@ -34,13 +34,13 @@ class Gw2ForgeRecipeResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';
 
-    protected static ?string $navigationLabel = 'GW2 Mystic Forge Recipes';
+    protected static ?string $navigationLabel = 'Mystic Forge Recipes';
 
     protected static ?int $navigationSort = 45;
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Game Database';
+        return 'Guild Wars 2';
     }
 
     public static function form(Schema $schema): Schema

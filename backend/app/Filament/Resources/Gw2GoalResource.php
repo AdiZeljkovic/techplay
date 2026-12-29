@@ -31,13 +31,13 @@ class Gw2GoalResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-flag';
 
-    protected static ?string $navigationLabel = 'GW2 Goals';
+    protected static ?string $navigationLabel = 'Goals';
 
     protected static ?int $navigationSort = 43;
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Game Database';
+        return 'Guild Wars 2';
     }
 
     public static function form(Schema $schema): Schema

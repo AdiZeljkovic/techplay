@@ -45,13 +45,13 @@ class Gw2GuideResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
 
-    protected static ?string $navigationLabel = 'GW2 Guides';
+    protected static ?string $navigationLabel = 'Guides';
 
     protected static ?int $navigationSort = 39;
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Content Studio';
+        return 'Guild Wars 2';
     }
 
     public static function form(Schema $schema): Schema

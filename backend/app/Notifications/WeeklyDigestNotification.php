@@ -23,9 +23,8 @@ class WeeklyDigestNotification extends Notification implements ShouldQueue
     /**
      * The bell, not the inbox.
      *
-     * Decided 31.08.2026: TechPlay sends exactly four kinds of email — address
-     * verification, password reset, the contact form, and the newsletter
-     * confirmation. Everything else a member might want to know reaches them
+     * Decided 31.08.2026: TechPlay sends only account mail and the contact
+     * form — address verification and password reset. Everything else a member might want to know reaches them
      * in the app.
      *
      * The reason is deliverability, and it is not abstract. A domain earns its

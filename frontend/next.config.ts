@@ -132,7 +132,7 @@ const nextConfig: NextConfig = {
         ],
       },
       // These addresses hold a key; the next page must not be told what it was.
-      ...['/reset-password', '/auth/callback', '/newsletter/verify'].map((source) => ({
+      ...['/reset-password', '/auth/callback'].map((source) => ({
         source,
         headers: [{ key: 'Referrer-Policy', value: 'strict-origin' }],
       })),

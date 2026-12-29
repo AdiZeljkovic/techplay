@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Redirects\Schemas;
 
+use App\Models\Redirect;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -18,7 +20,12 @@ class RedirectForm
                     ->placeholder('/old-page')
                     ->prefix('/')
                     ->required()
-                    ->unique(ignoreRecord: true),
+                    ->unique(ignoreRecord: true)
+                    ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) {
+                        if (Redirect::addressesInUse(['/'.trim((string) $value, '/')]) !== []) {
+                            $fail('A published article is at this address, and a redirect would hide it.');
+                        }
+                    }),
                 TextInput::make('target_url')
                     ->label('Target URL')
                     ->placeholder('/new-page or https://...')

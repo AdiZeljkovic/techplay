@@ -29,13 +29,13 @@ class Gw2ChangeResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clock';
 
-    protected static ?string $navigationLabel = 'GW2 What Changed';
+    protected static ?string $navigationLabel = 'What Changed';
 
     protected static ?int $navigationSort = 47;
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Game Database';
+        return 'Guild Wars 2';
     }
 
     public static function form(Schema $schema): Schema

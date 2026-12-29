@@ -42,10 +42,8 @@ use App\Http\Controllers\Api\V1\Gw2PublicController;
 use App\Http\Controllers\Api\V1\HelpController;
 use App\Http\Controllers\Api\V1\HomeController;
 use App\Http\Controllers\Api\V1\JournalController;
-use App\Http\Controllers\Api\V1\MailTrackingController;
 use App\Http\Controllers\Api\V1\NavigationController;
 use App\Http\Controllers\Api\V1\NewsController;
-use App\Http\Controllers\Api\V1\NewsletterController;
 use App\Http\Controllers\Api\V1\NewsroomController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
@@ -372,52 +370,6 @@ Route::prefix('v1')->group(function () {
 
         // Steam OpenID callback — public; user identity verified via short-lived token in URL
         Route::get('/connected-accounts/steam/callback', [ConnectedAccountController::class, 'steamCallback']);
-
-        // Newsletter (Rate limited to prevent email bombing)
-        // 5 subscribes per 10 minutes per IP
-        Route::middleware('throttle:5,10,subscribe')->group(function () {
-            Route::post('/newsletter/subscribe', [NewsletterController::class, 'subscribe']);
-        });
-
-        // Newsletter verification - separate limit (stricter)
-        Route::middleware('throttle:5,60,confirm')->group(function () {
-            Route::post('/newsletter/verify', [NewsletterController::class, 'verify']);
-        });
-
-        /*
-         * Getting off the list. Both verbs, and deliberately looser limits than
-         * anything else here.
-         *
-         * POST is what Gmail calls by itself when the reader presses the
-         * unsubscribe button in the message header (RFC 8058); GET is the link
-         * in the body. Throttling this the way subscribing is throttled would
-         * mean somebody who cannot get off the list because they tried twice —
-         * which is the failure this route exists to prevent. The token is a
-         * 64-character secret, so the route is not guessable in the first place.
-         */
-        Route::middleware('throttle:30,1')->group(function () {
-            Route::get('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe']);
-            Route::post('/newsletter/unsubscribe/{token}', [NewsletterController::class, 'unsubscribe']);
-        });
-
-        /*
-         * What a campaign email talks back through.
-         *
-         * Open on purpose and named, because signed URLs need names. Neither
-         * route trusts its caller: the pixel writes nothing an unknown token
-         * could reach, and the click route refuses to redirect anywhere its
-         * signature does not cover — without that check it is an open redirect
-         * carrying our domain's reputation, which is the exact shape of a
-         * phishing link.
-         *
-         * Throttled loosely. A mail client that prefetches every link in a
-         * message would trip a tight limit and cost us the click, and there is
-         * nothing here worth protecting from volume.
-         */
-        Route::middleware('throttle:120,1')->group(function () {
-            Route::get('/mail/o/{token}', [MailTrackingController::class, 'open'])->name('mail.open');
-            Route::get('/mail/c/{token}', [MailTrackingController::class, 'click'])->name('mail.click');
-        });
 
         // Contact Form (Rate limited - 3 per 10 minutes to prevent spam)
         // Counted by its own name: on the shared counter the group above and

@@ -22,7 +22,7 @@ use Illuminate\Support\HtmlString;
  * nothing is a template somebody will write and wonder why it never appears.
  * The catalogue on the model decides what exists; the seeder creates them.
  *
- * There is also no HTML here. These three mails carry the links that
+ * There is also no HTML here. These mails carry the links that
  * registration and password recovery depend on, and an editor who could delete
  * the button would be able to lock every new member out of the site without an
  * error anywhere. Words are editable, the mechanism is not.

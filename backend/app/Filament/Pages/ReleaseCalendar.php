@@ -30,6 +30,8 @@ class ReleaseCalendar extends Page
 {
     protected string $view = 'filament.pages.release-calendar';
 
+    protected static ?string $title = 'Duplicate games';
+
     public static function getNavigationIcon(): ?string
     {
         return 'heroicon-o-calendar-days';
@@ -37,25 +39,22 @@ class ReleaseCalendar extends Page
 
     public static function getNavigationLabel(): string
     {
-        return 'Release Calendar';
+        return 'Duplicate games';
     }
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Content Studio';
+        return 'Game Database';
     }
 
     /**
-     * First in the group, above News.
-     *
-     * It used to be a group of its own called Editorial Tools, containing
-     * nothing else. A group of one is a heading with no work to do; the
-     * calendar is where the week's publishing gets planned, so it belongs at
-     * the top of the content list rather than beside it.
+     * Under Games: the one thing done here is ruling whether two of them are
+     * the same. It was called Release Calendar until 29 Dec 2026, which is
+     * where the duplicates show, not what the page is for.
      */
     public static function getNavigationSort(): ?int
     {
-        return 10;
+        return 15;
     }
 
     /** Where the badge count lives, so the two places that clear it agree. */

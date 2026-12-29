@@ -25,13 +25,13 @@ class Gw2ProductResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
 
-    protected static ?string $navigationLabel = 'GW2 Expansions & Seasons';
+    protected static ?string $navigationLabel = 'Expansions & Seasons';
 
     protected static ?int $navigationSort = 46;
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Game Database';
+        return 'Guild Wars 2';
     }
 
     public static function form(Schema $schema): Schema

@@ -69,12 +69,12 @@ class TechResource extends Resource
 
     public static function getNavigationLabel(): string
     {
-        return 'Tech';
+        return 'Hardware';
     }
 
     public static function getModelLabel(): string
     {
-        return 'Tech Article';
+        return 'Hardware Article';
     }
 
     public static function getEloquentQuery(): Builder

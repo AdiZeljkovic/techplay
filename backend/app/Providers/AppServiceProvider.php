@@ -119,7 +119,7 @@ class AppServiceProvider extends ServiceProvider
      * no-reply. The From address stays as it is; only the reply path is added.
      *
      * Set on the event rather than per Mailable so nothing can be missed: the
-     * verification mail, the reset, the contact form, the newsletter and
+     * verification mail, the reset, the contact form and
      * anything added later all pass through here.
      */
     private function bootOutgoingMailHeaders(): void

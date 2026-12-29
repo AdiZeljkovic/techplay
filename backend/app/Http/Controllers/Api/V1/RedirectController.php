@@ -7,20 +7,9 @@ use App\Models\Redirect;
 
 class RedirectController extends Controller
 {
-    /**
-     * Get all active redirects.
-     * efficient for caching in frontend middleware.
-     */
+    /** Read by next.config.ts at build time, so a change here waits for the next build. */
     public function index()
     {
-        // Return simple map or list
-        // List is better for regex matching if we support that later.
-        // For now, strict match is fine, so Map is easiest for O(1) in JS.
-        // But let's return list to be flexible.
-
-        $redirects = Redirect::where('is_active', true)
-            ->get(['source_url', 'target_url', 'status_code']);
-
-        return response()->json($redirects);
+        return response()->json(Redirect::inForce());
     }
 }

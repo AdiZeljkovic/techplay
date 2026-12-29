@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Filament\Resources\GameResource;
 use App\Filament\Resources\GameResource\Pages\ListGames;
 use App\Filament\Resources\QuestResource\Pages\ListQuests;
-use App\Filament\Resources\SeoManagerResource;
 use App\Models\User;
 use Croustibat\FilamentJobsMonitor\Models\QueueMonitor;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -57,26 +56,25 @@ class PanelToolingTest extends TestCase
     }
 
     /**
-     * The one screen whose entire purpose is those two lengths was measuring
-     * them in bytes: 74 titles and 141 descriptions across the catalogue read
-     * wrong, and eight of them were given the wrong badge colour by it.
+     * A group the panel does not list still draws, at the very bottom: Jobs sat
+     * there alone under "Settings" for months.
      */
-    public function test_the_seo_manager_measures_characters_not_bytes(): void
+    public function test_every_menu_entry_is_in_a_listed_group(): void
     {
-        $source = file_get_contents(
-            (new \ReflectionClass(SeoManagerResource::class))->getFileName()
-        );
+        $panel = Filament::getPanel('admin');
+        $listed = array_map(fn ($group) => is_string($group) ? $group : $group->getLabel(), array_values($panel->getNavigationGroups()));
 
-        // A negative lookbehind, because `mb_strlen(` ends with `strlen(` — the
-        // plain substring check passes on the fixed file and fails on nothing.
-        $this->assertSame(
-            0,
-            preg_match('/(?<!mb_)strlen\(\$record->/', $source),
-            'meta lengths must be counted in characters, not bytes',
-        );
+        $stray = [];
 
-        $this->assertStringContainsString('mb_strlen($record->meta_title', $source);
-        $this->assertStringContainsString('mb_strlen($record->meta_description', $source);
+        foreach ([...$panel->getResources(), ...$panel->getPages()] as $entry) {
+            $group = $entry::getNavigationGroup();
+
+            if ($group !== null && $entry::shouldRegisterNavigation() && ! in_array($group, $listed, true)) {
+                $stray[] = $entry.' => '.$group;
+            }
+        }
+
+        $this->assertSame([], $stray);
     }
 
     /**

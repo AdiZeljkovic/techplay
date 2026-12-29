@@ -14,7 +14,7 @@ import { Add, Added, Money, paint, Photo, Promises, Tile, to } from "./bits";
      The card     the front page's Latest card holding a product: closed, on the colour of the photo's backdrop, the photo
                   framed and square (a live product has one square picture), stock, name, price and the way in.
    Data as on production: name, price in KM, stock, one picture; search by name. The cart is the live site's cart (lib/cart).
-   Left out on purpose: counts, categories, a newsletter box, ratings (the shop has none). */
+   Left out on purpose: counts, categories, ratings (the shop has none). */
 
 const SORTS: [string, string][] = [["new", "Newest"], ["low", "Price: low to high"], ["high", "Price: high to low"]];
 

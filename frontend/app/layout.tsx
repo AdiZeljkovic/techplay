@@ -45,7 +45,7 @@ const PREPAINT = `(function(){var d=document.documentElement,t,k=null;try{k=loca
 const GA = process.env.NEXT_PUBLIC_GA_ID || "G-0J974Y0X23";
 /* The order matters and is why these are plain scripts: the queue, the consent answer nginx gives for the reader's country
    (/consent, synchronous on purpose), the config, and only then the library, relayed through our own domain (app/proxy). */
-/* An address that holds a key (a password link, a sign-in code, a newsletter confirmation) is reported without its query, and not
+/* An address that holds a key (a password link, a sign-in code) is reported without its query, and not
    recorded by Clarity at all. next.config.ts keeps the same addresses out of the referrer. */
 const KEYED = "/[?&](token|code|email|signature)=/.test(location.search)";
 const Measure = () => (
@@ -62,7 +62,7 @@ const Measure = () => (
    a page run ahead would count a visit and an ad nobody saw. Browsers without this wait for the click. */
 const AHEAD = JSON.stringify({ prefetch: [{ eagerness: "moderate", where: { and: [
   { href_matches: "/*" },
-  { not: { href_matches: ["/api/*", "/admin*", "/proxy/*", "/storage/*", "/consent", "/newsletter/*", "/unsubscribe*", "/__dev/*"] } },
+  { not: { href_matches: ["/api/*", "/admin*", "/proxy/*", "/storage/*", "/consent", "/unsubscribe*", "/__dev/*"] } },
   { not: { selector_matches: "[rel~=nofollow], [target=_blank], [download], [data-stay]" } },
 ] } }] });
 

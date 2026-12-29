@@ -36,13 +36,13 @@ class Gw2AchievementResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-trophy';
 
-    protected static ?string $navigationLabel = 'GW2 Achievements';
+    protected static ?string $navigationLabel = 'Achievements';
 
     protected static ?int $navigationSort = 42;
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Game Database';
+        return 'Guild Wars 2';
     }
 
     /** How many still need a person to look at them. */

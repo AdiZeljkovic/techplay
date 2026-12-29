@@ -3,16 +3,15 @@
 namespace Tests\Feature;
 
 use App\Mail\ContactFormMessage;
-use App\Mail\NewsletterVerification;
 use App\Models\User;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * TechPlay sends four kinds of email, and no more.
+ * TechPlay sends three kinds of email, and no more.
  *
- * Address verification, password reset, the contact form, and the newsletter
- * confirmation. Decided 31.08.2026, and the reason is the first two: a domain
+ * Address verification, password reset and the contact form. Decided
+ * 31.08.2026 (the newsletter went on 29.12.), and the reason is the first two: a domain
  * earns its way into the inbox slowly and loses it fast, so a weekly digest
  * somebody marks as spam is paid for by the password reset that then does not
  * arrive. Nothing optional is allowed to put those at risk.
@@ -21,7 +20,7 @@ use Tests\TestCase;
  * it back is a two-character change that no reviewer would notice, and the cost
  * would not show up until deliverability had already gone.
  */
-class OnlyFourKindsOfEmailTest extends TestCase
+class OnlyThreeKindsOfEmailTest extends TestCase
 {
     #[Test]
     public function no_notification_sends_email(): void
@@ -44,18 +43,18 @@ class OnlyFourKindsOfEmailTest extends TestCase
             'These notifications send email again:',
             ...$offenders,
             '',
-            'TechPlay sends only verification, password reset, the contact form',
-            'and the newsletter confirmation. If that decision changed, change',
+            'TechPlay sends only verification, password reset and the contact',
+            'form. If that decision changed, change',
             'this test deliberately rather than around it.',
         ]));
     }
 
     /**
-     * The four that must keep working. Named individually, because "it compiles"
+     * The three that must keep working. Named individually, because "it compiles"
      * is not the same as "somebody can still get back into their account".
      */
     #[Test]
-    public function the_four_that_stay_are_still_wired_up(): void
+    public function the_three_that_stay_are_still_wired_up(): void
     {
         $this->assertTrue(
             method_exists(User::class, 'sendEmailVerificationNotification'),
@@ -65,11 +64,6 @@ class OnlyFourKindsOfEmailTest extends TestCase
         $this->assertTrue(
             class_exists(ContactFormMessage::class),
             'The contact form no longer sends anywhere.'
-        );
-
-        $this->assertTrue(
-            class_exists(NewsletterVerification::class),
-            'Newsletter confirmation is gone — subscriptions cannot be confirmed.'
         );
 
         $this->assertTrue(

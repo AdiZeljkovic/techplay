@@ -41,13 +41,13 @@ class Gw2SourceResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
 
-    protected static ?string $navigationLabel = 'GW2 Rule Sources';
+    protected static ?string $navigationLabel = 'Rule Sources';
 
     protected static ?int $navigationSort = 44;
 
     public static function getNavigationGroup(): ?string
     {
-        return 'Game Database';
+        return 'Guild Wars 2';
     }
 
     public static function form(Schema $schema): Schema

@@ -44,9 +44,9 @@ class MailTemplate extends Model
      * is typed wrong is left visible in the text rather than silently blanked:
      * a stray {{ naem }} in a draft is a bug you can see.
      *
-     * Worth knowing while reading this: the site sends five mails in total.
-     * Twenty of the twenty-two notification classes never leave the building —
-     * they are `['database']` only, including the weekly digest.
+     * Worth knowing while reading this: the site sends three mails in total,
+     * these two and the contact form. Every other notification stays in the
+     * bell (`['database']` only), the weekly digest included.
      */
     public const CATALOGUE = [
         'verify-email' => [
@@ -60,12 +60,6 @@ class MailTemplate extends Model
             'group' => 'Account',
             'note' => 'The button carries a signed link that expires. Say so in the body if you change the wording.',
             'vars' => ['name', 'minutes'],
-        ],
-        'newsletter-verification' => [
-            'name' => 'Confirm your newsletter signup',
-            'group' => 'Newsletter',
-            'note' => 'Sent to somebody who typed their address into the footer form. The confirmation button is drawn by the code.',
-            'vars' => [],
         ],
     ];
 

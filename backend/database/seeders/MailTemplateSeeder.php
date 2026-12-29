@@ -33,12 +33,6 @@ class MailTemplateSeeder extends Seeder
                 'body' => 'Somebody asked to reset the password on this account. If that was you, the button below takes you straight to a new one.',
                 'cta_label' => 'SET NEW PASSWORD',
             ],
-            'newsletter-verification' => [
-                'subject' => 'Confirm your TechPlay newsletter subscription',
-                'heading' => 'Confirm your subscription',
-                'body' => "Thanks for signing up. Confirm this address and the newsletter starts arriving.\n\nIt is one mail when there is something worth sending — not a schedule for its own sake.",
-                'cta_label' => 'CONFIRM SUBSCRIPTION',
-            ],
         ];
 
         foreach (MailTemplate::CATALOGUE as $key => $spec) {
