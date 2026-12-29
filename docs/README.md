@@ -358,9 +358,9 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 
 ### GTA 6 hub i mapa (29. 12. 2026.)
 
-- **`/gta6` je hub igre koja je izašla:** velika slika, mapa s listom „Your 100%”, pomoć (misije, šifre, novac), likovi,
-  vozila, oružja, recenzija, vijesti, trejleri i kupovina. Članci pod „Help with the game” su imenovani po slugu u
-  `lib/gta6.ts` (`HELP`); članak koji se skine jednostavno ispadne iz reda.
+- **`/gta6` je hub igre koja je izašla:** velika slika, mapa s listom „Your 100%”, likovi, vozila, oružja,
+  recenzija, vijesti, trejleri i kupovina. Traka s linkovima stoji samo na stranicama ispod huba; na hubu su put do njih
+  četiri kartice.
 - **`/gta6/map`** (`LeonidaMap.tsx`) je Leaflet s dva seta pločica (`public/gta6/tiles/{night,day}`) i pinovima na
   canvasu: 11 000 HTML elemenata bi zagušilo telefon. Veze: `?loc=<ključ>` otvara mjesto, `?show=card,flamingo` samo te vrste.
 - **Izvor je Open GTA 6 Map** (github.com/fbritoferreira/gta6), licenca **CC BY 4.0**: komercijalna upotreba je dozvoljena uz

@@ -53,24 +53,9 @@ export async function getThings(what: "vehicles" | "weapons"): Promise<Thing[]> 
 
 export type Story = { title: string; href: string; image: string | null; label: string };
 
-/* Our own pieces that answer what someone playing asks. A piece that is taken down simply drops out. */
-const HELP = [
-  ["gta-6-mission-list-all-chapters-and-story-missions", "Missions"],
-  ["all-gta-6-cheats-revealed-here-is-the-complete-list-of-codes-and-how-to-unlock-them", "Cheats"],
-  ["gta-6-players-have-found-a-way-to-earn-over-10-million-in-half-an-hour", "Money"],
-  ["to-use-gta-6-cheats-you-will-first-have-to-beat-the-game", "Before you cheat"],
-];
-export async function getHelp(): Promise<Story[]> {
-  const got = await Promise.all(HELP.map(async ([slug, label]): Promise<Story | null> => {
-    const r = await api(`/news/${slug}`, 3600), a = r?.data ?? r;
-    return a?.title ? { title: clean(a.title), href: `${SITE}/news/${slug}`, image: a.featured_image_url ?? null, label } : null;
-  }));
-  return got.filter((a): a is Story => a !== null);
-}
-
 export async function getNews(): Promise<Story[]> {
-  const r = await api(`/search/articles?q=${encodeURIComponent("gta 6")}`, 900), used = HELP.map(([s]) => s);
-  return ((r?.results ?? []) as any[]).filter((a) => a.type === "news" && /gta/i.test(a.title) && !used.includes(a.slug)).slice(0, 4)
+  const r = await api(`/search/articles?q=${encodeURIComponent("gta 6")}`, 900);
+  return ((r?.results ?? []) as any[]).filter((a) => a.type === "news" && /gta/i.test(a.title)).slice(0, 4)
     .map((a) => ({ title: clean(a.title), href: SITE + a.url, image: a.image ?? null, label: a.category ?? "News" }));
 }
 

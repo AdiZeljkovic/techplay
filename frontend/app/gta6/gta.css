@@ -2,8 +2,6 @@
 .P .vc { --vp: #FF3E8E; --vs: #FFB36B; position: relative; margin: 0; padding: 0; background: #0B0A10; color: #fff; }
 .P .vc::before, .P .vc::after { content: none; display: none; }
 .vc__vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.vc__go { display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 28px; border-radius: 28px; background: #fff; color: #0D0E14; font: 600 17px/24px var(--body); white-space: nowrap; transition: transform 200ms var(--ease), background 200ms var(--ease), color 200ms var(--ease); }
-.vc__go:hover { background: var(--vp); color: #fff; transform: translateY(-2px); }
 .vc__ln { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font: 500 16px/24px var(--body); box-shadow: inset 0 -1px 0 rgba(255,255,255,.4); }
 .vc__ln:hover { box-shadow: inset 0 -2px 0 #fff; }
 
@@ -135,7 +133,6 @@
   .vck2 { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
 @media (max-width: 760px) {
-  .vc__go { flex: 1; }
   .vcc2 ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vck2 dl > div { grid-template-columns: minmax(0, 1fr) auto; }
   .vck2 dt { grid-column: 1; } .vck2 dd:not(.vck__s) { grid-column: 1 / -1; grid-row: 2; }
