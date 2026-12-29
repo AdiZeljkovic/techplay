@@ -1,7 +1,7 @@
 /* ---------- About TechPlay ----------
    Built to the owner's own mockup of 2026-12-27 ("skontao sam kakav želim dizajn stranice About Us"). The measures of the hero,
    the row of links, What we cover and the platform are the mockup's at 1440 wide, made fluid. The page is as wide as the site's
-   header, so its left edge is the logo's. Headings are the site's Archivo, weight 700 at 93% width; small labels are Plex Mono.
+   header, so its left edge is the logo's. Headings are the site's Rubik, weight 700; small labels are Barlow Condensed.
    Grounds are the site's own dark with the mockup's steps: a lighter band for the team and the editorial part.
    The owner's notes of the same day: Who we are runs to the right edge, and the team, the editorial rules, the ways to work
    together and the contact part are drawn as cards (a card, and a darker bar set into its foot), with the site's own buttons
@@ -20,7 +20,7 @@
 .abt .rv-wait { opacity: 0; transform: translateY(24px); }
 
 /* the small label over a heading: a red line, then letters in mono */
-.abt .abt__eye { display: flex; align-items: center; gap: 14px; color: var(--hot); font: 600 12.5px/16px var(--font-plex-mono), ui-monospace, monospace; letter-spacing: .2em; text-transform: uppercase; }
+.abt .abt__eye { display: flex; align-items: center; gap: 14px; color: var(--hot); font: 600 15px/16px var(--font-barlow), sans-serif; letter-spacing: .2em; text-transform: uppercase; }
 .abt__eye::before { content: ""; flex: none; width: 34px; height: 2px; background: var(--red); }
 
 .abt__go { flex: none; width: 15px; height: 15px; color: var(--hot); transition: transform var(--t2) var(--ease), color var(--t1); }
@@ -28,8 +28,6 @@
 /* an icon on its plate */
 .abt__chip { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(255,59,71,.1); box-shadow: inset 0 0 0 1px rgba(255,59,71,.26); }
 .abt__chip .abt__i { width: 24px; height: 24px; }
-/* Archivo's ampersand is an ornament; in a heading the body face's plain one is set instead */
-.abt__amp { font-family: var(--body); font-stretch: normal; font-weight: 600; letter-spacing: 0; }
 /* the red full stop of the two large headings: a square, as the mockup draws it */
 .abt__dot { display: inline-block; width: .165em; height: .165em; margin-left: .04em; background: var(--red); }
 /* the site's buttons under a block of text */
@@ -93,7 +91,7 @@
 .abt__lead { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--lift); box-shadow: inset 0 0 0 1px var(--rule); }
 .abt__lead-top { display: flex; flex: 1; align-items: flex-start; gap: clamp(18px, 1.9vw, 32px); padding: clamp(22px, 2.2vw, 38px); }
 .abt__lead .abt__face { width: clamp(84px, 7vw, 124px); font-size: clamp(26px, 2.3vw, 38px); }
-.abt__role { display: block; color: var(--hot); font: 600 12px/16px var(--font-plex-mono), ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
+.abt__role { display: block; color: var(--hot); font: 600 15px/16px var(--font-barlow), sans-serif; letter-spacing: .18em; text-transform: uppercase; }
 .abt__lead h3 { margin-top: 10px; font-size: clamp(23px, 2vw, 33px); letter-spacing: -.028em; }
 .abt__lead p { display: -webkit-box; max-width: 34em; margin-top: 12px; overflow: hidden; font-size: clamp(15px, 1.08vw, 17px); line-height: 1.56; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
 .abt__lead-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 12px clamp(22px, 2.2vw, 38px); background: var(--well); box-shadow: inset 0 1px 0 var(--rule); }
@@ -176,7 +174,7 @@ a.abt__mate--join:hover { background: rgb(var(--x-w) / .05); box-shadow: none; o
 .abt__mail a { display: flex; flex-direction: column; height: 100%; padding: clamp(22px, 2.1vw, 34px) clamp(24px, 2.6vw, 44px) clamp(22px, 2.1vw, 34px); color: var(--x-ink); transition: background var(--t1); }
 .abt__mail li:first-child a { padding-left: clamp(24px, 4.2vw, 72px); }
 .abt__mail a:hover { background: rgb(var(--x-w) / .045); }
-.abt__mail small { color: var(--hot); font: 600 12px/16px var(--font-plex-mono), ui-monospace, monospace; letter-spacing: .18em; text-transform: uppercase; }
+.abt__mail small { color: var(--hot); font: 600 15px/16px var(--font-barlow), sans-serif; letter-spacing: .18em; text-transform: uppercase; }
 .abt__mail p { flex: 1; max-width: 25em; margin-top: 12px; font-size: clamp(14.5px, 1.04vw, 16.5px); line-height: 1.52; }
 .abt__mail b { display: inline-flex; align-items: center; gap: 12px; margin-top: clamp(14px, 1.4vw, 22px); font: 600 clamp(16px, 1.25vw, 20px)/24px var(--body); letter-spacing: -.012em; }
 .abt__mail a:hover .abt__go { transform: translate(2px, -2px); }

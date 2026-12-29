@@ -66,11 +66,9 @@ export const Go = () => <svg className="abt__go" viewBox="0 0 16 16" fill="none"
 const out = (h: string) => (/^https?:/.test(h) ? { target: "_blank", rel: "noopener noreferrer" } : {});
 export const Pill = ({ to }: { to: [string, string] }) => <a className="pill" href={to[1]} {...out(to[1])}>{to[0]}<span className="disc" aria-hidden="true" /></a>;
 export const Btn = ({ to }: { to: [string, string] }) => <a className="btn" href={to[1]} {...out(to[1])}>{to[0]}</a>;
-/* Archivo's ampersand is an ornament; in a heading the body face's plain one is set instead */
-export const amp = (t: string) => t.split(" & ").flatMap((x, i) => (i ? [<span className="abt__amp" key={i}> &amp; </span>, x] : [x]));
 export const Dot = () => <span className="abt__dot" aria-hidden="true" />;
 /* a heading that ends on the red full stop: its last word and the stop stay on one line, so the stop never drops alone */
-export const stop = (t: string) => { const i = t.lastIndexOf(" "); return <>{amp(t.slice(0, i + 1))}<span className="cpg__nb">{t.slice(i + 1)}<Dot /></span></>; };
+export const stop = (t: string) => { const i = t.lastIndexOf(" "); return <>{t.slice(0, i + 1)}<span className="cpg__nb">{t.slice(i + 1)}<Dot /></span></>; };
 
 /* The page's head: the label, the title with the red full stop, one sentence, and (where the page has one) a picture that fills
    the band behind the words, as on About. Without a picture the band carries the closing card's red glow. */
@@ -108,7 +106,7 @@ export function Head({ eye, title, lede, children }: { eye?: string; title: stri
   return (
     <div className="cpg__hd" {...rv()}>
       <div className="abt__hd">
-        <div>{eye && <p className="abt__eye">{eye}</p>}<h2>{amp(title)}</h2></div>
+        <div>{eye && <p className="abt__eye">{eye}</p>}<h2>{title}</h2></div>
         {children}
       </div>
       {lede && <p className="cpg__lead">{lede}</p>}

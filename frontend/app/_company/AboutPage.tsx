@@ -38,7 +38,6 @@ const Go = () => <svg className="abt__go" viewBox="0 0 16 16" fill="none" stroke
 /* the site's two buttons */
 const Pill = ({ to }: { to: [string, string] }) => <a className="pill" href={to[1]}>{to[0]}<span className="disc" aria-hidden="true" /></a>;
 const Btn = ({ to }: { to: [string, string] }) => <a className="btn" href={to[1]}>{to[0]}</a>;
-const amp = (t: string) => t.split(" & ").flatMap((x, i) => (i ? [<span className="abt__amp" key={i}> &amp; </span>, x] : [x]));
 const Dot = () => <span className="abt__dot" aria-hidden="true" />;
 const Face = ({ p, size }: { p: Writer; size: number }) => <span className="abt__face">{p.avatar ? <img src={p.avatar} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" /> : initials(p.name)}</span>;
 
@@ -180,7 +179,7 @@ export function AboutPage({ d }: { d: About }) {
               {RULES.map((r) => <li key={r.name}><Chip n={r.icon} /><h3>{r.name}</h3><p>{r.text}</p></li>)}
             </ul>
             <ul className="abt__two">
-              {FIRM.map((f) => <li key={f.name}><div><h3>{amp(f.name)}</h3><p>{f.text}</p></div><Btn to={f.more} /></li>)}
+              {FIRM.map((f) => <li key={f.name}><div><h3>{f.name}</h3><p>{f.text}</p></div><Btn to={f.more} /></li>)}
             </ul>
           </div>
         </div>
@@ -196,7 +195,7 @@ export function AboutPage({ d }: { d: About }) {
             <div className="abt__acts"><Pill to={PART.more} /></div>
           </div>
           <ul className="abt__ways">
-            {WAYS.map((w, i) => <li key={w.name} {...rv(60 + i * 50)}><Chip n={w.icon} /><h3>{amp(w.name)}</h3><p>{w.text}</p></li>)}
+            {WAYS.map((w, i) => <li key={w.name} {...rv(60 + i * 50)}><Chip n={w.icon} /><h3>{w.name}</h3><p>{w.text}</p></li>)}
           </ul>
         </div>
       </section>

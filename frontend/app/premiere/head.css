@@ -21,7 +21,8 @@ html[data-hd] .hdr__logo img { height: 25px; }
 /* The words are chips: one lifts under the pointer, the section you are in is white, and so is the one whose menu is open */
 html[data-hd] .nav__list { gap: 2px; }
 html[data-hd] .nav__item, html[data-hd] .nav__item:not(:has(.nav__chev)) { height: 44px; padding: 0 16px; border-radius: 22px; background: none; transition: background var(--t1); }
-html[data-hd] .nav__link { height: 44px; color: var(--x-ink); font: 600 14px/20px var(--head); font-stretch: 116%; }
+html[data-hd] .nav__link { height: 44px; color: var(--x-ink); font: 600 19px/24px var(--slim); }
+@media (min-width: 1360px) { html[data-hd] .nav__link { font-size: 21px; } }
 html[data-hd] .nav__item:hover { background: rgb(var(--x-w) / .1); }
 html[data-hd] .nav__item:has(> .nav__link[aria-current]), html[data-hd] .nav__item:has(.panel.is-open) { background: var(--x-inv); }
 html[data-hd] .nav__item:has(> .nav__link[aria-current]) > :is(.nav__link, .nav__chev), html[data-hd] .nav__item:has(.panel.is-open) > :is(.nav__link, .nav__chev) { color: var(--x-on); }

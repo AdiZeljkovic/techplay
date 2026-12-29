@@ -40,7 +40,7 @@ export default async function Page() {
             {DESKS.map((d, i) => (
               <li key={d.mail} {...rv(i * 60)}>
                 <div className="cpg__card">
-                  <div className="cpg__card-top"><Chip n={d.icon} /><small className="cpg__k">{d.label}</small><h3>{d.name.split(" & ").flatMap((x, k) => (k ? [<span className="abt__amp" key={k}> &amp; </span>, x] : [x]))}</h3><p>{d.text}</p></div>
+                  <div className="cpg__card-top"><Chip n={d.icon} /><small className="cpg__k">{d.label}</small><h3>{d.name}</h3><p>{d.text}</p></div>
                   <div className="cpg__card-bar"><b>{d.mail}</b><Btn to={[d.to, `mailto:${d.mail}`]} /></div>
                 </div>
               </li>

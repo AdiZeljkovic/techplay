@@ -3,7 +3,7 @@ import docs from "../legal/docs.json";
 import { Shell } from "../studios/Shell";
 import { NO_ROLE } from "../_company/copy";
 import { CHIEF, getWriters } from "../_company/people";
-import { Btn, Chip, Face, Go, Head, Hero, LEGAL, Motion, Nav, Pill, Touch, amp, nf, rv } from "../_company/Kit";
+import { Btn, Chip, Face, Go, Head, Hero, LEGAL, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
 
 export const generateMetadata = () => generatePageMetadata("/impressum", { title: "Impressum", description: "Legal information about TechPlay — company details, editorial team, and contact information." });
 
@@ -36,7 +36,7 @@ export default async function Page() {
               <div className="cpg__card-top">
                 <Chip n="globe" />
                 <h3>Luminor Solutions</h3>
-                <small>{amp("Digital Media & Technology Agency")}</small>
+                <small>Digital Media &amp; Technology Agency</small>
                 <p>Luminor Solutions is the company behind TechPlay.gg. We handle the business side — hosting, legal compliance, partnerships — so our editorial team can focus on what matters: creating great content.</p>
               </div>
               <div className="cpg__card-bar"><span>Sarajevo, Bosnia and Herzegovina</span><Btn to={["luminor.solutions", "https://luminor.solutions"]} /></div>

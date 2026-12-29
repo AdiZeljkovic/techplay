@@ -528,6 +528,10 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   nije vidio) i `@view-transition` u `app/premiere/head.css` (stara stranica se za 0,18 s pretopi u
   novu, header i donja traka stoje). Link koji nešto mijenja na serveru mora biti `rel="nofollow"`
   ili na spisku izuzetaka u `AHEAD`, inače ga pokrene i sam prelazak mišem.
+- **Tri fonta** (29. 12. 2026, vlasnikov izbor po uzoru na benchmark.rs): **Rubik** za cijeli sajt (`--head` i
+  `--body`), **Barlow Condensed** za meni u headeru i sitne oznake (`--slim`), **Rasa** (serif) samo za tekst
+  članka, `.sty .prose` u `app/_story/story.css`. Rasa crta sitno, pa su joj veličine 2–3 px veće nego što bi
+  bile u Rubiku; tabele, naslovi i potpisi u članku ostaju u Rubiku. U GW2 alatu nema serifa.
 - **Dvije teme, tamna i svijetla** (29. 12. 2026). Tamna je zadana. Izbor je u headeru (sunce/mjesec),
   u crvenoj kartici menija na telefonu i u `/settings?section=look`, gdje postoji i „kao uređaj".
   Čuva se u `localStorage` (`theme`), a `app/layout.tsx` postavlja `data-theme` na `<html>` prije

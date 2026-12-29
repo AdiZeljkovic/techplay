@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { DisplayAd } from "@/components/ads/AdSense";
+import { Rasa } from "next/font/google";
 import { notFound, permanentRedirect } from "next/navigation";
 import "../premiere/premiere.css";
 import "../premiere/head.css";
@@ -35,6 +36,9 @@ type Rel = { title: string; img: string; href: string; label: string };
 
 const css = (o: Record<string, string>) => o as CSSProperties;
 const Ava = ({ a, s }: { a: A["author"]; s: number }) => (a.avatar ? <img src={shot(a.avatar, 128)} alt="" width={s} height={s} loading="lazy" /> : <i aria-hidden="true">{a.initials}</i>);
+/* The face of the article's text, and of nothing else on the site. `subsets` is only what gets preloaded: the letters with
+   accents follow when a text has them. Routes that share this one's stylesheets preload it too, so it stays at one file. */
+const rasa = Rasa({ subsets: ["latin"], weight: "variable", variable: "--font-rasa" });
 const Bar = ({ v }: { v: number }) => <span className="sybar" aria-hidden="true"><i style={{ width: `${Math.min(100, v * 10)}%` }} /></span>;
 
 /* who wrote it, where it is filed, when, how long it reads; a guide also says how hard it is */
@@ -180,7 +184,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
   return (
     <Session>
       <Ld of={a.ld} />
-      <div className={`P sty sty--${a.form}`} style={css({ "--amb": amb, "--c": field })}>
+      <div className={`P sty sty--${a.form} ${rasa.variable}`} style={css({ "--amb": amb, "--c": field })}>
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />
         <main id="main">

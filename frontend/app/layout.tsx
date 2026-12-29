@@ -1,20 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import "./v5.css";
 import "./theme.css";
-import { Archivo, Barlow_Condensed, IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Sans } from "next/font/google";
+import { Barlow_Condensed, Rubik } from "next/font/google";
 import { api, LIVE, ORIGIN, STORAGE } from "@/lib/api";
 import { ROBOTS_INDEX } from "@/lib/seo";
 import { consentBootstrapScript } from "@/lib/consent";
 import ConsentAwareAnalytics from "@/components/analytics/ConsentAwareAnalytics";
 import AdSenseScript from "@/components/ads/AdSenseScript";
 
-const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], weight: "variable", variable: "--font-archivo" });
-const display = Instrument_Sans({ subsets: ["latin", "latin-ext"], weight: "variable", variable: "--font-instrument" });
-/* Asked for as the variable font (one file a subset, weights 100 to 700). From 2026-12-24 Google serves IBM Plex Sans as a
-   variable font, so a list of weights gets the same file five times over, and the build stops on that. */
-const body = IBM_Plex_Sans({ subsets: ["latin", "latin-ext"], weight: "variable", variable: "--font-plex" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["600"], variable: "--font-plex-mono", preload: false });
-const barlow = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["700", "800"], style: ["normal", "italic"], variable: "--font-barlow", preload: false });
+/* Rubik for the site, Barlow Condensed for the header's menu and small labels; the text of an article is set in Rasa, loaded in
+   _story/StoryView.tsx. `subsets` is only what gets preloaded, the other letters come when a page has them: names on this site
+   need Rubik's accents, the menu does not. Rubik is asked for as a variable font: one file a subset instead of one a weight. */
+const rubik = Rubik({ subsets: ["latin", "latin-ext"], weight: "variable", variable: "--font-rubik" });
+const barlow = Barlow_Condensed({ subsets: ["latin"], weight: ["600"], variable: "--font-barlow" });
 
 /* What an editor sets in the admin under Settings. An API that does not answer leaves the names below. */
 const settings = async (): Promise<Record<string, any>> => { const r = await api<any>("/settings", 3600); return r?.data ?? r ?? {}; };
@@ -79,7 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     },
   ];
   return (
-    <html lang="en" data-user="guest" data-hd="b" className={`${archivo.variable} ${display.variable} ${body.variable} ${mono.variable} ${barlow.variable}`} suppressHydrationWarning>
+    <html lang="en" data-user="guest" data-hd="b" className={`${rubik.variable} ${barlow.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PREPAINT }} />
         {graph.map((g) => <script key={g["@id"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(g).replace(/</g, "\\u003c") }} />)}

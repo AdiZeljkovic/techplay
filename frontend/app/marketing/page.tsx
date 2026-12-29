@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { Shell } from "../studios/Shell";
 import { getStaff } from "../legal/data";
 import { RULES } from "../_company/copy";
-import { Btn, Chip, Head, Hero, Motion, Nav, Pill, Touch, amp, nf, rv } from "../_company/Kit";
+import { Btn, Chip, Head, Hero, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
 
 export const generateMetadata = () => generatePageMetadata("/marketing", { title: "Advertise with us", description: "Advertise on TechPlay — display units, sponsored coverage and giveaways, with editorial kept independent. Rates and formats on request." });
 
@@ -74,7 +74,7 @@ export default async function Page() {
           <div className="wrap cpg__sec">
             <Head eye="The audience" title="Who reads TechPlay" lede="We say what we know about our readers and nothing we cannot source. Rates and formats on request." />
             <ul className="cpg__tiles" style={{ "--n": 4 } as CSSProperties}>
-              {AUDIENCE.map(([icon, k, big, note], i) => <li key={k} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><span className="cpg__k">{k}</span><b className="cpg__big">{amp(big)}</b><p>{note}</p></div></li>)}
+              {AUDIENCE.map(([icon, k, big, note], i) => <li key={k} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><span className="cpg__k">{k}</span><b className="cpg__big">{big}</b><p>{note}</p></div></li>)}
             </ul>
           </div>
         </section>
@@ -116,7 +116,7 @@ export default async function Page() {
           <div className="wrap cpg__sec">
             <Head eye="Partnerships" title="Beyond the banner" lede="When a banner is not the right shape for what you are launching." />
             <ul className="cpg__tiles">
-              {BEYOND.map(([icon, name, text], i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><h3>{amp(name)}</h3><p>{text}</p></div></li>)}
+              {BEYOND.map(([icon, name, text], i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><h3>{name}</h3><p>{text}</p></div></li>)}
             </ul>
           </div>
         </section>

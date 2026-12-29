@@ -85,6 +85,11 @@
 /* ---------- the body: the text as wide as the picture, and what stands beside it ---------- */
 .syg { padding-top: 32px; padding-bottom: 56px; }
 .syg__m, .syg__e { min-width: 0; }
+/* The one place with serifs: the text of an article, set a size larger because the face draws small. */
+.sty .prose { font-family: var(--font-rasa), Georgia, serif; font-size: 20px; line-height: 30px; }
+.sty .prose > p:first-child { font-size: 22px; line-height: 32px; }
+.sty .prose :is(strong, b) { font-family: inherit; }
+.sty .prose :is(table, figcaption, .em, .ad) { font-family: var(--body); }
 .sty .prose > * { max-width: none; }
 .symp { padding: 0; } .symp > div { min-height: 250px; border-radius: 22px; }
 .syad { margin-top: 48px; padding: 0; }
@@ -290,8 +295,8 @@
   .syg__s { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
   .syg__k { position: sticky; top: 96px; display: grid; gap: 20px; }
   /* the text runs the picture's full width, so it is set a size larger */
-  .sty .prose { font-size: 19px; line-height: 32px; }
-  .sty .prose > p:first-child { font-size: 22px; line-height: 34px; }
+  .sty .prose { font-size: 22px; line-height: 33px; }
+  .sty .prose > p:first-child { font-size: 25px; line-height: 36px; }
   .syk { margin-top: 8px; padding-bottom: 72px; }
   .syk .syk__g--3 .lte__c { grid-column: span 4; } .syk .syk__g--2 .lte__c { grid-column: span 6; } .syk .syk__g--1 .lte__c { grid-column: 1 / -1; }
 }
@@ -303,8 +308,8 @@
   .sypl h1 { max-width: 1180px; font-size: 50px; line-height: 56px; } .sypl h1.long { font-size: 40px; line-height: 48px; } .sypl h1.short { font-size: 64px; line-height: 68px; }
   .syh__row b { font-size: 16px; line-height: 22px; }
   .syg { grid-template-columns: minmax(0, 1fr) 440px; }
-  .sty .prose { font-size: 20px; line-height: 34px; }
-  .sty .prose > p:first-child { font-size: 24px; line-height: 36px; }
+  .sty .prose { font-size: 23px; line-height: 35px; }
+  .sty .prose > p:first-child { font-size: 27px; line-height: 38px; }
 }
 /* ---------- narrower desktops ---------- */
 @media (min-width: 1100px) and (max-width: 1439px) {
@@ -315,7 +320,7 @@
   .syst__d { width: 80px; height: 80px; } .syst__d b { font-size: 33px; line-height: 38px; }
   .syst__x b { font-size: 22px; line-height: 28px; }
   .syg { grid-template-columns: minmax(0, 1fr) 360px; }
-  .sty .prose { font-size: 18px; line-height: 30px; } .sty .prose > p:first-child { font-size: 21px; line-height: 32px; }
+  .sty .prose { font-size: 21px; line-height: 31px; } .sty .prose > p:first-child { font-size: 24px; line-height: 34px; }
 }
 @media (min-width: 1100px) and (max-width: 1279px) {
   .sty .aj__t { padding-bottom: 14px; } .sty .aj__a { grid-column: 1; grid-row: 3; padding: 0 16px 20px; } .sty .cm > ul, .sty .cm__0 { grid-row: 4; }
