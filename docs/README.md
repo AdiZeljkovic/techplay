@@ -523,6 +523,7 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).
 - **Profil** (`main.gm.pv`): konzola i ploče na svim karticama su crvene (`--amb: var(--field)`), bez obzira na
   igru na ekranu; podloga i redovi su neutralni. Boja se više ne uzima iz slike igre ni avatara.
+- **Community na naslovnici** (`.hh`): sve konzole su crvene, a bijele pod mišem.
 - **Slike alata** (`public/tools/<key>.svg`) su vlasnikovi crteži na crvenoj podlozi, iste u meniju headera, na
   naslovnici i u meniju na telefonu. Slike se dugo čuvaju u pregledaču, pa izmijenjena slika dobija novo ime.
 - **Svaki klik je novo učitavanje stranice**, namjerno: linkovi su obični `<a>`, ne `next/link`. Stilovi su

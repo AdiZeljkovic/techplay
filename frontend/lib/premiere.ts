@@ -111,7 +111,7 @@ async function players() {
   }));
   const five = await Promise.all(read.filter((x) => x !== null).slice(0, 5).map(async (p) => {
     const b = await api(`/games/${encodeURIComponent(p.slug)}/bundle`, 3600), own = b ? backdrop(p.slug, arr(b.game?.artworks), arr(b.screenshots).filter((s) => typeof s !== "string")) : null, src = own?.src ?? p.cover;
-    return src ? { ...p, src, pos: own?.pos ?? "50% 30%", field: ground(await vivid(src)) } : null;
+    return src ? { ...p, src, pos: own?.pos ?? "50% 30%" } : null;
   }));
   return five.filter((x) => x !== null);
 }
