@@ -22,7 +22,7 @@ export const NAV: [string, string][] = [
    owner asked for more text here; each of its statements is one the live About and Advertise pages already make. */
 export const WHO = {
   head: "Who we are",
-  text: "We\u2019re a team of {n} writers and editors based in Sarajevo. Since 2021, we\u2019ve covered games and hardware for players across Europe and the US.",
+  text: "We\u2019re a team of {n} writers and editors based in Sarajevo. Since 2021, we\u2019ve covered games and hardware for readers around the world.",
   more: "TechPlay is independent. No game publisher stands behind it, every story carries its writer\u2019s name, and every review is scored on one published scale of 1 to 10. Beside the newsroom we build the platform: a database of games and studios, and a free library that reads your games from five stores into one place.",
   alt: "A black TechPlay notebook with a red band, a pen, a white gamepad and a keyboard on a dark desk",
 };
@@ -52,7 +52,7 @@ export const JOIN = { head: "Write for us", text: "Send your pitch to the editor
 export const BASE = {
   eye: "The platform",
   head: "The games database",
-  text: "Browse games by genre, platform or release date. We display each game as a disc and each studio as a collectible cartridge.",
+  text: "Browse games by genre, platform or release date, and see who made each one and what else they have made.",
   more: ["Explore the database", "/games"] as [string, string],
   alt: "A white handheld console with two game discs behind it and a red TechPlay cartridge beside it",
 };
@@ -71,8 +71,8 @@ export const RULES: { icon: "shield" | "tag" | "edit"; name: string; text: strin
   { icon: "edit", name: "Visible corrections", text: "When we get a fact wrong, we update the article and explain what changed." },
 ];
 export const FIRM: { name: string; text: string; more: [string, string] }[] = [
-  { name: "Publisher & ownership", text: "Luminor Solutions d.o.o. publishes TechPlay from Sarajevo and manages hosting, legal matters and partnerships.", more: ["Company details", "/impressum"] },
-  { name: "How we\u2019re funded", text: "Advertising and reader support pay for TechPlay. Supporters can read ad-free and suggest what we cover next.", more: ["Support TechPlay", "/support"] },
+  { name: "Publisher & ownership", text: "Luminor Solutions publishes TechPlay from Sarajevo and looks after hosting, legal matters and partnerships.", more: ["Company details", "/impressum"] },
+  { name: "How we\u2019re funded", text: "Advertising and reader support pay for TechPlay. Neither one buys a say in a review or its score.", more: ["Support TechPlay", "/support"] },
 ];
 
 export const PART = {
@@ -83,10 +83,10 @@ export const PART = {
 };
 /* The four ways are the mockup's. The line under each is what the live Advertise page says about it. */
 export const WAYS: { icon: "screen" | "paper" | "video" | "gift"; name: string; text: string }[] = [
-  { icon: "screen", name: "Display advertising", text: "IAB standard units. We cap density per page rather than filling every slot available." },
-  { icon: "paper", name: "Sponsored stories", text: "Announcements written up properly and labelled as sponsored. We will say what a product does; we will not say it is good." },
+  { icon: "screen", name: "Display advertising", text: "Standard ad sizes, with a limit on how many appear on one page." },
+  { icon: "paper", name: "Sponsored stories", text: "Your announcement, written up properly and labelled as sponsored. We say what a product does. We do not say it is good." },
   { icon: "video", name: "Video & social", text: "Short-form video and social posts, produced with you and published on our channels." },
-  { icon: "gift", name: "Giveaways", text: "You supply the keys or hardware, we run the entry, the draw and the winner contact." },
+  { icon: "gift", name: "Giveaways", text: "You supply the keys or the hardware. We run the entries and the draw, and we contact the winners." },
 ];
 
 export const TOUCH = {
@@ -99,6 +99,6 @@ export const TOUCH = {
 /* the three desks and what each one handles, as the Contact page lists them */
 export const INBOX: [string, string, string][] = [
   ["Editorial", "News tips, review requests, press releases and corrections.", "redakcija@techplay.gg"],
-  ["Partnerships", "Advertising, sponsorships and partnerships, handled separately from editorial.", "marketing@techplay.gg"],
-  ["Support", "Account problems, a Steam import that will not sync, anything broken.", "support@techplay.gg"],
+  ["Partnerships", "Advertising, sponsorships and partnerships, kept separate from the newsroom.", "marketing@techplay.gg"],
+  ["Support", "Account problems, a library that will not sync, anything that is broken.", "support@techplay.gg"],
 ];

@@ -1,10 +1,10 @@
 import { api, need, ORIGIN, STORAGE } from "./api";
-import { clean } from "./format";
+import { clean, word } from "./format";
 import { articleDates } from "./articleDates";
 import { noteOf } from "./notes";
 
 export const pretty = (d?: string | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Sarajevo" }).format(new Date(d)) : "");
-export const word = (s: number) => (s >= 9 ? "Masterpiece" : s >= 8 ? "Great" : s >= 7 ? "Good" : s >= 6 ? "Fair" : "Poor");
+export { word };
 export const tone = (s: number) => (s >= 8 ? "hi" : s >= 6 ? "mid" : "lo");
 const PATH: Record<string, string> = { news: "news", reviews: "reviews", tech: "hardware", guides: "guides" };
 const SECTION: Record<string, string> = { news: "News", reviews: "Reviews", tech: "Hardware", guides: "Guides" };

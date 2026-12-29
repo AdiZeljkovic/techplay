@@ -67,8 +67,9 @@ const out = (h: string) => (/^https?:/.test(h) ? { target: "_blank", rel: "noope
 export const Pill = ({ to }: { to: [string, string] }) => <a className="pill" href={to[1]} {...out(to[1])}>{to[0]}<span className="disc" aria-hidden="true" /></a>;
 export const Btn = ({ to }: { to: [string, string] }) => <a className="btn" href={to[1]} {...out(to[1])}>{to[0]}</a>;
 export const Dot = () => <span className="abt__dot" aria-hidden="true" />;
-/* a heading that ends on the red full stop: its last word and the stop stay on one line, so the stop never drops alone */
-export const stop = (t: string) => { const i = t.lastIndexOf(" "); return <>{t.slice(0, i + 1)}<span className="cpg__nb">{t.slice(i + 1)}<Dot /></span></>; };
+/* a heading that ends on the red full stop: its last word and the stop stay on one line, so the stop never drops alone.
+   A question keeps its own mark and gets no stop after it. */
+export const stop = (t: string) => { const i = t.lastIndexOf(" "); return <>{t.slice(0, i + 1)}<span className="cpg__nb">{t.slice(i + 1)}{!/[?!]$/.test(t) && <Dot />}</span></>; };
 
 /* The page's head: the label, the title with the red full stop, one sentence, and (where the page has one) a picture that fills
    the band behind the words, as on About. Without a picture the band carries the closing card's red glow. */

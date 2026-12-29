@@ -111,6 +111,8 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 /* one sentence that has to be said, on a strip */
 .cpg__note { display: flex; align-items: center; gap: clamp(14px, 1.5vw, 22px); padding: clamp(16px, 1.5vw, 24px) clamp(18px, 1.9vw, 30px); border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
 .abt__band .cpg__note { background: var(--lift); }
+.cpg__note--under { margin-top: clamp(12px, 1.3vw, 24px); }
+.cpg__note .abt__chip { flex: none; }
 .cpg .cpg__note p { font-size: clamp(15px, 1.12vw, 17px); line-height: 1.5; }
 .cpg__note strong { color: var(--x-ink); font-weight: 600; }
 /* our channels */
@@ -253,6 +255,12 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 .cpg__mh + .cpg__mh { margin-top: clamp(28px, 3vw, 48px); }
 .cpg__mh > .cpg__k { margin-bottom: clamp(12px, 1.2vw, 18px); }
 .cpg__mh .abt__crew { margin-top: 0; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* a masthead of seven or fewer stands in one row, each role taking the room its people need */
+@media (min-width: 1400px) {
+  .cpg__mast { --mg: clamp(12px, 1vw, 20px); display: flex; gap: var(--mg); }
+  .cpg__mast .cpg__mh { flex: var(--k) 1 calc((var(--k) - 1) * var(--mg)); min-width: 0; margin-top: 0; }
+  .cpg__mast .abt__crew { grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: var(--mg); }
+}
 
 /* ================= A document: the legal texts and a help answer =================
    The list of sections stays beside the text; each section has its number in the margin. */
@@ -286,6 +294,9 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 .cpg__prose > :first-child { margin-top: 0 !important; }
 .cpg__prose code { padding: 2px 7px; border-radius: 6px; background: rgb(var(--x-w) / .09); color: var(--x-ink); font: 500 .88em/1.4 ui-monospace, monospace; }
 .cpg__prose img { display: block; max-width: 100%; height: auto; border-radius: 12px; }
+.cpg__choice { margin-top: 20px; }
+.cpg .cpg__choice p { margin-top: 12px; max-width: 47em; color: var(--soft); font-size: 15px; line-height: 1.5; }
+.cpg .cpg__choice p:empty { display: none; }
 .cpg__prose blockquote { padding: 4px 0 4px 20px; box-shadow: inset 3px 0 0 var(--red); color: var(--x-ink); }
 .cpg__prose table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
 .cpg__prose th, .cpg__prose td { min-width: 120px; padding: 10px 14px; box-shadow: inset 0 -1px 0 var(--rule); text-align: left; vertical-align: top; }
@@ -409,4 +420,16 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 }
 @media (prefers-reduced-motion: reduce) {
   .cpg__soc a, .cpg__form input, .cpg__form select, .cpg__form textarea, a.cpg__tile, .cpg__rv, .cpg__toc a, .cpg__find input, .cpg__pop a, .cpg__links a, .cpg__ans a { transition: none; }
+}
+
+/* a legal table on a phone: every row becomes a short block, and each cell after the first says what it is */
+@media (max-width: 640px) {
+  .cpg__prose table:has(td[data-th]) { display: block; }
+  .cpg__prose table:has(td[data-th]) :is(tbody, tr, td) { display: block; }
+  .cpg__prose table:has(td[data-th]) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cpg__prose table:has(td[data-th]) tr { padding: 14px 0; box-shadow: inset 0 -1px 0 var(--rule); }
+  .cpg__prose td[data-th] { min-width: 0; padding: 0; box-shadow: none; }
+  .cpg__prose td[data-th]:first-child { color: var(--x-ink); font-weight: 600; }
+  .cpg__prose td[data-th]:not(:first-child) { margin-top: 5px; }
+  .cpg__prose td[data-th]:not(:first-child)::before { content: attr(data-th) ": "; color: var(--soft); }
 }

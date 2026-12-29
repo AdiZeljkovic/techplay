@@ -1,16 +1,17 @@
 import type { CSSProperties } from "react";
 import docs from "./docs.json";
+import { Choice } from "./Choice";
 import { Btn, Chip, Hero, LEGAL, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
 
-type D = { id: string; title: string; description: string; updated: string; points: string[]; sections: { n: string | null; title: string; html: string }[] };
+type D = { id: string; title: string; description: string; updated: string; points: string[]; sections: { n: string | null; title: string; html: string; choice?: boolean }[] };
 const slug = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const words = (d: D) => d.sections.reduce((n, s) => n + s.html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length, 0);
-const ICONS = ["lock", "shield", "user", "check"];
+const ICONS = ["book", "doc", "user", "check"];
 
-/* A legal page, word for word from the live one (scripts/legal_extract.mjs), in the company pages' language: the title and the
-   three facts about the text in the head, the legal family as the row under it, the live page's "at a glance" points as tiles,
-   then the text itself with its list of sections staying beside it and every section numbered in the margin. The closing card
-   carries the address the document itself gives for questions. */
+/* A legal page in the company pages' language: the title and the three facts about the text in the head, the legal family as the
+   row under it, up to four things worth knowing as tiles, then the text with its list of sections beside it. The words live in
+   docs.json and describe what the code does (see docs/README.md, Pravne stranice): change them when the code changes. A section
+   marked `choice` carries the button that opens Google's consent message again. */
 export function LegalDoc({ id }: { id: "privacy" | "terms" | "cookies" }) {
   const d = (docs as D[]).find((x) => x.id === id)!;
   const mail = [...d.sections].reverse().map((s) => s.html.match(/mailto:([^"?]+)/)?.[1]).find(Boolean) ?? "redakcija@techplay.gg";
@@ -36,13 +37,13 @@ export function LegalDoc({ id }: { id: "privacy" | "terms" | "cookies" }) {
           {d.sections.map((s, i) => (
             <section key={s.title} id={slug(s.title)}>
               <span className="cpg__no" aria-hidden="true">{String(s.n ?? i + 1).padStart(2, "0")}</span>
-              <div><h2>{s.title}</h2><div className="cpg__prose" dangerouslySetInnerHTML={{ __html: s.html }} /></div>
+              <div><h2>{s.title}</h2><div className="cpg__prose" dangerouslySetInnerHTML={{ __html: s.html }} />{s.choice && <Choice />}</div>
             </section>
           ))}
         </div>
       </div>
 
-      <Touch eye="Questions" head="Questions about this page?" text="Every message is read by a person.">
+      <Touch eye="Questions" head="Questions about this page?" text="Write to us and a person will answer.">
         <Pill to={[mail, `mailto:${mail}`]} />
         <Btn to={["Contact page", "/contact"]} />
       </Touch>

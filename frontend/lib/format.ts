@@ -12,8 +12,11 @@ export const daysBetween = (a: string, b: string) => Math.round((parseDay(b).get
 export const shortDate = (s: string) => part(parseDay(s), { day: "numeric", month: "short" });
 export const longDate = (s: string) => part(new Date(s), { day: "numeric", month: "short", year: "numeric" });
 
+/* The words of the published scale (/rating-system), decided here and nowhere else. A score belongs to the band of its whole
+   number: 9.6 is "Amazing", and only a 10 is a "Masterpiece". */
+export const word = (v: number) => (v >= 10 ? "Masterpiece" : v >= 9 ? "Amazing" : v >= 8 ? "Great" : v >= 7 ? "Good" : v >= 5 ? "Average" : "Poor");
 export const band = (v: number) => ({
-  word: v >= 9 ? "Masterpiece" : v >= 8 ? "Great" : v >= 7 ? "Good" : v >= 6 ? "Fair" : "Poor",
+  word: word(v),
   tone: v >= 8 ? "high" : v >= 6 ? "mid" : "low",
 });
 

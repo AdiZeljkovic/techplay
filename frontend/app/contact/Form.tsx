@@ -4,7 +4,7 @@ import { ApiError, send, why } from "@/lib/client";
 
 /* POST /contact. What the server refuses is said under the field it is about, and nothing typed is lost over it. */
 type Field = "name" | "email" | "subject" | "message";
-const TOPICS = [["general", "General Inquiry"], ["press", "Press / News Tip"], ["advertising", "Advertising"], ["support", "Technical Support"], ["feedback", "Feedback"]];
+const TOPICS = [["general", "General question"], ["press", "Press or news tip"], ["advertising", "Advertising"], ["support", "Technical support"], ["feedback", "Feedback"]];
 
 export function ContactForm() {
   const [f, setF] = useState({ name: "", email: "", subject: "", message: "" }), [err, setErr] = useState<Partial<Record<Field | "form", string>>>({}), [busy, setBusy] = useState(false), [done, setDone] = useState("");
@@ -40,14 +40,14 @@ export function ContactForm() {
     <form className="cpg__form" onSubmit={go} noValidate>
       {err.form && <p className="cpg__err" role="alert">{err.form}</p>}
       <div className="cpg__two">
-        <label>Name<input {...on("name")} placeholder="John Doe" autoComplete="name" maxLength={100} />{bad("name")}</label>
-        <label>Email<input {...on("email")} type="email" placeholder="john@example.com" autoComplete="email" maxLength={255} />{bad("email")}</label>
+        <label>Name<input {...on("name")} autoComplete="name" maxLength={100} />{bad("name")}</label>
+        <label>Email<input {...on("email")} type="email" autoComplete="email" maxLength={255} />{bad("email")}</label>
       </div>
-      <label>Subject<select {...on("subject")} required><option value="">Select a topic…</option>{TOPICS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>{bad("subject")}</label>
-      <label>Message<textarea {...on("message")} rows={6} placeholder="How can we help you?" maxLength={5000} />{bad("message")}</label>
+      <label>Subject<select {...on("subject")} required><option value="">Pick a subject…</option>{TOPICS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>{bad("subject")}</label>
+      <label>Message<textarea {...on("message")} rows={6} maxLength={5000} />{bad("message")}</label>
       <div className="cpg__send">
         <button type="submit" className="pill" disabled={busy}>{busy ? "Sending…" : "Send message"}<span className="disc" aria-hidden="true" /></button>
-        <p>By sending this message, you agree to our <a className="cpg__inl" href="/privacy">Privacy Policy</a>.</p>
+        <p>We use your details only to answer you. More in the <a className="cpg__inl" href="/privacy">Privacy Policy</a>.</p>
       </div>
     </form>
   );

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\MailCampaign;
 use App\Models\MailCampaignRecipient;
 use App\Models\User;
+use App\Models\UserIntegration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
@@ -190,6 +191,34 @@ class AccountDeletionErasesEverythingTest extends TestCase
         // reached, and removing it would quietly change a reported number.
         $this->assertNotSame('citalac@adresa.test', $recipient->email);
         $this->assertStringContainsString('@deleted.techplay.gg', $recipient->email);
+    }
+
+    /**
+     * The keys to other people's services, in both tables that hold them.
+     *
+     * `connected_accounts` was always cleared. `user_integrations` was not, and
+     * it keeps the access and refresh tokens of Discord and Battle.net.
+     */
+    public function test_no_key_to_another_service_survives_deletion(): void
+    {
+        $user = User::factory()->create(['password' => bcrypt('tajna-lozinka')]);
+        $other = User::factory()->create();
+
+        foreach ([$user, $other] as $owner) {
+            UserIntegration::create([
+                'user_id' => $owner->id,
+                'provider' => 'discord',
+                'access_token' => 'pristup',
+                'refresh_token' => 'osvjezenje',
+            ]);
+        }
+
+        $this->actingAs($user->fresh())
+            ->deleteJson('/api/v1/user/account', ['current_password' => 'tajna-lozinka'])
+            ->assertOk();
+
+        $this->assertSame(0, UserIntegration::where('user_id', $user->id)->count());
+        $this->assertSame(1, UserIntegration::where('user_id', $other->id)->count(), 'Somebody else lost their link.');
     }
 
     public function test_deletion_refuses_without_the_current_password(): void

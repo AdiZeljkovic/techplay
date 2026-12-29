@@ -12,7 +12,7 @@ const PayPal = dynamic(() => import("../../shop/PayPal"), { ssr: false, loading:
 type Tier = { id: number; name: string; price: string; features: string[] | null; paypal_plan_id: string | null };
 type Mine = { data: { expires_at: string | null; is_recurring: boolean; tier: { name: string } | null } | null };
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-const money = (p: string) => `${Number(p).toFixed(2)}€`;
+const money = (p: string) => `€${Number(p).toFixed(2)}`;
 
 /* The tier is asked for fresh, not from the page's cache: the API refuses a payment that is not exactly the tier's price today */
 export function Pledge() {

@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { api, SITE, STORAGE } from "./api";
 import { ground, look, tint, vivid } from "./colour";
-import { clean, dayKey, daysBetween, families, shortDate } from "./format";
+import { clean, dayKey, daysBetween, families, shortDate, word } from "./format";
 import { backdrop } from "./game";
 import { rankTitle } from "./ranks";
 import { shot } from "./shot";
@@ -13,7 +13,6 @@ export type PSlide = { id: string; type: string; title: string; short: string; a
 
 const arr = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const img = (s?: string | null) => (!s ? "" : /^https?:|^\//.test(s) ? s : STORAGE + s);
-const word = (v: number) => (v >= 9 ? "Masterpiece" : v >= 8 ? "Great" : v >= 7 ? "Good" : v >= 6 ? "Fair" : "Poor");
 const tone = (v: number) => (v >= 8 ? "hi" : v >= 6 ? "mid" : "lo");
 const plat = (p: string[] = []) => {
   const s = p.join(" ");

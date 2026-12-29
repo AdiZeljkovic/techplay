@@ -21,7 +21,7 @@ export default async function Page() {
     <Shell wide>
       <Ld of={{ "@context": "https://schema.org", "@type": "CollectionPage", name: "TechPlay Help Centre", url: `${ABS}/`, isPartOf: { "@type": "WebSite", name: "TechPlay", url: ORIGIN }, hasPart: topics.map((t) => ({ "@type": "WebPage", name: t.name, url: `${ABS}/${t.slug}` })) }} />
       <main id="main" className="co abt cpg">
-        <Hero eye="Help centre" title="How can we help?" lede="Written answers to the things that go wrong most. If none of them fits, the bottom of every page reaches a person.">
+        <Hero eye="Help centre" title="How can we help?" lede="Search the answers or browse by topic. If none of them fits, you can write to a person from any page here.">
           <SearchBox big />
           {popular.length > 0 && <p className="cpg__pop"><span>Read most</span>{popular.slice(0, 4).map((p) => <a key={p.slug} href={href(p)}>{p.title}</a>)}</p>}
         </Hero>
@@ -47,7 +47,7 @@ export default async function Page() {
           )}
         </section>
 
-        <StillStuck title="Didn’t find what you need?" text="Tell us what you were looking for. Every question asked is one of the pages that ends up here — so asking is not an imposition, it is how this section gets written." />
+        <StillStuck title="Didn’t find what you need?" text="Tell us what you were looking for. Many of these answers began as a reader’s question." />
         <Motion />
       </main>
     </Shell>

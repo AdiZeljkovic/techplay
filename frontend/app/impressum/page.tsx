@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { generatePageMetadata } from "@/lib/seo";
 import docs from "../legal/docs.json";
 import { Shell } from "../studios/Shell";
@@ -5,20 +6,20 @@ import { NO_ROLE } from "../_company/copy";
 import { CHIEF, getWriters } from "../_company/people";
 import { Btn, Chip, Face, Go, Head, Hero, LEGAL, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
 
-export const generateMetadata = () => generatePageMetadata("/impressum", { title: "Impressum", description: "Legal information about TechPlay — company details, editorial team, and contact information." });
+export const generateMetadata = () => generatePageMetadata("/impressum", { title: "Impressum", description: "Who publishes TechPlay, who writes it and how to reach us. Publisher, editors, contacts and legal documents." });
 
 /* The Impressum, in the About page's language. The publisher's card, the two contact lines, the closing call and the copyright
    line are the live page's words (ImpressumClient.tsx). The masthead is the live staff list, grouped by the role the server gives
    each person, in the live page's order of roles. The three legal documents are linked as the live page's foot links them. */
-const ROLES: [string, string][] = [[CHIEF, "Editor-in-Chief"], ["Editor", "Editors"], ["Journalist", "Journalists"], ["Moderator", "Community Moderators"]];
-const JOIN = "mailto:redakcija@techplay.gg?subject=" + encodeURIComponent("Želim da se pridružim TechPlay timu");
+const ROLES: [string, string][] = [[CHIEF, "Editors-in-Chief"], ["Editor", "Editors"], ["Journalist", "Journalists"], ["Moderator", "Community moderators"]];
+const JOIN = "mailto:redakcija@techplay.gg?subject=" + encodeURIComponent("I would like to join TechPlay");
 type Doc = { id: string; title: string; description: string; updated: string };
 
 export default async function Page() {
   const { people } = await getWriters();
   const known = ROLES.map(([k]) => k);
   const groups: [string, typeof people][] = [
-    ...ROLES.map(([k, label]) => [label, people.filter((p) => p.role === k)] as [string, typeof people]),
+    ...ROLES.map(([k, label]) => [k === CHIEF && people.filter((p) => p.role === k).length === 1 ? CHIEF : label, people.filter((p) => p.role === k)] as [string, typeof people]),
     ...[...new Set(people.map((p) => p.role).filter((x): x is string => !!x && !known.includes(x)))].map((k) => [k, people.filter((p) => p.role === k)] as [string, typeof people]),
     [`${NO_ROLE}s`, people.filter((p) => !p.role)],
   ];
@@ -30,14 +31,14 @@ export default async function Page() {
 
         {/* ---- the publisher, and how to reach us ---- */}
         <section className="wrap cpg__sec" id="publisher">
-          <Head eye="The company" title="Publisher & owner" />
+          <Head eye="The company" title="Publisher and owner" />
           <div className="cpg__pub">
             <div className="cpg__card" {...rv()}>
               <div className="cpg__card-top">
                 <Chip n="globe" />
                 <h3>Luminor Solutions</h3>
-                <small>Digital Media &amp; Technology Agency</small>
-                <p>Luminor Solutions is the company behind TechPlay.gg. We handle the business side — hosting, legal compliance, partnerships — so our editorial team can focus on what matters: creating great content.</p>
+                <small>Digital media and technology agency</small>
+                <p>Luminor Solutions publishes TechPlay and runs its business side: hosting, legal matters and partnerships. What we cover and how we score it is up to the editors.</p>
               </div>
               <div className="cpg__card-bar"><span>Sarajevo, Bosnia and Herzegovina</span><Btn to={["luminor.solutions", "https://luminor.solutions"]} /></div>
             </div>
@@ -60,10 +61,10 @@ export default async function Page() {
             <Head eye="The people" title="The masthead" lede="Everyone who writes for TechPlay, by role.">
               <Btn to={["About the team", "/about#team"]} />
             </Head>
-            {people.length === 0 ? <div className="cpg__note"><Chip n="clock" /><p>The staff list did not load.</p></div> : (
-              <div>
+            {people.length === 0 ? <div className="cpg__note"><Chip n="clock" /><p>The list of writers did not load. Try again in a moment.</p></div> : (
+              <div className={people.length <= 7 ? "cpg__mast" : undefined}>
                 {groups.filter(([, list]) => list.length > 0).map(([label, list]) => (
-                  <div className="cpg__mh" key={label} {...rv()}>
+                  <div className="cpg__mh" key={label} style={{ "--k": list.length } as CSSProperties}>
                     <span className="cpg__k">{label}</span>
                     <ul className="abt__crew">
                       {list.map((p) => {
@@ -90,7 +91,7 @@ export default async function Page() {
           </ul>
         </section>
 
-        <Touch eye="Join us" head="Want to join the team?" text="We’re always looking for talented writers, video editors, and developers who share our passion for honest tech journalism. If you think you’d be a good fit, drop us a line." note={`© ${new Date().getUTCFullYear()} TechPlay.gg. All rights reserved.`}>
+        <Touch eye="Join us" head="Want to join the team?" text="We look for writers, video editors and developers who love games and check their facts. Tell us what you would like to do and send something you have made." note={`© ${new Date().getUTCFullYear()} TechPlay.gg. All rights reserved.`}>
           <Pill to={["Get in touch", JOIN]} />
         </Touch>
         <Motion />

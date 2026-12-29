@@ -484,6 +484,26 @@ s naloga; pregledač pamti samo da je dobrodošlica počela. Brojke su u `php ar
 **Zamka u imenima:** `techplay.gg/support` su **donacije**, a
 `help.techplay.gg` je **pomoć**. U navigaciji: „Support us” i „Help centre”.
 
+### Pravne stranice i stranice o nama (29. 12. 2026.)
+
+- **Tekst za `/privacy`, `/terms` i `/cookies` je u `frontend/app/legal/docs.json`.** Opisuje
+  ono što kod stvarno radi: koje kolačiće postavljamo, koliko dugo čuvamo podatke, kome ih
+  šaljemo i šta se obriše s nalogom. Ko promijeni nešto od toga (novi servis, novi kolačić,
+  drugi rok čuvanja), mijenja i taj tekst i datum na vrhu, u istom commitu. Sekcija „YouTube
+  API Services" u privatnosti mora ostati.
+- **„Change my cookie choice"** (`legal/Choice.tsx`) otvara Googleov prozor za pristanak. Gdje
+  se on ne prikazuje, npr. na devu ili uz blokator reklama, poslije 2,5 s ispiše objašnjenje.
+- **Riječ uz ocjenu** („Great", „Amazing"…) daje samo `word()` u `lib/format.ts`, pa je ista na
+  člancima, naslovnici i `/rating-system`.
+- **Kontakti i zajedničke rečenice** su u `app/_company/copy.ts`. Rok za odgovor je svuda isti:
+  dva radna dana.
+- **Naslovi i opisi za Google** su u tabeli `page_seo`; mijenjaju se migracijom i u
+  `PageSeoSeeder` zajedno.
+- **Brisanje naloga briše i `user_integrations`** (Discord i Battle.net tokeni). Do 29. 12. su
+  ostajali, iako je politika tvrdila suprotno.
+- **Pogodnosti za podržavaoce koje `/support` nabraja nisu napravljene u kodu.** Prije objave
+  ih treba ili napraviti ili skinuti sa stranice.
+
 ### Route handleri
 
 `/api/revalidate` · `/rss` · `/feed` · `/proxy/gtag` · `/proxy/ga/[...path]` · `/og/{list,profile,studio}`

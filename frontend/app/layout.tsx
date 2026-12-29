@@ -70,6 +70,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       "@context": "https://schema.org", "@type": s.seo_organization_type || "Organization", "@id": `${ORIGIN}/#organization`, name: s.seo_organization_name || name, url: ORIGIN,
       logo: { "@type": "ImageObject", url: s.seo_organization_logo ? STORAGE + s.seo_organization_logo : `${ORIGIN}/icon-512.png` },
       sameAs: [s.seo_social_facebook, s.seo_social_twitter ? `https://twitter.com/${String(s.seo_social_twitter).replace("@", "")}` : null, s.seo_social_instagram, s.youtube_url, s.discord_url].filter(Boolean),
+      publishingPrinciples: `${ORIGIN}/about#editorial`, correctionsPolicy: `${ORIGIN}/about#editorial`, ownershipFundingInfo: `${ORIGIN}/impressum`,
+      contactPoint: [["editorial", "redakcija"], ["sales", "marketing"], ["customer support", "support"]].map(([contactType, box]) => ({ "@type": "ContactPoint", contactType, email: `${box}@techplay.gg`, url: `${ORIGIN}/contact` })),
     },
     {
       "@context": "https://schema.org", "@type": "WebSite", "@id": `${ORIGIN}/#website`, name, url: ORIGIN, publisher: { "@id": `${ORIGIN}/#organization` },

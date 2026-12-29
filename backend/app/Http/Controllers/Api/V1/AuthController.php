@@ -12,6 +12,7 @@ use App\Models\GameRating;
 use App\Models\Presence;
 use App\Models\User;
 use App\Models\UserGame;
+use App\Models\UserIntegration;
 use App\Services\AchievementService;
 use App\Services\LevelService;
 use App\Services\ProfileService;
@@ -788,6 +789,12 @@ class AuthController extends Controller
         // The linked accounts carried the raw Steam64 / XUID and persona name,
         // and the public profile listed them.
         ConnectedAccount::where('user_id', $id)->delete();
+
+        // The sign-in links are a second table holding the same kind of secret:
+        // access and refresh tokens for Discord and Battle.net. They outlived
+        // the account until 29 Dec 2026, while the privacy policy and the help
+        // centre both said they were deleted.
+        UserIntegration::where('user_id', $id)->delete();
 
         // The paths were taken before the columns were cleared — see above.
         foreach ($ownedFiles as $path) {

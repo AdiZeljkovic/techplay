@@ -1,10 +1,11 @@
 import { generatePageMetadata } from "@/lib/seo";
 import { Shell } from "../studios/Shell";
-import { api } from "@/lib/api";
+import { Ld } from "@/components/Ld";
+import { api, ORIGIN } from "@/lib/api";
 import { getStaff } from "../legal/data";
 import { AboutPage, type About } from "../_company/AboutPage";
 
-export const generateMetadata = () => generatePageMetadata("/about", { title: "About Us", description: "TechPlay is an independent gaming and hardware publication from Sarajevo, built around a catalogue of over 330,000 games and a library that assembles itself from Steam, Xbox, PlayStation, GOG and Epic." });
+export const generateMetadata = () => generatePageMetadata("/about", { title: "About TechPlay", description: "TechPlay is an independent games and hardware site from Sarajevo. Meet the writers, see how we work and who pays for it." });
 
 const CHIEF = "Editor-in-Chief";
 
@@ -17,6 +18,7 @@ export default async function Page() {
   const d: About = { people: order.map((p, i) => ({ ...p, page: pages[i] })), f: figures };
   return (
     <Shell wide>
+      <Ld of={{ "@context": "https://schema.org", "@type": "AboutPage", name: "About TechPlay", url: `${ORIGIN}/about`, about: { "@id": `${ORIGIN}/#organization` } }} />
       <main id="main" className="co abt">
         <AboutPage d={d} />
       </main>
