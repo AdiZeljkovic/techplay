@@ -520,11 +520,11 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **Sve kartice članaka su iste** (`.lte__c`, fascikle vodiča `.fd__c`), i prva u nizu. Crvena (`--field`)
   je velika recenzija na naslovnici (`.rvf__big`), ploče u članku (igra, ocjena, autor, komentari; ne sadržaj) i poleđina fascikli s jezičkom (`.fd__t`): vlasnikova
   odluka 29. 12. 2026, prije je prva kartica bila crvena.
+  Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).
 - **Profil** (`main.gm.pv`): konzola i ploče na svim karticama su crvene (`--amb: var(--field)`), bez obzira na
   igru na ekranu; podloga i redovi su neutralni. Boja se više ne uzima iz slike igre ni avatara.
 - **Slike alata** (`public/tools/<key>.svg`) su vlasnikovi crteži na crvenoj podlozi, iste u meniju headera, na
   naslovnici i u meniju na telefonu. Slike se dugo čuvaju u pregledaču, pa izmijenjena slika dobija novo ime.
-  Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).
 - **Svaki klik je novo učitavanje stranice**, namjerno: linkovi su obični `<a>`, ne `next/link`. Stilovi su
   pisani po stranici i pri zamjeni sadržaja bi se miješali, a header crta svaka stranica za sebe. Brzinu
   daju dvije stvari bez skripti: `speculationrules` u `app/layout.tsx` (pregledač dohvati stranicu
