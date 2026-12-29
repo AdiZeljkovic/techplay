@@ -118,6 +118,29 @@ class ShopOrderTest extends TestCase
         $this->assertSame(3, (int) $product->fresh()->stock, 'the units are returned once, not per flip');
     }
 
+    public function test_a_hidden_product_cannot_be_ordered(): void
+    {
+        $product = $this->product(3);
+        $product->update(['is_active' => false]);
+
+        $this->order(User::factory()->create(), $product)->assertStatus(400);
+
+        $this->assertSame(3, (int) $product->fresh()->stock);
+    }
+
+    public function test_unpaid_orders_cannot_empty_the_shelf(): void
+    {
+        $user = User::factory()->create();
+        $product = $this->product(10);
+
+        foreach (range(1, 3) as $n) {
+            $this->order($user, $product)->assertSuccessful();
+        }
+
+        $this->order($user, $product)->assertStatus(422);
+        $this->assertSame(7, (int) $product->fresh()->stock);
+    }
+
     public function test_an_order_is_written_with_the_same_status_vocabulary_everywhere(): void
     {
         $user = User::factory()->create();

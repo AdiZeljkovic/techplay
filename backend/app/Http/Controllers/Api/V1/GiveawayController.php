@@ -232,6 +232,14 @@ class GiveawayController extends Controller
         ]);
     }
 
+    /** Has this address used up its entries in this giveaway? */
+    private function networkIsFull(Request $request, Giveaway $giveaway): bool
+    {
+        return GiveawayEntry::where('giveaway_id', $giveaway->id)
+            ->where('ip_address', $request->ip())
+            ->count() >= config('giveaway.security.max_entries_per_ip', 5);
+    }
+
     /**
      * Enter the giveaway (authenticated)
      */
@@ -247,13 +255,7 @@ class GiveawayController extends Controller
             ], 422);
         }
 
-        // IP rate limit
-        $maxPerIp = config('giveaway.security.max_entries_per_ip', 5);
-        $ipCount = GiveawayEntry::where('giveaway_id', $giveaway->id)
-            ->where('ip_address', $request->ip())
-            ->count();
-
-        if ($ipCount >= $maxPerIp) {
+        if ($this->networkIsFull($request, $giveaway)) {
             return response()->json([
                 'message' => 'Maximum entries from this network have been reached.',
             ], 429);
@@ -362,6 +364,13 @@ class GiveawayController extends Controller
             return response()->json([
                 'message' => 'This giveaway is not currently active.',
             ], 422);
+        }
+
+        // The network limit holds here too: this makes the entry when there is
+        // none, and used to be the way around it.
+        if ($this->networkIsFull($request, $giveaway)
+            && ! GiveawayEntry::where('giveaway_id', $giveaway->id)->where('user_id', $user->id)->exists()) {
+            return response()->json(['message' => 'Maximum entries from this network have been reached.'], 429);
         }
 
         // Get or create entry
@@ -489,6 +498,13 @@ class GiveawayController extends Controller
             return response()->json([
                 'message' => 'This giveaway is not currently active.',
             ], 422);
+        }
+
+        // The network limit holds here too: this makes the entry when there is
+        // none, and used to be the way around it.
+        if ($this->networkIsFull($request, $giveaway)
+            && ! GiveawayEntry::where('giveaway_id', $giveaway->id)->where('user_id', $user->id)->exists()) {
+            return response()->json(['message' => 'Maximum entries from this network have been reached.'], 429);
         }
 
         // Get or create entry

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\OauthHandshake;
+use App\Services\SignInHandover;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -65,7 +67,7 @@ class GoogleAuthController extends Controller
 
         Cache::put($this->linkKey($nonce), $request->user()->id, self::LINK_TTL);
 
-        return $this->success(['state' => $nonce]);
+        return $this->success(['state' => $nonce])->withCookie(OauthHandshake::cookie($request, $nonce));
     }
 
     /**
@@ -77,23 +79,31 @@ class GoogleAuthController extends Controller
      */
     public function redirect(Request $request)
     {
-        $driver = Socialite::driver('google')
-            ->stateless()
-            ->scopes(['openid', 'profile', 'email']);
-
-        $state = (string) $request->query('state', '');
-
-        if ($state !== '') {
-            // Socialite adds no state of its own in stateless mode, and with()
-            // merges over the code fields, so this is the whole mechanism.
-            $driver->with(['state' => $state]);
+        // A state that came along was given to one browser, and this has to be it.
+        if ($request->filled('state') && ! OauthHandshake::matches($request)) {
+            return $this->toFrontend('/settings', ['error' => 'That took too long. Press Connect again.']);
         }
 
-        return $driver->redirect();
+        $state = $request->filled('state') ? (string) $request->query('state') : Str::random(40);
+
+        // Socialite adds no state of its own in stateless mode, and with()
+        // merges over the code fields. See App\Services\OauthHandshake.
+        $response = Socialite::driver('google')
+            ->stateless()
+            ->scopes(['openid', 'profile', 'email'])
+            ->with(['state' => $state])
+            ->redirect();
+        $response->headers->setCookie(OauthHandshake::cookie($request, $state));
+
+        return $response;
     }
 
     public function callback(Request $request)
     {
+        if (! OauthHandshake::matches($request)) {
+            return $this->toFrontend('/login', ['error' => 'oauth_expired']);
+        }
+
         try {
             $googleUser = Socialite::driver('google')->stateless()->user();
         } catch (\Throwable $e) {
@@ -247,9 +257,7 @@ class GoogleAuthController extends Controller
 
     private function signIn(User $user)
     {
-        return $this->toFrontend('/auth/callback', [
-            'token' => $user->createToken('auth_token')->plainTextToken,
-        ]);
+        return redirect(SignInHandover::address($user->createToken('auth_token')->plainTextToken));
     }
 
     /**

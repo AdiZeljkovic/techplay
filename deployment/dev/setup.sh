@@ -417,9 +417,28 @@ server {
         proxy_pass http://techplay_front/_next/image?\$tp_image;
     }
 
+    # The admin signs the data it sends and refuses it when an address in it was
+    # swapped, so it is told its public name instead. What it still takes from
+    # APP_URL (pictures) is swapped only where it is not signed: plain on a page,
+    # escaped once in an answer.
+    location ~ ^/(admin|admin-preview|livewire[^/]*)(/|\$) {
+        if (\$tp_signed_in = 0) { return 302 /__dev/login; }
+        proxy_set_header Host techplay.adizeljkovic.com;
+        proxy_set_header X-Forwarded-Host techplay.adizeljkovic.com;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Accept-Encoding '';
+        proxy_set_header X-Real-IP \$http_cf_connecting_ip;
+        set \$tp_escaped 'http:\/\/$IP:8000/-';
+        if (\$uri ~ ^/livewire) { set \$tp_escaped 'http:\/\/$IP:8000'; }
+        sub_filter_once off;
+        sub_filter_types application/json;
+        sub_filter 'http://$IP:8000' 'https://techplay.adizeljkovic.com';
+        sub_filter \$tp_escaped 'https:\/\/techplay.adizeljkovic.com';
+        proxy_pass http://127.0.0.1:8000;
+    }
     # nginx drops the outer proxy_set_header lines as soon as a location has one
     # of its own, so each location states the full set.
-    location ~ ^/(api/v1|admin|admin-preview|livewire[^/]*|filament|sanctum|storage|build|css|js|fonts)(/|\$) {
+    location ~ ^/(api/v1|filament|sanctum|storage|build|css|js|fonts)(/|\$) {
         if (\$tp_signed_in = 0) { return 302 /__dev/login; }
         proxy_set_header Host $IP:8000;
         proxy_set_header Origin http://$IP:3000;

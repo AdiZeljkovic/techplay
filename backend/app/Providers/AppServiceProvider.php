@@ -144,6 +144,20 @@ class AppServiceProvider extends ServiceProvider
 
     private function bootApiRateLimiter(): void
     {
+        /*
+         * The public reads. Our own server renders are let through by the same
+         * token as below: they all come from one address, so with one shared
+         * count a single visitor asking fast enough could use it up and leave
+         * the home page without its stories.
+         */
+        RateLimiter::for('reading', function ($request) {
+            $secret = (string) config('services.internal.token');
+
+            return $secret !== '' && hash_equals($secret, (string) $request->header('X-Internal-Token'))
+                ? Limit::none()
+                : Limit::perMinute(3000)->by((string) $request->ip());
+        });
+
         RateLimiter::for('api', function ($request) {
             $secret = (string) config('services.internal.token');
 

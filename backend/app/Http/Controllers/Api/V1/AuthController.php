@@ -17,6 +17,7 @@ use App\Services\AchievementService;
 use App\Services\LevelService;
 use App\Services\ProfileService;
 use App\Services\ReCaptchaService;
+use App\Services\SignInHandover;
 use App\Services\TrophyCaseService;
 use App\Services\UserDataExportService;
 use App\Traits\ApiResponse;
@@ -109,6 +110,18 @@ class AuthController extends Controller
             ],
             'requires_verification' => true,
         ], 'User registered successfully. Please verify your email.');
+    }
+
+    /** The last step of signing in with Discord, Google or Battle.net. */
+    public function exchange(Request $request)
+    {
+        $code = $request->input('code');
+        $token = is_string($code) ? SignInHandover::redeem($code) : null;
+
+        // Not a 401: the site reads that as "your own session has ended".
+        return $token === null
+            ? $this->error('That sign-in has expired. Please try again.', 422)
+            : $this->success(['token' => $token]);
     }
 
     public function login(Request $request)
@@ -538,7 +551,7 @@ class AuthController extends Controller
                 'claimed_today' => $user->last_daily_claim && Carbon::parse($user->last_daily_claim)->isToday(),
             ],
             // V3 — which external accounts are linked (providers only, no tokens)
-            'connected_accounts' => ConnectedAccount::where('user_id', $user->id)->pluck('provider')->values(),
+            'connected_accounts' => ConnectedAccount::where('user_id', $user->id)->where('visibility', 'public')->pluck('provider')->values(),
             // Discord links through the users table rather than
             // connected_accounts, and being linked is not the same as being in
             // the server — the bot reports the second.
@@ -560,8 +573,8 @@ class AuthController extends Controller
             'tagline' => 'nullable|string|max:120',
             'playstyle_tags' => 'nullable|array',
             'playstyle_tags.*' => 'string|max:40',
-            'avatar' => 'nullable|image|max:2048', // 2MB Max
-            'cover_image' => 'nullable|image|max:5120', // 5MB Max
+            'avatar' => 'nullable|image|max:2048|dimensions:max_width=8192,max_height=8192', // 2MB Max
+            'cover_image' => 'nullable|image|max:5120|dimensions:max_width=8192,max_height=8192', // 5MB Max
             'remove_cover' => 'nullable|boolean',
             'profile_visibility' => 'nullable|in:public,friends',
             // Whether we may email this reader at all. The column has existed
@@ -572,6 +585,8 @@ class AuthController extends Controller
             // on: without a library row there is nowhere to record the session.
             'auto_add_played_games' => 'nullable|boolean',
         ]);
+
+        $before = ['avatars' => $user->avatar_url, 'covers' => $user->cover_image];
 
         // Handle Avatar Upload
         if ($request->hasFile('avatar')) {
@@ -609,6 +624,17 @@ class AuthController extends Controller
                 ? $request->boolean('auto_add_played_games')
                 : ($user->auto_add_played_games ?? true),
         ]);
+
+        // A picture that was replaced is nobody's any more. They used to stay on
+        // the disk for good, so changing the picture was a way to fill it.
+        foreach ($before as $folder => $old) {
+            $now = $folder === 'avatars' ? $user->avatar_url : $user->cover_image;
+
+            // Only our own upload: an avatar can also be an address elsewhere.
+            if ($old && $old !== $now && preg_match("#(^|/storage/){$folder}/([A-Za-z0-9]+\.[a-z]+)$#", $old, $file)) {
+                Storage::disk('public')->delete("{$folder}/{$file[2]}");
+            }
+        }
 
         // Going private has to evict the shared visitor cache immediately,
         // otherwise the old public payload keeps serving for another minute.

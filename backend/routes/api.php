@@ -145,6 +145,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/auth/battlenet/redirect', [BattleNetAuthController::class, 'redirect']);
         Route::get('/auth/battlenet/callback', [BattleNetAuthController::class, 'callback']);
 
+        // Where all three of the above end: the page trades its one-time code
+        // for the session. See App\Services\SignInHandover.
+        Route::post('/auth/exchange', [AuthController::class, 'exchange'])
+            ->middleware('throttle:20,1,exchange');
+
         // (The Discord relay used to sit here, unauthenticated — moved down to
         // the staff block, since it posts as TechPlay in the community channel.)
     });
@@ -198,8 +203,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/gta6/progress', [Gta6ProgressController::class, 'show']);
         Route::middleware('throttle:120,1')->post('/gta6/progress', [Gta6ProgressController::class, 'update']);
 
-        Route::put('/user/profile', [AuthController::class, 'updateProfile']);
-        Route::put('/user/password', [AuthController::class, 'changePassword']);
+        Route::put('/user/profile', [AuthController::class, 'updateProfile'])->middleware('throttle:30,10,profile');
+        // Both ask for the current password, so both are a place to guess it.
+        Route::put('/user/password', [AuthController::class, 'changePassword'])->middleware('throttle:5,15,password');
         // Throttle jer izvoz vise nije cetiri polja nego cijela kolekcija:
         // rijetka radnja, skupa da se sastavi, bez razloga da se ponavlja.
         Route::middleware('throttle:5,10')->get('/user/export-data', [AuthController::class, 'exportData']);
@@ -208,7 +214,7 @@ Route::prefix('v1')->group(function () {
         // helpful" beside a counter nothing could reach.
         Route::middleware('throttle:30,1')->post('/guides/{slug}/vote', [GuideController::class, 'vote']);
         Route::get('/guides/{slug}/vote', [GuideController::class, 'myVote']);
-        Route::delete('/user/account', [AuthController::class, 'deleteAccount']);
+        Route::delete('/user/account', [AuthController::class, 'deleteAccount'])->middleware('throttle:5,15,account');
         Route::get('/user/notifications/counts', [NotificationController::class, 'counts']);
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
@@ -291,9 +297,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/email/status', [VerificationController::class, 'status']);
 
         // Shop & PayPal
-        Route::post('/shop/orders', [PayPalController::class, 'createOrder']);
+        Route::post('/shop/orders', [PayPalController::class, 'createOrder'])->middleware('throttle:10,10,orders');
         Route::post('/shop/orders/capture', [PayPalController::class, 'captureOrder']);
-        Route::post('/shop/orders/cod', [ShopController::class, 'storeOrder']);
+        Route::post('/shop/orders/cod', [ShopController::class, 'storeOrder'])->middleware('throttle:10,10,orders');
 
         // Game Ratings (Auth)
         Route::get('/games/{slug}/ratings/my', [GameRatingController::class, 'my']);
@@ -381,12 +387,12 @@ Route::prefix('v1')->group(function () {
         // Support Plans
         // (create-plan removed: it pointed at a SupportController method that
         // was never written, so every call 500'd. No frontend caller existed.)
-        Route::post('/support/pledge', [SupportController::class, 'pledge']);
+        Route::post('/support/pledge', [SupportController::class, 'pledge'])->middleware('throttle:10,10,pledge');
         Route::get('/support/mine', [SupportController::class, 'mySupport']);
     });
 
     // Public Routes (High Rate Limit - 3000 per minute for production traffic)
-    Route::middleware('throttle:3000,1')->group(function () {
+    Route::middleware('throttle:reading')->group(function () {
         // Email Verification (Public - from email link)
         Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])
             ->middleware('signed')

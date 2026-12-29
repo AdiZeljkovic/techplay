@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserIntegration;
+use App\Services\OauthHandshake;
+use App\Services\SignInHandover;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -72,7 +74,7 @@ class SocialAuthController extends Controller
 
         Cache::put($this->linkKey($nonce), $request->user()->id, self::LINK_TTL);
 
-        return $this->success(['state' => $nonce]);
+        return $this->success(['state' => $nonce])->withCookie(OauthHandshake::cookie($request, $nonce));
     }
 
     public function redirect(Request $request)
@@ -83,20 +85,24 @@ class SocialAuthController extends Controller
         //
         // guilds.join is requested so the callback can add them to the server.
         //
-        // `state` is passed through untouched when the caller has one. Socialite
-        // in stateless mode adds no state of its own, and `with()` is merged
-        // over the code fields, so this is the whole mechanism.
-        $driver = Socialite::driver('discord')
-            ->stateless()
-            ->scopes(['identify', 'email', 'guilds.join']);
-
-        $state = (string) $request->query('state', '');
-
-        if ($state !== '') {
-            $driver->with(['state' => $state]);
+        // `state` is passed through untouched when the caller has one, provided
+        // this is the browser it was given to; a stranger signing in gets a new
+        // one. Socialite in stateless mode adds none of its own, and `with()`
+        // is merged over the code fields. See App\Services\OauthHandshake.
+        if ($request->filled('state') && ! OauthHandshake::matches($request)) {
+            return redirect(config('app.frontend_url').'/settings?error='.urlencode('That took too long. Press Connect again.'));
         }
 
-        return $driver->redirect();
+        $state = $request->filled('state') ? (string) $request->query('state') : Str::random(40);
+
+        $response = Socialite::driver('discord')
+            ->stateless()
+            ->scopes(['identify', 'email', 'guilds.join'])
+            ->with(['state' => $state])
+            ->redirect();
+        $response->headers->setCookie(OauthHandshake::cookie($request, $state));
+
+        return $response;
     }
 
     /**
@@ -191,6 +197,10 @@ class SocialAuthController extends Controller
      */
     public function callback(Request $request)
     {
+        if (! OauthHandshake::matches($request)) {
+            return redirect(config('app.frontend_url').'/login?error=oauth_expired');
+        }
+
         try {
             $discordUser = Socialite::driver('discord')->stateless()->user();
         } catch (\Exception $e) {
@@ -268,8 +278,7 @@ class SocialAuthController extends Controller
             // Try to add user to our Discord server (they might have left)
             $this->addUserToGuild($discordUser->getId(), $discordUser->token);
 
-            // Redirect to frontend with token
-            return redirect(config('app.frontend_url').'/auth/callback?token='.$token);
+            return redirect(SignInHandover::address($token));
         }
 
         // Everything below creates or claims an account from an address, so
@@ -319,7 +328,7 @@ class SocialAuthController extends Controller
 
             $token = $userWithEmail->createToken('auth_token')->plainTextToken;
 
-            return redirect(config('app.frontend_url').'/auth/callback?token='.$token);
+            return redirect(SignInHandover::address($token));
         }
 
         // SCENARIO 3: New User Registration
@@ -355,6 +364,6 @@ class SocialAuthController extends Controller
 
         $token = $newUser->createToken('auth_token')->plainTextToken;
 
-        return redirect(config('app.frontend_url').'/auth/callback?token='.$token);
+        return redirect(SignInHandover::address($token));
     }
 }

@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
 
@@ -222,8 +223,14 @@ class ChatController extends Controller
 
         $request->validate([
             'body' => 'nullable|string|max:2000',
-            'image' => 'nullable|image|max:4096',
+            'image' => 'nullable|image|max:4096|dimensions:max_width=8192,max_height=8192',
         ]);
+
+        // Pictures have an allowance of their own: the site's general one would
+        // let a single member send a gigabyte a minute.
+        if ($request->hasFile('image') && ! RateLimiter::attempt('chat-image:'.$user->id, 30, fn () => true, 600)) {
+            return $this->error('That is a lot of pictures. Try again in a few minutes.', 429);
+        }
 
         $attachment = null;
 
@@ -241,10 +248,14 @@ class ChatController extends Controller
         try {
             $message = $chat->send($conversation, $user, $request->input('body'), $attachment);
         } catch (QueryException $e) {
+            $this->discard($attachment);
+
             // A database error is a RuntimeException too, and its message carries
             // the whole query. That belongs in the log, not in a chat window.
             throw $e;
         } catch (\RuntimeException $e) {
+            $this->discard($attachment);
+
             return $this->error($e->getMessage(), 422);
         }
 
@@ -252,6 +263,14 @@ class ChatController extends Controller
             $chat->presentMessage($message->load('sender:id,username,avatar_url', 'reactions'), $user->id),
             'Sent.'
         );
+    }
+
+    /** The picture of a message that was not sent. */
+    private function discard(?array $attachment): void
+    {
+        if ($attachment) {
+            Storage::disk('local')->delete($attachment['path']);
+        }
     }
 
     /** POST /conversations/{conversation}/read */

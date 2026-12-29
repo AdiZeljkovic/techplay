@@ -102,7 +102,7 @@ class SocialHubTest extends TestCase
         $this->actingAs($me)->postJson("/api/v1/conversations/{$id}/messages", ['body' => '   '])->assertStatus(422);
 
         $path = $this->actingAs($me)->post("/api/v1/conversations/{$id}/messages", [
-            'image' => UploadedFile::fake()->create('clip.png', 120, 'image/png'),
+            'image' => UploadedFile::fake()->image('clip.png', 1600, 600),
         ])->assertOk()->json('data.attachment_path');
 
         Storage::disk('public')->assertExists($path);

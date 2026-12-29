@@ -52,7 +52,7 @@ class ListCoverImageTest extends TestCase
 
         $this->actingAs($this->author)
             ->postJson("/api/v1/game-lists/{$list->id}/cover", [
-                'cover_image' => UploadedFile::fake()->create('hero.jpg', 320, 'image/jpeg'),
+                'cover_image' => UploadedFile::fake()->image('hero.jpg', 1600, 600),
             ])
             ->assertOk();
 
@@ -67,7 +67,7 @@ class ListCoverImageTest extends TestCase
 
         $this->actingAs($this->author)
             ->postJson("/api/v1/game-lists/{$list->id}/cover", [
-                'cover_image' => UploadedFile::fake()->create('hero.webp', 180, 'image/webp'),
+                'cover_image' => UploadedFile::fake()->image('hero.webp', 1600, 600),
             ])
             ->assertOk()
             // An absolute URL, the same shape a profile cover arrives in — a
@@ -90,7 +90,7 @@ class ListCoverImageTest extends TestCase
 
         $this->actingAs($this->author)
             ->postJson("/api/v1/game-lists/{$list->id}/cover", [
-                'cover_image' => UploadedFile::fake()->create('hero.png', 210, 'image/png'),
+                'cover_image' => UploadedFile::fake()->image('hero.png', 1600, 600),
             ])
             ->assertOk();
 
@@ -131,7 +131,7 @@ class ListCoverImageTest extends TestCase
 
         $this->actingAs($stranger)
             ->postJson("/api/v1/game-lists/{$list->id}/cover", [
-                'cover_image' => UploadedFile::fake()->create('mine-now.jpg', 90, 'image/jpeg'),
+                'cover_image' => UploadedFile::fake()->image('mine-now.jpg', 1600, 600),
             ])
             ->assertStatus(404);
 

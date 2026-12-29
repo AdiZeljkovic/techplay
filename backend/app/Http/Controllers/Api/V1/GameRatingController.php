@@ -43,7 +43,7 @@ class GameRatingController extends Controller
         $reviews = GameRating::where('game_slug', $slug)
             ->where('is_draft', false)
             ->whereNotNull('review')
-            ->with('user:id,name,username,avatar_url')
+            ->with('user:id,display_name,username,avatar_url')
             ->orderByDesc('created_at')
             ->paginate(10);
 
@@ -115,7 +115,7 @@ class GameRatingController extends Controller
             ->where('review', '<>', '')
             ->has('game')
             ->has('user')
-            ->with(['user:id,name,display_name,username,avatar_url', 'game:id,slug,name,cover_url'])
+            ->with(['user:id,display_name,username,avatar_url', 'game:id,slug,name,cover_url'])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate(min(50, max(1, (int) $request->query('limit', 20))));
@@ -128,7 +128,7 @@ class GameRatingController extends Controller
                 'created_at' => $r->created_at?->toIso8601String(),
                 'user' => [
                     'username' => $r->user->username,
-                    'name' => $r->user->display_name ?: ($r->user->name ?: $r->user->username),
+                    'name' => $r->user->display_name ?: $r->user->username,
                     'avatar_url' => $r->user->avatar_url,
                 ],
                 'game' => $r->game->only(['slug', 'name', 'cover_url']),

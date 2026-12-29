@@ -113,7 +113,7 @@ class UserRatingController extends Controller
             'user' => [
                 'id' => $user->id,
                 'username' => $user->username,
-                'name' => $user->display_name ?: ($user->name ?: $user->username),
+                'name' => $user->display_name ?: $user->username,
                 'avatar_url' => $user->avatar_url,
             ],
         ]);

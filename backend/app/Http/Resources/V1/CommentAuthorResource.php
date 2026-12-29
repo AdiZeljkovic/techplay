@@ -26,7 +26,9 @@ class CommentAuthorResource extends JsonResource
     {
         return [
             'username' => $this->username,
-            'name' => $this->name,
+            // Never `name`: for a Google or Discord sign-up that is the name on
+            // their account there, and nobody was told it would be shown.
+            'name' => $this->display_name ?: $this->username,
             'avatar_url' => $this->avatar_url,
 
             // Name and colour only: the badge draws no icon and links nowhere.

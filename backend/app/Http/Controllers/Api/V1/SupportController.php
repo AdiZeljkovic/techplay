@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
 use App\Models\SupportTier;
 use App\Models\UserSupport;
 use App\Services\PayPalService;
@@ -26,8 +27,11 @@ class SupportController extends Controller
     {
         $validated = $request->validate([
             'tier_id' => 'required|exists:support_tiers,id',
-            'subscriptionID' => 'nullable|string',
-            'orderID' => 'nullable|string',
+            // PayPal's own alphabet and nothing else. The reference is put into
+            // PayPal's address and is what "already claimed" is checked against,
+            // so `ABC?x=1` and `ABC?x=2` were one payment and two claims.
+            'subscriptionID' => ['nullable', 'string', 'regex:'.PayPalService::REFERENCE],
+            'orderID' => ['nullable', 'string', 'regex:'.PayPalService::REFERENCE],
         ]);
 
         if (empty($validated['subscriptionID']) && empty($validated['orderID'])) {
@@ -66,11 +70,26 @@ class SupportController extends Controller
             return response()->json(['message' => 'That payment has already been claimed.'], 409);
         }
 
+        // Money that already bought something in the shop is not a pledge as well.
+        if (! $recurring && Order::where('paypal_order_id', $paymentId)->exists()) {
+            return response()->json(['message' => 'That payment has already been claimed.'], 409);
+        }
+
         if ($recurring) {
             $subscription = $paypal->getSubscription($paymentId);
             $status = $subscription['status'] ?? null;
 
-            if (! in_array($status, ['ACTIVE', 'APPROVED'], true)) {
+            // The plan as well as the status: the browser names the tier, and an
+            // active subscription to the cheapest one used to buy the dearest.
+            if (! filled($tier->paypal_plan_id) || ($subscription['plan_id'] ?? null) !== $tier->paypal_plan_id) {
+                Log::warning('Pledge refused: subscription is for another plan', [
+                    'user_id' => $user->id, 'tier' => $tier->id, 'plan' => $subscription['plan_id'] ?? null,
+                ]);
+
+                return response()->json(['message' => 'That subscription does not match the tier.'], 422);
+            }
+
+            if ($status !== 'ACTIVE') {
                 Log::warning('Pledge refused: subscription not active', [
                     'user_id' => $user->id, 'subscription' => $paymentId, 'status' => $status,
                 ]);
@@ -103,10 +122,12 @@ class SupportController extends Controller
 
             // The browser proposes the amount, so confirm what was actually
             // taken matches the tier. A cent of tolerance covers rounding.
-            $paid = (float) ($order['purchase_units'][0]['payments']['captures'][0]['amount']['value']
-                ?? $order['purchase_units'][0]['amount']['value'] ?? 0);
+            // The currency counts too: 5 forints are not 5 euros.
+            $taken = $order['purchase_units'][0]['payments']['captures'][0]['amount']
+                ?? $order['purchase_units'][0]['amount'] ?? [];
+            $paid = (float) ($taken['value'] ?? 0);
 
-            if (abs($paid - (float) $tier->price) > 0.01) {
+            if (($taken['currency_code'] ?? null) !== config('paypal.currency') || abs($paid - (float) $tier->price) > 0.01) {
                 Log::warning('Pledge amount mismatch', [
                     'user_id' => $user->id, 'tier' => $tier->id, 'expected' => $tier->price, 'paid' => $paid,
                 ]);

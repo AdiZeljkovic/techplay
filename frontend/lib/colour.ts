@@ -8,12 +8,18 @@ import sharp from "sharp";
    cache (it is megabytes), and a plain fetch with "no-store" inside a page turns that page from a stored one into one rendered for
    every visitor, and throws while it is being stored, so the colour would be the fallback everywhere. Inside unstable_cache the
    fetch is allowed and only the answer is kept, a dozen letters, across restarts. A picture never changes under its address. */
+const MOST = 16e6;
 export const open = async (src: string, ms = 5000) => {
   if (src.startsWith("/")) return readFile(join(process.cwd(), "public", src));
   const r = await fetch(src, { cache: "no-store", signal: AbortSignal.timeout(ms) });
-  if (!r.ok || Number(r.headers.get("content-length") ?? 0) > 16e6) throw new Error(`${r.status} for ${src}`);
-  return Buffer.from(await r.arrayBuffer());
+  if (!r.ok || !r.body || Number(r.headers.get("content-length") ?? 0) > MOST) throw new Error(`${r.status} for ${src}`);
+  /* a server that does not say how big its file is, or says it wrong, is stopped at the same size */
+  const parts: Uint8Array[] = []; let n = 0;
+  for await (const x of r.body as unknown as AsyncIterable<Uint8Array>) { n += x.byteLength; if (n > MOST) throw new Error(`too big: ${src}`); parts.push(x); }
+  return Buffer.concat(parts);
 };
+/* a small file can unpack to a picture that fills the memory */
+const paint = (data: Buffer) => sharp(data, { limitInputPixels: 7e7 });
 
 /* Read once: this process keeps the answer, the cache on disk keeps it for the next one. A picture that could not be read gets the
    fallback and is tried again after ten minutes, not by every reader. */
@@ -35,7 +41,7 @@ export function once<T>(name: string, fallback: T, read: (src: string, ...more: 
    takes the hue its colourful pixels agree on (each weighted by how saturated and bright it is) and sets it deep. */
 const DULL = "hsl(262 34% 22%)";
 export const vivid = once("vivid", DULL, async (src) => {
-  const px = await sharp(await open(src)).resize(32, 32, { fit: "fill" }).removeAlpha().raw().toBuffer();
+  const px = await paint(await open(src)).resize(32, 32, { fit: "fill" }).removeAlpha().raw().toBuffer();
   let x = 0, y = 0, sat = 0, w = 0;
   for (let i = 0; i < px.length; i += 3) {
     const r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255, hi = Math.max(r, g, b), d = hi - Math.min(r, g, b);
@@ -51,8 +57,8 @@ export const vivid = once("vivid", DULL, async (src) => {
 /* The picture's average, kept dark enough to carry white text. left < 1 looks only at that share from the left edge, for a panel
    that runs into the picture there */
 export const tint = once("tint", "#131A2C", async (src, left = 1) => {
-  const data = await open(src), m = left < 1 ? await sharp(data).metadata() : null, from = m?.width && m.height ? await sharp(data).extract({ left: 0, top: 0, width: Math.round(m.width * left), height: m.height }).toBuffer() : data;
-  const px = await sharp(from).resize(1, 1).removeAlpha().raw().toBuffer();
+  const data = await open(src), m = left < 1 ? await paint(data).metadata() : null, from = m?.width && m.height ? await paint(data).extract({ left: 0, top: 0, width: Math.round(m.width * left), height: m.height }).toBuffer() : data;
+  const px = await paint(from).resize(1, 1).removeAlpha().raw().toBuffer();
   const [a, b, c] = [px[0] / 255, px[1] / 255, px[2] / 255], hi = Math.max(a, b, c), lo = Math.min(a, b, c), d = hi - lo, l = (hi + lo) / 2;
   const h = d === 0 ? 0 : hi === a ? ((b - c) / d) % 6 : hi === b ? (c - a) / d + 2 : (a - b) / d + 4;
   const s = Math.min(Math.max(d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), 0.3), 0.6);
@@ -62,9 +68,9 @@ export const tint = once("tint", "#131A2C", async (src, left = 1) => {
 /* Where to look when a wide picture is cut to a tall slice: the busiest part of it, as an object-position */
 export const look = once("look", "50% 50%", async (src, w = 164, h = 440) => {
   const data = await open(src.includes("s-microsoft.com") && !src.includes("?") ? `${src}?w=960` : src, 6000);
-  const m = await sharp(data).metadata(), full = (h * (m.width ?? 1)) / (m.height ?? 1);
+  const m = await paint(data).metadata(), full = (h * (m.width ?? 1)) / (m.height ?? 1);
   if (full <= w) return "50% 50%";
-  const { info } = await sharp(data).resize(w, h, { fit: "cover", position: sharp.strategy.attention }).toBuffer({ resolveWithObject: true });
+  const { info } = await paint(data).resize(w, h, { fit: "cover", position: sharp.strategy.attention }).toBuffer({ resolveWithObject: true });
   return `${Math.round(Math.min(100, Math.max(0, (-(info.cropOffsetLeft ?? 0) / (full - w)) * 100)))}% 50%`;
 });
 

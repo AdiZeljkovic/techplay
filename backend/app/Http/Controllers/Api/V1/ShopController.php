@@ -38,6 +38,9 @@ class ShopController extends Controller
         });
     }
 
+    /** Unpaid cash-on-delivery orders one member may have open. */
+    private const OPEN_ORDERS = 3;
+
     public function storeOrder(Request $request)
     {
         $request->validate([
@@ -46,9 +49,19 @@ class ShopController extends Controller
             // Bounded: the quantity was open-ended, so a single request could
             // ask for a number large enough to be a nuisance on its own.
             'items.*.quantity' => 'required|integer|min:1|max:100',
-            'shipping_address' => 'required|string',
+            'shipping_address' => 'required|string|max:1000',
+            'notes' => 'nullable|string|max:1000',
             'payment_method' => 'required|string|in:cod',
         ]);
+
+        // Cash on delivery takes stock before anybody pays, so an account that
+        // never means to pay could empty the shelf. Three parcels on the way is
+        // more than a buyer has and too few to do that with.
+        $waiting = Order::where('user_id', Auth::id())->where('payment_method', 'cod')->where('status', 'pending')->count();
+
+        if ($waiting >= self::OPEN_ORDERS) {
+            return response()->json(['message' => 'You have '.self::OPEN_ORDERS.' orders on the way already. Write to us if you need another.'], 422);
+        }
 
         $short = null;
 
@@ -61,7 +74,7 @@ class ShopController extends Controller
 
             // Calculate total and prepare items
             foreach ($request->items as $item) {
-                $product = Product::findOrFail($item['product_id']);
+                $product = Product::where('is_active', true)->findOrFail($item['product_id']);
 
                 $price = $product->price * $item['quantity'];
                 $totalPrice += $price;

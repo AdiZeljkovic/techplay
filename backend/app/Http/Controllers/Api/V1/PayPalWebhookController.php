@@ -248,6 +248,27 @@ class PayPalWebhookController extends Controller
             return;
         }
 
+        // A signed event says PayPal took some money, not that it was the money
+        // for this order. A refunded or cancelled order does not come back
+        // either: only one that is still waiting can be completed.
+        if ($order->status !== 'pending') {
+            Log::info('Payment event for an order that is not waiting', ['order_id' => $orderId, 'status' => $order->status]);
+
+            return;
+        }
+
+        $paid = (float) ($resource['amount']['value'] ?? $resource['amount']['total'] ?? 0);
+        $currency = $resource['amount']['currency_code'] ?? $resource['amount']['currency'] ?? null;
+        $due = app(PayPalService::class)->toPayableAmount((float) $order->total_price);
+
+        if ($currency !== config('paypal.currency') || abs($paid - $due) > 0.01) {
+            Log::error('Payment does not match its order', [
+                'order_id' => $orderId, 'due' => $due, 'paid' => $paid, 'currency' => $currency,
+            ]);
+
+            return;
+        }
+
         $order->update([
             // Lowercase, matching every other writer of this column and the
             // values the admin panel offers.

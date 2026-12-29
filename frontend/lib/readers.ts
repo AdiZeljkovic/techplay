@@ -9,7 +9,7 @@ export type Card = { href: string; game?: { slug: string; name: string; cover?: 
 export type Review = Card & { username: string };
 
 const arr = (v: unknown): any[] => (Array.isArray(v) ? v : []);
-const one = (x: any, slug: string): Review => { const u = String(x.user?.username ?? ""); return { href: `/profile/${encodeURIComponent(u)}/review/${slug}`, username: u, who: clean(x.user?.name || u), pic: picture(x.user?.avatar_url), rating: Number(x.rating ?? 0), when: ago(x.created_at), text: clean(x.review) }; };
+const one = (x: any, slug: string): Review => { const u = String(x.user?.username ?? ""); return { href: `/profile/${encodeURIComponent(u)}/review/${slug}`, username: u, who: clean(x.user?.display_name || x.user?.name || u), pic: picture(x.user?.avatar_url), rating: Number(x.rating ?? 0), when: ago(x.created_at), text: clean(x.review) }; };
 
 /* One page of a game's ratings, as the API gives it: the readers' average and the reviews, newest first */
 export const ratings = (slug: string, page = 1) => api(`/games/${encodeURIComponent(slug)}/ratings?page=${page}`, 60);

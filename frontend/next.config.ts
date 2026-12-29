@@ -131,6 +131,11 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // These addresses hold a key; the next page must not be told what it was.
+      ...['/reset-password', '/auth/callback', '/newsletter/verify'].map((source) => ({
+        source,
+        headers: [{ key: 'Referrer-Policy', value: 'strict-origin' }],
+      })),
       /*
        * Artwork in public/ is served with Next's four-hour default, so the
        * quicklink tiles, rank badges and page heroes are re-fetched several

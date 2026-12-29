@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const GA = process.env.NEXT_PUBLIC_GA_ID || "G-0J974Y0X23";
+
 // Cache the patched gtag.js via Next.js fetch cache
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
-    if (!id) {
-        return new NextResponse("Missing id parameter", { status: 400 });
+    // Ours only: the answer is served as script from our own domain, and every id asked for is another copy in the cache.
+    if (id !== GA) {
+        return new NextResponse("Unknown id", { status: 400 });
     }
 
     try {

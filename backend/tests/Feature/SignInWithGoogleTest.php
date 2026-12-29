@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\OauthHandshake;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Testing\TestResponse;
@@ -54,7 +55,10 @@ class SignInWithGoogleTest extends TestCase
 
         Socialite::shouldReceive('driver')->with('google')->andReturn($driver);
 
-        return $this->get('/api/v1/auth/google/callback?'.http_build_query($query));
+        $query += ['state' => 'begun-here'];
+
+        return $this->withUnencryptedCookie(OauthHandshake::COOKIE, $query['state'])
+            ->get('/api/v1/auth/google/callback?'.http_build_query($query));
     }
 
     public function test_a_new_google_account_creates_a_verified_member(): void
@@ -65,7 +69,7 @@ class SignInWithGoogleTest extends TestCase
 
         $this->assertSame('g-1', $user->google_id);
         $this->assertNotNull($user->email_verified_at, 'Google proved the address, so it need not be proved again');
-        $this->assertStringContainsString('/auth/callback?token=', $response->headers->get('Location'));
+        $this->assertStringContainsString('/auth/callback?code=', $response->headers->get('Location'));
     }
 
     public function test_signing_in_again_finds_the_same_account(): void
@@ -101,7 +105,7 @@ class SignInWithGoogleTest extends TestCase
         $planted->refresh();
 
         $this->assertNull($planted->google_id, 'the accounts must not be joined');
-        $this->assertStringNotContainsString('token=', (string) $response->headers->get('Location'));
+        $this->assertStringNotContainsString('code=', (string) $response->headers->get('Location'));
         $this->assertStringContainsString('/login?error=', $response->headers->get('Location'));
     }
 
@@ -117,7 +121,7 @@ class SignInWithGoogleTest extends TestCase
         $mine->refresh();
 
         $this->assertSame('g-5', $mine->google_id);
-        $this->assertStringContainsString('/auth/callback?token=', $response->headers->get('Location'));
+        $this->assertStringContainsString('/auth/callback?code=', $response->headers->get('Location'));
     }
 
     public function test_connect_links_to_the_member_who_asked_not_to_their_address(): void
@@ -146,7 +150,7 @@ class SignInWithGoogleTest extends TestCase
         $this->assertSame('g-6', $member->google_id);
         $this->assertSame(1, User::count(), 'a second, empty account is exactly what this prevents');
         $this->assertStringContainsString('/settings?google=linked', $response->headers->get('Location'));
-        $this->assertStringNotContainsString('token=', (string) $response->headers->get('Location'));
+        $this->assertStringNotContainsString('code=', (string) $response->headers->get('Location'));
     }
 
     public function test_a_link_intent_cannot_be_replayed(): void

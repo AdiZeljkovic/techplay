@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { ORIGIN } from "@/lib/api";
@@ -34,13 +35,15 @@ function clear(paths: string[], tags: string[]) {
   edge(allPaths);
   return NextResponse.json({ success: true, revalidated: true, paths: allPaths, tags: allTags, timestamp: new Date().toISOString() });
 }
+/* compared as hashes, in the same time whatever was sent */
+const same = (a: string, b: string) => { const h = (s: string) => createHash("sha256").update(s).digest(); return timingSafeEqual(h(a), h(b)); };
 const no = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 export async function POST(request: NextRequest) {
   /* Two names for one secret are in circulation, and two headers: a queued job written before they were merged still lands */
   const given = request.headers.get("x-revalidate-token") ?? request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? null;
   const expected = process.env.REVALIDATE_SECRET_TOKEN || process.env.REVALIDATION_SECRET;
-  if (!expected || given !== expected) return no("Invalid or missing revalidate token", 401);
+  if (!expected || !given || !same(given, expected)) return no("Invalid or missing revalidate token", 401);
 
   const body = (await request.json().catch(() => null)) as { type?: string; slug?: string; category?: string; paths?: unknown; tags?: unknown } | null;
   if (!body) return no("The body is not JSON", 400);

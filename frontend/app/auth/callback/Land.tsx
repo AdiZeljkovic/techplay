@@ -1,19 +1,23 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useSession } from "@/components/Session";
+import { send } from "@/lib/client";
 import { landing } from "@/lib/newcomer";
 
-/* The token leaves the address before anything else happens, so it is not kept in the history or sent on as a referrer */
+/* The address carries a code that works once, never the token itself (App\Services\SignInHandover). It is traded for the token here */
 export function Land() {
   const { signIn } = useSession(), done = useRef(false);
   useEffect(() => {
     if (done.current) return;
     done.current = true;
-    const q = new URLSearchParams(location.search), token = q.get("token"), bad = q.get("error");
+    const q = new URLSearchParams(location.search), code = q.get("code"), bad = q.get("error");
     let back = "/";
     try { const r = sessionStorage.getItem("tp_back"); sessionStorage.removeItem("tp_back"); if (r && /^\/(?![/\\])/.test(r)) back = r; } catch { /* storage blocked: the front page */ }
     history.replaceState(null, "", "/auth/callback");
-    if (token) { signIn(token); void landing(back).then((to) => location.replace(to)); } else location.replace(`/login?error=${encodeURIComponent(bad ?? "oauth_failed")}`);
+    const fail = () => location.replace(`/login?error=${encodeURIComponent(bad ?? "oauth_failed")}`);
+    if (!code) return fail();
+    void send("/auth/exchange", { method: "POST", body: { code }, quiet: true })
+      .then(async (r) => { signIn(r.data.token); location.replace(await landing(back)); }).catch(fail);
   }, [signIn]);
   return <h1 role="status">Signing you in…</h1>;
 }

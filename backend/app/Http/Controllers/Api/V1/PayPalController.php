@@ -42,7 +42,7 @@ class PayPalController extends Controller
         $orderItemsData = [];
 
         foreach ($request->items as $item) {
-            $product = Product::find($item['product_id']);
+            $product = Product::where('is_active', true)->find($item['product_id']);
             if (! $product) {
                 return response()->json(['error' => 'One of the products is no longer available.'], 422);
             }

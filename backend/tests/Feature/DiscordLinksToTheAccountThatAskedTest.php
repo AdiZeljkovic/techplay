@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\OauthHandshake;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use PHPUnit\Framework\Attributes\Test;
@@ -71,7 +72,8 @@ class DiscordLinksToTheAccountThatAskedTest extends TestCase
     #[Test]
     public function the_redirect_passes_the_nonce_through_to_discord(): void
     {
-        $target = $this->get('/api/v1/auth/discord/redirect?state=abc123')
+        $target = $this->withUnencryptedCookie(OauthHandshake::COOKIE, 'abc123')
+            ->get('/api/v1/auth/discord/redirect?state=abc123')
             ->assertRedirect()
             ->headers->get('Location');
 
@@ -80,7 +82,8 @@ class DiscordLinksToTheAccountThatAskedTest extends TestCase
     }
 
     /**
-     * A stranger signing in sends no state, and must still reach Discord.
+     * A stranger signing in sends no state, and must still reach Discord:
+     * with one made for them, so the way back can be tied to their browser.
      */
     #[Test]
     public function signing_in_without_a_nonce_still_works(): void
@@ -90,7 +93,7 @@ class DiscordLinksToTheAccountThatAskedTest extends TestCase
             ->headers->get('Location');
 
         $this->assertStringContainsString('discord.com/oauth2/authorize', $target);
-        $this->assertStringNotContainsString('state=', $target);
+        $this->assertMatchesRegularExpression('/[?&]state=\w{40}/', $target);
     }
 
     /**

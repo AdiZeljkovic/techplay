@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\OauthHandshake;
 use App\Services\Socialite\DiscordProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Socialite\Facades\Socialite;
@@ -66,7 +67,7 @@ class DiscordSignInTest extends TestCase
             'verified' => false,
         ]);
 
-        $response = $this->get('/api/v1/auth/discord/callback');
+        $response = $this->withUnencryptedCookie(OauthHandshake::COOKIE, 'begun-here')->get('/api/v1/auth/discord/callback?state=begun-here');
 
         $response->assertRedirect();
         $this->assertStringContainsString('error=', $response->headers->get('Location'));
@@ -92,7 +93,7 @@ class DiscordSignInTest extends TestCase
             'verified' => true,
         ]);
 
-        $response = $this->get('/api/v1/auth/discord/callback');
+        $response = $this->withUnencryptedCookie(OauthHandshake::COOKIE, 'begun-here')->get('/api/v1/auth/discord/callback?state=begun-here');
 
         $response->assertRedirect();
         $this->assertStringContainsString('error=', $response->headers->get('Location'));
@@ -113,10 +114,10 @@ class DiscordSignInTest extends TestCase
             'verified' => true,
         ]);
 
-        $response = $this->get('/api/v1/auth/discord/callback');
+        $response = $this->withUnencryptedCookie(OauthHandshake::COOKIE, 'begun-here')->get('/api/v1/auth/discord/callback?state=begun-here');
 
         $response->assertRedirect();
-        $this->assertStringContainsString('/auth/callback?token=', $response->headers->get('Location'));
+        $this->assertStringContainsString('/auth/callback?code=', $response->headers->get('Location'));
         $this->assertSame('1234567890', $user->fresh()->discord_id);
     }
 
@@ -128,7 +129,7 @@ class DiscordSignInTest extends TestCase
             'verified' => false,
         ]);
 
-        $response = $this->get('/api/v1/auth/discord/callback');
+        $response = $this->withUnencryptedCookie(OauthHandshake::COOKIE, 'begun-here')->get('/api/v1/auth/discord/callback?state=begun-here');
 
         $response->assertRedirect();
         $this->assertStringContainsString('error=', $response->headers->get('Location'));

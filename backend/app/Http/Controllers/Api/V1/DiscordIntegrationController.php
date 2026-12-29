@@ -59,7 +59,7 @@ class DiscordIntegrationController extends Controller
         return response()->json([
             'user' => [
                 'username' => $user->username,
-                'name' => $user->display_name ?: $user->name,
+                'name' => $user->display_name ?: $user->username,
                 'avatar_url' => $user->avatar_url,
                 'rank' => $user->rank?->name ?? 'Newcomer',
                 'rank_color' => $user->rank?->color,

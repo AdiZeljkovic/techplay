@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\UserIntegration;
+use App\Services\OauthHandshake;
+use App\Services\SignInHandover;
 use App\Services\Socialite\BattleNetProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -36,7 +38,9 @@ class BattleNetAuthController extends Controller
      * for their *own* Battle.net account and gets a victim to open the callback
      * URL, and the victim is quietly signed in as the attacker — every game
      * they add and every review they write from then on lands in someone else's
-     * account. A single-use nonce this side issued is what makes that fail.
+     * account. A single-use nonce this side issued makes that fail only when it
+     * is also tied to the browser it was issued to: an attacker can start a
+     * sign-in too. See App\Services\OauthHandshake.
      */
     public function redirect(Request $request)
     {
@@ -47,11 +51,14 @@ class BattleNetAuthController extends Controller
         $nonce = Str::random(40);
         Cache::put($this->handshakeKey($nonce), $region, self::HANDSHAKE_TTL);
 
-        return Socialite::driver('battlenet')
+        $response = Socialite::driver('battlenet')
             ->setRegion($region)
             ->stateless()
             ->with(['state' => $nonce])
             ->redirect();
+        $response->headers->setCookie(OauthHandshake::cookie($request, $nonce));
+
+        return $response;
     }
 
     /**
@@ -60,7 +67,9 @@ class BattleNetAuthController extends Controller
     public function callback(Request $request)
     {
         // Cache::pull, so a state cannot be spent twice.
-        $region = Cache::pull($this->handshakeKey((string) $request->query('state')));
+        $region = OauthHandshake::matches($request)
+            ? Cache::pull($this->handshakeKey((string) $request->query('state')))
+            : null;
 
         if ($region === null) {
             Log::warning('Battle.net callback without a handshake this app issued', [
@@ -122,8 +131,7 @@ class BattleNetAuthController extends Controller
             // Issue Sanctum token
             $token = $user->createToken('battlenet_auth_token')->plainTextToken;
 
-            // Redirect to frontend with token
-            return redirect(config('app.frontend_url').'/auth/callback?token='.$token);
+            return redirect(SignInHandover::address($token));
 
         } catch (\Exception $e) {
             Log::error('Battle.net OAuth failed: '.$e->getMessage());

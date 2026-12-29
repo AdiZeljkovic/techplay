@@ -130,6 +130,11 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
 - **Prije objave redizajna, obavezno i nginx `location /api/v1`.** Živi nginx šalje cijeli `/api` Laravelu, a redizajn
   ima svoje adrese pod `/api` (`games`, `search`, `calendar`, `studios`, `feed`…). Bez te izmjene bi pretraga, „Load more"
   i dani u kalendaru vraćali 404. Popravljeno samo u `deployment/nginx-site-techplay.conf`; na server mora ručno.
+- **Uz to i ograničenje za Nextove adrese:** `deployment/nginx-limits.conf` ide u `/etc/nginx/conf.d/techplay-limits.conf`,
+  a `location /api/` i `location /og/` su u `nginx-site-techplay.conf`. Deset zahtjeva u sekundi po posjetiocu,
+  80 odjednom, dalje 429. Prvo prvi fajl, pa drugi, inače `nginx -t` pada jer zona ne postoji.
+- **Admin na domeni ima svoj blok u nginxu.** Livewire potpiše podatke koje šalje, a zamjena adrese unutar njih
+  ruši potpis (greška 500 na prijavi). Zato admin dobije javno ime kroz `Host`, a mijenja se samo ono što nije potpisano.
 - **`techplay-next` ima `Restart=always`.** Turbopack zna pasti i izaći s kodom 0, što
   `on-failure` ne računa kao pad, pa bi sajt ostao ugašen.
 - **Redizajn** je na grani `redizajn` u `E:\Projekti\TechPlay-redizajn`. `dev.ps1` pokrenut odatle
@@ -214,10 +219,14 @@ observer nije mogao prepisati `sitemap-news.xml` pri objavi.
 
 Isto važi i za `bootstrap/cache/config.php` — provjeri vlasništvo nakon deploya.
 
-### Verzije (7. 9. 2026.)
+### Verzije (živi sajt 7. 9. 2026.; grana `redizajn` 29. 12. 2026.)
 
 PHP 8.4.24 · Laravel 12.62 · Octane 2.17.5 · Filament 5.6.7 · PostgreSQL 16.15 ·
 Redis 7.0.15 · Node 24.20 · Next 16.3.0 · React 19.2.3
+
+Na grani `redizajn` su paketi podignuti zbog sigurnosnih ispravki: Laravel 12.78 · Octane 2.28 ·
+Filament 5.12.7 · Livewire 4.4.14 · Next 16.5.3. `composer audit` je čist; `npm audit` javlja pet
+srednjih, sve u alatu za gradnju (Sentry), nijedna ne ide čitaocu.
 
 ---
 
@@ -643,7 +652,7 @@ pojavi. 3D sova traži `'wasm-unsafe-eval'` i `blob:`.
 
 ## 7. Admin panel
 
-Filament 5.6.7 na `api-beta.techplay.gg/admin`, **42 resursa**, grupisani u
+Filament 5.6.7 (na grani `redizajn` 5.12.7) na `api-beta.techplay.gg/admin`, **42 resursa**, grupisani u
 Content Studio i ostalo.
 
 - **Nema theme paketa.** `viteTheme('resources/css/filament/admin/theme.css')`
@@ -1119,6 +1128,18 @@ reload curi konekcije na bazu (197 zombija u avgustu 2026).
 ## 14. Sigurnost i tajne
 
 - **Sanctum bearer tokeni**, token u `localStorage`. Nema server-side sesije za API.
+- **Token nikad ne ide u adresu.** Poslije Googlea, Discorda i Battle.neta adresa nosi kod koji važi
+  jednom i dvije minute (`SignInHandover`), a stranica ga mijenja za token na `POST /auth/exchange`.
+  Adrese s `token`, `code`, `email` ili `signature` ne idu u Analytics ni Clarity, a te stranice šalju
+  `Referrer-Policy: strict-origin`.
+- **Vanjsku prijavu završava samo pregledač koji ju je počeo.** `OauthHandshake` ostavi kolačić `tp_oauth`
+  (HttpOnly, 10 minuta); povratak bez njega ide na `/login?error=oauth_expired`.
+- **Javno se vidi `display_name`, inače `username`.** Kolona `name` drži ime s Googlea ili Discorda i ne izlazi
+  uz komentar, ocjenu ni prema botu. Urednici ispod članaka su izuzetak.
+- **Novac se provjerava kod nas:** podrška samo za plan, valutu i stanje koje PayPal potvrdi, webhook
+  zatvara narudžbu samo kad se iznos i valuta slažu, najviše tri otvorene narudžbe s plaćanjem pouzećem.
+- **Slike:** najviše 8192 px po strani; zamijenjena slika profila ili liste briše se s diska.
+- **Otvoreno:** Xbox gamertag se može upisati i kad nije tvoj (`ConnectedAccountController::xboxConnect`).
 - **Turnstile** štiti registraciju; ako fali `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
   dugme ostaje sivo i korisnik nema kako napraviti nalog. `env:validate` sada
   poredi obje polovine ključa.
@@ -1149,7 +1170,7 @@ php artisan test --filter TestName
 vendor/bin/pint                         # formatiranje
 ```
 
-**1 047 testova prolazi**, 8 preskočeno (7. 9. 2026). PHPUnit, SQLite u memoriji.
+**1 149 testova prolazi**, 2 preskočena (29. 12. 2026, grana `redizajn`). PHPUnit, SQLite u memoriji.
 
 Frontend nema test alat — provjera je `npx tsc --noEmit`, `npx eslint` i
 `npm run build`. **`npm run build` lokalno pada** na `ECONNREFUSED` prema
@@ -1176,6 +1197,9 @@ Testovi koji čuvaju skupo naučene stvari:
 | `Gw2MasteryArithmeticTest` | potrošene mastery tačke se slažu sa onim što nalog prijavljuje |
 | `Gw2RecipeTreeTest` | zaliha se oduzme tačno jednom, ma kroz koliko grana materijal stigao |
 | `Gw2SessionPlanTest` | zadati budžet se ne prekoračuje; pravilo bez procjene nije besplatno |
+| `SignInHandoverTest` | kod za prijavu važi jednom, dvije minute, i token nikad nije u adresi |
+| `OauthHandshakeTest` | tuđi povratni link ne prijavi nikoga |
+| `SupportPledgeTest` | tuđa, neaktivna ili pretplata u pogrešnoj valuti ne daje paket |
 | `ReviewScoreTest` | primjer iz specifikacije daje 9,1; stara recenzija ne gubi ništa kad se otvori i snimi |
 | `Gta6ProgressTest` | dva uređaja pune jednu listu; niko ne čita ni ne mijenja tuđu; briše se s nalogom |
 | `PageSeoCountsTheGamesTest` | broj igara u opisima je živ, i nijedan ukucan nije ostao |

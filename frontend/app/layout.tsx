@@ -45,13 +45,16 @@ const PREPAINT = `(function(){var d=document.documentElement,t,k=null;try{k=loca
 const GA = process.env.NEXT_PUBLIC_GA_ID || "G-0J974Y0X23";
 /* The order matters and is why these are plain scripts: the queue, the consent answer nginx gives for the reader's country
    (/consent, synchronous on purpose), the config, and only then the library, relayed through our own domain (app/proxy). */
+/* An address that holds a key (a password link, a sign-in code, a newsletter confirmation) is reported without its query, and not
+   recorded by Clarity at all. next.config.ts keeps the same addresses out of the referrer. */
+const KEYED = "/[?&](token|code|email|signature)=/.test(location.search)";
 const Measure = () => (
   <>
     <script dangerouslySetInnerHTML={{ __html: consentBootstrapScript() }} />
     {/* eslint-disable-next-line @next/next/no-sync-scripts */}
     <script src="/consent" />
-    <script dangerouslySetInnerHTML={{ __html: `gtag('js',new Date());gtag('config','${GA}',{send_page_view:true,transport_url:location.origin+'/proxy/ga'});(function(){var s=document.createElement('script');s.async=true;s.src='/proxy/gtag?id=${GA}';document.head.appendChild(s)})()` }} />
-    <script dangerouslySetInnerHTML={{ __html: `(function(){if(["techplay.gg","www.techplay.gg"].indexOf(location.hostname)===-1)return;(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","yr5au7jrmx")})()` }} />
+    <script dangerouslySetInnerHTML={{ __html: `gtag('js',new Date());gtag('config','${GA}',Object.assign({send_page_view:true,transport_url:location.origin+'/proxy/ga'},${KEYED}?{page_location:location.origin+location.pathname}:{}));(function(){var s=document.createElement('script');s.async=true;s.src='/proxy/gtag?id=${GA}';document.head.appendChild(s)})()` }} />
+    <script dangerouslySetInnerHTML={{ __html: `(function(){if(["techplay.gg","www.techplay.gg"].indexOf(location.hostname)===-1||${KEYED})return;(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","yr5au7jrmx")})()` }} />
   </>
 );
 

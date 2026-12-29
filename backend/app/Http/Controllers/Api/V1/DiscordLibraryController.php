@@ -61,7 +61,7 @@ class DiscordLibraryController extends Controller
 
         return response()->json([
             'username' => $user->username,
-            'display_name' => $user->display_name ?: $user->name,
+            'display_name' => $user->display_name ?: $user->username,
             'counts' => $this->profiles->collectionCounts($user),
             'filter' => $valid,
             'games' => $games,

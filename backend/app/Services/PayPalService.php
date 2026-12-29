@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Log;
 
 class PayPalService
 {
+    /** What a PayPal order or subscription id looks like. */
+    public const REFERENCE = '/^[A-Z0-9-]{8,40}$/D';
+
     protected $baseUrl;
 
     protected $clientId;
@@ -103,7 +106,7 @@ class PayPalService
         $token = $this->getAccessToken();
 
         $response = $this->http()->withToken($token)
-            ->post("{$this->baseUrl}/v2/checkout/orders/{$orderId}/capture", [
+            ->post("{$this->baseUrl}/v2/checkout/orders/".rawurlencode($orderId).'/capture', [
                 'headers' => [
                     'Content-Type' => 'application/json',
                 ],
@@ -125,7 +128,7 @@ class PayPalService
     public function getSubscription(string $subscriptionId): ?array
     {
         $response = $this->http()->withToken($this->getAccessToken())
-            ->get("{$this->baseUrl}/v1/billing/subscriptions/{$subscriptionId}");
+            ->get("{$this->baseUrl}/v1/billing/subscriptions/".rawurlencode($subscriptionId));
 
         if ($response->failed()) {
             Log::warning('PayPal subscription lookup failed: '.$response->body());
@@ -140,7 +143,7 @@ class PayPalService
     public function getOrder(string $orderId): ?array
     {
         $response = $this->http()->withToken($this->getAccessToken())
-            ->get("{$this->baseUrl}/v2/checkout/orders/{$orderId}");
+            ->get("{$this->baseUrl}/v2/checkout/orders/".rawurlencode($orderId));
 
         if ($response->failed()) {
             Log::warning('PayPal order lookup failed: '.$response->body());

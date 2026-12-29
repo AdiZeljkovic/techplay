@@ -5,6 +5,7 @@ use App\Http\Middleware\CheckUserBan;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackUserActivity;
 use App\Http\Middleware\VerifyDiscordBot;
+use App\Services\OauthHandshake;
 use App\Support\TrustedProxies;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -43,6 +44,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'api/v1/newsletter/*',
             'api/v1/articles/*/view',
         ]);
+
+        // Read on the way back from a provider, where nothing decrypts it.
+        $middleware->encryptCookies(except: [OauthHandshake::COOKIE]);
 
         // SECURITY: Stateful API domains for Sanctum CSRF protection
         $middleware->statefulApi();

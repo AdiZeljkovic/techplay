@@ -15,6 +15,7 @@ use App\Traits\ApiResponse;
 use App\Traits\ProfilePrivacy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -203,9 +204,11 @@ class GameListController extends Controller
         $request->validate([
             // A hero runs the full width of the page, so it is allowed to be
             // larger than an avatar and smaller than a wallpaper.
-            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=8192,max_height=8192'],
             'remove_cover' => ['nullable', 'boolean'],
         ]);
+
+        $old = $list->cover_image;
 
         if ($request->boolean('remove_cover')) {
             $list->cover_image = null;
@@ -216,6 +219,11 @@ class GameListController extends Controller
         }
 
         $list->save();
+
+        if ($old && $old !== $list->cover_image && str_starts_with($old, 'list-covers/')) {
+            Storage::disk('public')->delete($old);
+        }
+
         $list->load(['items.game:id,slug,name,released,rating,cover_url,platforms'])->loadCount('items');
 
         return $this->success($this->presentList($list, true), 'Cover updated');

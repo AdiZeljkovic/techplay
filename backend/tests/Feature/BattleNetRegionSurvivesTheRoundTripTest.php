@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Services\OauthHandshake;
 use App\Services\Socialite\BattleNetProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -98,9 +99,9 @@ class BattleNetRegionSurvivesTheRoundTripTest extends TestCase
 
         // The first callback consumes it. It fails at the token exchange —
         // there is no Battle.net here — but the handshake is spent either way.
-        $this->get("/api/v1/auth/battlenet/callback?code=whatever&state={$state}");
+        $this->withUnencryptedCookie(OauthHandshake::COOKIE, $state)->get("/api/v1/auth/battlenet/callback?code=whatever&state={$state}");
 
-        $this->get("/api/v1/auth/battlenet/callback?code=whatever&state={$state}")
+        $this->withUnencryptedCookie(OauthHandshake::COOKIE, $state)->get("/api/v1/auth/battlenet/callback?code=whatever&state={$state}")
             ->assertRedirectContains('error=oauth_expired');
     }
 
