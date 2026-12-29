@@ -66,6 +66,15 @@ class RegistrationEmailGateTest extends TestCase
         $this->register('someone@example-real.test')->assertSuccessful();
     }
 
+    #[Test]
+    public function a_leaked_password_is_refused(): void
+    {
+        $this->passwordsAreLeaked(true);
+        Cache::put('mx:example-real.test', true, 60);
+
+        $this->register('someone@example-real.test')->assertStatus(422)->assertJsonValidationErrors('password');
+    }
+
     /**
      * The point of the whole section: where somebody lives is not a reason.
      */

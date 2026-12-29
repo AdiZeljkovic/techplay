@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Sleep;
 
@@ -24,5 +25,26 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         Sleep::fake();
+        $this->passwordsAreLeaked(false);
+    }
+
+    /**
+     * Registration asks haveibeenpwned.com whether a password has leaked. Asked
+     * for real, the suite needs a network, and five tests kept failing once
+     * their made-up passwords had turned up in an actual leak.
+     */
+    protected function passwordsAreLeaked(bool $leaked): void
+    {
+        // Validation is a deferred provider: loaded later, it would put the real one back.
+        $this->app->make('validator');
+        $this->app->instance(UncompromisedVerifier::class, new class($leaked) implements UncompromisedVerifier
+        {
+            public function __construct(private bool $leaked) {}
+
+            public function verify($data): bool
+            {
+                return ! $this->leaked;
+            }
+        });
     }
 }
