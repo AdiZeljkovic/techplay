@@ -233,3 +233,6 @@ html[data-motion="off"] .mk__sheet { transition: none; }
   .mk__sheet, .lc, .mk__sv, .mk__cv, .mk__pop button { transition: none; }
   .lc:hover, .mk__sv:hover, .mk__cv:hover, .mk__pop button:hover { transform: none; }
 }
+
+/* 16px in a field: below that an iPhone zooms the page in when the field is tapped */
+@media (max-width: 760px) { .P .mk__tag { width: 140px; height: 40px; border-radius: 20px; font-size: 16px; } .P .mk__find input { font-size: 16px; } }

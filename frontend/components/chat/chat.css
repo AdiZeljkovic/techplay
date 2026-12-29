@@ -216,3 +216,5 @@ html[data-motion="off"] .cq[open], html[data-motion="off"] .cq__menu, html[data-
   .cq__tools:not(.is-open) > button[aria-label="Delete this message"] { display: none; }
   .cq__mr:focus-within .cq__tools > button { display: grid; }
 }
+
+@media (max-width: 760px) { .cq__q input { font-size: 16px; } }

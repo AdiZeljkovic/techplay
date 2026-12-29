@@ -56,7 +56,7 @@ const still = () => document.documentElement.dataset.motion === "off" || matchMe
 function Disc({ g, list, mark, z, score }: { g: GameCard; list: Seed[]; mark?: Mark; z: number; score?: boolean }) {
   const go = usePeek(g, list), shelf = useShelf();
   const st = statusOf(shelf[g.slug]);
-  const meta = [mark === "new" || mark === "soon" || mark === "ahead" ? when(g) : g.year, g.plats].filter(Boolean).join(" · ");
+  const meta = mark === "new" || mark === "soon" || mark === "ahead" ? when(g) : g.year;
   return (
     <li style={{ ["--c" as string]: g.rim, zIndex: z } as CSSProperties}>
       <a data-peek="" href={`/games/${g.slug}`} onClick={go}>
@@ -65,7 +65,7 @@ function Disc({ g, list, mark, z, score }: { g: GameCard; list: Seed[]; mark?: M
           {(mark === "top" || score) && g.rating && <i className="sc gdk__sc" aria-label={`Rated ${g.rating}`}><b>{g.rating}</b></i>}
         </span>
         <b>{g.name}</b>
-        <small>{st && <span className="gdk__st"><i style={{ background: st[2] }} />{st[1]}</span>}{meta}</small>
+        <small>{st && <span className="gdk__st"><i style={{ background: st[2] }} />{st[1]}</span>}{meta}{g.plats && <i className="gdk__pl">{meta ? " · " : ""}{g.plats}</i>}</small>
       </a>
       <ShelfBtn g={g} />
     </li>

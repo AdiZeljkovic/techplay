@@ -145,6 +145,10 @@
   .gmf__bx > b { font-size: 19px; line-height: 24px; }
   .gmf__st a { height: 40px; padding: 0 14px 0 12px; }
   .gmf__st > span { flex: 1 0 100%; }
+  /* the tags in one row that moves sideways */
+  .gmf .gpg__tg { flex-wrap: nowrap; margin-inline: calc(var(--g) * -1); padding-inline: var(--g); overflow-x: auto; scrollbar-width: none; }
+  .gmf .gpg__tg::-webkit-scrollbar { display: none; }
+  .gmf .gpg__tg li, .gmf .gpg__tg li:has(a) { flex: none; height: 40px; border-radius: 20px; white-space: nowrap; }
   .gmf .gs__t { width: 248px; border-radius: 11px; }
   .gmf__sec > h2 { font-size: 24px; line-height: 30px; }
   .gmf .gpg__t { font-size: 16px; line-height: 26px; }

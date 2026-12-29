@@ -105,7 +105,8 @@
   .gh .gh__h h2, .gh .ghr h2, .gh .ghw h2 { font-size: 24px; line-height: 30px; }
   .gh__in > p { font-size: 17px; line-height: 24px; }
   .gh__h .vc__ln { display: none; }
-  .gh__v { gap: 8px; } .gh__v .pill { flex: 1; justify-content: space-between; }
+  .gh__v { gap: 8px; }
+  .ghm__all { border-radius: 24px; background: none; box-shadow: inset 0 0 0 1.5px rgb(var(--x-w) / .36); }
   .gh__rv { padding-right: 18px; }
   .ghm__map { aspect-ratio: 1; }
   .ghr__b, .ghw__t, .ghw__b { padding: 20px; }

@@ -371,9 +371,9 @@ html:not([data-motion="off"]) .ctg a:is(:hover, :focus-visible) { transform: tra
 @media (max-width: 760px) {
   #hub.band--hub { padding-block: 32px 40px; }
   .ctg { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; padding-top: 8px; }
-  .ctg > li { padding-bottom: 10px; } .ctg > li::after { height: 38px; } .ctg > li::before { bottom: 30px; }
-  .ctg > li:nth-child(odd)::after { left: 0; border-radius: 14px 0 0 14px; } .ctg > li:nth-child(even)::after { right: 0; border-radius: 0 14px 14px 0; }
-  .ctg a { padding: 28px 7px 40px; border-radius: 16px 16px 6px 6px; }
+  .ctg > li { padding-bottom: 7px; } .ctg > li::after { height: 24px; } .ctg > li::before { bottom: 17px; height: 14px; }
+  .ctg > li:nth-child(odd)::after { left: 0; border-radius: 10px 0 0 10px; } .ctg > li:nth-child(even)::after { right: 0; border-radius: 0 10px 10px 0; }
+  .ctg a { padding: 28px 7px 26px; border-radius: 16px 16px 6px 6px; }
   .ctg__x b { font-size: 15px; } .ctg__x small { font-size: 12px; line-height: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .ctg a, .ctg__p img { transition: none; } .ctg a:is(:hover, :focus-visible), .ctg a:is(:hover, :focus-visible) .ctg__p img { transform: none !important; } }

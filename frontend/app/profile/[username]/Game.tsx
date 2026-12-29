@@ -21,8 +21,11 @@ const MENU: Item[] = [{ id: "overview", label: "Overview" }, { id: "library", la
 
 /* The profile's tabs, as pills on the art like the section tabs elsewhere on the site */
 function Tabs({ list, screen, go, pip, n }: { list: Item[]; screen: string; go: (s: string) => void; pip: boolean; n: Record<string, number | undefined> }) {
+  /* on a phone the tabs are one row that scrolls: keep the open one in view */
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => { const el = nav.current, l = el?.querySelector<HTMLElement>("[aria-current]"); if (el && l) el.scrollLeft += l.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - l.offsetWidth) / 2; }, [screen, list.length]);
   return (
-    <nav className="ovt" aria-label="Profile">
+    <nav ref={nav} className="ovt" aria-label="Profile">
       <ul>
         {list.map((m) => <li key={m.id}><button type="button" aria-current={m.id === screen ? "page" : undefined} onClick={() => go(m.id)}>{m.label}{n[m.id] != null && <small>{nf(n[m.id]!)}</small>}{m.id === "progression" && pip && <i className="ovt__pip"><span className="sr">, a streak claim is waiting</span></i>}</button></li>)}
       </ul>

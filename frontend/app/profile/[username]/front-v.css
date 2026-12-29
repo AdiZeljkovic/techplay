@@ -153,7 +153,21 @@
   .pvc__off { min-height: 300px; }
 }
 @media (max-width: 760px) {
-  .pvx { padding-top: 16px; padding-bottom: 96px; }
+  /* who it is first, then what can be done, then the tabs and the console. The bar and the Overview are two boxes in the page,
+     so both give up their own and their parts are put in order here */
+  .gm.pv.is-over { display: flex; flex-direction: column; padding: calc(var(--hdb) + 12px) var(--g) 48px; }
+  .gm.pv.is-over > .gm__bar, .gm.pv.is-over > .gm__bar > .wrap, .gm.pv.is-over > .pvx { display: contents; }
+  .gm.pv.is-over > .gm__bar .sv__do { order: 1; margin-top: 16px; }
+  .gm.pv.is-over > .gm__bar .ovt { order: 2; margin-top: 18px; }
+  .gm.pv.is-over > .pvx > .pvc { order: 3; }
+  .gm.pv .ovt { width: auto; margin-inline: calc(var(--g) * -1); padding-inline: var(--g); scroll-padding-inline: var(--g); }
+  .gm.pv .ovt::-webkit-scrollbar { display: none; }
+  /* one white button; what stands beside it is an outline */
+  .gm.pv .sv__do { flex-wrap: wrap; }
+  .gm.pv .sv__do .pill + .pill, .gm.pv .sv__do .btn + .pill { padding: 0 18px; background: none; box-shadow: inset 0 0 0 1.5px rgb(var(--x-w) / .36); color: var(--x-ink) !important; }
+  .gm.pv .sv__do .pill + .pill .disc, .gm.pv .sv__do .btn + .pill .disc { display: none; }
+  /* the other screens start at their own content: the buttons wait on the Overview */
+  .gm.pv:not(.is-over) .gm__bar .sv__do { display: none; }
   .P .pv h1 { font-size: 34px; line-height: 38px; }
   .pv h1 .sv__tick { width: 20px; height: 20px; margin-left: 8px; font-size: 12px; vertical-align: 8px; }
   .pv__by { font-size: 14px; line-height: 22px; } .pv__by { gap: 4px 14px; } .pv__by > span + span::before { content: none; }

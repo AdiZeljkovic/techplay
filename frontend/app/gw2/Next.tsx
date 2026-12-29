@@ -68,7 +68,7 @@ export function Next() {
           {goals.length > 0 && (
             <section className="pl" aria-labelledby="tyr-goal">
               <div className="pl__h"><h2 id="tyr-goal">Working towards</h2><p>{inUse ? `${pins.length > 1 ? `The advice follows the one you picked last: ${inUse.title}. ` : ""}Tonight's plan follows this goal too.` : "Pick one and the advice, and tonight's plan, follow it."}</p></div>
-              <ul className="chs">{goals.map((o) => <li key={o.slug}><button type="button" title={o.summary ?? undefined} disabled={!!flipping} aria-pressed={pinned(o.slug)} onClick={() => void choose(o.slug)}>{o.title}</button></li>)}</ul>
+              <ul className="chs chs--g">{goals.map((o) => <li key={o.slug}><button type="button" title={o.summary ?? undefined} disabled={!!flipping} aria-pressed={pinned(o.slug)} onClick={() => void choose(o.slug)}>{o.title}</button></li>)}</ul>
             </section>
           )}
           {quests.length === 0 || !cur ? <section className="pl"><h2>Nothing is outstanding on this account</h2><p>The advice comes back with the next read, when something changes.</p></section> : <>

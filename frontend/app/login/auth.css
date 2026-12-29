@@ -90,3 +90,9 @@ html[data-motion="off"] .acc__col > div { animation: none; }
   .acc__so a { font-size: 13px; gap: 6px; }
   .acc__wall-in { width: 1100px; --g: 12px; }
 }
+
+@media (max-width: 760px) {
+  /* the small words by a field, large enough for a thumb */
+  .acc__eye { top: 4px; right: 4px; height: 44px; }
+  .acc__fl .acc__lk { display: inline-flex; align-items: center; min-height: 40px; margin-block: -10px; }
+}

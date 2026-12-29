@@ -76,16 +76,16 @@ function Facts({ a }: { a: A }) {
     <section className="sygc syh__card" aria-label={`About ${g.name}`}>
       <a className="sygc__p" href={`${SITE}/games/${g.slug}`} aria-label={`${g.name} game page`}><img src={g.still ?? g.cover} alt="" loading="lazy" referrerPolicy="no-referrer" /></a>
       <div className="sygc__x">
-        <h2><a href={`${SITE}/games/${g.slug}`}>{g.name}</a></h2>
+        <div className="sygc__h"><h2><a href={`${SITE}/games/${g.slug}`}>{g.name}</a></h2>
         <dl>
           {dev && <div><dt>Developer</dt><dd><a href={`${SITE}/studios/${dev.slug}`}>{dev.name}</a></dd></div>}
           {pub && <div><dt>Publisher</dt><dd><a href={`${SITE}/studios/${pub.slug}`}>{pub.name}</a></dd></div>}
-          {g.released && <div><dt>{g.upcoming ? "Out" : "Released"}</dt><dd>{g.released}</dd></div>}
-          {g.plats.length > 0 && <div><dt>On</dt><dd>{g.plats.join(", ")}</dd></div>}
+          {g.released && <div className="is-key"><dt>{g.upcoming ? "Out" : "Released"}</dt><dd>{g.released}</dd></div>}
+          {g.plats.length > 0 && <div className="is-key"><dt>On</dt><dd>{g.plats.join(", ")}</dd></div>}
           {g.genres.length > 0 && <div><dt>Genre</dt><dd>{g.genres.join(", ")}</dd></div>}
           {a.score != null && <div><dt>Our score</dt><dd>{a.score.toFixed(1)}, {a.word}</dd></div>}
           {g.oc && <div><dt>OpenCritic</dt><dd>{g.oc.score}, {g.oc.tier}</dd></div>}
-        </dl>
+        </dl></div>
         <div className="sygc__a">{g.upcoming ? <Track slug={g.slug} name={g.name} /> : <Library slug={g.slug} name={g.name} />}<a className="btn" href={`${SITE}/games/${g.slug}`}>Game page</a></div>
       </div>
     </section>

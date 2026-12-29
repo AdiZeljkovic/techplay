@@ -89,3 +89,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .feed .fdg > .lte__c.is-new { animation: none; } }
 html[data-motion="off"] .feed .fdg > .lte__c.is-new { animation: none; }
+
+/* "Load more", the same on every list */
+@media (max-width: 760px) { .fend .btn { justify-self: stretch; justify-content: center; height: 48px; border-radius: 24px; font-size: 15px; } }

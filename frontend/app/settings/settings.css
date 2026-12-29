@@ -1,6 +1,7 @@
 /* Settings and Welcome. The site's flat cards (--s1 on --bg), its pill for a form's one main step and its outlined button for the
    rest. Colour is only on what has a state: green done, amber waiting on you, red failed. */
 .stg { min-height: 80svh; padding: var(--hdb) 0 96px; }
+.P .stg::after { content: none; }
 .st__in { padding-top: 48px; }
 .st__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 32px; }
 .P .st__top h1 { color: var(--x-ink); font: 700 48px/52px var(--head); font-stretch: 100%; letter-spacing: -.02em; }
@@ -116,7 +117,7 @@
   .st__nav a { padding: 12px 16px; white-space: nowrap; } .st__nav small { display: none; }
 }
 @media (max-width: 760px) {
-  .stg { padding: 56px 0 104px; } .st__in { padding-top: 32px; }
+  .stg { min-height: 0; padding: 56px 0 48px; } .st__in { padding-top: 32px; }
   .st__top { margin-bottom: 20px; }
   .P .st__top h1, .P .wl__h h1 { font-size: 34px; line-height: 40px; }
   .wl__h p { font-size: 16px; line-height: 24px; }

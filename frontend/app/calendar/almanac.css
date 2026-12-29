@@ -126,7 +126,7 @@
   .cka .hxa__row { grid-template-columns: 112px minmax(0, 1fr) 40px; gap: 12px; padding-right: 10px; }
   .cka .hxa__row b { font-size: 15px; line-height: 20px; }
   .cka .hxa__row small { margin-top: 3px; }
-  .cka__lf i { font-size: 10px; line-height: 16px; }
+  .cka__lf i { font-size: 11px; line-height: 16px; }
   .cka__lf em { font-size: 18px; line-height: 24px; }
 }
 @media (max-width: 1439px) {
@@ -136,7 +136,7 @@
   .cka .hxa__row { flex-basis: 340px; grid-template-columns: 112px minmax(0, 1fr) 40px; gap: 12px; padding-right: 10px; }
   .cka .hxa__row b { font-size: 15px; line-height: 20px; }
   .cka .hxa__row small { margin-top: 3px; }
-  .cka__lf i { font-size: 10px; line-height: 16px; }
+  .cka__lf i { font-size: 11px; line-height: 16px; }
   .cka__lf em { font-size: 18px; line-height: 24px; }
   .dk { --d: 40px; grid-template-columns: 340px minmax(0, 1fr); }
   .dk__mh h2 { font-size: 20px; line-height: 26px; }
@@ -173,7 +173,10 @@
   .dk__d { padding: 8px 4px 4px; }
   .dk__h { flex-wrap: wrap; gap: 12px; padding-inline: 4px; }
   .dk__h > span:not(.rp__lf) b { font-size: 20px; line-height: 26px; }
-  .dk__all { order: 3; width: 100%; justify-content: space-between; }
+  .dk__all { order: 3; }
+  /* three buttons on one line: the reminder keeps its bell alone, its name is still said to a screen reader */
+  .cka .hero__act { flex-wrap: nowrap; gap: 8px; } .cka .hero__act .pill { gap: 12px; padding-left: 20px; } .cka .hero__act .track { padding-inline: 14px; }
+  .cka .hero__act [data-track] { flex: none; justify-content: center; width: 48px; padding: 0; } .cka .hero__act [data-tl] { display: none; }
   .dk__b { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
   .dk__in { grid-auto-rows: auto; }
   .dk__x b { font-size: 18px; line-height: 24px; }
@@ -255,3 +258,13 @@
 }
 @media (prefers-reduced-motion: reduce) { .cdy[open] { animation: none; } .cdy__h, .cdy__k, .cdy__r > a, .cdy__all, .cdy .shb, .cdy .track--icon { transition: none; } }
 html[data-motion="off"] .cdy[open] { animation: none; }
+
+@media (max-width: 760px) { .ckr .track--icon, .ckr .shb { width: 40px; height: 40px; } }
+@media (max-width: 379px) { .cka .hero__act .track:not([data-track]) svg { display: none; } }
+
+@media (max-width: 760px) {
+  /* The dots between the facts belong between them: one that would open a new line is clipped */
+  .P .cka .hero__by { margin-left: -24px; clip-path: inset(0 0 0 24px); }
+  .P .cka .hero__by > span:first-child { margin-left: 10px; padding-left: 14px; }
+  .ckr b { display: -webkit-box; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}

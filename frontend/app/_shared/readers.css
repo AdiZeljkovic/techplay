@@ -51,3 +51,5 @@
   .rcs__ic { width: 44px; height: 44px; border-radius: 12px; } .rcs__ic svg { width: 22px; height: 22px; }
   .rcs__cta .pill { grid-column: 1 / -1; justify-self: start; }
 }
+/* the score takes its own line under the name rather than hanging off the far edge */
+@media (max-width: 479px) { .rc__sc { flex: 1 0 100%; margin: 4px 0 0; } .rc__sc em { font-size: 12px; } }

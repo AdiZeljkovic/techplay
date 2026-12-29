@@ -531,6 +531,13 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   Zadnje dugme otvara **meni** (`components/Chrome.tsx`, „kao aplikacija"): crvena kartica s profilom
   ili pozivom gostu i pretragom, osam ikona, alati kao slike koje se listaju. Traka ostaje iznad menija,
   pa ga isto dugme i zatvara. Na tabletu je meni ploča iznad trake.
+- **Raspored na telefonu (do 760 px)** ima svoja pravila, provjerena na 360 i 390 px (29. 12. 2026):
+  - bijelo dugme s krugom (`.pill`) široko je koliko i njegov tekst, nikad preko cijelog ekrana; "Load more" je preko cijele širine, 48 px;
+  - diskovi igara (katalog i kolekcija na profilu) stoje u tri jednake kolone, bez preklapanja;
+  - red dugmadi koji ne staje lista se u stranu, a izabrano je u vidnom polju (`.fch` u `Chrome.tsx`, `.ovt` na profilu, `.st__nav`);
+  - polja za unos imaju slova od 16 px, inače iPhone zumira stranicu; sve što se dodiruje visoko je bar 40 px;
+  - podnožje je u dvije kolone jednake visine, a ispod njega je mjesta za donju traku (`--tabs`);
+  - na profilu je redoslijed: ime, dugmad, kartice, konzola; na recenziji je ploča igre niska traka, da tekst počne ranije.
 - **Strane sekcije** (`/news`, `/reviews`, `/hardware`, `/guides`): prva ima 17 priča, pet u vrhu i
   tri reda po četiri u mreži, a svaka sljedeća 12, jer nema vrh. Dvije veličine drži
   `App\Support\SectionPage`; ko ih mijenja, mijenja i mrežu u `app/_section/Section.tsx`.

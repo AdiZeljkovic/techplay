@@ -245,6 +245,9 @@ html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
      --tabs is what it takes from the bottom of the screen */
   html[data-hd] { --tabs: calc(64px + max(12px, env(safe-area-inset-bottom, 0px))); }
   html[data-hd] .P { padding-bottom: calc(var(--tabs) + 12px); }
+  /* a page that ends in the footer keeps that room inside the footer, so no strip of another colour shows under it */
+  html[data-hd] .P:has(> .ftx) { padding-bottom: 0; }
+  html[data-hd] .ftx__base { padding-bottom: calc(var(--tabs) + 8px); }
   html[data-hd] .tabbar { bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: flex; width: min(100% - 24px, 480px); height: 64px; margin-inline: auto; padding: 6px; border-radius: 32px; background: var(--xn-16141d); box-shadow: 0 0 0 1px rgb(var(--x-w) / .12), 0 10px 28px rgb(0 0 0 / calc(.45 * var(--x-sh))); }
   html[data-hd] .tab { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 52px; border-radius: 26px; color: rgb(var(--x-w) / .86); font: 600 15px/20px var(--head); transition: background var(--t1), color var(--t1); }
   html[data-hd] .tab svg { flex: none; width: 25px; height: 25px; }

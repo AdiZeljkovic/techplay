@@ -1,6 +1,6 @@
 /* Shop, in the reviews page's language: the front-page hero with a Featured rail, white chips, picture-led cards and the rail cards beside them.
    Product, cart and checkout use the same art headers, rail cards and pills. */
-.mkp { padding-bottom: 64px; }
+.mkp { padding-bottom: 64px; } .P .mkp::after { content: none; }
 
 /* What changed in the cart since it was filled */
 .mk__note { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 24px; padding: 14px 18px; border-radius: 12px; background: rgba(255,179,107,.1); box-shadow: inset 0 0 0 1px rgba(255,179,107,.28); color: rgb(var(--x-w) / .9); font: 400 14px/20px var(--body); }
@@ -19,9 +19,7 @@
 .mk__go { width: 100%; justify-content: space-between; margin-top: 12px; }
 
 /* Cart and checkout header: the plain section header */
-.mk__head { position: relative; overflow: hidden; padding: 136px 0 40px; isolation: isolate; }
-.mk__headi { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.mk__head::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, var(--bg) 0, transparent 70%); }
+.mk__head { padding: calc(var(--hdb) + 24px) 0 24px; }
 .mk__head .hero__pg { margin-bottom: 12px; }
 .mk__head .hero__pg span { color: var(--x-ink); font: 600 13px/16px var(--body); letter-spacing: .08em; text-transform: uppercase; }
 .mk__head h1 { color: var(--x-ink); font: 600 44px/52px var(--head); font-stretch: 112%; }
@@ -94,7 +92,7 @@
 
 @media (max-width: 760px) {
   .mk__head h1 { font-size: 32px; line-height: 40px; }
-  .mk__head { padding: 104px 0 24px; }
+  .mk__head { padding: calc(var(--hdb) + 24px) 0 24px; }
   .mk__pay { grid-template-columns: minmax(0, 1fr); }
   .mk__box--in { grid-template-columns: minmax(0, 1fr); padding: 24px; }
 }

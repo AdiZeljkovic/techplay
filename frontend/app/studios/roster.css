@@ -128,14 +128,17 @@ a.stu__rs { display: inline-flex; align-items: center; }
   .stu__q { order: 3; flex: 1 0 100%; width: auto; margin: 0 0 8px; }
   .stu__sec + .stu__sec { margin-top: 48px; }
   .stu__sh { margin-bottom: 16px; }
-  .stu__sh h2 { flex: 1 0 100%; font-size: 24px; line-height: 30px; }
-  .stu__f { width: 100%; }
-  .stu__ch { flex: 1 1 100%; margin-inline: calc(var(--g) * -1); padding-inline: var(--g); overflow-x: auto; scrollbar-width: none; }
+  /* the country beside the heading; the orders in one row under them that moves sideways */
+  .stu__f { display: contents; }
+  .stu__sh h2 { flex: 1 1 0; font-size: 24px; line-height: 30px; }
+  .stu__ch { order: 3; flex: 1 0 calc(100% + 2 * var(--g)); margin-inline: calc(var(--g) * -1); padding-inline: var(--g); overflow-x: auto; scrollbar-width: none; }
   .stu__ch::-webkit-scrollbar { display: none; }
-  .stu .stu__f .dd__p { left: 0; right: auto; }
+  .stu .stu__f .dd__p { left: auto; right: 0; }
   .stu__ds { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .std { padding: 6px 6px 0; border-radius: 16px; } .std__p { border-radius: 11px; }
   .std__x { padding: 10px 8px 14px; } .std__x b { font-size: 15px; line-height: 20px; } .std__x small { margin-top: 2px; font-size: 12px; line-height: 16px; }
-  .stu__more .btn { width: 100%; justify-content: center; }
+  .stu__more .btn { width: 100%; justify-content: center; height: 48px; border-radius: 24px; font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .std, .sta .hxa__row { transition: none; } }
+
+@media (max-width: 760px) { .sta__k { padding-block: 10px; } }

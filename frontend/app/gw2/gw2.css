@@ -696,11 +696,17 @@
   .gwp { padding: 84px 0 32px; }
   .gwp > .gw__cr { padding-inline: 16px; }
   .gw__win { border-radius: 22px 22px 0 0; }
-  .gw__main { padding: 20px 12px 20px; }
-  .gw__head { gap: 14px; margin-bottom: 18px; padding-inline: 4px; }
+  .gw__main { padding: 20px 16px 20px; }
+  .gw__head { gap: 14px; margin-bottom: 18px; padding-inline: 0; }
   .gw__head > div:not(.gw__set) { flex-basis: 200px; }
   .P .gw__head h1 { font: 700 27px/33px var(--head); }
   .gw__head > img { width: 52px; height: 52px; }
+  /* 16px in a field: below that an iPhone zooms the page in when the field is tapped */
+  .gw__set :is(select, input), .fld :is(input, select), .tyr__key input { font-size: 16px; }
+  .gw__set > label { flex: 1 1 calc(50% - 6px); min-width: 0; } .gw__set > label:nth-of-type(3) { flex-basis: 100%; }
+  .gwp .flds { grid-template-columns: 1fr 1fr; } .gwp .flds > :first-child { grid-column: 1 / -1; }
+  /* the goals in two even columns */
+  .chs--g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .chs--g li { display: grid; } .chs--g button { min-height: 48px; padding: 6px 12px; border-radius: 14px; line-height: 18px; }
   .gw__set { width: 100%; } .gw__set > label, .gw__set > label:only-child { max-width: none; } .gw__set .tyr__sk { flex: 1 1 100%; }
   .gw__in { padding-left: 16px; }
   .gw__in nav { grid-template-columns: 1fr 1fr; }

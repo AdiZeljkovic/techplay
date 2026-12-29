@@ -15,12 +15,11 @@
   .P .mh h2.long { font-size: 25px; line-height: 30px; }
   .P .mh h2.short { font-size: 38px; line-height: 42px; }
   .P .mh h2 a { display: -webkit-box; overflow: hidden; color: var(--x-ink); -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
-  /* the way in: one white bar across the thumb's reach, the red disc at its end */
-  .P .mh__go { display: flex; justify-content: space-between; width: 100%; height: 56px; margin-top: 16px; padding: 0 10px 0 24px; border-radius: 28px; font-size: 16px; line-height: 20px; }
+  .P .mh__go { height: 52px; margin-top: 16px; }
   /* the stories as short bars: the one on screen fills while it waits, a tap goes to that story */
-  .P .mh__seg { display: flex; gap: 6px; padding: 8px 16px 10px; }
-  .P .mh__seg button { position: relative; flex: 1; height: 24px; padding: 0; border: 0; background: none; }
-  .P .mh__seg button::before, .P .mh__seg i { content: ""; position: absolute; left: 0; top: 10px; height: 4px; border-radius: 2px; }
+  .P .mh__seg { display: flex; gap: 6px; padding: 0 16px 2px; }
+  .P .mh__seg button { position: relative; flex: 1; height: 40px; padding: 0; border: 0; background: none; }
+  .P .mh__seg button::before, .P .mh__seg i { content: ""; position: absolute; left: 0; top: 18px; height: 4px; border-radius: 2px; }
   .P .mh__seg button::before { right: 0; background: rgb(var(--x-w) / .26); }
   .P .mh__seg button.is-done::before { background: var(--x-inv); }
   .P .mh__seg i { width: 100%; background: var(--x-inv); transform-origin: left; }
@@ -71,17 +70,16 @@
   .P .stores--big b { margin-top: auto; padding-top: 12px; font: 600 18px/22px var(--head); font-stretch: 108%; }
   .P .stores--big li:first-child b { font-size: 21px; line-height: 26px; }
   .P .stores--big small { min-height: 0; margin-top: 2px; font-size: 13px; line-height: 18px; }
-  .P .lib__cta .pill { flex: 1; justify-content: space-between; }
 
   /* Hubs and tools: the cartridges stand whole in one long slot, a little more than one to a screen */
   .P .ctg { display: flex; column-gap: 0; margin-inline: calc(var(--g) * -1); padding: 12px var(--g) 0; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--g); scrollbar-width: none; }
   .P .ctg::-webkit-scrollbar { display: none; }
-  .P .ctg > li { flex: 0 0 66%; padding-bottom: 14px; scroll-snap-align: start; scroll-snap-stop: always; }
-  .P .ctg > li::after, .P .ctg > li:nth-child(odd)::after, .P .ctg > li:nth-child(even)::after { left: 0; right: 0; height: 46px; border-radius: 0; }
-  .P .ctg > li:first-child::after { border-radius: 16px 0 0 16px; }
-  .P .ctg > li:last-child::after { border-radius: 0 16px 16px 0; }
-  .P .ctg > li::before { right: 2px; bottom: 38px; left: 2px; height: 18px; }
-  .P .ctg a { margin-inline: 10px; padding: 36px 10px 52px; border-radius: 22px 22px 8px 8px; }
+  .P .ctg > li { flex: 0 0 66%; padding-bottom: 8px; scroll-snap-align: start; scroll-snap-stop: always; }
+  .P .ctg > li::after, .P .ctg > li:nth-child(odd)::after, .P .ctg > li:nth-child(even)::after { left: 0; right: 0; height: 28px; border-radius: 0; }
+  .P .ctg > li:first-child::after { border-radius: 12px 0 0 12px; }
+  .P .ctg > li:last-child::after { border-radius: 0 12px 12px 0; }
+  .P .ctg > li::before { right: 2px; bottom: 20px; left: 2px; height: 16px; }
+  .P .ctg a { margin-inline: 10px; padding: 36px 10px 34px; border-radius: 22px 22px 8px 8px; }
   .P .ctg a::before { top: 12px; width: 96px; margin-left: -48px; }
   .P .ctg__l { padding: 8px 8px 14px; border-radius: 16px; }
   .P .ctg__p { border-radius: 9px; }
@@ -95,7 +93,6 @@
   .P .dsk__row > li:first-child { flex: 0 0 236px; scroll-snap-align: start; }
   .P .dsk__row b { margin-top: 14px; font-size: 17px; line-height: 22px; }
   .P .dsk__row small { font-size: 13px; line-height: 18px; }
-  .P .dsk__b .pill { flex: 1; justify-content: space-between; }
   .P .dsk__b .rl { flex: 1 1 100%; flex-wrap: wrap; }
 
   /* Community: one console and the edge of the next */
@@ -103,7 +100,6 @@
   .P .hh > li { flex-basis: 74%; scroll-snap-align: start; scroll-snap-stop: always; }
   .P .hh a { padding: 14px 14px 16px; border-radius: 22px 22px 50px 22px; }
   .P .hh__x strong { font-size: 34px; line-height: 44px; }
-  .P .cmr .pill { flex: 1; justify-content: space-between; }
 
   /* Guides: the folders side by side, one to a screen */
   .P .fd { display: flex; align-items: stretch; gap: 12px; margin-inline: calc(var(--g) * -1); padding-inline: var(--g); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--g); scrollbar-width: none; }

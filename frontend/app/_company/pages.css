@@ -395,9 +395,25 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
   .cpg__hero.has-art .wrap { margin-top: -8vw; padding-top: 0; }
   .cpg__hero.has-art h1 { max-width: none; }
   .cpg--rc .cpg__hero .wrap { min-height: 60vh; }
-  .cpg__find { flex-direction: column; }
-  .cpg__find input { flex: none; }
-  .cpg__find .pill { justify-content: space-between; }
+  .cpg__find { gap: 8px; }
+  .cpg__find input { padding-inline: 20px; }
+  .cpg__find .pill { flex: none; gap: 10px; padding-left: 18px; }
+  /* what readers open most: one row that moves sideways, its label over it */
+  .cpg .cpg__pop { position: relative; flex-wrap: nowrap; max-width: none; margin-inline: calc(var(--g) * -1); padding: 28px var(--g) 0; overflow-x: auto; scrollbar-width: none; }
+  .cpg .cpg__pop::-webkit-scrollbar { display: none; }
+  .cpg__pop > span { position: sticky; left: 0; width: 0; margin: 0 -10px 0 0; white-space: nowrap; transform: translateY(-38px); }
+  .cpg__pop a { flex: none; min-height: 40px; border-radius: 20px; white-space: nowrap; }
+  /* a card with an icon: the icon beside the words, not over them */
+  .cpg__tile:has(> .abt__chip), .cpg__card-top:has(> .abt__chip) { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-content: start; padding: 20px; }
+  .cpg__tile:has(> .abt__chip) > *, .cpg__card-top:has(> .abt__chip) > * { grid-column: 2; justify-self: start; }
+  .cpg__tile > .abt__chip, .cpg__card-top > .abt__chip { grid-column: 1; grid-row: 1 / span 6; width: 44px; height: 44px; border-radius: 13px; }
+  .cpg__tile > .abt__chip + h3, .cpg__card-top > .abt__chip + h3 { margin-top: 0; padding-top: 4px; }
+  .cpg__card-top > .abt__chip + .cpg__k { margin-top: 0; } .cpg__card-top > .cpg__k + h3 { margin-top: 5px; }
+  .cpg__card-top:has(> .abt__chip) > h3 { font-size: 21px; }
+  .cpg__card-top:has(> .abt__chip) > .cpg__links { grid-column: 1 / -1; justify-self: stretch; margin-top: 14px; }
+  .cpg__card-bar { min-height: 64px; padding: 10px 20px; }
+  /* the directory: each topic shows its first two answers, the rest are a tap away */
+  .cpg__topics .cpg__links li:nth-child(n+3) { display: none; }
   /* the three tiers fit a phone without sliding the table sideways: the dot stands over the name, the price loses "a month" */
   .cpg__table { min-width: 0; table-layout: fixed; }
   .cpg__table th, .cpg__table td { padding: 13px 4px; }
@@ -433,3 +449,5 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
   .cpg__prose td[data-th]:not(:first-child) { margin-top: 5px; }
   .cpg__prose td[data-th]:not(:first-child)::before { content: attr(data-th) ": "; color: var(--soft); }
 }
+
+@media (max-width: 760px) { .cpg__tel { min-height: 40px; margin-top: 6px; } }

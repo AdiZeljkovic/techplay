@@ -247,7 +247,7 @@ a.gh__ftt:hover { color: var(--pink); }
 @media (max-width: 1100px) {
   .gd__hero, .gh__hero { flex-direction: column; min-height: 0; }
   .gd__hero::after, .gh__hero::after { background: linear-gradient(0deg, var(--bg, var(--xn-0d0c12)) 0, transparent 30%); }
-  .cr { position: relative; inset: auto; order: 2; z-index: 0; width: 100%; height: 440px; margin-top: -24px; }
+  .cr { position: relative; inset: auto; order: 2; z-index: 0; width: 100%; height: 440px; margin-top: 8px; }
   .gd__in, .gh__in { padding-bottom: 0; }
   .gd__txt, .gh__txt { max-width: 680px; padding-top: 24px; }
   .gd__body, .gh__body { grid-template-columns: minmax(0, 1fr); }
@@ -256,10 +256,9 @@ a.gh__ftt:hover { color: var(--pink); }
 }
 @media (max-width: 760px) {
   .gd__txt h1, .gh__txt h1 { font-size: 40px; line-height: 46px; }
-  .cr { height: 360px; }
+  .cr { height: 320px; }
   .gvc span { min-width: 0; flex: 1; }
   .gvc b { font-size: 26px; line-height: 30px; }
-  .gd__cta .pill { flex: 1; justify-content: space-between; }
   .gd__big { font-size: 30px; line-height: 36px; }
   .gvt li { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; padding: 14px; }
   .gvt__ic { width: 40px; height: 40px; }
@@ -269,5 +268,5 @@ a.gh__ftt:hover { color: var(--pink); }
   .gvtr li { grid-template-columns: 32px minmax(0, 1fr); }
   .gh__bar { flex-direction: column; align-items: stretch; }
   .gh__tabs button { flex: 1; justify-content: center; padding: 0 10px; }
-  .gh__st div { flex: 1; min-width: calc(50% - 4px); }
+  .gh__st div { flex: 1; min-width: calc(50% - 4px); } .gh__st dt { font-size: 12px; letter-spacing: .06em; }
 }

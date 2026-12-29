@@ -57,16 +57,22 @@
   .ftx__nav > div:last-child h3 { grid-column: 1 / -1; grid-row: 1; }
 }
 @media (max-width: 760px) {
-  .ftx__in { gap: 32px; padding-block: 32px 28px; }
+  .ftx__in { gap: 28px; padding-block: 32px 24px; }
   .ftx__logo img { height: 30px; }
   .ftx__b > p { margin-top: 14px; font-size: 15px; line-height: 22px; }
   .ftx__go { grid-template-columns: 1fr; max-width: 420px; padding-top: 20px; }
-  .ftx__nav { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
-  .ftx__nav > div:last-child { grid-column: 1 / -1; column-gap: 16px; }
+  /* Two columns of nearly one length: Games over Read, Hubs & Tools over TechPlay */
+  .ftx__nav { display: block; columns: 2; column-gap: 16px; }
+  .ftx__nav > div, .ftx__nav > div:last-child { display: block; padding-bottom: 20px; break-inside: avoid; }
+  .ftx__nav > div:nth-child(2n) { padding-bottom: 0; }
+  .ftx__nav h3 { margin-bottom: 4px; }
   .ftx__nav a { padding-block: 9px; white-space: normal; }
   .ftx__fine { padding-block: 10px 14px; }
   .ftx__legal > span { width: 100%; padding-block: 8px 2px; }
+  .ftx__legal a, .ftx__by a { display: inline-flex; align-items: center; min-height: 40px; }
   .ftx__by { width: 100%; }
   .ftx__up { margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .ftx__up:hover i, .ftx__dc:hover i { transform: none; } }
+
+@media (max-width: 379px) { .ftx__by { gap: 0 14px; } .ftx__up { gap: 0; margin-left: auto; font-size: 0; } }

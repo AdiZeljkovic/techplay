@@ -56,6 +56,14 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
     };
   }, [open]);
 
+  /* A row of filters that scrolls sideways opens with the chosen one in view, not at its beginning */
+  useEffect(() => {
+    document.querySelectorAll<HTMLElement>(".fch [aria-current]").forEach((l) => {
+      const row = l.closest<HTMLElement>(".fch")!;
+      if (row.scrollWidth > row.clientWidth) row.scrollLeft += l.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - l.offsetWidth) / 2;
+    });
+  }, [path]);
+
   const apps: [string, string][] = [["News", "/news"], ["Reviews", "/reviews"], ["Guides", "/guides"], ["Hardware", "/hardware"], ["Feed", "/latest"], ["Studios", "/studios"], member ? ["Trophies", `/profile/${encodeURIComponent(who)}?tab=achievements`] : ["Lists", "/lists"], ["Shop", "/shop"]];
   /* The dialog locks the page itself: let the menu let go of it first */
   const search = () => { setOpen(false); setTimeout(() => setSearchOpen(true)); };

@@ -40,6 +40,7 @@ html:not([data-motion="off"]) .gdk a:is(:hover, :focus-visible) .gdk__d { transf
 /* the top rated list: the score on the rim, as the site's red disc */
 .gdk__sc { position: absolute; right: 3%; bottom: 3%; width: 40px; height: 40px; box-shadow: 0 0 0 4px var(--bg); pointer-events: none; }
 .gdk__sc b { font-size: 14px; }
+.gdk__pl { font-style: normal; }
 /* a game the member keeps: its shelf, said before the year */
 .gdk__st { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; color: var(--x-ink); font-weight: 600; }
 .gdk__st i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
@@ -72,9 +73,10 @@ html[data-motion="off"] .gdk__d { transition: none; }
   .gdk { grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, .62fr)); }
   .gdk > li:nth-child(4n+1) .gdk__w { width: 100%; margin-left: 0; }
 }
+/* a phone lays the discs side by side, all of one size, so no cover is half hidden */
 @media (max-width: 479px) {
-  .gdk { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, .62fr)); }
-  .gdk > li:nth-child(3n+1) .gdk__w { width: 100%; margin-left: 0; }
+  .gdk:not(.gdk--row) { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 10px; }
+  .gdk:not(.gdk--row) > li .gdk__w { width: 100%; margin-left: 0; }
 }
 
 .gdq .em { padding-block: 72px; }
@@ -167,14 +169,15 @@ a.gq__rs { display: inline-flex; align-items: center; }
   .gq__bar .gqs { flex: 1 1 0; min-width: 0; }
   .gdk { row-gap: 24px; padding-top: 12px; }
   .gdk a > b { margin-top: 10px; padding-inline: 4px; font-size: 13px; line-height: 17px; }
-  .gdk a > small { padding-inline: 4px; font-size: 12px; line-height: 16px; }
+  .gdk a > small { padding-inline: 4px; font-size: 12px; line-height: 16px; } .gdk__pl { display: none; }
+  .shb::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
   .gdk__d { box-shadow: 0 0 0 4px var(--bg), inset 0 1.5px 0 rgb(var(--x-w) / .22); } .gdk__d::after { box-shadow: 0 0 0 5px rgb(16 14 23 / calc(.55 * var(--x-sh))), 0 0 0 6px rgb(var(--x-w) / .3); }
   .gdk__sc { width: 32px; height: 32px; box-shadow: 0 0 0 3px var(--bg); } .gdk__sc b { font-size: 12px; }
   .gdk__n svg { width: 28px; height: 28px; }
   .gm__x { padding-top: 8px; }
   .gm__x b { font-size: 13px; line-height: 18px; }
   .gm__x small { font-size: 12px; line-height: 16px; }
-  .gq__more { margin-top: 28px; }
+  .gq__more { margin-top: 28px; } .gq__more .btn { flex: 1; justify-content: center; height: 48px; border-radius: 24px; font-size: 15px; }
   .gq__ad { margin-top: 40px; }
   .gq__sh { margin-top: 44px; } .gq__shh { margin-bottom: 12px; } .gq__shh h2 { font-size: 24px; line-height: 32px; }
 }
