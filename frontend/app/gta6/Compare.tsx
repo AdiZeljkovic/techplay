@@ -7,7 +7,7 @@ const photo = (key: string, t: "ig" | "rl") => `https://raw.githubusercontent.co
 export function Compare({ id, name }: { id: string; name: string }) {
   const [p, setP] = useState(50), [bad, setBad] = useState({ ig: false, rl: false });
   useEffect(() => { setP(50); setBad({ ig: false, rl: false }); }, [id]);
-  if (bad.ig && bad.rl) return <div className="vc__cmp is-none"><span>No photo of this spot yet</span></div>;
+  if (bad.ig && bad.rl) return null;
   const one = bad.ig || bad.rl;
   return (
     <div className="vc__cmp" style={{ ["--p" as string]: `${one ? (bad.ig ? 0 : 100) : p}%` }}>

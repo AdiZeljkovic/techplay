@@ -371,3 +371,13 @@ Schedule::command('gw2:daily-fractals')
     ->dailyAt('00:05')
     ->withoutOverlapping(10)
     ->onFailure($reportFailure('gw2:daily-fractals'));
+
+/*
+ * The GTA 6 map. Players still find things every week, and the project it is
+ * drawn from takes them in; ours went stale for six months without this.
+ */
+Schedule::command('gta6:map-sync')
+    ->timezone('UTC')
+    ->weeklyOn(1, '04:10')
+    ->withoutOverlapping(30)
+    ->onFailure($reportFailure('gta6:map-sync'));

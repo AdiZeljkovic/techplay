@@ -20,7 +20,7 @@ export PGOPTIONS="-c default_transaction_read_only=on -c search_path=public"
 FULL="achievements analytics_daily articles broken_links categories
 faq_items game_external_ids game_links game_match_decisions game_prices game_relations game_series
 game_store_links game_studio game_tombstones games giveaway_prize_tiers giveaway_tasks
-gta6_characters gta6_vehicles gta6_weapons gta_locations guides
+gta6_characters gta6_vehicles gta6_weapons gta_map_spots guides
 gw2_achievements gw2_catalog_meta gw2_changes gw2_events gw2_forge_recipes gw2_goals gw2_guides
 gw2_item_prices gw2_items gw2_masteries gw2_products gw2_recipes gw2_reference gw2_rules gw2_sources
 help_articles help_categories mail_templates media migrations model_has_permissions model_has_roles

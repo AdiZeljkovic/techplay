@@ -32,7 +32,7 @@ const FAQ: [string, string][] = [
   ["Is GTA 6 on PC?", "Not yet. Rockstar has only released it on PlayStation 5 and Xbox Series X|S. GamesBeat reports a PC version for the first quarter of 2027, but nothing is official."],
   ["Where is GTA 6 set?", "In the fictional state of Leonida, based on Florida. The main city is Vice City, a reimagining of Miami, alongside surrounding keys, swamps and rural areas."],
   ["Who are the GTA 6 protagonists?", "The game has two playable protagonists, Jason Duval and Lucia Caminos. Lucia is the first female lead in the series' history, and the two share a criminal partnership at the heart of the story."],
-  ["How big is the GTA 6 map?", "Rockstar has not released official measurements. Our interactive map holds the known locations, mapped by the community before launch."],
+  ["How big is the GTA 6 map?", "Rockstar has not released official measurements. Our interactive map holds more than 11,000 places players have found, from collectibles to shops."],
   ["How much does GTA 6 cost?", `The ${BUY.editions[0].name} is ${BUY.editions[0].price} and the ${BUY.editions[1].name} is ${BUY.editions[1].price} on the US PlayStation Store.`],
   ["How much storage does GTA 6 need?", "Up to 212 GB of free space, depending on the device."],
 ];

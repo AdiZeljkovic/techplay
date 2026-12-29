@@ -549,8 +549,8 @@ Route::prefix('v1')->group(function () {
 
         // GTA 6 Interactive Map (public)
         Route::prefix('gta6')->group(function () {
-            Route::get('/locations', [Gta6Controller::class, 'locations']);
-            Route::get('/categories', [Gta6Controller::class, 'categories']);
+            Route::get('/map', [Gta6Controller::class, 'map']);
+            Route::get('/map/counts', [Gta6Controller::class, 'counts']);
 
             // GTA 6 content databases (public, admin-curated)
             Route::get('/characters', [Gta6CharactersController::class, 'index']);

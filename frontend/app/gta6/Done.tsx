@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { SITE } from "@/lib/api";
 
 const DONE = "techplay.gta.done";
+/* How many of each kind are found: written by the map, read by the hub */
+export const GOT = "techplay.gta.got";
 type P = { done: Set<string>; flip: (k: string) => void };
 const Ctx = createContext<P>({ done: new Set(), flip: () => {} });
 export const useDone = () => useContext(Ctx);

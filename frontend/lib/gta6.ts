@@ -1,18 +1,6 @@
 import { api, need, SITE, STORAGE } from "./api";
 import { band, clean } from "./format";
 
-/* One label and one colour per kind of place */
-export const KINDS: [string, string, string][] = [
-  ["landmark", "Landmark", "#FF6B85"], ["hotel", "Hotel", "#6EA8FF"], ["residential", "Residential", "#4CC38A"], ["restaurant", "Restaurant", "#F2BC2E"], ["retail", "Retail", "#B98CFF"],
-  ["leisure", "Leisure", "#A3D94F"], ["transportation", "Transport", "#35CFE0"], ["public", "Public", "#5FE0B0"], ["government", "Government", "#EAC54A"], ["office", "Office", "#8C93FF"],
-  ["industrial", "Industrial", "#B3B6C2"], ["infrastructure", "Infrastructure", "#8FA6BF"], ["construction", "Construction", "#F58A3C"], ["events", "Events", "#FF8FD0"], ["natural", "Natural", "#6FD38A"],
-  ["agriculture", "Agriculture", "#C9B458"], ["demolished", "Demolished", "#8A8794"], ["safehouse", "Safehouse", "#FF4D6D"], ["service", "Service", "#C6A6FF"],
-];
-const ORDER = KINDS.map(([k]) => k);
-
-/* Places worth flying to first: both photos exist, and the real building is one people know */
-export const SPOTS = ["L186", "L187", "L437", "L1362", "L196", "L281", "L49", "L190", "L317", "L456"];
-
 export const TRAILERS = [
   { id: "oFwB6gZLRmc", title: "Launch Trailer", date: "October 2026" },
   { id: "VQRLujxTm3c", title: "Trailer 2", date: "May 2025" },
@@ -37,23 +25,14 @@ export const ROAD = [
   { date: "2026-11-19", label: "Launch", note: "PlayStation 5 and Xbox Series X|S" },
 ];
 
-export type Place = { key: string; name: string; kind: string; address: string; lat: number | null; lng: number | null; x: number | null; y: number | null; maybe: boolean };
 export type Person = { slug: string; name: string; role: string; image: string; alias?: string };
 export type Thing = { slug: string; name: string; image: string };
 
 const img = (s: string | null | undefined) => (!s ? "" : s.startsWith("http") || s.startsWith("/") ? s : STORAGE + s);
-const inMap = (x: number, y: number) => x > -11000 && x < 3600 && y > -9000 && y < 9200;
-
-export async function getPlaces(): Promise<Place[]> {
-  const r = await api("/gta6/locations", 86400);
-  const seen = new Set<string>();
-  return ((r?.data ?? []) as any[]).filter((l) => !(l.categories ?? []).some((c: string) => c.startsWith("duplicate-of")) && !seen.has(l.gtadb_key) && seen.add(l.gtadb_key)).map((l) => {
-    const cats: string[] = l.categories ?? [], x = l.game_x, y = l.game_y, ok = x != null && y != null && inMap(x, y);
-    return {
-      key: l.gtadb_key as string, name: clean(String(l.name ?? "")).replace(/^\?,\s*/, "Unnamed spot, ") || "Unnamed spot", kind: ORDER.find((k) => cats.includes(k)) ?? "other", address: clean(l.real_address ?? ""),
-      lat: l.lat ?? null, lng: l.lng ?? null, x: ok ? Math.round(x) : null, y: ok ? Math.round(y) : null, maybe: !!l.is_unconfirmed || cats.some((c) => c.includes("uncomfirmed") || c === "may-not-exist"),
-    };
-  }).sort((a, b) => Number(a.name.startsWith("Unnamed")) - Number(b.name.startsWith("Unnamed")));
+/* How many of each kind of place the map holds. The map itself asks for the places from the browser. */
+export async function getMapCounts(): Promise<{ total: number; counts: Record<string, number> }> {
+  const d = (await api("/gta6/map/counts", 86400))?.data;
+  return { total: Number(d?.total ?? 0), counts: d?.counts ?? {} };
 }
 
 export async function getCast(): Promise<Person[]> {
@@ -72,9 +51,27 @@ export async function getThings(what: "vehicles" | "weapons"): Promise<Thing[]> 
   return ((r?.data ?? []) as any[]).filter((v) => v.image).map((v) => ({ slug: v.slug, name: clean(v.name), image: v.image as string }));
 }
 
-export async function getNews() {
-  const r = await api(`/search/articles?q=${encodeURIComponent("gta 6")}`, 900);
-  return ((r?.results ?? []) as any[]).filter((a) => /gta/i.test(a.title)).slice(0, 4).map((a) => ({ title: clean(a.title), href: SITE + a.url, image: (a.image ?? null) as string | null, excerpt: clean(a.excerpt ?? "") }));
+export type Story = { title: string; href: string; image: string | null; label: string };
+
+/* Our own pieces that answer what someone playing asks. A piece that is taken down simply drops out. */
+const HELP = [
+  ["gta-6-mission-list-all-chapters-and-story-missions", "Missions"],
+  ["all-gta-6-cheats-revealed-here-is-the-complete-list-of-codes-and-how-to-unlock-them", "Cheats"],
+  ["gta-6-players-have-found-a-way-to-earn-over-10-million-in-half-an-hour", "Money"],
+  ["to-use-gta-6-cheats-you-will-first-have-to-beat-the-game", "Before you cheat"],
+];
+export async function getHelp(): Promise<Story[]> {
+  const got = await Promise.all(HELP.map(async ([slug, label]): Promise<Story | null> => {
+    const r = await api(`/news/${slug}`, 3600), a = r?.data ?? r;
+    return a?.title ? { title: clean(a.title), href: `${SITE}/news/${slug}`, image: a.featured_image_url ?? null, label } : null;
+  }));
+  return got.filter((a): a is Story => a !== null);
+}
+
+export async function getNews(): Promise<Story[]> {
+  const r = await api(`/search/articles?q=${encodeURIComponent("gta 6")}`, 900), used = HELP.map(([s]) => s);
+  return ((r?.results ?? []) as any[]).filter((a) => a.type === "news" && /gta/i.test(a.title) && !used.includes(a.slug)).slice(0, 4)
+    .map((a) => ({ title: clean(a.title), href: SITE + a.url, image: a.image ?? null, label: a.category ?? "News" }));
 }
 
 export type Review = { title: string; href: string; art: string; score: number; word: string; conclusion: string; cta: string | null; ratings: [string, number][]; pros: string[]; cons: string[]; author: string; avatar: string | null; date: string };

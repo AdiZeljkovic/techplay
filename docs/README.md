@@ -60,7 +60,7 @@ Ono što korisnik dobija, poredano po težini:
 | **Komentari** | 22, prva tri po korisniku idu na odobrenje | živo |
 | **Liste igara** | korisničke liste s rangiranjem | živo, 4 liste |
 | **Discord bot** „Professor Buffy” | most između sajta i servera | živo |
-| **GTA 6 hub** | 121 vozilo, 36 oružja, 12 likova, 1 058 lokacija | živo |
+| **GTA 6 hub** | 121 vozilo, 36 oružja, 12 likova; na grani `redizajn` interaktivna mapa s 11 178 mjesta (uživo je još stara, 1 058) | živo |
 | **Giveawayi** | 2 | živo |
 | **Help centar** | 46 članaka na zasebnom hostu | živo |
 | **Shop** | 0 proizvoda, PayPal u sandboxu; `/shop` najavljuje merch (`Soon.tsx`) dok se u adminu ne doda prvi aktivan proizvod | **nije pušten** |
@@ -356,6 +356,24 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
   imaju ime kao treći parametar (`throttle:3,10,contact`). Novi strogi limit dobija svoje ime.
 - `PUT /user/profile`: polje poslano prazno se briše, a polje koje nije poslano ostaje.
 
+### GTA 6 hub i mapa (29. 12. 2026.)
+
+- **`/gta6` je hub igre koja je izašla:** velika slika, mapa s listom „Your 100%”, pomoć (misije, šifre, novac), likovi,
+  vozila, oružja, recenzija, vijesti, trejleri i kupovina. Članci pod „Help with the game” su imenovani po slugu u
+  `lib/gta6.ts` (`HELP`); članak koji se skine jednostavno ispadne iz reda.
+- **`/gta6/map`** (`LeonidaMap.tsx`) je Leaflet s dva seta pločica (`public/gta6/tiles/{night,day}`) i pinovima na
+  canvasu: 11 000 HTML elemenata bi zagušilo telefon. Veze: `?loc=<ključ>` otvara mjesto, `?show=card,flamingo` samo te vrste.
+- **Izvor je Open GTA 6 Map** (github.com/fbritoferreira/gta6), licenca **CC BY 4.0**: komercijalna upotreba je dozvoljena uz
+  vidljivo navođenje izvora i licence. **Red u dnu mape je taj uslov, ne brisati ga.** Njihovi snimci ekrana su Rockstarovi i
+  nisu pod tom licencom, pa ih ne preuzimamo.
+- `gta6:map-sync` čita izvor svakog ponedjeljka; `--snapshot` vraća kopiju iz repoa. Ako izvor vrati manje od 80 %
+  mjesta koja imamo, ništa se ne mijenja.
+- Mjesto koje je u oba njihova fajla je jedan pin i **zadržava ključ `L…`**: o njemu vise stare veze, ono što su igrači
+  već označili i fotografije „u igri / uživo”.
+- Označeno se čuva u pregledaču (`techplay.gta.done`), ne na nalogu. Mapa uz to piše zbir po vrsti
+  (`techplay.gta.got`), pa hub pokaže napredak bez učitavanja svih mjesta.
+- Vrste, boje i ikone su u `lib/gtaKinds.ts`; ista lista vrsta je u `LeonidaMap::KINDS`. Nova vrsta traži oba.
+
 ### Uklonjeno (28. 12. 2026, vlasnikova odluka)
 
 Redizajn je cijela ponuda sajta, pa je sve čega u njemu nema obrisano i iz backenda, admina i bota:
@@ -557,6 +575,9 @@ nisu puštene (`products`, `orders`, `support_tiers`), dio je mrtav ostatak
 - API **nikad** ne proksira živi zahtjev prema prodavnici
 - `reward_marks` (`user_id`, `reference`, unique zajedno): šta je članu već jednom plaćeno, npr.
   `game_completed:123`. Preuzeta iz Bounty knjige, da se poslije njenog brisanja ništa ne plati ponovo
+- **`gta_map_spots`** (29. 12. 2026, migracija `2026_12_29_100000`) zamijenila je `gta_locations`. Migracija briše
+  staru tabelu i odmah puni novu iz `database/data/gta6_map.json.gz`, pa mreža pri deployu ne treba. Jedan red je jedno
+  mjesto na mapi: `key`, `kind`, `type`, `name`, `description`, `area`, `real_place`, `edition`, `x`, `y`.
 - `gw2_*` tabele su opisane u §21. Promjene šeme od 28. 10. 2026:
   - `gw2_sources.subject` (nullable, unique) — red je wiki link za raid, krilo,
     tamnicu ili world bossa, i vidi se tek s `checked_at`
@@ -642,7 +663,7 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 | 06:00 | `games:enrich-trailers` |
 | 09:00 | `SendReleaseReminders`, `wishlist:check-releases` |
 | 10:00 | `campaign:founders` |
-| ponedjeljak | `releases:sync` (03:00), `releases:merge` (05:30), `games:sync-series` (06:30) |
+| ponedjeljak | `releases:sync` (03:00), `gta6:map-sync` (04:10), `releases:merge` (05:30), `games:sync-series` (06:30) |
 | petak 16:00 | `profile:send-weekly-digest` |
 
 **Nije zakazano, pokreće se ručno:** `games:purge-adult`, `games:purge-clutter`.
