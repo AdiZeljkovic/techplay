@@ -30,11 +30,16 @@
 <path d="M 88 152 Q89 166 99 166 L 215 166L 210 159 Q 98 165 88 152" fill="#E1A777"/>
 <path d="M88 148L 95 148 Q109 165 208 157L 215 166H98Q 86 164 88 148" fill="url(#gw2-advisor-dots)"/>
 <path d="M162 156 H187 M191 156 H195 M213 145 Q225 145 224 154 H218" fill="none" stroke="#19151D" stroke-width="2.6"/>
-<g transform="translate(117 40) scale(.91)">
-<path d="M 31 44 L 26 42 L 24 46 L 21 42 L 18 42 L 15 48 L 13 41 L 9 42 L 7 31 L 12 30 L 12 33 L 24 27 L 19 25 L 30 22 L 30 17 L 42 18 L 68 5 L 60 15 L 79 10 L 63 22 L 78 20 L 74 25 L 88 27 L 82 30 Q 88 34 94 43 L 86 41 Q 95 50 94 61 L 88 55 Q 87 69 69 79 L 51 89 Q 77 82 91 88 L 81 91 L 101 97 L 74 96 L 81 102 Q 50 94 12 106 C 19 91 49 76 58 64 Q 67 55 59 48 L 58 56 L 52 51 Q 54 65 39 71 L 43 63 L 29 67 L 33 63 L 12 61 L 14 53 L 18 56 L 22 53 L 22 56 Q 36 56 36 46 L 31 50 Z" fill="#B21130"/>
-<path d="M 28 30 L 44 25 L 36 32 Z M 55 34 Q 81 41 75 62 Q 74 44 55 34 Z M 11 36 L 16 35 L 13 38 Z" fill="#FFF1D5"/>
-<path d="M 3 24 Q 12 16 22 20 Q 11 19 3 24Z M 19 87 L 35 77 L 32 82 Z M 54 70 Q 58 66 62 59 L 62 63 Z M 83 71 L 95 65 L 90 71 Z M 16 68 L 23 69 L 18 72 Z" fill="#B21130"/>
-<circle cx="12" cy="82" r="1.9" fill="#B21130"/>
+<g transform="translate(170 98)">
+<circle r="39" fill="none" stroke="#B21130" stroke-width="4.6"/>
+<circle r="31" fill="none" stroke="#B21130" stroke-width="1.8"/>
+<path d="M0 -39V-47 M0 39V47 M-39 0H-47 M39 0H47" fill="none" stroke="#B21130" stroke-width="4.6"/>
+<path d="M0 0L16 -16L6 -3Z M0 0L16 16L3 6Z M0 0L-16 16L-6 3Z M0 0L-16 -16L-3 -6Z" fill="#B21130" stroke="#B21130" stroke-width="1.4"/>
+<g transform="rotate(28)">
+<path d="M0 -34L9 0L0 34L-9 0Z" fill="#FFF1D5" stroke="#19151D" stroke-width="3"/>
+<path d="M0 -34L9 0H-9Z" fill="#B21130" stroke="#19151D" stroke-width="3"/>
+<circle r="3.4" fill="#19151D"/>
+</g>
 </g>
 
 </g>

@@ -50,3 +50,6 @@ export const DESTINATIONS: (PLink & { keys: string })[] = [
   { ...L("Studios", "/studios", "Developers and publishers", "ql-games"), keys: "developers publishers" },
   { ...L("Help Centre", HELP, "Answers and support", "forum"), keys: "support faq" },
 ];
+
+/** A tool's drawing. Raise the number when a drawing changes: browsers and Cloudflare keep the file for a month. */
+export const toolArt = (key: string) => `/tools/${key}.svg?v=2`;

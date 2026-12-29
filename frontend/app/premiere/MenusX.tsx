@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Mx } from "./Mx";
 import { SITE } from "@/lib/premiere";
+import { toolArt } from "@/lib/nav";
 
 /* The four folders under the navigation (2026-12-22, redrawn after the coloured folders were refused).
    Same links and data as Menus.tsx. One anatomy: an index with a cursor on the left; on the right closed cards with a
@@ -103,7 +104,7 @@ export function menusX(d: any): Record<string, ReactNode> {
     "p-tools": (
       <div className="mx mx--tools">
         <div className="mx__cards mx__cards--4">
-          {d.tools.map((t: any) => <Card key={t.key} href={SITE + t.href} img={`/tools/${t.key}.svg`} title={t.name} sub={t.line} />)}
+          {d.tools.map((t: any) => <Card key={t.key} href={SITE + t.href} img={toolArt(t.key)} title={t.name} sub={t.line} />)}
         </div>
       </div>
     ),
