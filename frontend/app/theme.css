@@ -14,7 +14,7 @@
   .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gw__in li > a[aria-current="page"],
   .gwp .tyr__go, .qs button[aria-pressed="true"], .tyr:not(.gwp), .gth, .gh__top, .ghd a, .gtc__l a, .gtc__g a, .vc--map .lm, .sygc, .syvd,
   .gh__hero, .gd__hero, .abt__hero, .cpg__hero.has-art, .hs, .rm, .o3, .ru, .rvp__sc > b, .say p.is-bad, .ct__err, .whl__go:hover, .ghw__b a,
-  .cq__shot button, .rp__lf i, .pvc, .aup, .qd__a, .gm.pv .pdk, .gm.pv .gm__item, .gm.pv .gm__dlg, .hxa__row[aria-selected="true"] .cka__lf i,
+  .cq__shot button, .rp__lf i, .pvc, .aup, .qd__a, .gm.pv .pdk, .gm.pv .gm__item, .gm.pv .gm__dlg, .gm.pv .prv__wait, .hxa__row[aria-selected="true"] .cka__lf i,
   .sv__tick) {
   color-scheme: dark;
   --x-ink: #fff; --x-w: 255 255 255; --x-inv: #fff; --x-inv-h: #E6E3EE; --x-on: #0C0B11; --x-on-low: #5B5766; --x-k: 8 6 14; --x-hot: #FF3B47;
@@ -36,7 +36,7 @@ html[data-theme="light"] {
   .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gw__in li > a[aria-current="page"],
   .gwp .tyr__go, .qs button[aria-pressed="true"], .tyr:not(.gwp), .gth, .gh__top, .ghd a, .gtc__l a, .gtc__g a, .vc--map .lm, .sygc, .syvd,
   .gh__hero, .gd__hero, .abt__hero, .cpg__hero.has-art, .hs, .rm, .o3, .ru, .rvp__sc > b, .say p.is-bad, .ct__err, .whl__go:hover, .ghw__b a,
-  .cq__shot button, .rp__lf i, .pvc, .aup, .qd__a, .gm.pv .pdk, .gm.pv .gm__item, .gm.pv .gm__dlg, .hxa__row[aria-selected="true"] .cka__lf i,
+  .cq__shot button, .rp__lf i, .pvc, .aup, .qd__a, .gm.pv .pdk, .gm.pv .gm__item, .gm.pv .gm__dlg, .gm.pv .prv__wait, .hxa__row[aria-selected="true"] .cka__lf i,
   .sv__tick) { color: var(--mid); }
 
 /* tinted */
@@ -60,8 +60,7 @@ html[data-theme="light"] :is(.abt__hero, .cpg__hero) { --hot: #FF3B47; --soft: r
 /* the button in the header: a sun in the dark, a moon in the light */
 .thm svg:last-child, html[data-theme="light"] .thm svg:first-child { display: none; } html[data-theme="light"] .thm svg:last-child { display: block; }
 /* the profile's console and the plates beside it stay machines in their own colour, on a light table */
-html[data-theme="light"] .gm.pv { --flat: color-mix(in oklab, var(--amb) 10%, #fff); --flat2: color-mix(in oklab, var(--amb) 20%, #fff); }
-html[data-theme="light"] .gm.pv :is(.pdk, .gm__item, .gm__dlg) { --key: color-mix(in oklab, var(--amb) 85%, #fff); --ink: color-mix(in oklab, var(--amb) 22%, #0B0A10); --flat: color-mix(in oklab, var(--amb) 34%, #0E0C14); --flat2: color-mix(in oklab, var(--amb) 54%, #0E0C14); --sh-shell: inset 0 2px 0 rgb(255 255 255 / .26), inset 1px 0 0 rgb(255 255 255 / .07), inset -1px 0 0 rgb(0 0 0 / .14); --sh-pit: inset 0 3px 0 rgb(0 0 0 / .26), 0 1px 0 rgb(255 255 255 / .18); --sh-scr: inset 0 0 0 1px rgb(255 255 255 / .07), 0 1px 0 rgb(255 255 255 / .2); }
+html[data-theme="light"] .gm.pv :is(.pdk, .gm__item, .gm__dlg, .prv__wait) { --key: color-mix(in oklab, var(--amb) 85%, #fff); --ink: color-mix(in oklab, var(--amb) 22%, #0B0A10); --flat: #1B1823; --flat2: #2A2733; --sh-shell: inset 0 2px 0 rgb(255 255 255 / .26), inset 1px 0 0 rgb(255 255 255 / .07), inset -1px 0 0 rgb(0 0 0 / .14); --sh-pit: inset 0 3px 0 rgb(0 0 0 / .26), 0 1px 0 rgb(255 255 255 / .18); --sh-scr: inset 0 0 0 1px rgb(255 255 255 / .07), 0 1px 0 rgb(255 255 255 / .2); }
 html[data-theme="light"] .acc__card { background: #fff; box-shadow: 0 24px 64px rgb(23 20 31 / .14); }
 /* the phone's menu covers the page, so its veil is the page's own ground */
 @media (max-width: 699px) { html[data-theme="light"] .mnu__scrim { background: var(--xn-0c0b11); } }

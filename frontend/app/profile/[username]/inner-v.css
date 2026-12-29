@@ -1,5 +1,5 @@
 /* The profile's inner screens in the console's language (2026-12-24). Root: main.gm.pv, the Overview's own root, so every
-   screen stands on the same ground and wears the colour of the game on the console's screen (--amb).
+   screen stands on the same ground and wears the same red (--amb).
    The parts are the Overview's parts:
    - the deck (.pdk): a low shell in the flat colour, holding the screen's title, its figures in sunk readouts, and under
      them the bar of filters as a darker inset bar;
@@ -8,7 +8,7 @@
    No art behind the page, no glass, no blur, no key hints. Old rules live in profile.css; these win by the .gm.pv prefix. */
 .gm.pv {
   --wall: color-mix(in oklab, var(--amb) 56%, #000); --pit: color-mix(in oklab, var(--amb) 64%, #000); --key: color-mix(in oklab, var(--amb) 85%, var(--x-ink)); --ink: color-mix(in oklab, var(--amb) 22%, var(--xn-0b0a10));
-  --flat: color-mix(in oklab, var(--amb) 34%, var(--xn-0e0c14)); --flat2: color-mix(in oklab, var(--amb) 54%, var(--xn-0e0c14));
+  --flat: var(--xn-1b1823); --flat2: var(--xn-2a2733);
   --sh-shell: inset 0 2px 0 rgb(var(--x-w) / .26), inset 1px 0 0 rgb(var(--x-w) / .07), inset -1px 0 0 rgb(var(--x-k) / calc(.14 * var(--x-ka)));
   --sh-pit: inset 0 3px 0 rgb(var(--x-k) / calc(.26 * var(--x-ka))), 0 1px 0 rgb(var(--x-w) / .18);
   --sh-scr: inset 0 0 0 1px rgb(var(--x-w) / .07), 0 1px 0 rgb(var(--x-w) / .2);
@@ -146,7 +146,7 @@
 .gm.pv .pqs__l button { border-radius: 18px; background: var(--flat); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .gm.pv .pqs__l button:hover { background: var(--flat2); box-shadow: none; }
 .gm.pv .pqs__l .is-cur button { background: var(--flat2); box-shadow: 0 0 0 2px var(--x-ink); }
-.gm.pv .pqs__l .is-done button { background: color-mix(in oklab, color-mix(in oklab, var(--amb) var(--x-tint), #fff) 20%, var(--xn-0e0c14)); }
+.gm.pv .pqs__l .is-done button { background: color-mix(in oklab, var(--flat) 50%, var(--bg)); }
 .gm.pv .pqs__l .is-done.is-cur button { background: var(--flat); }
 .P .gm.pv .pqs__n b { font-stretch: 116%; }
 .gm.pv .pqs__n small { color: rgb(var(--x-w) / .84); }

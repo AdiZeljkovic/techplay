@@ -11,7 +11,7 @@ const Lock = ({ s = 16 }: { s?: number }) => <svg viewBox="0 0 16 16" width={s} 
    on show: the pass, the name, the rank and level, and three totals. The screen says why it is dark and holds the one thing
    to do; the d-pad has nothing to turn and the three keys do not press.
    wait: a member is signed in and their own read is not back yet, so this may still turn out to be an open door. */
-export function Locked({ p, face, wait }: { p: any; face: string; wait: boolean }) {
+export function Locked({ p, wait }: { p: any; wait: boolean }) {
   const u = p.user, st = p.stats, f = useFriend(p);
   const name = u.display_name ?? u.username, since = sinceOf(u) ?? (st.joined_at || null);
   const state = f.state === "incoming" ? "They already asked you." : f.state === "pending" ? "Waiting for them to accept." : null;
@@ -23,7 +23,7 @@ export function Locked({ p, face, wait }: { p: any; face: string; wait: boolean 
   const tiles: [string, string, string][] = [["Games", nf(st.games_count ?? 0), "Titles stay friends only"], ["Hours", nf(st.hours_played ?? 0), "Which games, friends only"], ["Trophies", nf(st.achievements_count ?? 0), "Which ones, friends only"]];
 
   return (
-    <main id="main" className="sv gm is-over pv is-locked" style={{ ["--amb" as string]: face }}>
+    <main id="main" className="sv gm is-over pv is-locked">
       <header className="gm__bar ovb">
         <div className="wrap">
           <nav className="ovt" aria-label="Profile">

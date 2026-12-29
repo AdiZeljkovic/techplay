@@ -10,8 +10,6 @@ import { Me } from "./Me";
 import { Profile } from "./Profile";
 import { artOf } from "./art";
 import { ORIGIN } from "@/lib/api";
-import { vivid } from "@/lib/game";
-import { ground } from "@/lib/premiere";
 import { ROBOTS_INDEX, ROBOTS_NOINDEX } from "@/lib/seo";
 
 type Props = { params: Promise<{ username: string }>; searchParams: Promise<{ tab?: string; status?: string }> };
@@ -51,16 +49,15 @@ export default async function Page({ params, searchParams }: Props) {
   const p = await getProfile(username);
   if (!p?.user) notFound();
   const u = p.user.username, raw = sp.tab ?? "overview", tab = LEGACY[raw] ?? raw, start = SCREENS.has(tab) ? tab : "overview", status = SHELVES.has(sp.status ?? "") ? sp.status! : "all";
-  const face = vivid(asset(p.user.avatar_url) ?? "").then(ground);
-  if (p.can_view === false) return <Shell><Profile pub={p} face={await face} start={start} status={status} art={{}} seed={{}} /></Shell>;
+  if (p.can_view === false) return <Shell><Profile pub={p} start={start} status={status} art={{}} seed={{}} /></Shell>;
   const playing: any[] = Array.isArray(p.playing_now) ? p.playing_now : [];
-  const [tone, art, first, recent, top, goals, journal, ratings, ach, steam] = await Promise.all([face, artOf(playing.map((g) => g.slug)), getShelf(u, { status: status === "upcoming" ? "all" : status }), getShelf(u, { sort: "added", size: 10 }), getShelf(u, { sort: "hours", size: 12 }), getGoals(u), getJournal(u), getRatings(u), getAchievements(u), getSteam(u)]);
+  const [art, first, recent, top, goals, journal, ratings, ach, steam] = await Promise.all([artOf(playing.map((g) => g.slug)), getShelf(u, { status: status === "upcoming" ? "all" : status }), getShelf(u, { sort: "added", size: 10 }), getShelf(u, { sort: "hours", size: 12 }), getGoals(u), getJournal(u), getRatings(u), getAchievements(u), getSteam(u)]);
   const at = `${ORIGIN}/profile/${encodeURIComponent(u)}`, pic = asset(p.user.avatar_url);
   const ld = { "@context": "https://schema.org", "@type": "ProfilePage", url: at, dateCreated: p.user.created_at, mainEntity: { "@type": "Person", name: p.user.display_name || u, alternateName: u, url: at, ...(pic ? { image: pic } : {}) } };
   return (
     <Shell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-      <Profile pub={p} face={tone} start={start} status={status} art={art} seed={{ first, recent, top, goals, journal, ratings, ach, steam }} />
+      <Profile pub={p} start={start} status={status} art={art} seed={{ first, recent, top, goals, journal, ratings, ach, steam }} />
     </Shell>
   );
 }

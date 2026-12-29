@@ -41,12 +41,12 @@ function usePlays(p: any, seed: Art): Play[] {
     fetch(`/api/profile/art?g=${encodeURIComponent(miss)}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d: Art) => { if (live) setArt((a) => ({ ...Object.fromEntries(miss.split(",").map((s) => [s, { src: null }])), ...a, ...d })); });
     return () => { live = false; };
   }, [miss]);
-  return games.map((g) => ({ slug: g.slug, name: g.name, cover_url: g.cover_url ?? null, art: art[g.slug]?.src ?? null, pos: art[g.slug]?.pos, hours: Number(g.hours_played ?? 0), tracked: g.playtime_source != null, platform: g.platforms?.[0] ?? null, source: g.playtime_source ?? null, tone: art[g.slug]?.tone }));
+  return games.map((g) => ({ slug: g.slug, name: g.name, cover_url: g.cover_url ?? null, art: art[g.slug]?.src ?? null, pos: art[g.slug]?.pos, hours: Number(g.hours_played ?? 0), tracked: g.playtime_source != null, platform: g.platforms?.[0] ?? null, source: g.playtime_source ?? null }));
 }
 /* The game behind the profile: the one they are in right now, else the one with the most tracked hours, else the first */
 const lead = (p: any, l: Play[]) => { const live = l.findIndex((g) => g.slug === p.presence?.game_slug); return live >= 0 ? live : Math.max(0, l.reduce((n, g, i) => ((g.tracked ? g.hours : -1) > (l[n].tracked ? l[n].hours : -1) ? i : n), 0)); };
 
-export function Game({ p, face, start, status, art, seed }: Props & { p: any }) {
+export function Game({ p, start, status, art, seed }: Props & { p: any }) {
   const u = p.user, st = p.stats, who = useViewer(), own = useOwner(u.username), { user, ready } = useSession(), duel = !!who && !own;
   const { play } = useTick(), plays = usePlays(p, art);
   const [screen, setScreen] = useState<string>(start), [turned, setAt] = useState<number | null>(null), at = Math.min(turned ?? lead(p, plays), Math.max(0, plays.length - 1)), [sharing, setSharing] = useState(false);
@@ -61,7 +61,7 @@ export function Game({ p, face, start, status, art, seed }: Props & { p: any }) 
   }, [play]);
   useEffect(() => { const f = () => { const t = new URL(location.href).searchParams.get("tab"); setScreen(t && MENU.some((m) => m.id === t) ? t : "overview"); }; addEventListener("popstate", f); return () => removeEventListener("popstate", f); }, []);
 
-  const over = screen === "overview", amb = plays[at]?.tone ?? face;
+  const over = screen === "overview";
   const turn = (d: number) => { const i = list.findIndex((m) => m.id === screen); go(list[(i + d + list.length) % list.length].id); };
   useKeys({ q: () => turn(-1), e: () => turn(1), Escape: () => { if (!over) go("overview"); } });
   const live = useRef({ turn, go, over }); live.current = { turn, go, over };
@@ -72,7 +72,7 @@ export function Game({ p, face, start, status, art, seed }: Props & { p: any }) 
 
   return (
     <RunCtx.Provider value={run}>
-      <main id="main" className={`sv gm${over ? " is-over" : ""} pv`} style={{ ["--amb" as string]: amb }}>
+      <main id="main" className={`sv gm${over ? " is-over" : ""} pv`}>
         <header className="gm__bar ovb">
           <div className="wrap">
             <Tabs list={list} screen={screen} go={go} pip={own && p.streak?.claimed_today === false} n={{ library: st.games_count, achievements: st.achievements_count }} />

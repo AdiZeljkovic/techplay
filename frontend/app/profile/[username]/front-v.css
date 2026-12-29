@@ -1,10 +1,9 @@
 /* The profile's Overview, "Konzola" (chosen 2026-12-24), FrontV.tsx. Root: main.gm.pv.
-   The front page's handheld grown to a page. The shell wears the flat colour of the game on its screen (--amb, from the game's
-   own picture) and the page behind it is that colour turned down to the site's ground. One material throughout:
+   The front page's handheld grown to a page. The shell wears the site's red (--amb), whatever game is on its screen, and the page behind it is the site's plain ground. One material throughout:
    what is sunk into the shell (the face's well, the owl's well, the XP groove, the speaker) is the shell's colour darkened (--pit),
    what stands out of it (the three keys) is the shell's colour lightened (--key), the d-pad is the ink of the front page's
    handhelds, and the screen is black. No art behind the page, no glass, no key hints. */
-.gm.pv { --amb: hsl(262 30% 24%); background: linear-gradient(180deg, color-mix(in srgb, color-mix(in oklab, var(--amb) var(--x-tint), #fff) 44%, var(--xn-100e17)) 0, var(--xn-100e17) 860px); transition: --amb 500ms var(--ease); }
+.gm.pv { --amb: var(--field); background: var(--bg); }
 /* the tabs sit in the flow here, so a second row of them (a visitor has more buttons) pushes the page down instead of covering the name */
 .gm.pv.is-over .gm__bar { position: relative; left: auto; right: auto; top: auto; margin-top: 0; padding-top: var(--hdb); background: none; }
 .pv .ovt button { background: rgb(var(--x-k) / calc(.3 * var(--x-ka))); box-shadow: none; color: var(--x-ink); }

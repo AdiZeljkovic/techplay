@@ -520,6 +520,8 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **Sve kartice članaka su iste** (`.lte__c`, fascikle vodiča `.fd__c`), i prva u nizu. Crvena (`--field`)
   je velika recenzija na naslovnici (`.rvf__big`), ploče u članku (igra, ocjena, autor, komentari; ne sadržaj) i poleđina fascikli s jezičkom (`.fd__t`): vlasnikova
   odluka 29. 12. 2026, prije je prva kartica bila crvena.
+- **Profil** (`main.gm.pv`): konzola i ploče na svim karticama su crvene (`--amb: var(--field)`), bez obzira na
+  igru na ekranu; podloga i redovi su neutralni. Boja se više ne uzima iz slike igre ni avatara.
 - **Slike alata** (`public/tools/<key>-ui.webp`, 1280×720) crtane su kod nas: komad samog alata na crvenoj
   podlozi, da se vidi šta alat radi. Iste su u meniju headera, na naslovnici i u meniju na telefonu. Slike se
   dugo čuvaju u pregledaču, pa izmijenjena slika dobija novo ime.
