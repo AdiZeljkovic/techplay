@@ -509,6 +509,8 @@ s naloga; pregledač pamti samo da je dobrodošlica počela. Brojke su u `php ar
   zaokruženim naniže („341,000+"). Nikad ne upisivati broj rukom: tako je „140,000+" ostalo na 18 stranica.
 - **Riječ uz ocjenu** („Great", „Amazing"…) daje samo `word()` u `lib/format.ts`, pa je ista na
   člancima, naslovnici i `/rating-system`.
+- **Kartice na ovim stranicama nemaju ikone.** Vlasnik ih je odbio 29. 12. 2026. (crvena ikona na roze pločici iznad
+  naslova). Karticu otvara njen naziv; komponenta `Chip` i crteži su obrisani iz `_company/Kit.tsx`. Ne vraćati ih.
 - **Kontakti i zajedničke rečenice** su u `app/_company/copy.ts`. Rok za odgovor je svuda isti:
   dva radna dana.
 - **Naslovi i opisi za Google** su u tabeli `page_seo`; mijenjaju se migracijom i u

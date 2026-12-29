@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Shell } from "../../studios/Shell";
-import { Chip, Hero, Motion, Nav } from "../../_company/Kit";
+import { Hero, Motion, Nav } from "../../_company/Kit";
 import { getHelp } from "../data";
 import { Answers, SearchBox, StillStuck } from "../Parts";
 import { Ld } from "@/components/Ld";
@@ -26,7 +26,7 @@ export default async function Page({ params }: P) {
         <Nav items={topics.map((x) => [x.short, `${HELP}/${x.slug}`] as [string, string])} on={`${HELP}/${t.slug}`} label="Topics" />
 
         <section className="wrap cpg__sec" id="answers">
-          {t.answers.length ? <Answers items={t.answers} /> : <div className="cpg__note"><Chip n="clock" /><p>Nothing published under this topic yet.</p></div>}
+          {t.answers.length ? <Answers items={t.answers} /> : <div className="cpg__note"><p>Nothing published under this topic yet.</p></div>}
         </section>
 
         <section className="abt__band">

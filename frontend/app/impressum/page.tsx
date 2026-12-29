@@ -4,7 +4,7 @@ import docs from "../legal/docs.json";
 import { Shell } from "../studios/Shell";
 import { CHIEF, NEWSROOM, NO_ROLE, PUBLISHER } from "../_company/copy";
 import { getWriters } from "../_company/people";
-import { Btn, Chip, Face, Go, Head, Hero, LEGAL, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
+import { Btn, Face, Go, Head, Hero, LEGAL, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
 
 export const generateMetadata = () => generatePageMetadata("/impressum", { title: "Impressum", description: "Who publishes TechPlay, who writes it and how to reach us. Publisher, editors, contacts and legal documents." });
 
@@ -35,7 +35,6 @@ export default async function Page() {
           <div className="cpg__pub">
             <div className="cpg__card" {...rv()}>
               <div className="cpg__card-top">
-                <Chip n="globe" />
                 <h3>{PUBLISHER.name}</h3>
                 <address>{PUBLISHER.street}<br />{PUBLISHER.town}<br />{PUBLISHER.land}</address>
                 <p>{PUBLISHER.name} publishes TechPlay and runs its business side: hosting, legal matters and partnerships. What we cover and how we score it is up to the editors.</p>
@@ -46,8 +45,8 @@ export default async function Page() {
               <div className="cpg__card-top">
                 <span className="cpg__k">Contact us</span>
                 <div className="cpg__rows">
-                  <a href="mailto:redakcija@techplay.gg"><Chip n="mail" /><span><small>Email</small><b>redakcija@techplay.gg</b></span><Go /></a>
-                  <a href="tel:+38762574783"><Chip n="phone" /><span><small>Phone</small><b>+387 62 574 783</b></span><Go /></a>
+                  <a href="mailto:redakcija@techplay.gg"><span><small>Email</small><b>redakcija@techplay.gg</b></span><Go /></a>
+                  <a href="tel:+38762574783"><span><small>Phone</small><b>+387 62 574 783</b></span><Go /></a>
                 </div>
               </div>
               <div className="cpg__card-bar"><span>Advertising and support have their own inboxes.</span><Btn to={["All contacts", "/contact"]} /></div>
@@ -61,7 +60,7 @@ export default async function Page() {
             <Head eye="The people" title="The masthead" lede="Everyone who writes for TechPlay, by role.">
               <Btn to={["About the team", "/about#team"]} />
             </Head>
-            {people.length === 0 ? <div className="cpg__note"><Chip n="clock" /><p>The list of writers did not load. Try again in a moment.</p></div> : (
+            {people.length === 0 ? <div className="cpg__note"><p>The list of writers did not load. Try again in a moment.</p></div> : (
               <div className={people.length <= 7 ? "cpg__mast" : undefined}>
                 {groups.filter(([, list]) => list.length > 0).map(([label, list]) => (
                   <div className="cpg__mh" key={label} style={{ "--k": list.length } as CSSProperties}>
@@ -85,7 +84,7 @@ export default async function Page() {
           <ul className="cpg__tiles">
             {(docs as Doc[]).map((d, i) => (
               <li key={d.id} {...rv(i * 50)}>
-                <a className="cpg__tile" href={`/${d.id}`}><Chip n={d.id === "privacy" ? "lock" : "doc"} /><Go /><h3>{d.title}</h3><p>{d.description}</p><p className="cpg__fine">Last updated {d.updated}</p></a>
+                <a className="cpg__tile" href={`/${d.id}`}><Go /><h3>{d.title}</h3><p>{d.description}</p><p className="cpg__fine">Last updated {d.updated}</p></a>
               </li>
             ))}
           </ul>

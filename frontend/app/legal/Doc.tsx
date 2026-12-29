@@ -1,12 +1,11 @@
 import type { CSSProperties } from "react";
 import docs from "./docs.json";
 import { Choice } from "./Choice";
-import { Btn, Chip, Hero, LEGAL, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
+import { Btn, Hero, LEGAL, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
 
 type D = { id: string; title: string; description: string; updated: string; points: string[]; sections: { n: string | null; title: string; html: string; choice?: boolean }[] };
 const slug = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const words = (d: D) => d.sections.reduce((n, s) => n + s.html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length, 0);
-const ICONS = ["book", "doc", "user", "check"];
 
 /* A legal page in the company pages' language: the title and the three facts about the text in the head, the legal family as the
    row under it, up to four things worth knowing as tiles, then the text with its list of sections beside it. The words live in
@@ -23,7 +22,7 @@ export function LegalDoc({ id }: { id: "privacy" | "terms" | "cookies" }) {
       {d.points.length > 0 && (
         <section className="wrap cpg__sec" style={{ paddingBottom: 0 }} aria-label="At a glance">
           <ul className="cpg__tiles" style={{ "--n": Math.min(d.points.length, 4) } as CSSProperties}>
-            {d.points.map((p, i) => <li key={p} {...rv(i * 50)}><div className="cpg__tile"><Chip n={ICONS[i % ICONS.length]} /><h3>{p}</h3></div></li>)}
+            {d.points.map((p, i) => <li key={p} {...rv(i * 50)}><div className="cpg__tile"><h3>{p}</h3></div></li>)}
           </ul>
         </section>
       )}

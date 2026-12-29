@@ -53,7 +53,7 @@
 /* a small red label in mono */
 .cpg__k { display: block; color: var(--hot); font: 600 15px/16px var(--font-barlow), sans-serif; letter-spacing: .18em; text-transform: uppercase; }
 
-/* tiles: an icon on its plate, a name, a line */
+/* tiles: a name, a line */
 .cpg__tiles { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); }
 .cpg__tiles > li { min-width: 0; }
 .cpg__tile { position: relative; display: block; height: 100%; padding: clamp(22px, 2.1vw, 34px); border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); color: inherit; }
@@ -63,7 +63,7 @@ a.cpg__tile:hover { background: var(--xn-262334); box-shadow: inset 0 0 0 1px rg
 a.cpg__tile > .abt__go { position: absolute; top: clamp(22px, 2.1vw, 34px); right: clamp(22px, 2.1vw, 34px); color: rgb(var(--x-w) / .5); }
 a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px); }
 .cpg__tile h3 { margin-top: clamp(18px, 1.6vw, 26px); }
-.cpg__tile h3:first-child { margin-top: 0; }
+.cpg__tile h3:first-child, a.cpg__tile > .abt__go + h3 { margin-top: 0; } a.cpg__tile > .abt__go + h3 { padding-right: 36px; }
 .cpg__tile .cpg__k { margin-top: clamp(18px, 1.6vw, 26px); }
 .cpg__tile .cpg__k + h3, .cpg__tile .cpg__k + .cpg__big { margin-top: 8px; }
 .cpg__tile p { margin-top: 8px; font-size: clamp(15px, 1.08vw, 17px); line-height: 1.56; }
@@ -78,10 +78,8 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 .cpg__card { display: flex; flex-direction: column; height: 100%; border-radius: 22px; overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
 .abt__band .cpg__card { background: var(--lift); }
 .cpg__card-top { flex: 1; padding: clamp(22px, 2.2vw, 38px); }
-.cpg__card-top .cpg__k { margin-top: clamp(18px, 1.6vw, 26px); }
-.cpg__card-top > .cpg__k:first-child { margin-top: 0; }
 .cpg__card-top h3 { margin-top: 10px; font-size: clamp(22px, 1.8vw, 29px); letter-spacing: -.026em; }
-.cpg__card-top .abt__chip + h3 { margin-top: clamp(18px, 1.6vw, 26px); }
+.cpg__card-top > h3:first-child { margin-top: 0; }
 .cpg__card-top h3 a { color: inherit; }
 .cpg__card-top h3 + p, .cpg__card-top h3 + small + p { margin-top: 10px; font-size: clamp(15px, 1.08vw, 17px); line-height: 1.56; }
 .cpg__card-top h3 + small { display: block; margin-top: 6px; color: var(--soft); font-size: clamp(15px, 1.08vw, 17px); }
@@ -114,7 +112,6 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 .cpg__note { display: flex; align-items: center; gap: clamp(14px, 1.5vw, 22px); padding: clamp(16px, 1.5vw, 24px) clamp(18px, 1.9vw, 30px); border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
 .abt__band .cpg__note { background: var(--lift); }
 .cpg__note--under { margin-top: clamp(12px, 1.3vw, 24px); }
-.cpg__note .abt__chip { flex: none; }
 .cpg .cpg__note p { font-size: clamp(15px, 1.12vw, 17px); line-height: 1.5; }
 .cpg__note strong { color: var(--x-ink); font-weight: 600; }
 /* our channels */
@@ -216,14 +213,12 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 .cpg__rv small { display: block; margin-top: 8px; color: var(--soft); font-size: 14.5px; line-height: 1.4; }
 
 /* ================= Support =================
-   A tier's own colour (the server's) is its line, its medal and its ticks; the card and its words stay the page's. */
+   A tier's own colour (the server's) is its line and its ticks; the card and its words stay the page's. */
 .cpg__tiers { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); align-items: stretch; }
 .cpg__tier { display: flex; flex-direction: column; height: 100%; border-radius: 24px; overflow: hidden; background: var(--lift); box-shadow: inset 0 0 0 1px var(--rule); }
 .cpg__tier::before { content: ""; flex: none; height: 5px; background: var(--c); }
 .cpg__tier-top { flex: 1; padding: clamp(24px, 2.4vw, 40px); }
-.cpg__medal { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 24%, transparent); color: #0C0B11; }
-.cpg__medal svg { width: 28px; height: 28px; color: inherit; }
-.cpg__tier h3 { margin-top: 24px; font-size: clamp(24px, 2vw, 32px); letter-spacing: -.028em; }
+.cpg__tier h3 { margin-top: 0; font-size: clamp(24px, 2vw, 32px); letter-spacing: -.028em; }
 .cpg__price { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; }
 .cpg__price b { color: var(--x-ink); font: 700 clamp(38px, 3.6vw, 58px)/1 var(--head); font-stretch: 93%; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .cpg__price span { color: var(--soft); font-size: 16px; line-height: 1.3; }
@@ -406,13 +401,8 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
   .cpg__pop > span { position: sticky; left: 0; width: 0; margin: 0 -10px 0 0; white-space: nowrap; transform: translateY(-38px); }
   .cpg__pop a { flex: none; min-height: 40px; border-radius: 20px; white-space: nowrap; }
   /* a card with an icon: the icon beside the words, not over them */
-  .cpg__tile:has(> .abt__chip), .cpg__card-top:has(> .abt__chip) { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-content: start; padding: 20px; }
-  .cpg__tile:has(> .abt__chip) > *, .cpg__card-top:has(> .abt__chip) > * { grid-column: 2; justify-self: start; }
-  .cpg__tile > .abt__chip, .cpg__card-top > .abt__chip { grid-column: 1; grid-row: 1 / span 6; width: 44px; height: 44px; border-radius: 13px; }
-  .cpg__tile > .abt__chip + h3, .cpg__card-top > .abt__chip + h3 { margin-top: 0; padding-top: 4px; }
-  .cpg__card-top > .abt__chip + .cpg__k { margin-top: 0; } .cpg__card-top > .cpg__k + h3 { margin-top: 5px; }
-  .cpg__card-top:has(> .abt__chip) > h3 { font-size: 21px; }
-  .cpg__card-top:has(> .abt__chip) > .cpg__links { grid-column: 1 / -1; justify-self: stretch; margin-top: 14px; }
+  .cpg__tile, .cpg__card-top { padding: 20px; }
+  .cpg__card-top > h3 { font-size: 22px; }
   .cpg__card-bar { min-height: 64px; padding: 10px 20px; }
   /* the directory: each topic shows its first two answers, the rest are a tap away */
   .cpg__topics .cpg__links li:nth-child(n+3) { display: none; }

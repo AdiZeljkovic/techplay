@@ -1,7 +1,7 @@
 import { Shell } from "../studios/Shell";
-import { Btn, Chip, Go, Head, Hero, Motion, rv } from "../_company/Kit";
+import { Btn, Go, Head, Hero, Motion, rv } from "../_company/Kit";
 import { getHelp } from "./data";
-import { href, mark, SearchBox, StillStuck } from "./Parts";
+import { href, SearchBox, StillStuck } from "./Parts";
 import { Ld } from "@/components/Ld";
 import { HELP, ORIGIN } from "@/lib/api";
 import { generatePageMetadata, ROBOTS_NOINDEX } from "@/lib/seo";
@@ -28,13 +28,12 @@ export default async function Page() {
 
         <section className="wrap cpg__sec" id="topics">
           <Head eye="The directory" title="Browse by topic" />
-          {topics.length === 0 ? <div className="cpg__note"><Chip n="clock" /><p>The help centre did not load. Try again in a moment.</p></div> : (
+          {topics.length === 0 ? <div className="cpg__note"><p>The help centre did not load. Try again in a moment.</p></div> : (
             <ul className="cpg__topics">
               {topics.map((t, i) => (
                 <li key={t.slug} {...rv((i % 3) * 50)}>
                   <article className="cpg__card">
                     <div className="cpg__card-top">
-                      <Chip n={mark(t.slug)} />
                       <h3><a href={`${HELP}/${t.slug}`}>{t.name}</a></h3>
                       {t.text && <p>{t.text}</p>}
                       <ul className="cpg__links">{t.answers.slice(0, 4).map((a) => <li key={a.slug}><a href={href(a)}>{a.title}<Go /></a></li>)}</ul>

@@ -39,16 +39,12 @@
 @media (max-width: 760px) { .rdp .rdp__in { padding-top: 88px; } .rdp__h { align-items: flex-start; gap: 14px; } .rdp__h img { width: 56px; height: 75px; } }
 
 /* No reviews yet: an invitation, not a footnote. The red edge and the button say there is something to do here. */
-.rcs__cta { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 24px 24px 24px 28px; overflow: hidden; border-radius: 20px; background: linear-gradient(100deg, rgba(220,20,60,.22) 0, rgba(220,20,60,.08) 38%, var(--s1) 70%); box-shadow: inset 0 0 0 1px rgba(255,59,71,.28); }
-.rcs__cta::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--red); }
-.rcs__ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: rgba(220,20,60,.2); color: var(--x-ink); box-shadow: inset 0 0 0 1px rgba(255,59,71,.35); }
-.rcs__ic svg { width: 28px; height: 28px; }
+.rcs__cta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 24px 28px; border-radius: 20px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); }
 .rcs__cta h3 { color: var(--x-ink); font: 600 20px/26px var(--head); font-stretch: 110%; text-wrap: balance; }
 .rcs__cta p { margin-top: 4px; color: rgb(var(--x-w) / .8); font-size: 15px; line-height: 22px; text-wrap: pretty; }
 .rcs__cta .pill { flex: none; }
 @media (max-width: 760px) {
-  .rcs__cta { grid-template-columns: 44px minmax(0, 1fr); gap: 14px; padding: 20px 18px 20px 22px; }
-  .rcs__ic { width: 44px; height: 44px; border-radius: 12px; } .rcs__ic svg { width: 22px; height: 22px; }
+  .rcs__cta { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; }
   .rcs__cta .pill { grid-column: 1 / -1; justify-self: start; }
 }
 /* the score takes its own line under the name rather than hanging off the far edge */

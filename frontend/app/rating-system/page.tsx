@@ -3,7 +3,7 @@ import { Shell } from "../studios/Shell";
 import { getReviews } from "@/lib/premiere";
 import { word } from "@/lib/format";
 import { PRACTICE, RULES } from "../_company/copy";
-import { Btn, Chip, Head, Hero, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
+import { Btn, Head, Hero, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
 
 export const generateMetadata = () => generatePageMetadata("/rating-system", { title: "How We Score Games", description: "What every TechPlay score from 1 to 10 means, the five things each review is scored on, and who decides the final number." });
 
@@ -19,12 +19,12 @@ const SCORES: [string, string, number, number, string][] = [
   ["5–6", "Average", 5, 6, "It works, but little of it stays with you. Wait for a sale, unless the subject is your thing."],
   ["1–4", "Poor", 1, 4, "Serious problems with the design, the technology or both. We do not recommend it."],
 ];
-const PILLARS: [string, string, string][] = [
-  ["pad", "Gameplay", "Controls, movement, combat, the rules of the game and its puzzles."],
-  ["book", "Narrative", "Script, dialogue, characters, pacing and what the world itself tells you."],
-  ["image", "Presentation", "Art style, lighting, animation, direction, voice acting, sound and music."],
-  ["globe", "Content", "How rich and varied it is, and whether what fills the hours is worth doing."],
-  ["cpu", "Performance", "Frame rate, resolution, loading times, stability and bugs."],
+const PILLARS: [string, string][] = [
+  ["Gameplay", "Controls, movement, combat, the rules of the game and its puzzles."],
+  ["Narrative", "Script, dialogue, characters, pacing and what the world itself tells you."],
+  ["Presentation", "Art style, lighting, animation, direction, voice acting, sound and music."],
+  ["Content", "How rich and varied it is, and whether what fills the hours is worth doing."],
+  ["Performance", "Frame rate, resolution, loading times, stability and bugs."],
 ];
 const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -57,7 +57,7 @@ export default async function Page() {
           <div className="wrap cpg__sec">
             <Head eye="How a score is made" title="Half craft, half experience" lede="A game is more than the sum of its parts. So half of every score is the average of five pillars, each marked from 1 to 10, and half is the reviewer’s own impression of the whole game." />
             <ul className="cpg__tiles cpg__tiles--5" style={{ ["--n" as string]: 5 }}>
-              {PILLARS.map(([icon, name, text], i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><h3>{name}</h3><p>{text}</p></div></li>)}
+              {PILLARS.map(([name, text], i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><h3>{name}</h3><p>{text}</p></div></li>)}
             </ul>
             <div className="cpg__sum" {...rv(120)}>
               <p className="cpg__k">An example</p>
@@ -75,7 +75,7 @@ export default async function Page() {
         <section className="wrap cpg__sec" id="practice">
           <Head eye="How we review" title="Free copies, no favours" />
           <ul className="cpg__tiles cpg__tiles--5" style={{ ["--n" as string]: 5 }}>
-            {PRACTICE.map(({ icon, name, text }, i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><h3>{name}</h3><p>{text}</p></div></li>)}
+            {PRACTICE.map(({ name, text }, i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><h3>{name}</h3><p>{text}</p></div></li>)}
           </ul>
         </section>
 
@@ -109,7 +109,7 @@ export default async function Page() {
             </div>
             <div className="abt__code" {...rv(60)}>
               <ul className="abt__three">
-                {RULES.map((r) => <li key={r.name}><Chip n={r.icon} /><h3>{r.name}</h3><p>{r.text}</p></li>)}
+                {RULES.map((r) => <li key={r.name}><h3>{r.name}</h3><p>{r.text}</p></li>)}
               </ul>
             </div>
           </div>

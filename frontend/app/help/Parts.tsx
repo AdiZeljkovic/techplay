@@ -6,9 +6,6 @@ import type { Card, Topic } from "./data";
 
 export const CONTACT = `${LIVE ? ORIGIN : ""}/contact?from=help`, DISCORD = "https://discord.gg/wPQG9gUMXH";
 export const href = (c: { topic: string; slug: string }) => `${HELP}/${c.topic}/${c.slug}`;
-/* one mark per topic, by its live slug; a topic added later gets the lifebuoy */
-const MARKS: Record<string, string> = { "account-and-sign-in": "user", "connected-accounts": "plug", "your-profile": "badge", "xp-and-levels": "bolt", "forum-and-community": "chat", discord: "users", "games-and-the-catalogue": "pad", "tools-and-lists": "list", giveaways: "gift", "shop-and-supporting-us": "bag", "email-and-notifications": "mail", "privacy-and-your-data": "lock" };
-export const mark = (slug: string) => MARKS[slug] ?? "life";
 
 /* The search box, as the live one is: a plain form to the results page. It works before any script has loaded, which matters,
    because the loudest question here ("the Create account button does nothing") is often a browser blocking scripts. */

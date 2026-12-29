@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import "./about-page.css";
 import { Glyph } from "@/components/Glyph";
 import type { Figures, Person } from "../legal/data";
@@ -20,20 +20,6 @@ const spell = (n: number) => WORDS[n] ?? String(n);
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 const rv = (d = 0): { "data-rv": ""; style?: CSSProperties } => ({ "data-rv": "", ...(d ? { style: { "--d": `${d}ms` } as CSSProperties } : {}) });
 
-const SHAPES: Record<string, ReactNode> = {
-  target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" /></>,
-  eye: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" /></>,
-  shield: <><path d="M12 3 4.5 6v5.5c0 4.4 3 8 7.5 9.5 4.5-1.5 7.5-5.1 7.5-9.5V6L12 3Z" /><path d="m8.8 12 2.3 2.3 4.2-4.4" /></>,
-  tag: <><path d="M3.5 4.5v6.7a2 2 0 0 0 .6 1.4l7.9 7.9a2 2 0 0 0 2.8 0l5.7-5.7a2 2 0 0 0 0-2.8l-7.9-7.9a2 2 0 0 0-1.4-.6H4.5a1 1 0 0 0-1 1Z" /><circle cx="8" cy="8" r="1.3" /></>,
-  edit: <><path d="M20.6 12.8A8.7 8.7 0 1 1 11.2 3.4" /><path d="m9.5 14.5.7-3.2 8.2-8.2a1.8 1.8 0 0 1 2.5 2.5l-8.2 8.2-3.2.7Z" /></>,
-  screen: <><rect x="3" y="4.5" width="18" height="12" rx="1.8" /><path d="M8.5 20h7M12 16.5V20" /></>,
-  paper: <><path d="M7 4.5h13.5V17a2.5 2.5 0 0 1-2.5 2.5H5.5" /><path d="M7 4.5V17a2.5 2.5 0 0 1-2.5 2.5A2 2 0 0 1 2.5 17.5V9.5H7" /><path d="M10.5 8.5h6.5M10.5 12h6.5M10.5 15.5h6.5" /></>,
-  video: <><rect x="3" y="5.5" width="18" height="13" rx="3" /><path d="m10.3 9.3 4.4 2.7-4.4 2.7V9.3Z" /></>,
-  gift: <><rect x="4.5" y="11" width="15" height="9" rx="1" /><path d="M3 7.5h18V11H3zM12 7.5V20" /><path d="M12 7.5C10.8 4.1 6.5 3.9 6.5 6.2c0 1.6 3 1.5 5.5 1.3ZM12 7.5c1.2-3.4 5.5-3.6 5.5-1.3 0 1.6-3 1.5-5.5 1.3Z" /></>,
-};
-const Ico = ({ n }: { n: string }) => <svg className="abt__i" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{SHAPES[n]}</svg>;
-/* an icon on its small red-tinted plate */
-const Chip = ({ n }: { n: string }) => <span className="abt__chip"><Ico n={n} /></span>;
 const Go = () => <svg className="abt__go" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>;
 /* the site's two buttons */
 const Pill = ({ to }: { to: [string, string] }) => <a className="pill" href={to[1]}>{to[0]}<span className="disc" aria-hidden="true" /></a>;
@@ -70,7 +56,7 @@ export function AboutPage({ d }: { d: About }) {
             <p className="abt__say">{WHO.text.replace("{n}", spell(n))}</p>
             <p>{WHO.more}</p>
             <ul className="abt__aims">
-              {AIMS.map((a) => <li key={a.name}><Chip n={a.icon} /><h3>{a.name}</h3><p>{a.text}</p></li>)}
+              {AIMS.map((a) => <li key={a.name}><h3>{a.name}</h3><p>{a.text}</p></li>)}
             </ul>
           </div>
         </div>
@@ -176,7 +162,7 @@ export function AboutPage({ d }: { d: About }) {
           </div>
           <div className="abt__code" {...rv(60)}>
             <ul className="abt__three">
-              {RULES.map((r) => <li key={r.name}><Chip n={r.icon} /><h3>{r.name}</h3><p>{r.text}</p></li>)}
+              {RULES.map((r) => <li key={r.name}><h3>{r.name}</h3><p>{r.text}</p></li>)}
             </ul>
             <ul className="abt__two">
               {FIRM.map((f) => <li key={f.name}><div><h3>{f.name}</h3><p>{f.text}</p></div><Btn to={f.more} /></li>)}
@@ -195,7 +181,7 @@ export function AboutPage({ d }: { d: About }) {
             <div className="abt__acts"><Pill to={PART.more} /></div>
           </div>
           <ul className="abt__ways">
-            {WAYS.map((w, i) => <li key={w.name} {...rv(60 + i * 50)}><Chip n={w.icon} /><h3>{w.name}</h3><p>{w.text}</p></li>)}
+            {WAYS.map((w, i) => <li key={w.name} {...rv(60 + i * 50)}><h3>{w.name}</h3><p>{w.text}</p></li>)}
           </ul>
         </div>
       </section>

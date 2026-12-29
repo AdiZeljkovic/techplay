@@ -31,9 +31,9 @@ export const WHO = {
   more: "TechPlay is independent. No game publisher stands behind it, every story carries its writer\u2019s name, and every review is scored on one published scale of 1 to 10. Beside the newsroom we build the platform: a database of games and studios, and a free library that reads your games from five stores into one place.",
   alt: "A black TechPlay notebook with a red band, a pen, a white gamepad and a keyboard on a dark desk",
 };
-export const AIMS: { icon: "target" | "eye"; name: string; text: string }[] = [
-  { icon: "target", name: "Our mission", text: "Help you decide which games deserve your time and which gear is worth your money." },
-  { icon: "eye", name: "Our vision", text: "Give you one place to discover your next game and remember every one you\u2019ve played." },
+export const AIMS: { name: string; text: string }[] = [
+  { name: "Our mission", text: "Help you decide which games deserve your time and which gear is worth your money." },
+  { name: "Our vision", text: "Give you one place to discover your next game and remember every one you\u2019ve played." },
 ];
 
 export const COVER_HEAD = "What we cover";
@@ -71,18 +71,18 @@ export const STORES = [["steam", "Steam"], ["xbox", "Xbox"], ["playstation", "Pl
 
 export const EDIT_HEAD = "Editorial independence";
 export const EDIT_MORE: [string, string] = ["How we rate games", "/rating-system"];
-export const RULES: { icon: "shield" | "tag" | "edit"; name: string; text: string }[] = [
-  { icon: "shield", name: "Editors make the calls", text: "Our editors choose what to cover. Advertisers have no say in a review or its score." },
-  { icon: "tag", name: "Clear sponsorship labels", text: "We label paid stories and name the sponsor at the top of each one." },
-  { icon: "edit", name: "Visible corrections", text: "When we get a fact wrong, we update the article and explain what changed." },
+export const RULES: { name: string; text: string }[] = [
+  { name: "Editors make the calls", text: "Our editors choose what to cover. Advertisers have no say in a review or its score." },
+  { name: "Clear sponsorship labels", text: "We label paid stories and name the sponsor at the top of each one." },
+  { name: "Visible corrections", text: "When we get a fact wrong, we update the article and explain what changed." },
 ];
 /* How a game reaches a review and what it may not bring with it: the owner's own answers of 2026-12-29 */
-export const PRACTICE: { icon: string; name: string; text: string }[] = [
-  { icon: "pad", name: "We get review copies free", text: "Publishers and developers send us most of the games we review. A free copy buys a look at the game, never a score." },
-  { icon: "tag", name: "Store links pay us nothing", text: "We earn no commission when you buy a game through a link on TechPlay, so we gain nothing by talking you into it." },
-  { icon: "gift", name: "No favours for a better score", text: "We do not accept gifts or paid trips offered to change what we think of a game or the number we give it." },
-  { icon: "clock", name: "We score finished games", text: "A game in Early Access can still change, so we no longer score one. Our few older Early Access reviews say so in the title." },
-  { icon: "edit", name: "Written by people", text: "We do not use AI to write our articles or reviews. The name on a review belongs to the person who played the game." },
+export const PRACTICE: { name: string; text: string }[] = [
+  { name: "We get review copies free", text: "Publishers and developers send us most of the games we review. A free copy buys a look at the game, never a score." },
+  { name: "Store links pay us nothing", text: "We earn no commission when you buy a game through a link on TechPlay, so we gain nothing by talking you into it." },
+  { name: "No favours for a better score", text: "We do not accept gifts or paid trips offered to change what we think of a game or the number we give it." },
+  { name: "We score finished games", text: "A game in Early Access can still change, so we no longer score one. Our few older Early Access reviews say so in the title." },
+  { name: "Written by people", text: "We do not use AI to write our articles or reviews. The name on a review belongs to the person who played the game." },
 ];
 export const FIRM: { name: string; text: string; more: [string, string] }[] = [
   { name: "Publisher & ownership", text: "Futura Digital LLC publishes TechPlay and looks after hosting, legal matters and partnerships. The newsroom works from Sarajevo.", more: ["Company details", "/impressum"] },
@@ -96,11 +96,11 @@ export const PART = {
   more: ["Advertising options", "/marketing"] as [string, string],
 };
 /* The four ways are the mockup's. The line under each is what the live Advertise page says about it. */
-export const WAYS: { icon: "screen" | "paper" | "video" | "gift"; name: string; text: string }[] = [
-  { icon: "screen", name: "Display advertising", text: "Standard ad sizes, with a limit on how many appear on one page." },
-  { icon: "paper", name: "Sponsored stories", text: "Your announcement, written up properly and labelled as sponsored. We say what a product does. We do not say it is good." },
-  { icon: "video", name: "Video & social", text: "Short-form video and social posts, produced with you and published on our channels." },
-  { icon: "gift", name: "Giveaways", text: "You supply the keys or the hardware. We run the entries and the draw, and we contact the winners." },
+export const WAYS: { name: string; text: string }[] = [
+  { name: "Display advertising", text: "Standard ad sizes, with a limit on how many appear on one page." },
+  { name: "Sponsored stories", text: "Your announcement, written up properly and labelled as sponsored. We say what a product does. We do not say it is good." },
+  { name: "Video & social", text: "Short-form video and social posts, produced with you and published on our channels." },
+  { name: "Giveaways", text: "You supply the keys or the hardware. We run the entries and the draw, and we contact the winners." },
 ];
 
 export const TOUCH = {

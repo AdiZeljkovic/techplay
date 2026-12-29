@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { Shell } from "../studios/Shell";
 import { getStaff } from "../legal/data";
 import { RULES, WAYS } from "../_company/copy";
-import { Btn, Chip, Head, Hero, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
+import { Btn, Head, Hero, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
 
 export const generateMetadata = () => generatePageMetadata("/marketing", { title: "Advertise with us", description: "Display ads, sponsored stories, video and giveaways on TechPlay, kept separate from what our editors write. See the formats and ask for a quote." });
 
@@ -14,11 +14,11 @@ export const generateMetadata = () => generatePageMetadata("/marketing", { title
    (WAYS), and the rules are About's (RULES). */
 const VISITS = 200_000;
 const MAIL = "marketing@techplay.gg";
-const REASONS: [string, string, string][] = [
-  ["bolt", "News and release dates", "Announcements, studio updates and a calendar of what comes out next."],
-  ["star", "Reviews", "A score out of 10 and the reasons behind it, before readers spend their money."],
-  ["cpu", "Hardware", "Tests and buying advice for the gear people play on."],
-  ["pad", "Games and tools", "The games database, the GTA 6 hub and the Guild Wars 2 Advisor."],
+const REASONS: [string, string][] = [
+  ["News and release dates", "Announcements, studio updates and a calendar of what comes out next."],
+  ["Reviews", "A score out of 10 and the reasons behind it, before readers spend their money."],
+  ["Hardware", "Tests and buying advice for the gear people play on."],
+  ["Games and tools", "The games database, the GTA 6 hub and the Guild Wars 2 Advisor."],
 ];
 /* name, size, the live line, width against the billboard's 970, shape */
 const UNITS: [string, string, string, string, number, string][] = [
@@ -72,7 +72,7 @@ export default async function Page() {
           <div className="wrap cpg__sec">
             <Head eye="What people read" title="Four reasons people open TechPlay" lede="We put your campaign where it fits. Ask for detailed audience figures and we will send them with the quote." />
             <ul className="cpg__tiles" style={{ "--n": 4 } as CSSProperties}>
-              {REASONS.map(([icon, name, text], i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><h3>{name}</h3><p>{text}</p></div></li>)}
+              {REASONS.map(([name, text], i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><h3>{name}</h3><p>{text}</p></div></li>)}
             </ul>
           </div>
         </section>
@@ -114,7 +114,7 @@ export default async function Page() {
           <div className="wrap cpg__sec">
             <Head eye="Partnerships" title="Beyond the banner" lede="For launches that need more than a banner." />
             <ul className="cpg__tiles">
-              {WAYS.slice(1).map(({ icon, name, text }, i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><h3>{name}</h3><p>{text}</p></div></li>)}
+              {WAYS.slice(1).map(({ name, text }, i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><h3>{name}</h3><p>{text}</p></div></li>)}
             </ul>
           </div>
         </section>
@@ -138,7 +138,7 @@ export default async function Page() {
             </div>
             <div className="abt__code" {...rv(60)}>
               <ul className="abt__three">
-                {RULES.map((r) => <li key={r.name}><Chip n={r.icon} /><h3>{r.name}</h3><p>{r.text}</p></li>)}
+                {RULES.map((r) => <li key={r.name}><h3>{r.name}</h3><p>{r.text}</p></li>)}
               </ul>
             </div>
           </div>

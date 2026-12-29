@@ -24,10 +24,8 @@
 .abt__eye::before { content: ""; flex: none; width: 34px; height: 2px; background: var(--red); }
 
 .abt__go { flex: none; width: 15px; height: 15px; color: var(--hot); transition: transform var(--t2) var(--ease), color var(--t1); }
-.abt__i { flex: none; color: var(--hot); }
-/* an icon on its plate */
-.abt__chip { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(255,59,71,.1); box-shadow: inset 0 0 0 1px rgba(255,59,71,.26); }
-.abt__chip .abt__i { width: 24px; height: 24px; }
+/* a card opens on its name, set large enough to lead it: no icon over it (the owner's note of 2026-12-29) */
+.abt__aims h3, .abt__three h3, .abt__ways h3, .cpg__tile h3 { font-size: clamp(20px, 1.5vw, 25px); line-height: 1.22; letter-spacing: -.02em; text-wrap: balance; }
 /* the red full stop of the two large headings: a square, as the mockup draws it */
 .abt__dot { display: inline-block; width: .165em; height: .165em; margin-left: .04em; background: var(--red); }
 /* the site's buttons under a block of text */
@@ -66,7 +64,6 @@
 .abt__say + p { margin-top: clamp(12px, 1.1vw, 18px); font-size: clamp(15px, 1.14vw, 18px); line-height: 1.62; }
 .abt__aims { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 20px); margin-top: clamp(24px, 2.4vw, 38px); }
 .abt__aims li { padding: clamp(20px, 1.8vw, 30px); border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
-.abt__aims h3 { margin-top: clamp(16px, 1.4vw, 22px); }
 .abt__aims p { margin-top: 8px; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.52; }
 
 /* ================= What we cover ================= */
@@ -140,7 +137,6 @@ a.abt__mate--join:hover { background: rgb(var(--x-w) / .05); box-shadow: none; o
 .abt__three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .abt__three li { padding: clamp(26px, 2.8vw, 48px) clamp(24px, 2.6vw, 44px) clamp(28px, 3vw, 52px); }
 .abt__three li + li { box-shadow: inset 1px 0 0 var(--rule); }
-.abt__three h3 { margin-top: clamp(18px, 1.6vw, 26px); }
 .abt__three p { max-width: 23em; margin-top: 10px; font-size: clamp(15px, 1.16vw, 18px); line-height: 1.56; }
 .abt__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 56px); padding: 0 clamp(24px, 2.6vw, 44px); background: var(--well); box-shadow: inset 0 1px 0 var(--rule); }
 .abt__two li { display: flex; align-items: center; justify-content: space-between; gap: 16px clamp(20px, 2vw, 36px); padding: clamp(22px, 2.2vw, 36px) 0; }
@@ -154,7 +150,6 @@ a.abt__mate--join:hover { background: rgb(var(--x-w) / .05); box-shadow: none; o
 .abt__part h2 + p { max-width: 26em; margin-top: clamp(14px, 1.4vw, 22px); font-size: clamp(16px, 1.27vw, 20px); line-height: 1.55; }
 .abt__ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 24px); }
 .abt__ways li { padding: clamp(22px, 2.1vw, 34px); border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
-.abt__ways h3 { margin-top: clamp(18px, 1.6vw, 26px); }
 .abt__ways p { margin-top: 8px; font-size: clamp(15px, 1.08vw, 17px); line-height: 1.56; }
 
 /* ================= Contact =================
@@ -209,11 +204,9 @@ a.abt__mate--join:hover { background: rgb(var(--x-w) / .05); box-shadow: none; o
 }
 @media (max-width: 900px) {
   .abt__three { grid-template-columns: minmax(0, 1fr); }
-  .abt__three li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 0 20px; padding-block: 26px; }
+  .abt__three li { padding-block: 26px; }
   .abt__three li + li { box-shadow: inset 0 1px 0 var(--rule); }
-  .abt__three .abt__chip { grid-row: 1 / span 2; }
-  .abt__three h3 { margin-top: 2px; }
-  .abt__three p { grid-column: 2; max-width: 30em; margin-top: 8px; }
+  .abt__three p { max-width: 34em; margin-top: 8px; }
   .abt__mail { grid-template-columns: minmax(0, 1fr); }
   .abt__mail li + li { box-shadow: inset 0 1px 0 var(--rule); }
   .abt__mail li a, .abt__mail li:first-child a { padding-inline: clamp(24px, 4.2vw, 72px); }
