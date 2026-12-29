@@ -114,8 +114,8 @@ export function Film({ href, src, title }: { href: string; src: string | null; t
   return on ? <iframe className="syfilm" src={src} title={`Video: ${title}`} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen /> : <button type="button" className="pill syvid" onClick={() => setOn(true)}>Watch video{disc}</button>;
 }
 
-/* What the stored text cannot do for itself: the ad units go into the places lib/article.ts left for them, and a post from X says
-   how tall it is once it has drawn itself */
+/* What the stored text cannot do for itself: the ad units go into the places lib/article.ts left for them, a post from X says
+   how tall it is once it has drawn itself, and a video's player comes when its picture is pressed */
 export function InText() {
   const [at, setAt] = useState<Element[]>([]);
   useEffect(() => {
@@ -128,7 +128,24 @@ export function InText() {
       } catch { /* somebody else's message */ }
     };
     addEventListener("message", size);
-    return () => removeEventListener("message", size);
+    /* YouTube answers for a picture it does not have with a grey one 120 wide: the size every video has stands in, or none */
+    const poster = (i: HTMLImageElement) => {
+      if (!i.naturalWidth || i.naturalWidth > 120) return;
+      const id = /\/vi(?:_webp)?\/([\w-]{11})\//.exec(i.src)?.[1];
+      i.parentElement?.querySelector("source")?.remove();
+      if (i.src.endsWith("/hqdefault.jpg") || !id) i.remove(); else i.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    };
+    document.querySelectorAll<HTMLImageElement>(".prose .yt img").forEach((i) => { i.addEventListener("load", () => poster(i)); if (i.complete) poster(i); });
+    const play = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.<HTMLAnchorElement>(".prose a.yt[data-film]");
+      if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const box = document.createElement("div"), f = document.createElement("iframe");
+      box.className = "yt"; f.title = "YouTube video"; f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture"; f.allowFullscreen = true; f.src = a.dataset.film!;
+      box.append(f); a.replaceWith(box); f.focus();
+    };
+    document.addEventListener("click", play);
+    return () => { removeEventListener("message", size); document.removeEventListener("click", play); };
   }, []);
   return <>{at.map((el, i) => createPortal(<InArticleAd />, el, i))}</>;
 }

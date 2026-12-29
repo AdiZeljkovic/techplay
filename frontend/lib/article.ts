@@ -61,11 +61,19 @@ export function player(url: string, play = false) {
   return `https://www.youtube-nocookie.com/embed/${id}${q ? `?${q}` : ""}`;
 }
 const frame = (cls: string, src: string, title: string, more = "") => `<div class="${cls}"><iframe src="${src}" title="${title}" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen${more}></iframe></div>`;
+/* A YouTube video in the text is its picture and a play mark; the player, 850 KB of it, comes when a reader presses it (Bits.InText).
+   It is a link to the video underneath, so it also works before the page wakes up, and a crawler can follow it. */
+function film(url: string): string | null {
+  const src = player(url, true), id = YT.exec(url)?.[1];
+  if (!src || !id) return null;
+  const from = /start=(\d+)/.exec(src)?.[1], pic = (size: string) => `https://i.ytimg.com/vi_webp/${id}/${size}.webp`;
+  return `<a class="yt" href="https://www.youtube.com/watch?v=${id}${from ? `&amp;t=${from}s` : ""}" target="_blank" rel="noopener noreferrer" data-film="${src.replace(/&/g, "&amp;")}" aria-label="Play video"><picture><source media="(max-width: 700px)" srcset="${pic("sddefault")}"><img src="${pic("maxresdefault")}" alt="" width="1280" height="720" loading="lazy" referrerpolicy="no-referrer"></picture><i aria-hidden="true"></i></a>`;
+}
 const tweet = (id: string) => frame("em em--x", `https://platform.twitter.com/embed/Tweet.html?dnt=true&id=${id}&theme=dark`, "Post on X", ' scrolling="no"');
 /* An address an editor pasted on a line of its own is meant to be the thing itself. The four hosts are the ones frame-src allows. */
 function embed(url: string): string | null {
-  const u = url.replace(/&amp;/g, "&"), yt = player(u);
-  if (yt) return frame("yt", yt, "YouTube video");
+  const u = url.replace(/&amp;/g, "&"), yt = film(u);
+  if (yt) return yt;
   const x = /^https?:\/\/(?:www\.|mobile\.)?(?:twitter|x)\.com\/\w+\/status\/(\d+)/.exec(u);
   if (x) return tweet(x[1]);
   const ig = /^https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel)\/([\w-]+)/.exec(u);
@@ -100,7 +108,7 @@ function prepare(html: string, dims: Record<string, number[] | null> = {}) {
     .replace(/<img\b([^>]*)>/gi, (_, r) => { const d = dims[/src="([^"]+)"/.exec(r)?.[1] ?? ""]; return `<button type="button" class="zm" aria-label="Enlarge image"><img${r.replace(/alt="[^"]*\.(webp|jpe?g|png)"/i, 'alt=""')}${d ? ` width="${d[0]}" height="${d[1]}" loading="lazy"` : ""}></button>`; })
     .replace(/<table\b/gi, '<table tabindex="0"')
     .replace(/<p\b[^>]*>(?:\s|&nbsp;)*(?:<a\b[^>]*?href="(https?:\/\/[^"]+)"[^>]*>\s*https?:\/\/[^<]*<\/a>|(https?:\/\/[^\s<]+))(?:\s|&nbsp;)*<\/p>/gi, (m, a, b) => embed(a ?? b) ?? m)
-    .replace(/<iframe\b[^>]*?src="([^"]*youtube[^"]*\/embed\/[^"]*)"[^>]*>\s*<\/iframe>/gi, (m, u) => (m.includes("youtube-nocookie.com/embed/") && m.includes('title="YouTube video"') ? m : embed(u) ?? m))
+    .replace(/<iframe\b[^>]*?src="([^"]*youtube[^"]*\/embed\/[^"]*)"[^>]*>\s*<\/iframe>/gi, (m, u) => embed(u) ?? m)
     /* a link that leaves the site opens beside the article */
     .replace(/<a\b(?![^>]*\btarget=)([^>]*?href="(https?:\/\/[^"]+)"[^>]*)>/gi, (m, r, u) => (/^https?:\/\/(?:[\w-]+\.)?techplay\.gg\b/i.test(u) ? m : `<a${r.replace(/\srel="[^"]*"/i, "")} target="_blank" rel="noopener noreferrer">`));
   return { html: slots(out), toc };

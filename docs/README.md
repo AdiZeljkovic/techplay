@@ -647,6 +647,18 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **RSS nije Feed i ostaje:** `/feed` i `/rss` su izvoz za čitače vijesti.
 - Zajednički stilovi listi, ranije `latest/feed.css`, su `app/_section/listing.css`.
 
+Meni pokazuje samo kategorije u kojima ima objavljenih članaka
+(`NavigationController`); prazna se vraća sama s prvim člankom. Isto pravilo
+ima i `sitemap-categories.xml`, u kojem su sada i nivoi vodiča
+(`/guides/beginner` i ostali) čim imaju bar jedan vodič.
+
+### YouTube video u članku (29. 12. 2026.)
+
+Video u tekstu je sličica s dugmetom, a plejer (oko 850 KB) dolazi tek na klik.
+Pravi ga `film()` u `lib/article.ts`, a klik hvata `InText` u `_story/Bits.tsx`.
+Ispod je običan link na YouTube, pa radi i bez skripte. YouTube za sličicu koju
+nema vraća sivu sliku široku 120 piksela; `InText` je tada zamijeni manjom.
+
 ### Šta stranica učitava (29. 12. 2026.)
 
 Pregledano je 38 javnih adresa i 8 za člana. Nijedan obrisan sistem (forum, leaderboard, WoW Analyzer, Social Hub) se

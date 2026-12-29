@@ -62,7 +62,13 @@
 .prose th { color: var(--x-ink); font-weight: 600; }
 .prose ul, .prose ol { padding-left: 24px; } .prose ul { list-style: disc; } .prose ol { list-style: decimal; }
 .prose .yt { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
-.prose .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.prose .yt { display: block; }
+.prose .yt iframe, .prose .yt img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.prose .yt i { position: absolute; top: 50%; left: 50%; width: 76px; height: 76px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); transition: transform var(--t2) var(--ease); }
+.prose .yt i::after { content: ""; position: absolute; top: 50%; left: 54%; border-style: solid; border-width: 12px 0 12px 19px; border-color: transparent transparent transparent #0d0e14; transform: translate(-50%, -50%); }
+.prose .yt:hover i { transform: translate(-50%, -50%) scale(1.06); }
+@media (max-width: 700px) { .prose .yt i { width: 60px; height: 60px; } }
+@media (prefers-reduced-motion: reduce) { .prose .yt i { transition: none; } }
 /* posts from X, Instagram and Facebook, each at the width it is made for */
 .prose .em { max-width: 550px; margin-inline: auto; margin-block: 32px; }
 .prose .em iframe { display: block; width: 100%; height: 480px; border: 0; border-radius: 12px; color-scheme: light; }
