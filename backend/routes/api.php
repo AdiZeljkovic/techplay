@@ -53,7 +53,6 @@ use App\Http\Controllers\Api\V1\PayPalController;
 use App\Http\Controllers\Api\V1\PayPalWebhookController;
 use App\Http\Controllers\Api\V1\PresenceController;
 use App\Http\Controllers\Api\V1\QuestController;
-use App\Http\Controllers\Api\V1\ReadingController;
 use App\Http\Controllers\Api\V1\RedirectController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReviewController;
@@ -316,10 +315,6 @@ Route::prefix('v1')->group(function () {
         // Trophy case — the five achievements the owner chooses to show
         Route::get('/me/trophy-case/available', [TrophyCaseController::class, 'available']);
         Route::put('/me/trophy-case', [TrophyCaseController::class, 'update']);
-
-        // Reading progress and search history
-        Route::get('/me/reading', [ReadingController::class, 'index']);
-        Route::put('/articles/{slug}/progress', [ReadingController::class, 'updateProgress'])->middleware('throttle:120,1,progress');
 
         // AI Backlog Advisor
         Route::get('/backlog/recommendations', [BacklogAdvisorController::class, 'recommendations']);

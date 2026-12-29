@@ -183,10 +183,6 @@ class AchievementService
                 $q->where('sender_id', $user->id)->orWhere('receiver_id', $user->id);
             })->where('status', 'accepted')->count(),
 
-            'gamertags' => count(array_filter((array) ($user->gamertags ?? []))),
-
-            'pc_specs' => count(array_filter((array) ($user->pc_specs ?? []))),
-
             'email_verified' => $user->hasVerifiedEmail() ? 1 : 0,
 
             'orders_count' => $this->resolveOrdersCount($user),

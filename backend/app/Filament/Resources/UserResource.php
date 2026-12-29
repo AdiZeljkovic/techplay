@@ -172,10 +172,6 @@ class UserResource extends Resource
                     ->keyLabel('Platform')
                     ->valueLabel('Username/ID')
                     ->columnSpanFull(),
-                Forms\Components\KeyValue::make('pc_specs')
-                    ->keyLabel('Component')
-                    ->valueLabel('Model')
-                    ->columnSpanFull(),
                 Forms\Components\KeyValue::make('settings')
                     ->columnSpanFull(),
                 Section::make('Ban Management')

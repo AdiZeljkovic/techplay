@@ -28,7 +28,7 @@ class AchievementsPageTest extends TestCase
             'name' => 'Wordsmith',
             'description' => 'Post 10 times.',
             'points' => 25,
-            'criteria_type' => 'posts_count',
+            'criteria_type' => 'comments_count',
             'criteria_value' => 10,
             'is_hidden' => false,
         ], $attrs));

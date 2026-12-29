@@ -13,7 +13,6 @@ use App\Models\Presence;
 use App\Models\User;
 use App\Models\UserGame;
 use App\Models\UserIntegration;
-use App\Services\AchievementService;
 use App\Services\LevelService;
 use App\Services\ProfileService;
 use App\Services\ReCaptchaService;
@@ -641,12 +640,6 @@ class AuthController extends Controller
         // otherwise the old public payload keeps serving for another minute.
         Cache::forget('profile.show.v1.'.strtolower($user->username));
 
-        // Gamer Tag / Multi-Platform / Battlestation had no trigger before this
-        try {
-            app(AchievementService::class)->check($user, ['gamertags', 'pc_specs']);
-        } catch (\Throwable) {
-        }
-
         // Answering with the raw model handed the client a path relative to the
         // public disk, where every read endpoint returns a url. The settings
         // page could not show what it had just saved.
@@ -797,7 +790,7 @@ class AuthController extends Controller
             // Ostaci veze s Discordom. discord_id se brisao, a ova dva su
             // ostajala — kad je clanstvo uslo i kad je zadnji put provjereno.
             'discord_guild_joined_at', 'discord_guild_checked_at',
-            'pc_specs', 'location', 'tagline', 'author_slug', 'author_social_links',
+            'location', 'tagline', 'author_slug', 'author_social_links',
         ] as $column) {
             if (array_key_exists($column, $user->getAttributes())) {
                 $user->{$column} = null;

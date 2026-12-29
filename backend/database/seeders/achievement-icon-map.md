@@ -20,9 +20,6 @@ different from the rest until art arrives for them.
 | # | Achievement | File | What the icon shows |
 |---|---|---|---|
 | 0 | Verified Gamer | verified-gamer.png | Shield + tick |
-| 1 | Gamer Tag | gamer-tag.png | ID card, locked |
-| 2 | Multi-Platform | multi-platform.png | Xbox + two PlayStation nodes |
-| 3 | Battlestation | battlestation.png | Monitor + tower |
 | 4 | Discord Native | discord-native.png | Discord mark in a bubble |
 | 5 | Plugged In | plugged-in.png | Three linked nodes |
 | 6 | Early Adopter | early-adopter.png | Rocket launching |
@@ -44,24 +41,8 @@ different from the rest until art arrives for them.
 | 22 | Ten Down | ten-down.png | Brick wall + "10" |
 | 23 | Backlog Slayer | backlog-slayer.png | Sword across scattered bricks |
 | 24 | Backlog Conqueror | backlog-conqueror.png | Crown on a brick wall |
-| 25 | First Steps | first-steps.png | Single speech bubble |
-| 26 | Conversation Starter | conversation-starter.png | Bubble + plus |
-| 27 | Active Voice | active-voice.png | Bubble with a waveform |
-| 28 | Prolific Poster | prolific-poster.png | Dense bubble |
-| 29 | Elite Member | elite-member.png | Crowned bubble |
-| 30 | Discussion Leader | discussion-leader.png | Two overlapping bubbles |
-| 31 | Essayist | essayist.png | Long document |
-| 32 | Forum Legend | forum-legend.png | Bubble in laurels |
-| 33 | Agenda Setter | agenda-setter.png | Megaphone |
-| 34 | Problem Solver | problem-solver.png | Hammer + wrench |
-| 35 | Solution Machine | solution-machine.png | Cog + tick + arrow |
 | 36 | Beloved | beloved.png | Heart |
-| 37 | Community Pillar | community-pillar.png | Column + arrow |
 | 38 | — | — | Collection poster, not a badge — skipped |
-| 39 | Rising Star | rising-star.png | Violet star |
-| 40 | Recognized | recognized.png | Star rosette, violet |
-| 41 | Local Legend | local-legend.png | Star on a shield |
-| 42 | Hall of Fame | hall-of-fame.png | Building in laurels |
 | 43 | Level 5 | level-5.png | "5" in a ring |
 | 44 | Level 10 | level-10.png | "10" in a ring |
 | 45 | Level 25 | level-25.png | "25" in a ring |
@@ -75,7 +56,6 @@ different from the rest until art arrives for them.
 | 53 | Friendly | friendly.png | Figure + plus |
 | 54 | Socialite | socialite.png | Three figures |
 | 55 | Popular | popular.png | Crowd |
-| 56 | Squad Goals | squad-goals.png | Handshake + lock |
 | 57 | The Vault | the-vault.png | Safe door |
 | 58 | Shelf Starter | shelf-starter.png | Three trophies, one lit |
 | 59 | Serious Shelf | serious-shelf.png | Three trophies, all lit |
@@ -83,5 +63,3 @@ different from the rest until art arrives for them.
 | 61 | Museum Curator | museum-curator.png | Museum facade |
 | 62 | Collector | collector.png | Shopping bag |
 | 63 | Gear Collector | gear-collector.png | Bag + cog |
-| 64 | TechPlay Patron | techplay-patron.png | Heart on a shield |
-| 65 | Legacy Supporter | legacy-supporter.png | Crowned "12" shield |

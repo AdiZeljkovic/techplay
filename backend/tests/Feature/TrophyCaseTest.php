@@ -28,7 +28,7 @@ class TrophyCaseTest extends TestCase
             'name' => $name,
             'description' => 'Earned it.',
             'points' => 50,
-            'criteria_type' => 'posts_count',
+            'criteria_type' => 'comments_count',
             'criteria_value' => 1,
             'is_hidden' => false,
         ]);

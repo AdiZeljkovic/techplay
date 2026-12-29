@@ -31,8 +31,6 @@ class AchievementController extends Controller
     /** criteria_type → the section of the catalog it belongs to. */
     private const CATEGORIES = [
         'email_verified' => 'Account',
-        'gamertags' => 'Platform',
-        'pc_specs' => 'Platform',
         'discord' => 'Platform',
         'connected_accounts' => 'Platform',
         'collection_platforms' => 'Platform',

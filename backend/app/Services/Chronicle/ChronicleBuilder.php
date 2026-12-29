@@ -143,16 +143,6 @@ class ChronicleBuilder
             }
         }
 
-        // ── reading about games, through the content spine ───────────────
-        foreach (DB::table('article_reads')
-            ->join('articles', 'articles.id', '=', 'article_reads.article_id')
-            ->where('article_reads.user_id', $user->id)
-            ->where('article_reads.progress', '>=', 50)
-            ->whereNotNull('articles.game_id')
-            ->get(['articles.game_id', 'article_reads.last_read_at']) as $row) {
-            $signals[] = ['game_id' => $row->game_id, 'weight' => 1.5, 'at' => $row->last_read_at];
-        }
-
         // ── achievements actually earned on Steam, per game ──────────────
         foreach (DB::table('steam_achievements')->where('user_id', $user->id)
             ->where('achieved', true)->whereNotNull('game_id')

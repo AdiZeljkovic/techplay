@@ -8,25 +8,25 @@ param(
 )
 
 $map = @{
-    'Paket 1*' = @{ 1='game-hunter'; 2='in-the-zone'; 3='friendly'; 4='gamer-tag'; 5='multi-platform';
-                    6='battlestation'; 7='verified-gamer'; 8='first-steps'; 9='active-voice'; 10='conversation-starter' }
-    'Paket 2*' = @{ 1='rising-star'; 2='prolific-poster'; 3='forum-legend'; 4='discussion-leader'; 5='community-pillar';
-                    6='recognized'; 7='level-5'; 8='level-10'; 9='level-25'; 10='level-50' }
-    'Paket 3*' = @{ 1='socialite'; 2='beloved'; 3='early-adopter'; 4='techplay-patron'; 5='legacy-supporter';
+    'Paket 1*' = @{ 1='game-hunter'; 2='in-the-zone'; 3='friendly';
+                    7='verified-gamer' }
+    'Paket 2*' = @{ 
+                    7='level-5'; 8='level-10'; 9='level-25'; 10='level-50' }
+    'Paket 3*' = @{ 1='socialite'; 2='beloved'; 3='early-adopter';
                     6='collector'; 7='gear-collector'; 8='first-opinion'; 9='critic'; 10='voice-of-the-people' }
     'Paket 4*' = @{ 1='growing-library'; 2='librarian'; 3='game-hoarder'; 4='dedicated-collector'; 5='platform-pioneer';
                     6='cross-platform-gamer'; 7='shelf-starter'; 8='serious-shelf'; 9='the-vault'; 10='museum-curator' }
     'Paket 5*' = @{ 1='finisher'; 2='completionist'; 3='master-of-games'; 4='first-blood'; 5='ten-down';
                     6='backlog-slayer'; 7='backlog-conqueror'; 8='juggler'; 9='dreamer'; 10='window-shopper' }
     'Paket 6*' = @{ 1='dedicated'; 2='consistent'; 3='warming-up'; 4='one-week-strong'; 5='iron-habit';
-                    6='unbreakable'; 7='plugged-in'; 8='discord-native'; 9='problem-solver'; 10='solution-machine' }
-    'Paket 7*' = @{ 1='agenda-setter'; 2='essayist'; 3='popular'; 4='local-legend'; 5='hall-of-fame'; 6='elite-member' }
+                    6='unbreakable'; 7='plugged-in'; 8='discord-native' }
+    'Paket 7*' = @{ 3='popular' }
 }
 
 # NOTE: pack 1 indices 1 and 2 are swapped versus filename order on purpose —
 # the compass (file 2) is Game Hunter, the crosshair (file 1) is In the Zone.
-$map['Paket 1*'] = @{ 1='in-the-zone'; 2='game-hunter'; 3='friendly'; 4='gamer-tag'; 5='multi-platform';
-                      6='battlestation'; 7='verified-gamer'; 8='first-steps'; 9='active-voice'; 10='conversation-starter' }
+$map['Paket 1*'] = @{ 1='in-the-zone'; 2='game-hunter'; 3='friendly';
+                      7='verified-gamer' }
 
 if (-not (Test-Path $Target)) { New-Item -ItemType Directory -Force -Path $Target | Out-Null }
 

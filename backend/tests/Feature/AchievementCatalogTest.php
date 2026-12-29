@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Models\Achievement;
 use App\Models\Game;
 use App\Models\GameRating;
+use App\Models\TrophyCaseSlot;
 use App\Models\User;
 use App\Models\UserGame;
 use App\Services\AchievementService;
 use Database\Seeders\AchievementSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -71,6 +73,36 @@ class AchievementCatalogTest extends TestCase
 
         // The meta ladder must count achievements, not games
         $this->assertSame('achievements_count', Achievement::where('name', 'Shelf Starter')->value('criteria_type'));
+    }
+
+    /** A badge for a feature that has gone sits on the shelf for ever, out of reach. */
+    public function test_every_badge_is_for_something_the_site_still_offers(): void
+    {
+        $this->seedCatalog();
+
+        $this->assertEmpty(Achievement::whereNotIn('criteria_type', array_keys(AchievementService::CONDITIONS))->pluck('name'));
+        $this->assertSame(0, Achievement::where('is_hidden', true)->count());
+    }
+
+    public function test_the_migration_takes_the_old_badges_and_nothing_else(): void
+    {
+        $user = User::factory()->create(['username' => 'veteran', 'xp' => 900]);
+        $make = fn (string $name, string $type) => Achievement::create([
+            'name' => $name, 'description' => $name, 'points' => 50, 'criteria_type' => $type, 'criteria_value' => 1,
+        ]);
+        $forum = $make('First Steps', 'posts_count');
+        $kept = $make('Finisher', 'games_completed');
+        $user->achievements()->attach([$forum->id, $kept->id], ['unlocked_at' => now()]);
+        TrophyCaseSlot::create(['user_id' => $user->id, 'source' => 'techplay', 'reference' => $forum->id, 'position' => 0]);
+        TrophyCaseSlot::create(['user_id' => $user->id, 'source' => 'techplay', 'reference' => $kept->id, 'position' => 1]);
+
+        (require database_path('migrations/2026_12_30_130000_reading_history_pc_specs_and_the_old_badges.php'))->up();
+
+        $this->assertSame(['Finisher'], $user->achievements()->pluck('name')->all());
+        $this->assertSame([(string) $kept->id], TrophyCaseSlot::pluck('reference')->map(fn ($id) => (string) $id)->all());
+        $this->assertSame(900, $user->fresh()->xp);
+        $this->assertFalse(Schema::hasTable('article_reads'));
+        $this->assertFalse(Schema::hasColumn('users', 'pc_specs'));
     }
 
     public function test_seeder_is_idempotent(): void
@@ -196,13 +228,14 @@ class AchievementCatalogTest extends TestCase
         $this->seedCatalog();
         $user = User::factory()->create(['username' => 'inviter']);
 
-        $squad = Achievement::where('name', 'Squad Goals')->first();
-        $this->assertNotNull($squad);
-        $this->assertTrue($squad->is_hidden, 'Squad Goals needs referrals, which do not exist yet.');
+        Achievement::create([
+            'name' => 'Not Yet', 'description' => 'For something still being built', 'points' => 10,
+            'criteria_type' => 'xp', 'criteria_value' => 0, 'is_hidden' => true,
+        ]);
 
         $this->service()->checkAllAchievements($user);
 
-        $this->assertFalse($user->achievements()->where('name', 'Squad Goals')->exists());
+        $this->assertFalse($user->achievements()->where('name', 'Not Yet')->exists());
     }
 
     public function test_renamed_achievements_keep_their_unlocks(): void

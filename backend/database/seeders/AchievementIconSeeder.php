@@ -30,9 +30,6 @@ class AchievementIconSeeder extends Seeder
         return [
             // 1. Getting started & profile
             'Verified Gamer' => 'verified-gamer',
-            'Gamer Tag' => 'gamer-tag',
-            'Multi-Platform' => 'multi-platform',
-            'Battlestation' => 'battlestation',
             'Discord Native' => 'discord-native',
             'Plugged In' => 'plugged-in',
             'Early Adopter' => 'early-adopter',
@@ -66,28 +63,8 @@ class AchievementIconSeeder extends Seeder
             'Critic' => 'critic',
             'Voice of the People' => 'voice-of-the-people',
 
-            // 6. Forum — retired, still worn by whoever earned one
-            'First Steps' => 'first-steps',
-            'Conversation Starter' => 'conversation-starter',
-            'Active Voice' => 'active-voice',
-            'Prolific Poster' => 'prolific-poster',
-            'Forum Legend' => 'forum-legend',
-            'Elite Member' => 'elite-member',
-            'Discussion Leader' => 'discussion-leader',
-            'Agenda Setter' => 'agenda-setter',
-            'Essayist' => 'essayist',
-
             // 7. Helping the community
-            'Problem Solver' => 'problem-solver',
-            'Solution Machine' => 'solution-machine',
-            'Community Pillar' => 'community-pillar',
             'Beloved' => 'beloved',
-
-            // 8. Reputation
-            'Rising Star' => 'rising-star',
-            'Recognized' => 'recognized',
-            'Local Legend' => 'local-legend',
-            'Hall of Fame' => 'hall-of-fame',
 
             // 9. Levels
             'Level 5' => 'level-5',

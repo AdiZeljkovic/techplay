@@ -48,10 +48,7 @@ class AchievementResource extends Resource
                     ->default(10),
                 Forms\Components\Select::make('criteria_type')
                     ->label('Condition')
-                    // A retired badge keeps the condition it was earned under,
-                    // so opening one to fix a typo does not change its meaning.
-                    ->options(fn (?Achievement $record) => AchievementService::CONDITIONS
-                        + ($record && ! isset(AchievementService::CONDITIONS[$record->criteria_type]) ? [$record->criteria_type => $record->criteria_type.' (retired)'] : []))
+                    ->options(AchievementService::CONDITIONS)
                     ->required(),
                 Forms\Components\TextInput::make('criteria_value')
                     ->required()

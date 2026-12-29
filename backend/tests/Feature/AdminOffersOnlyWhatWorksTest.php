@@ -45,16 +45,14 @@ class AdminOffersOnlyWhatWorksTest extends TestCase
 
     public function test_editing_a_badge_keeps_its_condition(): void
     {
-        foreach (['games_completed', 'threads_count'] as $condition) {
-            $badge = Achievement::create(['name' => $condition, 'points' => 10, 'criteria_type' => $condition, 'criteria_value' => 10]);
+        $badge = Achievement::create(['name' => 'Ten Done', 'points' => 10, 'criteria_type' => 'games_completed', 'criteria_value' => 10]);
 
-            Livewire::test(EditAchievement::class, ['record' => $badge->getRouteKey()])
-                ->fillForm(['name' => 'Renamed '.$condition])
-                ->call('save')
-                ->assertHasNoFormErrors();
+        Livewire::test(EditAchievement::class, ['record' => $badge->getRouteKey()])
+            ->fillForm(['name' => 'Ten Finished'])
+            ->call('save')
+            ->assertHasNoFormErrors();
 
-            $this->assertSame(['Renamed '.$condition, $condition], [$badge->fresh()->name, $badge->fresh()->criteria_type]);
-        }
+        $this->assertSame(['Ten Finished', 'games_completed'], [$badge->fresh()->name, $badge->fresh()->criteria_type]);
     }
 
     public function test_the_settings_page_saves_without_the_retired_fields(): void

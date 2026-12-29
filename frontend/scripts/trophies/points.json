@@ -1,58 +1,4 @@
 {
-    "first-steps":  {
-                        "id":  1,
-                        "name":  "First Steps",
-                        "points":  50,
-                        "category":  "Forum"
-                    },
-    "active-voice":  {
-                         "id":  2,
-                         "name":  "Active Voice",
-                         "points":  100,
-                         "category":  "Forum"
-                     },
-    "prolific-poster":  {
-                            "id":  3,
-                            "name":  "Prolific Poster",
-                            "points":  250,
-                            "category":  "Forum"
-                        },
-    "forum-legend":  {
-                         "id":  4,
-                         "name":  "Forum Legend",
-                         "points":  500,
-                         "category":  "Forum"
-                     },
-    "conversation-starter":  {
-                                 "id":  5,
-                                 "name":  "Conversation Starter",
-                                 "points":  75,
-                                 "category":  "Forum"
-                             },
-    "discussion-leader":  {
-                              "id":  6,
-                              "name":  "Discussion Leader",
-                              "points":  200,
-                              "category":  "Forum"
-                          },
-    "rising-star":  {
-                        "id":  7,
-                        "name":  "Rising Star",
-                        "points":  100,
-                        "category":  "Community"
-                    },
-    "community-pillar":  {
-                             "id":  8,
-                             "name":  "Community Pillar",
-                             "points":  300,
-                             "category":  "Community"
-                         },
-    "elite-member":  {
-                         "id":  9,
-                         "name":  "Elite Member",
-                         "points":  750,
-                         "category":  "Forum"
-                     },
     "level-5":  {
                     "id":  10,
                     "name":  "Level 5",
@@ -95,24 +41,6 @@
                     "points":  300,
                     "category":  "Social"
                 },
-    "gamer-tag":  {
-                      "id":  17,
-                      "name":  "Gamer Tag",
-                      "points":  25,
-                      "category":  "Platform"
-                  },
-    "multi-platform":  {
-                           "id":  18,
-                           "name":  "Multi-Platform",
-                           "points":  75,
-                           "category":  "Platform"
-                       },
-    "battlestation":  {
-                          "id":  19,
-                          "name":  "Battlestation",
-                          "points":  50,
-                          "category":  "Platform"
-                      },
     "early-adopter":  {
                           "id":  20,
                           "name":  "Early Adopter",
@@ -125,18 +53,6 @@
                            "points":  25,
                            "category":  "Account"
                        },
-    "techplay-patron":  {
-                            "id":  22,
-                            "name":  "TechPlay Patron",
-                            "points":  500,
-                            "category":  "Shop"
-                        },
-    "legacy-supporter":  {
-                             "id":  23,
-                             "name":  "Legacy Supporter",
-                             "points":  1000,
-                             "category":  "Shop"
-                         },
     "collector":  {
                       "id":  24,
                       "name":  "Collector",
@@ -251,12 +167,6 @@
                       "points":  300,
                       "category":  "Activity"
                   },
-    "problem-solver":  {
-                           "id":  43,
-                           "name":  "Problem Solver",
-                           "points":  150,
-                           "category":  "Community"
-                       },
     "shelf-starter":  {
                           "id":  44,
                           "name":  "Shelf Starter",
@@ -353,46 +263,10 @@
                            "points":  75,
                            "category":  "Platform"
                        },
-    "solution-machine":  {
-                             "id":  60,
-                             "name":  "Solution Machine",
-                             "points":  500,
-                             "category":  "Community"
-                         },
-    "agenda-setter":  {
-                          "id":  61,
-                          "name":  "Agenda Setter",
-                          "points":  400,
-                          "category":  "Forum"
-                      },
-    "essayist":  {
-                     "id":  62,
-                     "name":  "Essayist",
-                     "points":  300,
-                     "category":  "Forum"
-                 },
     "beloved":  {
                     "id":  63,
                     "name":  "Beloved",
                     "points":  400,
                     "category":  "Community"
-                },
-    "local-legend":  {
-                         "id":  64,
-                         "name":  "Local Legend",
-                         "points":  750,
-                         "category":  "Community"
-                     },
-    "hall-of-fame":  {
-                         "id":  65,
-                         "name":  "Hall of Fame",
-                         "points":  1000,
-                         "category":  "Community"
-                     },
-    "recognized":  {
-                       "id":  67,
-                       "name":  "Recognized",
-                       "points":  300,
-                       "category":  "Community"
-                   }
+                }
 }

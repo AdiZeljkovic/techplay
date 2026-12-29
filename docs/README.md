@@ -387,8 +387,9 @@ mreža, prekidači za indeksiranje). **Postavka ide u admin tek kad je nešto č
 
 - Uslov značke bira se iz `AchievementService::CONDITIONS`; svaki tamo mora imati granu u `resolveValue()`. Forma je
   nudila osam od dvadesetak, pa bi čuvanje značke za završene igre tražilo drugi uslov.
-- Značke iz foruma su `is_hidden` i ostaju na profilima onih koji su ih zaradili.
-- `article_reads` i `users.pc_specs` drže podatke članova, a novi dizajn ih više ne puni.
+- Obrisani su i podaci koje više ništa ne prikazuje (`2026_12_30_130000`): `article_reads`, `users.pc_specs` i 20 značaka
+  za forum, upisane nadimke i opremu računara, zajedno s dodjelama. XP koji su donijele ostaje članovima.
+- Zadnje pretrage člana se više ne pamte. Stari Redis ključevi `user:{id}:searches` sami isteknu za 30 dana.
 
 ### Discord bot (29. 12. 2026.)
 
@@ -452,7 +453,7 @@ Kod i stare stranice su u gitu, u roditelju commita koji ovo uvodi.
 - **Leaderboard** postoji samo kao poredak unutar giveawaya. Bot više nema `/leaderboard`, ne objavljuje
   ko se popeo na listi i ne piše mjesto u `/profile`; u nedjeljnom pregledu ostaje samo član sedmice.
 - **„Save" na članku** je uklonjen, zajedno s API-jem i tabelom `article_bookmarks` (3 reda na produkciji).
-  Dokle je član pročitao (`article_reads`) i dalje se pamti, jer to čita Backlog Advisor.
+  Ne pamti se ni dokle je član pročitao članak, pa čitanje više ne utiče na Backlog Advisor.
 - **„What to play next"** (`/backlog-advisor`) je alat samo za članove (`Deal.tsx`). Gost na istoj adresi vidi stranicu
   koja ga objašnjava i vodi na registraciju (`Pitch.tsx`): tri prave karte dana i težine poena iz `GET /backlog/deck`
   (poznate igre s ocjenom 8+ i bar 20 glasova). Na kartama piše „?% match", jer za gosta nema police za poređenje.

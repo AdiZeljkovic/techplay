@@ -97,9 +97,6 @@ class AchievementSeeder extends Seeder
         return [
             // ── 1. Getting started & profile ─────────────────────────────────
             ['name' => 'Verified Gamer', 'description' => 'Verify your email address', 'points' => 25, 'criteria_type' => 'email_verified', 'criteria_value' => 1],
-            ['name' => 'Gamer Tag', 'description' => 'Add your first gaming platform ID', 'points' => 25, 'criteria_type' => 'gamertags', 'criteria_value' => 1],
-            ['name' => 'Multi-Platform', 'description' => 'Add IDs for 3 different gaming platforms', 'points' => 75, 'criteria_type' => 'gamertags', 'criteria_value' => 3],
-            ['name' => 'Battlestation', 'description' => 'Fill in all your core PC specifications', 'points' => 50, 'criteria_type' => 'pc_specs', 'criteria_value' => 4],
             ['name' => 'Discord Native', 'description' => 'Link your Discord account', 'points' => 75, 'criteria_type' => 'discord', 'criteria_value' => 1],
             ['name' => 'Plugged In', 'description' => 'Connect at least 3 external gaming accounts or services', 'points' => 100, 'criteria_type' => 'connected_accounts', 'criteria_value' => 3],
             ['name' => 'Early Adopter', 'description' => 'Create your account before the public launch date', 'points' => 200, 'criteria_type' => 'early_adopter', 'criteria_value' => 1],
@@ -160,9 +157,6 @@ class AchievementSeeder extends Seeder
             ['name' => 'Friendly', 'description' => 'Add your first friend', 'points' => 50, 'criteria_type' => 'friends_count', 'criteria_value' => 1],
             ['name' => 'Socialite', 'description' => 'Have 10 friends', 'points' => 150, 'criteria_type' => 'friends_count', 'criteria_value' => 10],
             ['name' => 'Popular', 'description' => 'Reach 50 friends', 'points' => 300, 'criteria_type' => 'friends_count', 'criteria_value' => 50],
-            // Referrals don't exist yet — hidden so it can't advertise an
-            // unreachable trophy. Unhide it with the referral feature.
-            ['name' => 'Squad Goals', 'description' => 'Invite 5 people who create and verify a TechPlay account', 'points' => 200, 'criteria_type' => 'special', 'criteria_value' => 5, 'is_hidden' => true],
 
             // ── 12. Meta: collecting achievements ────────────────────────────
             ['name' => 'Shelf Starter', 'description' => 'Unlock 5 achievements', 'points' => 50, 'criteria_type' => 'achievements_count', 'criteria_value' => 5],

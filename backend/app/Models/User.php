@@ -67,7 +67,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         // careless $user->update($validated) away from being free. Factories
         // are unaffected; Laravel creates models unguarded.
         'gamertags',
-        'pc_specs',
         'last_seen_at',
         'discord_id',
         'google_id',
@@ -119,7 +118,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'is_banned' => 'boolean',
             'banned_until' => 'datetime',
             'gamertags' => 'array',
-            'pc_specs' => 'array',
             'playstyle_tags' => 'array',
             'settings' => 'array',
             'author_social_links' => 'array',

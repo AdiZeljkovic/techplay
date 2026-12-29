@@ -34,7 +34,7 @@ class DatabaseSizes extends Command
      * already there.
      */
     private const UNBOUNDED = [
-        'notifications', 'player_signals', 'article_reads',
+        'notifications', 'player_signals',
         'sessions', 'jobs', 'failed_jobs', 'cache', 'cache_locks',
         'content_versions', 'broken_links', 'ad_impressions',
     ];

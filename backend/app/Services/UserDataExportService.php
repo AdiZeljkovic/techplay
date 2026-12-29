@@ -127,7 +127,6 @@ class UserDataExportService
     public const EXCLUDED = [
         'sessions' => 'browser sessions — expire on their own, and an old session id helps nobody',
         'reward_marks' => 'which one-off rewards were already paid; internal bookkeeping',
-        'article_reads' => 'read counters, not authored content',
         'presences' => 'who was online a moment ago; transient',
         'player_signals' => 'derived scores, recomputed from the rows above',
     ];
