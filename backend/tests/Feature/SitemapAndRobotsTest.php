@@ -6,9 +6,11 @@ use App\Jobs\SubmitIndexNow;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Game;
+use App\Models\Guide;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -130,6 +132,38 @@ class SitemapAndRobotsTest extends TestCase
         $this->assertStringContainsString('/news/gaming', $body);
         $this->assertStringNotContainsString('/news/consoles', $body);
         $this->assertStringNotContainsString('/reviews/retro', $body);
+    }
+
+    /** The menu links to a level that holds a guide, so the sitemap names it, and no other. */
+    public function test_a_guide_level_is_submitted_once_it_holds_a_guide(): void
+    {
+        Guide::create([
+            'title' => 'First steps',
+            'slug' => 'first-steps',
+            'excerpt' => 'x',
+            'content' => 'y',
+            'difficulty' => 'beginner',
+            'status' => 'published',
+            'published_at' => now(),
+            'author_id' => User::factory()->create()->id,
+        ]);
+
+        $body = $this->get('/sitemap-categories.xml')->assertOk()->getContent();
+
+        $this->assertStringContainsString('/guides/beginner</loc>', $body);
+        $this->assertStringNotContainsString('/guides/advanced', $body);
+    }
+
+    /** The menu once led readers and crawlers to empty archives that answer noindex. */
+    public function test_the_menu_names_only_categories_that_hold_a_story(): void
+    {
+        $root = Category::firstOrCreate(['slug' => 'news'], ['name' => 'News', 'type' => 'news']);
+        $this->articleIn('news-gaming', 'news');
+        Category::where('slug', 'news-gaming')->update(['parent_id' => $root->id]);
+        Category::updateOrCreate(['slug' => 'news-consoles'], ['name' => 'Consoles', 'type' => 'news', 'parent_id' => $root->id]);
+        Cache::forget('navigation.tree');
+
+        $this->assertSame(['/news/gaming'], array_column($this->getJson('/api/v1/navigation/tree')->assertOk()->json('news'), 'href'));
     }
 
     /** /reviews/latest is /reviews under a second address, and says so in its canonical. */

@@ -19,7 +19,11 @@ class NavigationController extends Controller
     {
         $tree = Cache::remember('navigation.tree', CacheService::TTL_MEDIUM, function () {
             $roots = Category::whereNull('parent_id')
-                ->with(['children' => fn ($q) => $q->orderBy('name')])
+                // A category with nothing published in it is an empty page that
+                // asks not to be indexed: it joins the menu with its first story.
+                ->with(['children' => fn ($q) => $q
+                    ->whereHas('articles', fn ($a) => $a->where('status', 'published'))
+                    ->orderBy('name')])
                 ->get();
 
             $tree = [];

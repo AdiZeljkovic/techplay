@@ -422,6 +422,19 @@ class SitemapController extends Controller
             $xml .= $this->urlEntry("{$this->frontendUrl}/hardware/{$cat}", $changed[$dbSlug], 'weekly', '0.6');
         }
 
+        // Guides have levels in place of categories, and the menu links to the
+        // ones that hold a guide.
+        $levels = Guide::query()
+            ->where('status', 'published')
+            ->whereIn('difficulty', ['beginner', 'intermediate', 'advanced'])
+            ->selectRaw('difficulty, max(updated_at) as changed')
+            ->groupBy('difficulty')
+            ->toBase()
+            ->pluck('changed', 'difficulty');
+        foreach ($levels as $level => $at) {
+            $xml .= $this->urlEntry("{$this->frontendUrl}/guides/{$level}", Carbon::parse($at)->toIso8601String(), 'weekly', '0.6');
+        }
+
         $xml .= '</urlset>';
 
         return response($xml, 200)->header('Content-Type', 'application/xml');
