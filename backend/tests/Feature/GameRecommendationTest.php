@@ -31,6 +31,8 @@ class GameRecommendationTest extends TestCase
             'released' => '2018-01-01',
             'genres' => ['Action'],
             'rating' => 8.4,
+            // Well voted, so a test about something else is not about votes.
+            'ratings_count' => 100000,
             'cover_url' => 'https://example.com/'.$n.'.jpg',
         ], $attrs));
     }
@@ -130,6 +132,24 @@ class GameRecommendationTest extends TestCase
         $this->assertSame([5, 14, 18], [$points('Fair'), $points('Great'), $points('Perfect')]);
         $this->assertNotContains('Rated highly by players', $picks['Fair']['reasons']);
         $this->assertContains('Rated highly by players', $picks['Great']['reasons']);
+    }
+
+    public function test_a_few_votes_count_for_less_than_many(): void
+    {
+        $user = User::factory()->create();
+        $this->own($user, $this->game(), 'completed');
+        $this->game(['name' => 'Loved By Five', 'rating' => 9.8, 'ratings_count' => 5]);
+        $this->game(['name' => 'Loved By Many', 'rating' => 9.0, 'ratings_count' => 400]);
+        $this->game(['name' => 'Nobody Counted', 'rating' => 9.9, 'ratings_count' => 0]);
+
+        $picks = collect(app(GameRecommendationService::class)->recommend($user))->keyBy('name');
+        $points = fn (string $name) => collect($picks[$name]['breakdown'])->firstWhere('key', 'quality')['value'];
+
+        $this->assertSame('Loved By Many', $picks->keys()->first());
+        $this->assertGreaterThan($points('Loved By Five'), $points('Loved By Many'));
+        $this->assertGreaterThan($points('Nobody Counted'), $points('Loved By Five'));
+        $this->assertNotContains('Rated highly by players', $picks['Loved By Five']['reasons']);
+        $this->assertSame(9.8, $picks['Loved By Five']['rating'], 'the card still prints the real rating');
     }
 
     public function test_players_with_the_same_shelf_pull_a_game_up(): void

@@ -35,6 +35,16 @@ class GameRecommendationService
     /** Where a rating starts to earn quality points; a full 10 earns them all. */
     private const QUALITY_FROM = 6.0;
 
+    /**
+     * A handful of votes is a rumour. Every game starts from the catalogue's
+     * own average (6.9) as if ten people had already given it that, and real
+     * votes pull it away: 9.8 from five people counts as 7.9, while 9.4 from a
+     * hundred still counts as 9.2.
+     */
+    private const PRIOR_RATING = 6.9;
+
+    private const PRIOR_VOTES = 10;
+
     /** What a visitor without a shelf is dealt from: known, and well liked. */
     private const DECK_RATING = 8;
 
@@ -205,7 +215,7 @@ class GameRecommendationService
                 ->whereDate('released', '<=', $day)
                 ->orderByDesc('popularity')->orderBy('id')
                 ->limit(self::DECK_POOL * 2)
-                ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'genres'])
+                ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'ratings_count', 'genres'])
                 ->reject(fn (Game $game) => array_intersect($this->genresOf($game->genres), self::NOT_A_GAME))
                 ->take(self::DECK_POOL)
                 // Shuffled by the date, so everybody shares one deck a day.
@@ -258,7 +268,7 @@ class GameRecommendationService
 
         // Quality: the catalogue's own player rating, out of 10. It was read
         // as out of 5, which gave nearly every game the full points.
-        $rating = (float) ($game->rating ?: 0);
+        $rating = $this->trusted((float) ($game->rating ?: 0), (int) $game->ratings_count);
         $quality = min(1.0, ($rating - self::QUALITY_FROM) / (10 - self::QUALITY_FROM));
         $qualityScore = max(0.0, $quality) * self::WEIGHTS['quality'];
 
@@ -276,6 +286,12 @@ class GameRecommendationService
             'quality' => round($qualityScore, 2),
             'era' => round($eraScore, 2),
         ];
+    }
+
+    /** A rating as far as the number of people behind it can be believed. */
+    private function trusted(float $rating, int $votes): float
+    {
+        return ($votes * $rating + self::PRIOR_VOTES * self::PRIOR_RATING) / ($votes + self::PRIOR_VOTES);
     }
 
     /**
@@ -369,9 +385,13 @@ class GameRecommendationService
             }
         }
 
-        $byGenre = $query->orderByDesc('rating')
+        // The same sum as trusted(), so the pool is not filled by games that
+        // three people adored.
+        $byGenre = $query
+            ->orderByRaw('(COALESCE(ratings_count, 0) * rating + ?) / (COALESCE(ratings_count, 0) + ?) DESC', [self::PRIOR_VOTES * self::PRIOR_RATING, self::PRIOR_VOTES])
+            ->orderBy('id')
             ->limit(self::CANDIDATE_POOL)
-            ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'genres']);
+            ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'ratings_count', 'genres']);
 
         // Peer favourites deserve a look even when their genre isn't a match —
         // that is the whole point of a collaborative signal.
@@ -381,14 +401,14 @@ class GameRecommendationService
                 ->whereNotIn('id', $byGenre->pluck('id'))
                 ->whereNotNull('cover_url')
                 ->where('rating', '>=', self::MIN_RATING)
-                ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'genres'])
+                ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'ratings_count', 'genres'])
             : collect();
 
         $own = $shelfIds
             ? Game::whereIn('id', array_slice($shelfIds, 0, 500))
                 ->whereNotIn('id', $byGenre->pluck('id')->concat($peerExtras->pluck('id')))
                 ->whereNotNull('cover_url')
-                ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'genres'])
+                ->get(['id', 'slug', 'name', 'cover_url', 'released', 'rating', 'ratings_count', 'genres'])
             : collect();
 
         return $byGenre->concat($peerExtras)->concat($own);
