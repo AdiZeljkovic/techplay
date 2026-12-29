@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\V1;
 
+use App\Support\UploadUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -23,7 +24,7 @@ class PublicUserResource extends JsonResource
             'username' => $this->username,
             'display_name' => $this->display_name,
             'avatar_url' => $this->avatar_url,
-            'cover_image' => $this->cover_image ? asset('storage/'.$this->cover_image) : null,
+            'cover_image' => $this->cover_image ? UploadUrl::of($this->cover_image) : null,
             'bio' => $this->bio,
             'location' => $this->location,
             'tagline' => $this->tagline,

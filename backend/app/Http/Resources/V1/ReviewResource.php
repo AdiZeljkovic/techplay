@@ -5,9 +5,9 @@ namespace App\Http\Resources\V1;
 use App\Models\Article;
 use App\Services\ContentGameLinker;
 use App\Services\ReviewScore;
+use App\Support\UploadUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class ReviewResource extends JsonResource
 {
@@ -21,7 +21,7 @@ class ReviewResource extends JsonResource
         // Build featured image URL
         $imageUrl = $this->featured_image_url;
         if ($imageUrl && ! str_starts_with($imageUrl, 'http')) {
-            $imageUrl = Storage::disk('public')->url($imageUrl);
+            $imageUrl = UploadUrl::of($imageUrl);
         }
 
         // Extract review_data fields
@@ -92,7 +92,7 @@ class ReviewResource extends JsonResource
                     'featured_image_url' => is_array($a->featured_image_url)
                         ? ($a->featured_image_url[0] ?? null)
                         : ($a->featured_image_url && ! str_starts_with($a->featured_image_url, 'http')
-                            ? asset('storage/'.$a->featured_image_url)
+                            ? UploadUrl::of($a->featured_image_url)
                             : $a->featured_image_url),
                 ])
                 ->all()),

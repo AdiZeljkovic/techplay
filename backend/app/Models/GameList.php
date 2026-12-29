@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\UploadUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -66,7 +67,7 @@ class GameList extends Model
 
         return str_starts_with($this->cover_image, 'http')
             ? $this->cover_image
-            : asset('storage/'.$this->cover_image);
+            : UploadUrl::of($this->cover_image);
     }
 
     /** A tier list ranks by rung, not by a single running order. */

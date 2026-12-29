@@ -20,6 +20,7 @@ use App\Services\ReCaptchaService;
 use App\Services\SignInHandover;
 use App\Services\TrophyCaseService;
 use App\Services\UserDataExportService;
+use App\Support\UploadUrl;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -591,7 +592,7 @@ class AuthController extends Controller
         // Handle Avatar Upload
         if ($request->hasFile('avatar')) {
             $path = $request->file('avatar')->store('avatars', 'public');
-            $user->avatar_url = asset('storage/'.$path);
+            $user->avatar_url = UploadUrl::of($path);
         }
 
         // Handle Cover Image Upload

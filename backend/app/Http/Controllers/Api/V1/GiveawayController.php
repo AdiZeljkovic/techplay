@@ -8,6 +8,7 @@ use App\Models\GiveawayEntry;
 use App\Models\GiveawayTask;
 use App\Models\GiveawayTaskCompletion;
 use App\Services\ImageDimensionService;
+use App\Support\UploadUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -66,14 +67,14 @@ class GiveawayController extends Controller
                     ? Str::limit(strip_tags($giveaway->description), 180)
                     : null,
                 'featured_image' => $giveaway->featured_image
-                    ? asset('storage/'.$giveaway->featured_image)
+                    ? UploadUrl::of($giveaway->featured_image)
                     : null,
 
                 'prize' => [
                     'name' => $giveaway->prize_name,
                     'value' => $giveaway->prize_value,
                     'image' => $giveaway->prize_image
-                        ? asset('storage/'.$giveaway->prize_image)
+                        ? UploadUrl::of($giveaway->prize_image)
                         : null,
                 ],
 
@@ -137,7 +138,7 @@ class GiveawayController extends Controller
                 'description' => $giveaway->description,
                 'rules' => $giveaway->rules,
                 'featured_image' => $giveaway->featured_image
-                    ? asset('storage/'.$giveaway->featured_image)
+                    ? UploadUrl::of($giveaway->featured_image)
                     : null,
 
                 /*
@@ -165,7 +166,7 @@ class GiveawayController extends Controller
                     'name' => $giveaway->prize_name,
                     'value' => $giveaway->prize_value,
                     'image' => $giveaway->prize_image
-                        ? asset('storage/'.$giveaway->prize_image)
+                        ? UploadUrl::of($giveaway->prize_image)
                         : null,
                 ],
 

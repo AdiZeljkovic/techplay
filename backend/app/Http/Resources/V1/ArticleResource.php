@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use App\Models\Article;
 use App\Services\ContentGameLinker;
+use App\Support\UploadUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -50,7 +51,7 @@ class ArticleResource extends JsonResource
             return null;
         }
 
-        return str_starts_with($path, 'http') ? $path : asset('storage/'.$path);
+        return str_starts_with($path, 'http') ? $path : UploadUrl::of($path);
     }
 
     /**
@@ -89,7 +90,7 @@ class ArticleResource extends JsonResource
             $imagePath = $imagePath[0] ?? null; // Filament stores as array
         }
         $featuredImageUrl = $imagePath
-            ? (str_starts_with($imagePath, 'http') ? $imagePath : asset('storage/'.$imagePath))
+            ? (str_starts_with($imagePath, 'http') ? $imagePath : UploadUrl::of($imagePath))
             : null;
 
         return [

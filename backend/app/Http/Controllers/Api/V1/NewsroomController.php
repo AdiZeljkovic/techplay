@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Game;
 use App\Models\Guide;
 use App\Services\Releases\CalendarVisibility;
+use App\Support\UploadUrl;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -268,7 +269,7 @@ class NewsroomController extends Controller
             return null;
         }
 
-        return str_starts_with($path, 'http') ? $path : asset('storage/'.$path);
+        return str_starts_with($path, 'http') ? $path : UploadUrl::of($path);
     }
 
     /**

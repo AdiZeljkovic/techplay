@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Giveaway;
+use App\Support\UploadUrl;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -113,11 +114,11 @@ class GiveawayHubController extends Controller
             'slug' => $giveaway->slug,
             'title' => $giveaway->title,
             'description' => $giveaway->description ? strip_tags($giveaway->description) : null,
-            'featured_image' => $giveaway->featured_image ? asset('storage/'.$giveaway->featured_image) : null,
+            'featured_image' => $giveaway->featured_image ? UploadUrl::of($giveaway->featured_image) : null,
             'prize' => [
                 'name' => $giveaway->prize_name,
                 'value' => $giveaway->prize_value,
-                'image' => $giveaway->prize_image ? asset('storage/'.$giveaway->prize_image) : null,
+                'image' => $giveaway->prize_image ? UploadUrl::of($giveaway->prize_image) : null,
             ],
             'ends_at' => $giveaway->ends_at?->toISOString(),
             'entries' => $giveaway->entries_count,

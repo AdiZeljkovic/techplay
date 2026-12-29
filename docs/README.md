@@ -1244,6 +1244,15 @@ Testovi koji čuvaju skupo naučene stvari:
 Stvari koje se ne vide iz koda i koje su plaćene greškama. Ovo je najkorisniji
 dio dokumenta.
 
+### Adresa slike ne smije zavisiti od toga ko pita
+
+`asset('storage/...')` uzima host iz trenutnog zahtjeva, a odgovor se kešira.
+Jedan upit API-ju preko `127.0.0.1:8000` je tako 29. 12. 2026. upisao u keš
+naslovnice adrese koje nijedan pregledač ne može otvoriti, i četiri kartice u
+„Latest” su ostale bez slike. Adrese uploada zato pravi `App\Support\UploadUrl`
+iz `APP_URL`, a `PictureAddressTest` to čuva. Na dev kutiji API pitaj preko
+`http://192.168.0.32:8000`.
+
 ### `email_verified_at` se ne može postaviti kroz `create()`
 
 Kolona **nije u `$fillable`**, i to namjerno: ona odlučuje je li adresa

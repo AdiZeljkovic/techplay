@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
+use App\Support\UploadUrl;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -206,7 +207,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
         return str_starts_with($this->cover_image, 'http')
             ? $this->cover_image
-            : asset('storage/'.$this->cover_image);
+            : UploadUrl::of($this->cover_image);
     }
 
     public function nextRank()
