@@ -518,7 +518,8 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **`getMenus()` ili `getPremiere()`:** svaka stranica zove `getMenus()` (podaci za meni,
   zajednički i keširani). `getPremiere()` je samo za naslovnu i čita dvadesetak adresa više.
 - **Sve kartice članaka su iste** (`.lte__c`, fascikle vodiča `.fd__c`), i prva u nizu. Crvena (`--field`)
-  je samo velika recenzija na naslovnici (`.rvf__big`): vlasnikova odluka 29. 12. 2026, prije je prva bila crvena.
+  je samo velika recenzija na naslovnici (`.rvf__big`) i poleđina fascikli s jezičkom (`.fd__t`): vlasnikova
+  odluka 29. 12. 2026, prije je prva kartica bila crvena.
   Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).
 - **Svaki klik je novo učitavanje stranice**, namjerno: linkovi su obični `<a>`, ne `next/link`. Stilovi su
   pisani po stranici i pri zamjeni sadržaja bi se miješali, a header crta svaka stranica za sebe. Brzinu

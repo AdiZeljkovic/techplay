@@ -553,17 +553,17 @@ html[data-motion="off"] .hh a { transition: none; }
   .lte.lte--row .lte__c .sc { top: 6px; right: 6px; width: 30px; height: 30px; } .lte.lte--row .lte__c .sc b { font-size: 12px; }
 }
 
-/* ---------- Guides ("Fascikle", chosen 2026-12-22): a folder per game in the colour of its own picture. The back board carries the
+/* ---------- Guides ("Fascikle", chosen 2026-12-22): a folder per game. The back board is the site's red and carries the
    tab, two sheets show over the pocket, and on the pocket are the picture and the guides; the guide under the pointer turns white. ---------- */
 .fd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.fd__c { --c: var(--xn-1d1a27); --back: var(--xn-2b2637); display: flex; flex-direction: column; min-width: 0; }
+.fd__c { --c: var(--xn-1d1a27); --back: var(--field); display: flex; flex-direction: column; min-width: 0; }
 .fd__c.is-wide { grid-column: span 2; } .fd__c:only-child { grid-column: 1 / -1; }
 /* the tab of the back board, and the small curve where it runs into the board */
 .fd__t { position: relative; display: flex; align-items: baseline; align-self: flex-start; gap: 12px; max-width: calc(100% - 44px); height: 44px; margin: 0; padding: 10px 24px 0 20px; border-radius: 14px 14px 0 0; background: var(--back); box-shadow: inset 0 1.5px 0 rgb(var(--x-w) / .16); }
 .fd__t::after { content: ""; position: absolute; right: -16px; bottom: 0; width: 16px; height: 16px; background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--back) 16px); }
 .fd__t b { overflow: hidden; color: var(--x-ink); font-family: var(--head); font-stretch: 116%; font-weight: 600; font-size: 20px; line-height: 26px; white-space: nowrap; text-overflow: ellipsis; }
 .fd__t small { flex: none; color: rgb(var(--x-w) / .8); font: 400 14px/20px var(--body); }
-.fd__b { position: relative; display: flex; flex: 1; flex-direction: column; padding-top: 19px; border-radius: 0 16px 20px 20px; background: var(--back); }
+.fd__b { position: relative; display: flex; flex: 1; flex-direction: column; padding-top: 19px; border-radius: 0 16px 20px 20px; background: linear-gradient(var(--back), var(--back)) top / 100% 48px no-repeat; }
 /* two sheets of paper standing a little higher than the pocket */
 .fd__b::before, .fd__b::after { content: ""; position: absolute; height: 14px; border-radius: 4px 4px 0 0; }
 .fd__b::before { left: 30px; right: 20px; top: 6px; background: #BDB7A6; }
