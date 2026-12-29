@@ -64,4 +64,4 @@ html[data-theme="light"] .gm.pv { --flat: color-mix(in oklab, var(--amb) 10%, #f
 html[data-theme="light"] .gm.pv :is(.pdk, .gm__item, .gm__dlg) { --key: color-mix(in oklab, var(--amb) 85%, #fff); --ink: color-mix(in oklab, var(--amb) 22%, #0B0A10); --flat: color-mix(in oklab, var(--amb) 34%, #0E0C14); --flat2: color-mix(in oklab, var(--amb) 54%, #0E0C14); --sh-shell: inset 0 2px 0 rgb(255 255 255 / .26), inset 1px 0 0 rgb(255 255 255 / .07), inset -1px 0 0 rgb(0 0 0 / .14); --sh-pit: inset 0 3px 0 rgb(0 0 0 / .26), 0 1px 0 rgb(255 255 255 / .18); --sh-scr: inset 0 0 0 1px rgb(255 255 255 / .07), 0 1px 0 rgb(255 255 255 / .2); }
 html[data-theme="light"] .acc__card { background: #fff; box-shadow: 0 24px 64px rgb(23 20 31 / .14); }
 /* the phone's menu covers the page, so its veil is the page's own ground */
-@media (max-width: 699px) { html[data-theme="light"] .mnu__scrim { background: rgb(241 239 245 / .96); } }
+@media (max-width: 699px) { html[data-theme="light"] .mnu__scrim { background: var(--xn-0c0b11); } }

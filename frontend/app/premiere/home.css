@@ -341,7 +341,7 @@ html[data-motion="off"] :is(.rvf__pic img, .rvf__say, .rvf__badge) { animation: 
 .ctg > li:last-child::after { right: 0; border-radius: 0 16px 16px 0; }
 .ctg > li::before { content: ""; position: absolute; z-index: 0; right: 6px; bottom: 34px; left: 6px; height: 16px; border-radius: 10px 10px 0 0; background: var(--xn-07060b); }
 /* the cartridge: a light top edge, the grip's three ridges, and the foot that goes into the slot */
-.ctg a { position: relative; z-index: 1; display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; margin-inline: 16px; padding: 36px 12px 48px; border-radius: 22px 22px 8px 8px; background: var(--c); box-shadow: inset 0 1.5px 0 rgb(var(--x-w) / .2), inset 1px 0 0 rgb(var(--x-w) / .06), inset -1px 0 0 rgb(0 0 0 / calc(.14 * var(--x-sh))); color: #fff; transition: transform var(--t2) var(--ease); }
+.ctg a { position: relative; z-index: 1; display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; margin-inline: 16px; padding: 36px 12px 48px; border-radius: 22px 22px 8px 8px; background: var(--c, #2b2834); box-shadow: inset 0 1.5px 0 rgb(var(--x-w) / .2), inset 1px 0 0 rgb(var(--x-w) / .06), inset -1px 0 0 rgb(0 0 0 / calc(.14 * var(--x-sh))); color: #fff; transition: transform var(--t2) var(--ease); }
 .ctg a::before { content: ""; position: absolute; top: 12px; left: 50%; width: 96px; height: 12px; margin-left: -48px; background: repeating-linear-gradient(180deg, rgb(var(--x-k) / calc(.3 * var(--x-ka))) 0 2px, transparent 2px 5px); }
 .ctg a:focus-visible { outline: 2px solid var(--x-ink); outline-offset: 3px; }
 .ctg__l { display: block; flex: 1 1 auto; padding: 8px 8px 14px; border-radius: 16px; background: rgb(var(--x-k) / calc(.26 * var(--x-ka))); transition: background var(--t1); }

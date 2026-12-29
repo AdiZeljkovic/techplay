@@ -64,12 +64,13 @@ export const getReviews = cache(async () => arr((await api("/home", 600))?.data?
   return { title: clean(a.title), game: gameOf(a.title), url: link(a), art: { src: a.featured_image_url as string }, score, word: word(score), tone: tone(score), excerpt: clean(a.excerpt ?? ""), author: clean(a.author?.display_name ?? ""), avatar: (a.author?.avatar_url ?? undefined) as string | undefined, label: (a.published_at_human ?? "") as string };
 }).sort((a, b) => b.score - a.score));
 
-/* The hub and the tools the front page points at. field: a deep tone taken from the entry's own picture (sampled 2026-12-22) */
+/* The hub and the tools the front page points at. Each has a picture of ours, /tools/<key>-ui.webp:
+   a piece of the tool itself on the site's red, so it says what the tool does */
 const TOOLS = [
-  { key: "gta", href: "/gta6", name: "GTA 6 Hub", line: "Map, characters, vehicles, weapons", field: "hsl(282 36% 27%)" },
-  { key: "gw2", href: "/gw2", name: "GW2 Advisor", line: "What to do next in Guild Wars 2", field: "hsl(14 55% 25%)" },
-  { key: "backlog", href: "/backlog-advisor", name: "What to play next", line: "Scored from the games you own", field: "hsl(212 50% 27%)" },
-  { key: "lists", href: "/lists", name: "Game Lists", line: "Rankings and tier lists", field: "hsl(196 30% 25%)" },
+  { key: "gta", href: "/gta6", name: "GTA 6 Hub", line: "Map, characters, vehicles, weapons" },
+  { key: "gw2", href: "/gw2", name: "GW2 Advisor", line: "What to do next in Guild Wars 2" },
+  { key: "backlog", href: "/backlog-advisor", name: "What to play next", line: "Scored from the games you own" },
+  { key: "lists", href: "/lists", name: "Game Lists", line: "Rankings and tier lists" },
 ];
 
 /* The genres: a picture for each is ours, the number of games is the catalogue's own */
@@ -89,7 +90,7 @@ export const getMenus = cache(async () => {
   const [news, reviews, tech, how] = [three(H?.news, "news"), three(H?.reviews, "reviews"), three(H?.tech, "tech"), three(guides?.data, "guides")];
   /* What stands in for a section with nothing to show: the newest story there is, and when not one came back, the way to all of them */
   const any = [news, reviews, tech, how].flat()[0];
-  const slides = [any ? { type: any.label, short: any.title, href: any.url, art: any.img } : { type: "Stories", short: "Everything new, in the Feed", href: `${SITE}/latest`, art: "/tools/lists.webp" }] as (Pick<PSlide, "type" | "short" | "href" | "art"> & { score?: number })[];
+  const slides = [any ? { type: any.label, short: any.title, href: any.url, art: any.img } : { type: "Stories", short: "Everything new, in the Feed", href: `${SITE}/latest`, art: "/tools/lists-ui.webp" }] as (Pick<PSlide, "type" | "short" | "href" | "art"> & { score?: number })[];
   return {
     slides, latest: { news, reviews, tech, guides: how }, tools: TOOLS,
     nav: { news: arr(tree?.news), reviews: arr(tree?.reviews), tech: arr(tree?.tech) } as Record<"news" | "reviews" | "tech", { name: string; href: string }[]>,

@@ -100,7 +100,7 @@ export default async function Premiere() {
           <section className="band band--hub" id="hub" aria-labelledby="h-hub"><div className="wrap">
             <div className="hd"><h2 id="h-hub">Hubs and tools</h2></div>
             <ol className="ctg" aria-label="Hubs and tools">
-              {d.tools.map((t) => <li key={t.key} style={{ ["--c" as string]: t.field }}><a href={`${SITE}${t.href}`}><span className="ctg__l"><span className="ctg__p"><img src={`/tools/${t.key}.webp`} alt="" loading="lazy" /></span><span className="ctg__x"><b>{t.name}</b><small>{t.line}</small></span></span></a></li>)}
+              {d.tools.map((t) => <li key={t.key}><a href={`${SITE}${t.href}`}><span className="ctg__l"><span className="ctg__p"><img src={`/tools/${t.key}-ui.webp`} alt="" loading="lazy" /></span><span className="ctg__x"><b>{t.name}</b><small>{t.line}</small></span></span></a></li>)}
             </ol>
           </div></section>
 
