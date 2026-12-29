@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 356 200" width="356" height="200" stroke-linejoin="round" stroke-linecap="round" role="img">
+<title>GW2 Advisor</title>
+<defs>
+<pattern id="gw2-advisor-dots" x="0" y="0" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+<circle cx="1.8" cy="1.8" r="0.73" fill="#19151D"/>
+</pattern>
+<pattern id="gw2-advisor-light-dots" x="0" y="0" width="3.3" height="3.3" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+<circle cx="1.65" cy="1.65" r="0.71" fill="#E1A777"/>
+</pattern>
+</defs>
+<rect x="0" y="0" width="356" height="200" rx="0" fill="#B21130"/>
+<g id="gw2-advisor-quest">
+<g transform="rotate(-9 174 98)">
+<g transform="translate(5 5)">
+<path d="M217 33L246 33 Q261 34 258 56 L219 56Z" fill="#19151D" stroke="#19151D" stroke-width="4"/>
+<path d="M108 147 C 113 127 105 110 111 84 L 117 80 L 112 78 C 114 68 115 57 114 48 Q 112 33 127 33 L 244 33 C 222 37 244 74 230 107 Q 226 119 231 133 L 236 148 Q 242 168 224 168 H 100 Q 85 168 85 147 Z" fill="#19151D" stroke="#19151D" stroke-width="4"/>
+</g>
+<path d="M217 33L246 33 Q261 34 258 56 L219 56Z" fill="#E1A777" stroke="#19151D" stroke-width="4"/>
+<path d="M217 33L246 33 Q261 34 258 56 L219 56Z" fill="url(#gw2-advisor-dots)"/>
+<path d="M246 55Q241 49 247 44" fill="none" stroke="#19151D" stroke-width="2.8"/>
+<path d="M108 147 C 113 127 105 110 111 84 L 117 80 L 112 78 C 114 68 115 57 114 48 Q 112 33 127 33 L 244 33 C 222 37 244 74 230 107 Q 226 119 231 133 L 236 148 Q 242 168 224 168 H 100 Q 85 168 85 147 Z" fill="#FFF1D5" stroke="#19151D" stroke-width="4"/>
+<clipPath id="gw2-advisor-scroll">
+<path d="M108 147 C 113 127 105 110 111 84 L 117 80 L 112 78 C 114 68 115 57 114 48 Q 112 33 127 33 L 244 33 C 222 37 244 74 230 107 Q 226 119 231 133 L 236 148 Q 242 168 224 168 H 100 Q 85 168 85 147 Z"/>
+</clipPath>
+<g clip-path="url(#gw2-advisor-scroll)">
+<path d="M 101 49 L 102 29 H253 Q226 42 233 60 Q226 44 218 44 Q173 37 101 49 Z M 102 112 L 124 146 L 99 152 Z" fill="url(#gw2-advisor-light-dots)"/>
+<path d="M 219 42 Q 230 46 228 77 Q225 48 219 42Z M 117 126 L 118 117 L124 135Z" fill="#E1A777"/>
+</g>
+<path d="M 85 145 H 213 C 210 159 216 168 225 168 L 98 168 Q 83 168 85 145 Z" fill="#FFF1D5" stroke="#19151D" stroke-width="3.8"/>
+<path d="M 88 152 Q89 166 99 166 L 215 166L 210 159 Q 98 165 88 152" fill="#E1A777"/>
+<path d="M88 148L 95 148 Q109 165 208 157L 215 166H98Q 86 164 88 148" fill="url(#gw2-advisor-dots)"/>
+<path d="M162 156 H187 M191 156 H195 M213 145 Q225 145 224 154 H218" fill="none" stroke="#19151D" stroke-width="2.6"/>
+<g transform="translate(117 40) scale(.91)">
+<path d="M 31 44 L 26 42 L 24 46 L 21 42 L 18 42 L 15 48 L 13 41 L 9 42 L 7 31 L 12 30 L 12 33 L 24 27 L 19 25 L 30 22 L 30 17 L 42 18 L 68 5 L 60 15 L 79 10 L 63 22 L 78 20 L 74 25 L 88 27 L 82 30 Q 88 34 94 43 L 86 41 Q 95 50 94 61 L 88 55 Q 87 69 69 79 L 51 89 Q 77 82 91 88 L 81 91 L 101 97 L 74 96 L 81 102 Q 50 94 12 106 C 19 91 49 76 58 64 Q 67 55 59 48 L 58 56 L 52 51 Q 54 65 39 71 L 43 63 L 29 67 L 33 63 L 12 61 L 14 53 L 18 56 L 22 53 L 22 56 Q 36 56 36 46 L 31 50 Z" fill="#B21130"/>
+<path d="M 28 30 L 44 25 L 36 32 Z M 55 34 Q 81 41 75 62 Q 74 44 55 34 Z M 11 36 L 16 35 L 13 38 Z" fill="#FFF1D5"/>
+<path d="M 3 24 Q 12 16 22 20 Q 11 19 3 24Z M 19 87 L 35 77 L 32 82 Z M 54 70 Q 58 66 62 59 L 62 63 Z M 83 71 L 95 65 L 90 71 Z M 16 68 L 23 69 L 18 72 Z" fill="#B21130"/>
+<circle cx="12" cy="82" r="1.9" fill="#B21130"/>
+</g>
+
+</g>
+
+</g>
+<g id="gw2-advisor-done">
+<g transform="translate(242 106) rotate(7)">
+<g transform="translate(4 4)">
+<path d="M0 -38 L36 0 L0 39 L-36 0 Z" fill="#19151D" stroke="#19151D" stroke-width="4"/>
+</g>
+<path d="M0 -38 L36 0 L0 39 L-36 0 Z" fill="#FFCA32" stroke="#19151D" stroke-width="4"/>
+<path d="M 0 34 L 0 26 L 25 0 L33 0Z M -33 0L -24 0L 0 26L 0 35Z" fill="#EF8724"/>
+<path d="M-32 0L0 -34 L0 -26L-25 0Z" fill="#FFF1D5"/>
+<path d="M-15 -1 L -4 11 L 15 -12" fill="none" stroke="#19151D" stroke-width="7.5"/>
+</g>
+
+</g>
+<g id="gw2-advisor-signals">
+<path d="M 98 81 L 73 78 L 74 72 Z M 99 69 L 82 56 L 87 52 Z " fill="#FFF1D5" stroke="#FFF1D5" stroke-width="0.8"/>
+</g>
+
+</svg>

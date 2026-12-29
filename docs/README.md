@@ -522,9 +522,8 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   odluka 29. 12. 2026, prije je prva kartica bila crvena.
 - **Profil** (`main.gm.pv`): konzola i ploče na svim karticama su crvene (`--amb: var(--field)`), bez obzira na
   igru na ekranu; podloga i redovi su neutralni. Boja se više ne uzima iz slike igre ni avatara.
-- **Slike alata** (`public/tools/<key>-ui.webp`, 1280×720) crtane su kod nas: komad samog alata na crvenoj
-  podlozi, da se vidi šta alat radi. Iste su u meniju headera, na naslovnici i u meniju na telefonu. Slike se
-  dugo čuvaju u pregledaču, pa izmijenjena slika dobija novo ime.
+- **Slike alata** (`public/tools/<key>.svg`) su vlasnikovi crteži na crvenoj podlozi, iste u meniju headera, na
+  naslovnici i u meniju na telefonu. Slike se dugo čuvaju u pregledaču, pa izmijenjena slika dobija novo ime.
   Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).
 - **Svaki klik je novo učitavanje stranice**, namjerno: linkovi su obični `<a>`, ne `next/link`. Stilovi su
   pisani po stranici i pri zamjeni sadržaja bi se miješali, a header crta svaka stranica za sebe. Brzinu

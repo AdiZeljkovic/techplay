@@ -84,7 +84,7 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
             <div className="mnu__row"><button className="mnu__find" type="button" onClick={search}><Icon n="search" />Search games and stories</button><ThemeButton className="mnu__set" /></div>
           </div>
           <ul className="mnu__apps">{apps.map(([n, href]) => <li key={n}><a href={SITE + href}><i><Mark n={n} /></i>{n}</a></li>)}</ul>
-          <ul className="mnu__tools" aria-label="Hubs and tools">{TOOLS.map(([k, href, n, line]) => <li key={k}><a href={SITE + href}><span><Image src={`/tools/${k}-ui.webp`} alt="" fill sizes="560px" /></span><b>{n}</b><small>{line}</small></a></li>)}</ul>
+          <ul className="mnu__tools" aria-label="Hubs and tools">{TOOLS.map(([k, href, n, line]) => <li key={k}><a href={SITE + href}><span><Image src={`/tools/${k}.svg`} alt="" fill unoptimized /></span><b>{n}</b><small>{line}</small></a></li>)}</ul>
           <p className="mnu__ft"><a href={`${SITE}/about`}>About</a><a href={HELP}>Help</a><a href={`${SITE}/support`}>Support us</a><a href="https://discord.gg/wPQG9gUMXH">Discord</a>{member ? <button type="button" onClick={() => { shut(); void signOut(); }}>Sign out</button> : <a href={`${SITE}/contact`}>Contact</a>}</p>
         </div>
       </div>

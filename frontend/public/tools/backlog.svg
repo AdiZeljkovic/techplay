@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 356 200" width="356" height="200" stroke-linejoin="round" stroke-linecap="round" role="img">
+<title>What to play next</title>
+<defs>
+<pattern id="what-to-play-next-dots" x="0" y="0" width="3.6" height="3.6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+<circle cx="1.8" cy="1.8" r="0.73" fill="#19151D"/>
+</pattern>
+</defs>
+<rect x="0" y="0" width="356" height="200" rx="0" fill="#B21130"/>
+<g transform="translate(10.68 0) scale(.94) rotate(10 178 100)">
+<g id="what-to-play-next-mystery-cartridge">
+<g transform="translate(178 126)">
+<g transform="translate(5 4)">
+<path d="M-54 -46 H 43 L54 -35 V45 Q54 49 50 49 H-50 Q-54 49 -54 45 V-46Z" fill="#19151D" stroke="#19151D" stroke-width="4"/>
+</g>
+<path d="M-54 -46 H 43 L54 -35 V45 Q54 49 50 49 H-50 Q-54 49 -54 45 V-46Z" fill="#FFF1D5" stroke="#19151D" stroke-width="4"/>
+<path d="M-52 22 H52 V45 Q52 47 50 47 H-50 Q-52 47 -52 45Z" fill="#E1A777"/>
+<path d="M-52 25 H52 V45 Q52 47 50 47 H-50 Q-52 47 -52 45Z" fill="url(#what-to-play-next-dots)"/>
+<rect x="-45" y="-29" width="90" height="64" rx="5" fill="#19151D"/>
+<rect x="-41" y="-25" width="82" height="54" rx="2" fill="#FFCA32"/>
+<path d="M 21 29 L 41 9 V 26 Q 41 29 38 29Z M 11 29 L 41 -1 V 4 L16 29Z" fill="#EF8724"/>
+<path d="M-41 -7 L -23 -25 H-36 Q-41 -25 -41 -20Z" fill="#FFF1D5"/>
+<g transform="translate(0 2) rotate(-4)">
+<path d="M -18 -8 Q -18 -24 1 -24 Q 18 -24 18 -11 Q 18 -3 9 2 Q 4 5 4 10 H-7 Q-8 0 1 -5 Q 6 -8 6 -11 Q 6 -15 1 -15 Q -6 -15 -6 -8 Z" fill="#19151D"/>
+<rect x="-7" y="14" width="11" height="9.6" rx="1" fill="#19151D"/>
+</g>
+<rect x="-32" y="-40" width="61" height="6.3" rx="3.1" fill="#19151D"/>
+<path d="M-53 -40H-40 M -53 -34 H-40 M36 -38H50 M36 -32H52" fill="none" stroke="#19151D" stroke-width="2.4"/>
+<path d="M -9 39 H9 L0 46Z" fill="#19151D"/>
+</g>
+
+</g>
+<g id="what-to-play-next-claw">
+<g transform="translate(4 3)">
+<path d="M 165 29 L 101 61 L 94 77 L 108 105 L 129 105 L 129 96 L 117 93 L 108 77 L 114 71 L 169 45 Z" fill="#19151D" stroke="#19151D" stroke-width="3.9"/>
+<g transform="translate(356 0) scale(-1 1)">
+<path d="M 165 29 L 101 61 L 94 77 L 108 105 L 129 105 L 129 96 L 117 93 L 108 77 L 114 71 L 169 45 Z" fill="#19151D" stroke="#19151D" stroke-width="3.9"/>
+</g>
+
+</g>
+<path d="M 165 29 L 101 61 L 94 77 L 108 105 L 129 105 L 129 96 L 117 93 L 108 77 L 114 71 L 169 45 Z" fill="#FFF1D5" stroke="#19151D" stroke-width="4"/>
+<path d="M 96 77 L 106 77 L 116 95 L 127 98 V 103 H 109 Z" fill="#E1A777"/>
+<path d="M 96 77 L 106 77 L 116 95 L 127 98 V 103 H 109 Z" fill="url(#what-to-play-next-dots)"/>
+<path d="M114 71 L 107 68 M114 61 L137 49.5" fill="none" stroke="#19151D" stroke-width="2.4"/>
+<circle cx="103" cy="73" r="7" fill="#FFCA32" stroke="#19151D" stroke-width="3.2"/>
+<circle cx="103" cy="73" r="2.1" fill="#19151D"/>
+<g transform="translate(356 0) scale(-1 1)">
+<path d="M 165 29 L 101 61 L 94 77 L 108 105 L 129 105 L 129 96 L 117 93 L 108 77 L 114 71 L 169 45 Z" fill="#FFF1D5" stroke="#19151D" stroke-width="4"/>
+<path d="M 96 77 L 106 77 L 116 95 L 127 98 V 103 H 109 Z" fill="#E1A777"/>
+<path d="M 96 77 L 106 77 L 116 95 L 127 98 V 103 H 109 Z" fill="url(#what-to-play-next-dots)"/>
+<path d="M114 71 L 107 68 M114 61 L137 49.5" fill="none" stroke="#19151D" stroke-width="2.4"/>
+<circle cx="103" cy="73" r="7" fill="#FFCA32" stroke="#19151D" stroke-width="3.2"/>
+<circle cx="103" cy="73" r="2.1" fill="#19151D"/>
+</g>
+<rect x="170" y="-12" width="16" height="36" rx="0" fill="#19151D"/>
+<path d="M 175 -4 V20" fill="none" stroke="#FFF1D5" stroke-width="3.3"/>
+<rect x="161" y="14" width="34" height="18" rx="4" fill="#FFF1D5" stroke="#19151D" stroke-width="3.9"/>
+<g transform="translate(4 4)">
+<path d="M 150 25 H 206 L 196 53 Q 194 57 189 57 H167 Q 162 57 160 53 Z" fill="#19151D" stroke="#19151D" stroke-width="3.8"/>
+</g>
+<path d="M 150 25 H 206 L 196 53 Q 194 57 189 57 H167 Q 162 57 160 53 Z" fill="#FFCA32" stroke="#19151D" stroke-width="4"/>
+<path d="M 203 27 L194 53 Q193 55 189 55 H167 L164 53 Q186 53 193 27Z" fill="#EF8724"/>
+<path d="M 156 30 L 161 44" fill="none" stroke="#FFF1D5" stroke-width="2.8"/>
+<circle cx="178" cy="41" r="9.7" fill="#19151D"/>
+<circle cx="178" cy="41" r="5.6" fill="#FFF1D5"/>
+<path d="M 174 45 L 182 37" fill="none" stroke="#19151D" stroke-width="2.6"/>
+</g>
+
+</g>
+<g id="what-to-play-next-motion">
+<path d="M 94 142 Q 98 163 121 174 M85 150 L90 159 M 275 87 Q 282 100 274 118 M 287 101 L286 109" fill="none" stroke="#FFF1D5" stroke-width="2.7"/>
+</g>
+
+</svg>

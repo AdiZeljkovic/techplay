@@ -103,7 +103,7 @@ export function menusX(d: any): Record<string, ReactNode> {
     "p-tools": (
       <div className="mx mx--tools">
         <div className="mx__cards mx__cards--4">
-          {d.tools.map((t: any) => <Card key={t.key} href={SITE + t.href} img={`/tools/${t.key}-ui.webp`} title={t.name} sub={t.line} />)}
+          {d.tools.map((t: any) => <Card key={t.key} href={SITE + t.href} img={`/tools/${t.key}.svg`} title={t.name} sub={t.line} />)}
         </div>
       </div>
     ),
