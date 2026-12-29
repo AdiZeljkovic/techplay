@@ -77,6 +77,7 @@ class GenerateSitemap extends Command
             // names every file, and a run that adds or drops one has to say so.
             $sitemaps += [
                 'sitemap.xml' => fn () => $sitemap->index(),
+                'sitemap-all.xml' => fn () => $sitemap->everything(),
                 'sitemap-pages.xml' => fn () => $sitemap->pages(),
                 'sitemap-articles.xml' => fn () => $sitemap->articles(),
                 'sitemap-categories.xml' => fn () => $sitemap->categories(),
@@ -118,7 +119,7 @@ class GenerateSitemap extends Command
             }
 
             // Same question index() asks, so the two agree on whether it exists.
-            if (SitemapController::sought()->exists()) {
+            if (Game::sought()->exists()) {
                 $sitemaps['sitemap-games-sought.xml'] = fn () => $sitemap->soughtGames();
             }
 

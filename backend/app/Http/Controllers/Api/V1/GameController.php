@@ -389,6 +389,8 @@ class GameController extends Controller
             'description' => $game->description
                 ? app(SanitizationService::class)->sanitizeCatalogueText($game->description)
                 : null,
+            // Whether the page may ask Google to index it (config/seo.php).
+            'for_google' => $game->isForGoogle(),
             'released' => $game->released?->format('Y-m-d'),
             'release_precision' => $game->release_precision,
             'cover_url' => $game->cover_url,

@@ -22,7 +22,7 @@ import { clean, dayKey, platformLine } from "@/lib/format";
 import { known, record, vivid } from "@/lib/game";
 import { rim } from "@/lib/gamecolor";
 import { facet, getGames, getSeries, getShelves, plain, type Q } from "@/lib/games";
-import { generatePageMetadata, ROBOTS_INDEX, shareImage } from "@/lib/seo";
+import { generatePageMetadata, ROBOTS_INDEX, ROBOTS_NOT_GOOGLE, shareImage } from "@/lib/seo";
 import { listing } from "@/components/Ld";
 import { Catalog } from "../Catalog";
 import { sayFacet, saySeries } from "../facets";
@@ -76,7 +76,7 @@ async function aboutGame(slug: string): Promise<Metadata> {
   return {
     title, ...share(`${ORIGIN}/games/${g.slug}`, title, description, g.cover_url ? { url: g.cover_url, alt: `${name} cover` } : undefined),
     keywords: [...(g.genres ?? []), ...(g.platforms ?? []).slice(0, 4), ...(g.tags ?? []).slice(0, 5), name, year, dev, "game", "review", "rating"].filter(Boolean),
-    robots: told ? ROBOTS_INDEX : { index: false, follow: false },
+    robots: !told ? { index: false, follow: false } : g.for_google === false ? ROBOTS_NOT_GOOGLE : ROBOTS_INDEX,
   };
 }
 

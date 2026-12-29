@@ -185,22 +185,63 @@ class SitemapAndRobotsTest extends TestCase
         }
     }
 
-    /** A game just out or still ahead has a file of its own; an old one nobody voted on does not get into it. */
+    /** Six games, one for every way of being sought or not. */
+    private function sixGames(): void
+    {
+        $told = str_repeat('A game about finding the way home. ', 8);
+        $full = ['description' => $told, 'cover_url' => 'https://example.com/c.jpg', 'screenshots' => ['https://example.com/s.jpg'], 'developers' => ['Somebody'], 'platforms' => ['PC']];
+
+        Game::create(['slug' => 'out-last-week', 'name' => 'Out last week', 'released' => now()->subWeek()] + $full);
+        Game::create(['slug' => 'still-ahead', 'name' => 'Still ahead', 'released' => now()->addMonths(2)] + $full);
+        Game::create(['slug' => 'new-without-a-picture', 'name' => 'New without a picture', 'released' => now()->subWeek(), 'screenshots' => []] + $full);
+        Game::create(['slug' => 'old-and-quiet', 'name' => 'Old and quiet', 'released' => '1994-01-01'] + $full);
+        // Known, so it stands with one short paragraph.
+        Game::forceCreate(['slug' => 'old-and-played', 'name' => 'Old and played', 'released' => '2013-12-11', 'popularity' => 9999, 'description' => str_repeat('Wake up on a beach. ', 4)]);
+        Game::create(['slug' => 'nobody-described-it', 'name' => 'Nobody described it', 'released' => now()->subWeek()]);
+    }
+
+    /** The games people look for have a file of their own, and a new one gets into it only with its record filled in. */
     public function test_the_games_people_look_for_now_have_their_own_file(): void
     {
-        $told = str_repeat('A game about finding the way home. ', 3);
-        Game::create(['slug' => 'out-last-week', 'name' => 'Out last week', 'released' => now()->subWeek(), 'description' => $told]);
-        Game::create(['slug' => 'still-ahead', 'name' => 'Still ahead', 'released' => now()->addMonths(2), 'description' => $told]);
-        Game::create(['slug' => 'old-and-quiet', 'name' => 'Old and quiet', 'released' => '1994-01-01', 'description' => $told]);
-        Game::create(['slug' => 'nobody-described-it', 'name' => 'Nobody described it', 'released' => now()->subWeek()]);
+        $this->sixGames();
 
         $body = $this->get('/sitemap-games-sought.xml')->assertOk()->getContent();
 
-        $this->assertStringContainsString('/games/out-last-week<', $body);
-        $this->assertStringContainsString('/games/still-ahead<', $body);
-        $this->assertStringNotContainsString('old-and-quiet', $body);
-        $this->assertStringNotContainsString('nobody-described-it', $body);
-        $this->assertStringContainsString('sitemap-games-sought.xml', $this->get('/sitemap.xml')->getContent());
+        foreach (['out-last-week', 'still-ahead', 'old-and-played'] as $slug) {
+            $this->assertStringContainsString("/games/{$slug}<", $body);
+        }
+        foreach (['new-without-a-picture', 'old-and-quiet', 'nobody-described-it'] as $slug) {
+            $this->assertStringNotContainsString($slug, $body);
+        }
+    }
+
+    /** Google is sent to no page that turns it away; Bing is offered all of them, in an index robots.txt does not name. */
+    public function test_google_is_offered_the_sought_games_and_bing_all_of_them(): void
+    {
+        $this->sixGames();
+
+        foreach (['/sitemap.xml', '/sitemap.xml?everything=1'] as $address) {
+            $body = $this->get($address)->assertOk()->getContent();
+            $this->assertStringContainsString('sitemap-games-sought.xml', $body);
+            $this->assertStringNotContainsString('sitemap-games-1.xml', $body);
+        }
+
+        $this->assertStringContainsString('sitemap-games-1.xml', $this->get('/sitemap-all.xml')->assertOk()->getContent());
+        $this->assertStringNotContainsString('sitemap-all', $this->get('/robots.txt')->getContent());
+
+        $this->getJson('/api/v1/games/out-last-week')->assertOk()->assertJsonPath('for_google', true);
+        $this->getJson('/api/v1/games/old-and-quiet')->assertOk()->assertJsonPath('for_google', false);
+    }
+
+    /** One word in config/seo.php lets the whole catalogue back in. */
+    public function test_the_whole_catalogue_opens_with_one_setting(): void
+    {
+        config(['seo.google_games' => 'all']);
+        $this->sixGames();
+
+        $this->assertStringContainsString('sitemap-games-1.xml', $this->get('/sitemap.xml')->assertOk()->getContent());
+        $this->getJson('/api/v1/games/old-and-quiet')->assertOk()->assertJsonPath('for_google', true);
+        $this->getJson('/api/v1/games/nobody-described-it')->assertOk()->assertJsonPath('for_google', false);
     }
 
     public function test_new_games_are_announced_in_one_request(): void

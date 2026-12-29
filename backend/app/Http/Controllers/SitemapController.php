@@ -18,7 +18,6 @@ use App\Models\User;
 use App\Services\Gw2\Advisor\MasteryInsights;
 use App\Services\Releases\CalendarVisibility;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -80,8 +79,9 @@ class SitemapController extends Controller
      * Main Sitemap Index - links to all sub-sitemaps
      * Only includes sitemaps that have content to avoid Google "Missing XML tag" errors
      */
-    public function index(): Response
+    public function index(bool $everything = false): Response
     {
+        $everything = $everything || config('seo.google_games') === 'all';
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
         $xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 
@@ -115,7 +115,7 @@ class SitemapController extends Controller
         if (GameSeries::indexable()->exists()) {
             $sitemaps[] = 'sitemap-series.xml';
         }
-        if (self::sought()->exists()) {
+        if (Game::sought()->exists()) {
             $sitemaps[] = 'sitemap-games-sought.xml';
         }
         if (Article::where('status', 'published')->whereBetween('published_at', [now()->subHours(48), now()])->exists()) {
@@ -143,14 +143,16 @@ class SitemapController extends Controller
                 'sitemap-guides.xml' => Guide::where('status', 'published')->max('updated_at'),
                 'sitemap-products.xml' => Product::where('is_active', true)->max('updated_at'),
                 'sitemap-series.xml' => GameSeries::indexable()->max('updated_at'),
-                'sitemap-games-sought.xml' => self::sought()->max('updated_at'),
+                'sitemap-games-sought.xml' => Game::sought()->max('updated_at'),
             ]));
         });
         // Game sitemaps — paginated, 50,000 URLs per file (Google limit).
         // Game::indexable() is the single rule; it mirrors what the page
         // itself will agree to index, so the sitemap stops submitting URLs
         // that answer with noindex.
-        $gamesCount = Game::indexable()->count();
+        //
+        // Only when Google may have all of them, or in sitemap-all.xml.
+        $gamesCount = $everything ? Game::indexable()->count() : 0;
         if ($gamesCount > 0) {
             $gamePages = (int) ceil($gamesCount / 50000);
             $gameLastmodRaw = Game::indexable()->max('updated_at');
@@ -184,6 +186,18 @@ class SitemapController extends Controller
         $xml .= '</sitemapindex>';
 
         return response($xml, 200)->header('Content-Type', 'application/xml');
+    }
+
+    /**
+     * The same index with every game in it, for Bing.
+     *
+     * robots.txt names sitemap.xml only, because every crawler reads that line
+     * and Google is shown a part of the catalogue. This one is submitted by
+     * hand in Bing Webmaster Tools.
+     */
+    public function everything(): Response
+    {
+        return $this->index(true);
     }
 
     /**
@@ -683,24 +697,15 @@ class SitemapController extends Controller
      * search visits (December 2026) say what people come for: nearly all of the
      * two thousand that landed on a game landed on one just out or about to be.
      *
-     * So: out in the last ninety days or still ahead, plus the ones players have
-     * voted on most and the ones this site has written about. Every one of them
-     * is in the alphabetical files too, which is allowed; this file is also the
-     * one whose indexing is worth reading on its own in Search Console.
+     * Game::scopeSought() says which. They are also the only game pages Google
+     * may index while config('seo.google_games') is 'sought', and then this is
+     * the only file of games in sitemap.xml.
      */
-    public static function sought(): Builder
-    {
-        return Game::indexable()->where(fn (Builder $q) => $q
-            ->where('released', '>', now()->subDays(90))
-            ->orWhere('ratings_count', '>=', 50)
-            ->orWhereIn('id', Article::where('status', 'published')->whereNotNull('game_id')->select('game_id')));
-    }
-
     public function soughtGames(): Response
     {
         $xml = $this->xmlHeader();
 
-        self::sought()
+        Game::sought()
             ->select('id', 'slug', 'updated_at')
             ->orderByDesc('released')
             ->orderBy('id')

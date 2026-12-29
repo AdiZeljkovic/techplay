@@ -158,6 +158,58 @@ class Game extends Model
             ->whereRaw("length(regexp_replace(description, '<[^>]+>', '', 'g')) > 50");
     }
 
+    /** Days a game counts as new; what is still ahead always does. */
+    private const NEW_FOR = 90;
+
+    /** Votes that make a game one people know. */
+    private const KNOWN_VOTES = 50;
+
+    /** `popularity` is in basis points: this is the top three in a hundred of what IGDB measures. */
+    private const POPULAR = 9700;
+
+    /**
+     * The games people look for, with a page that has something to say.
+     *
+     * One we wrote about, one players voted on, one that is popular now, or a
+     * new one whose record is filled in. New alone is not enough: every week
+     * brings hundreds with one sentence and no picture. And votes alone are not
+     * either: Roblox, Rust and Apex Legends have fewer than fifty here.
+     */
+    public function scopeSought(Builder $query): Builder
+    {
+        $length = $query->getConnection()->getDriverName() === 'pgsql'
+            ? "length(regexp_replace(description, '<[^>]+>', '', 'g'))"
+            : 'length(description)';
+
+        return $query->indexable()->where(fn (Builder $q) => $q
+            ->where('popularity', '>=', self::POPULAR)
+            ->orWhere('ratings_count', '>=', self::KNOWN_VOTES)
+            ->orWhereIn('id', Article::where('status', 'published')->whereNotNull('game_id')->select('game_id'))
+            ->orWhere(fn (Builder $new) => $new
+                ->where('released', '>', now()->subDays(self::NEW_FOR))
+                ->whereRaw("{$length} >= 200")
+                ->whereNotNull('cover_url')
+                ->whereRaw("CAST(screenshots AS TEXT) NOT IN ('[]', '{}', 'null')")
+                ->whereRaw("CAST(developers AS TEXT) NOT IN ('{}', '[]')")
+                ->whereRaw("CAST(platforms AS TEXT) NOT IN ('{}', '[]')")));
+    }
+
+    /**
+     * The game pages Google may index: config('seo.google_games') says which.
+     *
+     * The page asks `isForGoogle()` and the sitemap asks this, so a page that
+     * turns Google away is never one the sitemap sent it to.
+     */
+    public function scopeForGoogle(Builder $query): Builder
+    {
+        return config('seo.google_games') === 'all' ? $query->indexable() : $query->sought();
+    }
+
+    public function isForGoogle(): bool
+    {
+        return static::query()->forGoogle()->whereKey($this->getKey())->exists();
+    }
+
     /**
      * Ratings written here, by members — not the ones that arrived with the
      * catalogue.

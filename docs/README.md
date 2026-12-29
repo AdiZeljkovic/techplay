@@ -863,18 +863,33 @@ kanonska joj je nova. Imena mjeseci su u `lib/months.ts`; ne uvoziti ih iz `lib/
 
 ### Sitemapi
 
-`sitemap.xml` je indeks nad 19 mapa. Igre su u 7 fajlova po 50 000: **303 146 adresa** (29. 12. 2026.). `Game::indexable()`
-namjerno izostavlja igre s opisom kraćim od 50 znakova nakon skidanja tagova.
+`sitemap.xml` je ono što vidi Google. `sitemap-all.xml` je isti indeks plus sve igre, u 7 fajlova po 50 000: **303 146 adresa**
+(29. 12. 2026.). `Game::indexable()` namjerno izostavlja igre s opisom kraćim od 50 znakova nakon skidanja tagova.
 
-- **`sitemap-games-sought.xml`** (oko 14 000) su igre koje ljudi zaista traže: nove, najavljene i poznate. Stoji uz veliku mapu
-  da pretraživač ne traži ono bitno među 300 000 adresa. Piše se noću.
+- **`sitemap-games-sought.xml`** (oko 14 700) su igre koje ljudi zaista traže, po pravilu `Game::scopeSought()`. Piše se noću.
+- **`sitemap-all.xml` nije u robots.txt**, jer taj red čitaju svi. Prijavljuje se ručno u Bing Webmaster Tools.
 - **`<lastmod>` samo kad je tačan.** Stranica bez pravog datuma izmjene ga nema. Google prestane vjerovati cijeloj mapi čiji su
   datumi uvijek „danas".
 - **Nema `noindex` adresa u mapi.** Liste žanrova u `SitemapController::GENRES` i `facets.ts` mijenjaju se zajedno.
 - **Testovi na devu prepišu `public/sitemap*.xml` probnim podacima.** Poslije njih pokreni `php artisan sitemap:generate`.
 
-`games:announce` svako jutro u 07:30 javi Bingu i ostalima (IndexNow) nove i najavljene igre, jednim zahtjevom. Bing je u drugoj
-polovini decembra 2026. poslao 1 267 od 2 791 posjete iz pretrage, skoro sve na nove igre.
+`games:announce` svako jutro u 07:30 javi Bingu i ostalima (IndexNow) nove i najavljene igre, jednim zahtjevom.
+
+### Google vidi samo dio igara
+
+Klikovi s Googlea su sa 95 (16. 8. 2026.) pali na 2 (18. 8.) i nisu se vratili; prosječno mjesto je palo s 32. na 67. Ručne kazne u
+Search Consoleu nema, a 18. 8. je krenulo Googleovo ažuriranje protiv spama. Uzrok nije potvrđen; najsumnjivije je 300 000 stranica
+igara koje imaju malo više od preuzetog opisa. Zato od 29. 12. 2026. Google smije u indeks staviti samo tražene igre.
+
+- **Prekidač je `config/seo.php`, `google_games`:** `sought` ili `all`. Kad se baza popuni, stavi `all`, pa `config:cache` i
+  `sitemap:generate`.
+- **Tražena igra** (`Game::scopeSought()`) je ona o kojoj smo pisali, s 50+ glasova, među 3% najpopularnijih, ili nova (90 dana i sve
+  najavljene) s popunjenim podacima: opis od 200 znakova, naslovnica, slike, studio i platforma.
+- **Ostale nose `<meta name="googlebot" content="noindex, follow">`.** Opšti `robots` je i dalje `index`, pa Bing zadržava sve.
+  API to kaže poljem `for_google`; mapa i stranica pitaju isto pravilo.
+- **`popularity` ide od 0 do 10 000** (stoti dio procenta), ne od 0 do 100.
+- **Posjete s Googlea brojati u Search Consoleu, ne po refereru u nginxu**: tamo su i prijave preko Googlea i skeneri koji se lažno
+  predstavljaju kao google.com.
 
 ### robots.txt
 

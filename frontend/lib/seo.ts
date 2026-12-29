@@ -46,6 +46,15 @@ export const ROBOTS_INDEX = {
     'max-video-preview': -1,
 };
 
+/**
+ * For everybody but Google.
+ *
+ * Google is shown the part of the catalogue that is filled in (backend,
+ * config/seo.php). It reads the directive under its own name; Bing and the
+ * others read the general one and keep the page.
+ */
+export const ROBOTS_NOT_GOOGLE = { ...ROBOTS_INDEX, googleBot: { index: false, follow: true } };
+
 /** A page that asks not to be indexed has no use for preview directives. */
 export const ROBOTS_NOINDEX = { index: false, follow: false };
 

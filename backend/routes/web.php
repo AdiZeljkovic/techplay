@@ -33,7 +33,9 @@ Route::get('/feed', [RssController::class, 'index']);
  * routes stay because they are what the generator calls, and because a missing
  * file should answer with fresh XML rather than a 404.
  */
-Route::get('/sitemap.xml', [SitemapController::class, 'index']);
+// No reference to the method's own argument: a query string must not reach it.
+Route::get('/sitemap.xml', fn (SitemapController $sitemap) => $sitemap->index());
+Route::get('/sitemap-all.xml', [SitemapController::class, 'everything']);
 Route::get('/sitemap-pages.xml', [SitemapController::class, 'pages']);
 Route::get('/sitemap-articles.xml', [SitemapController::class, 'articles']);
 Route::get('/sitemap-categories.xml', [SitemapController::class, 'categories']);
