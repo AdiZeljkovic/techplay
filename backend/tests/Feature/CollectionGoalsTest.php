@@ -3,12 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Achievement;
-use App\Models\CollectionGoal;
 use App\Models\Game;
 use App\Models\User;
 use App\Models\UserGame;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class CollectionGoalsTest extends TestCase
@@ -23,7 +21,7 @@ class CollectionGoalsTest extends TestCase
         }
     }
 
-    public function test_goals_fall_back_to_suggested_targets(): void
+    public function test_everybody_gets_the_three_suggested_targets(): void
     {
         $user = User::factory()->create(['username' => 'goalless']);
 
@@ -31,7 +29,6 @@ class CollectionGoalsTest extends TestCase
         $goals = collect($response->json('data'))->keyBy('type');
 
         $this->assertCount(3, $goals);
-        $this->assertTrue($goals['complete_games']['is_default']);
         $this->assertSame(10, $goals['complete_games']['target']);
         $this->assertSame(0, $goals['complete_games']['current']);
     }
@@ -46,15 +43,12 @@ class CollectionGoalsTest extends TestCase
         ]);
         $user->achievements()->attach($achievement->id, ['unlocked_at' => now()]);
 
-        CollectionGoal::create(['user_id' => $user->id, 'type' => 'complete_games', 'target' => 8]);
-
         $goals = collect($this->getJson("/api/v1/users/{$user->username}/collection-goals")->json('data'))->keyBy('type');
 
         $this->assertSame(4, $goals['complete_games']['current']);
-        $this->assertSame(8, $goals['complete_games']['target']);
-        $this->assertSame(50, $goals['complete_games']['percent']);
+        $this->assertSame(10, $goals['complete_games']['target']);
+        $this->assertSame(40, $goals['complete_games']['percent']);
         $this->assertFalse($goals['complete_games']['done']);
-        $this->assertFalse($goals['complete_games']['is_default']);
 
         $this->assertSame(1, $goals['unlock_achievements']['current']);
     }
@@ -67,39 +61,12 @@ class CollectionGoalsTest extends TestCase
     {
         $user = User::factory()->create(['username' => 'tidy']);
         $this->addGames($user, 'backlog', 3);
-        CollectionGoal::create(['user_id' => $user->id, 'type' => 'shrink_backlog', 'target' => 5]);
 
         $goals = collect($this->getJson("/api/v1/users/{$user->username}/collection-goals")->json('data'))->keyBy('type');
 
         $this->assertSame(3, $goals['shrink_backlog']['current']);
         $this->assertTrue($goals['shrink_backlog']['done']);
         $this->assertSame(100, $goals['shrink_backlog']['percent']);
-    }
-
-    public function test_setting_a_goal_overwrites_rather_than_accumulates(): void
-    {
-        $user = User::factory()->create(['username' => 'setter']);
-        Sanctum::actingAs($user);
-
-        $this->putJson('/api/v1/me/collection-goals', [
-            'goals' => [['type' => 'complete_games', 'target' => 20]],
-        ])->assertStatus(200);
-
-        $this->putJson('/api/v1/me/collection-goals', [
-            'goals' => [['type' => 'complete_games', 'target' => 35]],
-        ])->assertStatus(200);
-
-        $this->assertSame(1, CollectionGoal::where('user_id', $user->id)->count());
-        $this->assertSame(35, CollectionGoal::where('user_id', $user->id)->value('target'));
-    }
-
-    public function test_unknown_goal_types_are_rejected(): void
-    {
-        Sanctum::actingAs(User::factory()->create());
-
-        $this->putJson('/api/v1/me/collection-goals', [
-            'goals' => [['type' => 'become_famous', 'target' => 5]],
-        ])->assertStatus(422);
     }
 
     public function test_goals_are_hidden_on_a_private_profile(): void

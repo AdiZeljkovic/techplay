@@ -2,7 +2,6 @@
 
 namespace App\Observers;
 
-use App\Events\GuidePublished;
 use App\Jobs\SubmitIndexNow;
 use App\Models\Guide;
 use App\Services\CacheService;
@@ -45,7 +44,6 @@ class GuideObserver
     public function created(Guide $guide): void
     {
         if ($guide->status === 'published') {
-            broadcast(new GuidePublished($guide))->toOthers();
             $this->revalidationService->revalidateArticle($guide->slug, 'guides');
             $this->pingSearchEngines($guide->slug);
             app(DiscordAnnouncer::class)->published($guide, 'guides');
@@ -65,7 +63,6 @@ class GuideObserver
         $this->revalidationService->revalidateArticle($guide->slug, 'guides');
 
         if ($guide->status === 'published' && $guide->isDirty('status')) {
-            broadcast(new GuidePublished($guide))->toOthers();
             $this->pingSearchEngines($guide->slug);
             app(DiscordAnnouncer::class)->published($guide, 'guides');
         }

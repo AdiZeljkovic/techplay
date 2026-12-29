@@ -76,19 +76,12 @@ class Settings extends Page implements HasForms
      * that keeps a toggle from writing an empty string and a later reader from
      * having to guess whether '' meant false or meant nobody ever set it.
      *
-     * Empty since 18 Aug 2026. Both booleans this page ever had are gone —
-     * maintenance mode with the system it belonged to, and the six indexing
-     * toggles because nothing on the front end ever read them. The list stays
-     * because the next boolean setting belongs in it, and finding that out the
-     * hard way costs an afternoon.
+     * Empty: maintenance mode, the six indexing toggles and the live chat
+     * switch are gone, each because nothing read it. The list stays because the
+     * next boolean setting belongs in it, and finding that out the hard way
+     * costs an afternoon.
      */
-    private const BOOLEANS = [
-        // The help centre's live chat. On this list because the column is a
-        // string for everything: a toggle that is not here writes '' and the
-        // next reader has to guess whether that meant false or meant nobody
-        // ever touched it.
-        'help_livechat_enabled',
-    ];
+    private const BOOLEANS = [];
 
     /** Keys that live in the `socials` group. Everything else is `general`. */
     private const SOCIALS_GROUP = [
@@ -129,11 +122,6 @@ class Settings extends Page implements HasForms
                                 TextInput::make('site_name')
                                     ->label('Site name')
                                     ->maxLength(60),
-
-                                TextInput::make('site_tagline')
-                                    ->label('Tagline')
-                                    ->maxLength(160)
-                                    ->helperText('Shown beside the name in search results and on social cards.'),
                             ]),
 
                         Tab::make('SEO')
@@ -144,10 +132,6 @@ class Settings extends Page implements HasForms
                                     ->rows(3)
                                     ->maxLength(320)
                                     ->helperText('Used on any page that has not written its own.'),
-
-                                Textarea::make('seo_default_keywords')
-                                    ->label('Default keywords')
-                                    ->rows(2),
 
                                 Grid::make(2)->schema([
                                     TextInput::make('seo_title_separator')
@@ -197,12 +181,6 @@ class Settings extends Page implements HasForms
                                 Grid::make(2)->schema([
                                     TextInput::make('seo_google_verification')->label('Google Search Console'),
                                     TextInput::make('seo_bing_verification')->label('Bing Webmaster'),
-                                    TextInput::make('seo_google_analytics_id')
-                                        ->label('Google Analytics ID')
-                                        ->placeholder('G-XXXXXXXXXX'),
-                                    TextInput::make('seo_gtm_id')
-                                        ->label('Google Tag Manager ID')
-                                        ->placeholder('GTM-XXXXXXX'),
                                 ]),
 
                                 TextInput::make('seo_indexnow_key')
@@ -210,15 +188,6 @@ class Settings extends Page implements HasForms
                                     ->helperText('Live. Bing and Yandex are pinged with this key on every publish, and the key file is served from the site root.'),
                             ]),
 
-                        /*
-                         * These twelve describe the company to a search engine,
-                         * and at the time of writing not one of them reaches it:
-                         * SchemaService hardcodes `'name' => 'TechPlay'` for the
-                         * publisher and reads no settings at all. The fields are
-                         * kept and filled because the data is correct and the
-                         * wiring is a small job — but saying so here is better
-                         * than a screen that implies otherwise.
-                         */
                         Tab::make('Organization')
                             ->icon('heroicon-o-building-office')
                             ->schema([
@@ -235,17 +204,10 @@ class Settings extends Page implements HasForms
                                     TextInput::make('seo_organization_founding_year')->label('Founded'),
                                 ]),
 
-                                TextInput::make('seo_organization_founders')->label('Founders'),
-
                                 FileUpload::make('seo_organization_logo')
                                     ->label('Logo')
                                     ->image()
                                     ->directory('seo'),
-
-                                Grid::make(2)->schema([
-                                    TextInput::make('seo_contact_email')->label('Contact e-mail')->email(),
-                                    TextInput::make('seo_contact_phone')->label('Contact phone')->tel(),
-                                ]),
 
                                 Grid::make(4)->schema([
                                     TextInput::make('seo_address_street')->label('Street')->columnSpan(2),
@@ -257,34 +219,6 @@ class Settings extends Page implements HasForms
                                     ->label('Country')
                                     ->maxLength(2)
                                     ->helperText('Two-letter code, e.g. BA.'),
-                            ]),
-
-                        /*
-                         * The help centre's one switch.
-                         *
-                         * Every answer on help.techplay.gg ends with two ways
-                         * to reach a person — email and Discord. This adds a
-                         * third when there is somebody at the other end of it.
-                         *
-                         * Off, and it stays off until the Rocket.Chat server
-                         * is running. That is the whole point of putting it
-                         * behind a setting rather than behind a deploy: a
-                         * "Chat with us" button that opens onto nobody is
-                         * worse than not offering chat at all, and the day it
-                         * is ready should not need a release.
-                         */
-                        Tab::make('Help centre')
-                            ->icon('heroicon-o-lifebuoy')
-                            ->schema([
-                                Toggle::make('help_livechat_enabled')
-                                    ->label('Offer live chat')
-                                    ->helperText('Adds a chat option to the bottom of every help answer. Leave off until somebody is actually there to answer it.'),
-
-                                TextInput::make('help_livechat_url')
-                                    ->label('Live chat address')
-                                    ->url()
-                                    ->placeholder('https://chat.techplay.gg/livechat')
-                                    ->helperText('Where the chat button goes. The switch above does nothing without it.'),
                             ]),
 
                         Tab::make('Social')
@@ -299,21 +233,9 @@ class Settings extends Page implements HasForms
                                     TextInput::make('discord_url')->label('Discord')->url(),
                                 ]),
 
-                                /*
-                                 * A second, older set of the same thing: handles
-                                 * rather than URLs, meant for structured data.
-                                 * The front end reads the URLs above; nothing
-                                 * reads these. They stay visible so that the
-                                 * duplication is something you can see rather
-                                 * than something you discover.
-                                 */
-                                Grid::make(3)->schema([
-                                    TextInput::make('seo_social_facebook')->label('Facebook handle'),
-                                    TextInput::make('seo_social_instagram')->label('Instagram handle'),
-                                    TextInput::make('seo_social_twitter')->label('X handle'),
-                                    TextInput::make('seo_social_youtube')->label('YouTube handle'),
-                                    TextInput::make('seo_social_discord')->label('Discord handle'),
-                                ]),
+                                TextInput::make('seo_social_twitter')
+                                    ->label('X handle')
+                                    ->helperText('With the @. Named as the site on every card shared to X.'),
                             ]),
                     ]),
             ])
@@ -368,16 +290,15 @@ class Settings extends Page implements HasForms
     private function keys(): array
     {
         return array_merge(
-            ['site_name', 'site_tagline'],
-            ['seo_meta_description', 'seo_default_keywords', 'seo_title_separator', 'seo_twitter_card_type', 'seo_og_image_default'],
+            ['site_name'],
+            ['seo_meta_description', 'seo_title_separator', 'seo_twitter_card_type', 'seo_og_image_default'],
             self::BOOLEANS,
             ['seo_robots_txt_content'],
-            ['seo_google_verification', 'seo_bing_verification', 'seo_google_analytics_id', 'seo_gtm_id', 'seo_indexnow_key'],
-            ['seo_organization_name', 'seo_organization_legal_name', 'seo_organization_type', 'seo_organization_founding_year', 'seo_organization_founders', 'seo_organization_logo'],
-            ['seo_contact_email', 'seo_contact_phone', 'seo_address_street', 'seo_address_city', 'seo_address_postal', 'seo_address_country'],
-            ['help_livechat_enabled', 'help_livechat_url'],
+            ['seo_google_verification', 'seo_bing_verification', 'seo_indexnow_key'],
+            ['seo_organization_name', 'seo_organization_legal_name', 'seo_organization_type', 'seo_organization_founding_year', 'seo_organization_logo'],
+            ['seo_address_street', 'seo_address_city', 'seo_address_postal', 'seo_address_country'],
             self::SOCIALS_GROUP,
-            ['seo_social_facebook', 'seo_social_instagram', 'seo_social_twitter', 'seo_social_youtube', 'seo_social_discord'],
+            ['seo_social_twitter'],
         );
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Observers;
 
-use App\Events\CommentPosted;
 use App\Events\NotificationReceived;
 use App\Models\Comment;
 use App\Models\GameRating;
@@ -34,10 +33,7 @@ class CommentObserver
      */
     public function created(Comment $comment): void
     {
-        // Only broadcast approved comments
         if ($comment->status === 'approved') {
-            broadcast(new CommentPosted($comment))->toOthers();
-
             // Notify the content owner (if not self-commenting)
             $this->notifyContentOwner($comment);
         }
@@ -48,10 +44,7 @@ class CommentObserver
      */
     public function updated(Comment $comment): void
     {
-        // If comment was just approved, broadcast it
         if ($comment->isDirty('status') && $comment->status === 'approved') {
-            broadcast(new CommentPosted($comment))->toOthers();
-
             // Approval is when the comment starts existing for other people,
             // so it is also when it earns. Paid once ever: a moderator moving
             // a comment between pending and approved must not pay each time.

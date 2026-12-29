@@ -67,9 +67,7 @@ class Gta6AssetsSeeder extends Seeder
 
         // Bust the unfiltered list caches once (observers were skipped)
         Cache::forget('gta6.vehicles.'.md5(serialize(['search' => null, 'class' => null])));
-        Cache::forget('gta6.vehicles.classes');
         Cache::forget('gta6.weapons.'.md5(serialize(['search' => null, 'type' => null])));
-        Cache::forget('gta6.weapons.types');
 
         $this->command?->info(sprintf(
             'GTA6 assets seeded: %d vehicles, %d weapons.',

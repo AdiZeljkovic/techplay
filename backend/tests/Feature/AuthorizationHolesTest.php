@@ -119,9 +119,9 @@ class AuthorizationHolesTest extends TestCase
             'started_at' => now(),
         ]);
 
-        // Null rather than 403 — a refusal confirms the account is private.
-        $this->getJson('/api/v1/presence/quietone')
+        // What somebody is playing, polled, is their daily schedule.
+        $this->getJson('/api/v1/users/quietone')
             ->assertOk()
-            ->assertJsonPath('data', null);
+            ->assertDontSee('Elden Ring');
     }
 }

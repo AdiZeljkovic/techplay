@@ -72,7 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     {
       "@context": "https://schema.org", "@type": s.seo_organization_type || "Organization", "@id": `${ORIGIN}/#organization`, name: s.seo_organization_name || name, url: ORIGIN,
       logo: { "@type": "ImageObject", url: s.seo_organization_logo ? STORAGE + s.seo_organization_logo : `${ORIGIN}/icon-512.png` },
-      sameAs: [s.seo_social_facebook, s.seo_social_twitter ? `https://twitter.com/${String(s.seo_social_twitter).replace("@", "")}` : null, s.seo_social_instagram, s.youtube_url, s.discord_url].filter(Boolean),
+      sameAs: [s.facebook_url, s.instagram_url, s.twitter_url || (s.seo_social_twitter ? `https://x.com/${String(s.seo_social_twitter).replace("@", "")}` : null), s.youtube_url, s.tiktok_url, s.discord_url].filter(Boolean),
       publishingPrinciples: `${ORIGIN}/about#editorial`, correctionsPolicy: `${ORIGIN}/about#editorial`, ownershipFundingInfo: `${ORIGIN}/impressum`,
       ...(s.seo_organization_legal_name ? { legalName: s.seo_organization_legal_name } : {}), ...(s.seo_organization_founding_year ? { foundingDate: String(s.seo_organization_founding_year) } : {}),
       ...(s.seo_address_street && s.seo_address_country ? { address: { "@type": "PostalAddress", streetAddress: s.seo_address_street, addressLocality: s.seo_address_city, postalCode: s.seo_address_postal, addressCountry: s.seo_address_country } } : {}),

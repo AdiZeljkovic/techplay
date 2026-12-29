@@ -17,21 +17,19 @@ class Gta6VehicleObserver
 
     public function saved(Gta6Vehicle $vehicle): void
     {
-        $this->clearCache($vehicle->slug);
+        $this->clearCache();
         // Detail pages were removed — vehicles are a showcase-only listing
         app(RevalidationService::class)->revalidatePaths(['/gta6/vehicles']);
     }
 
     public function deleted(Gta6Vehicle $vehicle): void
     {
-        $this->clearCache($vehicle->slug);
+        $this->clearCache();
         app(RevalidationService::class)->revalidatePaths(['/gta6/vehicles']);
     }
 
-    private function clearCache(string $slug): void
+    private function clearCache(): void
     {
-        Cache::forget("gta6.vehicle.{$slug}");
-        Cache::forget('gta6.vehicles.classes');
 
         // Unfiltered list
         Cache::forget('gta6.vehicles.'.md5(serialize(['search' => null, 'class' => null])));

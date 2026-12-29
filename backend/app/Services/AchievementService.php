@@ -18,6 +18,32 @@ use Illuminate\Support\Facades\Log;
 class AchievementService
 {
     /**
+     * What a badge can be earned for, as the admin offers it. Every key here is
+     * one `resolveValue()` can count; a badge with any other is never awarded.
+     */
+    public const CONDITIONS = [
+        'xp' => 'XP collected',
+        'active_days' => 'Days active',
+        'daily_streak' => 'Daily streak',
+        'achievements_count' => 'Badges unlocked',
+        'games_added' => 'Games in the library',
+        'games_playing' => 'Games being played at once',
+        'games_completed' => 'Games completed',
+        'backlog_completed' => 'Games completed out of the backlog',
+        'games_wishlisted' => 'Games on the wishlist',
+        'collection_platforms' => 'Different platforms in the library',
+        'ratings_count' => 'Written game reviews',
+        'comments_count' => 'Comments',
+        'comment_likes_received' => 'Likes on comments',
+        'friends_count' => 'Friends',
+        'connected_accounts' => 'Connected accounts',
+        'discord' => 'Discord linked and in the server',
+        'email_verified' => 'Email verified',
+        'early_adopter' => 'Joined before the launch date',
+        'orders_count' => 'Shop orders',
+    ];
+
+    /**
      * Check achievements for a user, optionally filtered to specific criteria types.
      * This is the single entry point — call it from any action that could trigger unlocks.
      *

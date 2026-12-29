@@ -3,18 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Models\CollectionGoal;
 use App\Models\User;
 use App\Models\UserGame;
 use App\Traits\ApiResponse;
 use App\Traits\ProfilePrivacy;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 
 /**
- * Collection goals: a target you set, measured live against the shelf.
+ * Collection goals: three suggested targets, measured live against the shelf.
  *
  * Progress is never stored. Every figure below is read from the collection at
  * request time, so a goal cannot drift out of sync with the thing it measures
@@ -25,8 +21,8 @@ class CollectionGoalController extends Controller
 {
     use ApiResponse, ProfilePrivacy;
 
-    /** Sensible starting targets, offered when a user has set none. */
-    private const DEFAULTS = [
+    /** The same for everybody: the screen for choosing your own went with the old design, unused. */
+    private const TARGETS = [
         'complete_games' => 10,
         'unlock_achievements' => 25,
         'shrink_backlog' => 10,
@@ -49,8 +45,6 @@ class CollectionGoalController extends Controller
             return $this->error('This profile is private.', 403);
         }
 
-        $targets = CollectionGoal::where('user_id', $user->id)->pluck('target', 'type');
-
         // The three live figures, one query each and only when needed.
         $completed = fn () => UserGame::where('user_id', $user->id)->where('status', 'completed')->count();
         $backlog = fn () => UserGame::where('user_id', $user->id)->where('status', 'backlog')->count();
@@ -58,9 +52,7 @@ class CollectionGoalController extends Controller
         $library = fn () => UserGame::where('user_id', $user->id)->count();
 
         $goals = [];
-        foreach (CollectionGoal::TYPES as $type) {
-            $target = (int) ($targets[$type] ?? self::DEFAULTS[$type]);
-
+        foreach (self::TARGETS as $type => $target) {
             // shrink_backlog counts *down* — done when you're at or under it,
             // so its bar fills as the pile shrinks rather than as it grows.
             if ($type === 'shrink_backlog') {
@@ -87,33 +79,9 @@ class CollectionGoalController extends Controller
                 'current' => $current,
                 'percent' => $percent,
                 'done' => $percent >= 100,
-                'is_default' => ! $targets->has($type),
             ];
         }
 
         return $this->success($goals);
-    }
-
-    /**
-     * PUT /me/collection-goals — set or clear targets, one call for all three.
-     */
-    public function update(Request $request): JsonResponse
-    {
-        $data = $request->validate([
-            'goals' => 'required|array|max:'.count(CollectionGoal::TYPES),
-            'goals.*.type' => ['required', Rule::in(CollectionGoal::TYPES)],
-            'goals.*.target' => 'required|integer|min:1|max:10000',
-        ]);
-
-        $userId = Auth::id();
-
-        foreach ($data['goals'] as $goal) {
-            CollectionGoal::updateOrCreate(
-                ['user_id' => $userId, 'type' => $goal['type']],
-                ['target' => $goal['target']],
-            );
-        }
-
-        return $this->success(null, 'Goals updated');
     }
 }

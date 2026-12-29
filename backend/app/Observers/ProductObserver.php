@@ -2,7 +2,6 @@
 
 namespace App\Observers;
 
-use App\Events\ProductStockUpdated;
 use App\Models\Product;
 use Illuminate\Support\Facades\Cache;
 
@@ -21,11 +20,6 @@ class ProductObserver
      */
     public function updated(Product $product): void
     {
-        // Broadcast stock changes
-        if ($product->isDirty('stock')) {
-            broadcast(new ProductStockUpdated($product))->toOthers();
-        }
-
         $this->invalidateCache($product);
     }
 

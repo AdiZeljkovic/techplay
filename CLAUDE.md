@@ -125,7 +125,6 @@ pull itself.
 - `SanitizationService` — XSS protection for all user content
 - `ImageOptimizer` (GD, writes `_thumb`/`_medium`/`_large`) and `ImageDimensionService` (measures a cover so a share card can declare its size). There is no `ImageService`. A third one, `ImageOptimizationService`, needs `intervention/image`, which is **not in composer.json** — so it reports itself unavailable and every caller no-ops, and the media library ships originals only. Install the package or delete the service; do not add a fourth.
 - `IndexNowService` — pings Bing/Yandex on publish via the `SubmitIndexNow` job
-- `SchemaService` — generates JSON-LD structured data
 - `PayPalService` + `PayPalWebhookController` — shop orders (signature-verified webhooks)
 - `CacheService` / `RevalidationService` — response caching with on-demand Next.js revalidation. The store is **Redis** (`CACHE_STORE=redis`, verified at runtime 28 Aug 2026 — this line has claimed `file` and, before that, Redis; it is Redis). Listing keys are still kept in a register as they are written, which is machinery a file store needed and Redis does not; it is harmless and has not been unwound. **Article cache keys are built by `CacheService::articleShowKey()` and cleared by `forgetArticle()` / `forgetListings()` — never write one out by hand, in code or in a test.** They were spelled in three places once, the versions drifted, and edits stopped reaching readers for an hour while a test that hardcoded the stale key reported green (fixed 19 Aug 2026).
 
@@ -151,7 +150,7 @@ pull itself.
 
 **Client state:** `useSession()` (member, library, reminders) and `lib/client.ts` (`send`, `useApi`, `say`, `why`). Two themes, dark by default: every colour is a role token in `app/theme.css` (never a literal `#fff` in new CSS), the switch is `lib/theme.ts` + `components/Theme.tsx`.
 
-**SEO:** `GlobalSeo` component renders dynamic meta tags. `SchemaService` (backend) and inline JSON-LD in `layout.tsx` provide Organization + WebSite structured data. `SeoMeta` / `PageSeo` models allow per-page SEO overrides via the admin panel.
+**SEO:** `GlobalSeo` component renders dynamic meta tags. All JSON-LD is written by the frontend; Organization + WebSite come from `layout.tsx`. `SeoMeta` / `PageSeo` models allow per-page SEO overrides via the admin panel.
 
 **Environment variables:**
 - `NEXT_PUBLIC_API_URL` — e.g., `https://api-beta.techplay.gg/api/v1`

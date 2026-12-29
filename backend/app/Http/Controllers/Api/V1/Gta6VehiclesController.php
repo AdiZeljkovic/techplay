@@ -48,37 +48,4 @@ class Gta6VehiclesController extends Controller
 
         return $this->success($data);
     }
-
-    /**
-     * GET /api/v1/gta6/vehicles/{slug}
-     */
-    public function show(string $slug): JsonResponse
-    {
-        $data = Cache::remember("gta6.vehicle.{$slug}", CacheService::TTL_DAY, function () use ($slug) {
-            return Gta6Vehicle::where('is_published', true)->where('slug', $slug)->first();
-        });
-
-        if (! $data) {
-            return $this->notFound('Vehicle not found');
-        }
-
-        return $this->success($data);
-    }
-
-    /**
-     * GET /api/v1/gta6/vehicles/classes — distinct classes for filters
-     */
-    public function classes(): JsonResponse
-    {
-        $data = Cache::remember('gta6.vehicles.classes', CacheService::TTL_DAY, function () {
-            return Gta6Vehicle::where('is_published', true)
-                ->whereNotNull('vehicle_class')
-                ->distinct()
-                ->orderBy('vehicle_class')
-                ->pluck('vehicle_class')
-                ->values();
-        });
-
-        return $this->success($data);
-    }
 }

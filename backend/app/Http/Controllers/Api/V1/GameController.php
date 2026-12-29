@@ -128,27 +128,6 @@ class GameController extends Controller
         return $out === [] ? null : $out + ['count' => (int) ($seconds['count'] ?? 0)];
     }
 
-    /**
-     * A random game with a real description — powers the "Random Game" button.
-     * Random offset instead of ORDER BY random() so it stays fast on 200K rows.
-     */
-    public function random()
-    {
-        $count = Cache::remember('games.random_count', 3600, fn () => Game::whereNotNull('description')->count());
-
-        if ($count < 1) {
-            return response()->json(['message' => 'No games available'], 404);
-        }
-
-        $game = Game::whereNotNull('description')
-            ->orderBy('id')
-            ->offset(random_int(0, $count - 1))
-            ->limit(1)
-            ->first(['slug', 'name']);
-
-        return response()->json($game);
-    }
-
     /** How many votes at the catalogue's average every rating is weighed against. */
     private const TRUST = 25;
 

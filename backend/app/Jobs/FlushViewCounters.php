@@ -31,7 +31,6 @@ class FlushViewCounters implements ShouldQueue
 
     public function handle(): void
     {
-        $this->flushPattern('views:thread:*', 'threads', 'view_count');
         $this->flushPattern('views:article:*', 'articles', 'views');
         $this->flushPattern('views:game:*', 'games', 'views');
         $this->flushPattern('views:guide:*', 'guides', 'views');

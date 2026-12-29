@@ -12,7 +12,6 @@ class SiteSettingSeeder extends Seeder
         $settings = [
             // General
             ['key' => 'site_name', 'value' => 'TechPlay', 'type' => 'text', 'group' => 'general'],
-            ['key' => 'site_tagline', 'value' => 'Gaming Portal', 'type' => 'text', 'group' => 'general'],
             ['key' => 'logo_url', 'value' => '/logo.png', 'type' => 'image', 'group' => 'general'],
 
             // Socials
@@ -26,8 +25,6 @@ class SiteSettingSeeder extends Seeder
             // answer it. Seeded rather than left absent so the switch exists
             // in the admin before Rocket.Chat does — the day it is ready
             // should be a toggle, not a release.
-            ['key' => 'help_livechat_enabled', 'value' => '0', 'type' => 'boolean', 'group' => 'general'],
-            ['key' => 'help_livechat_url', 'value' => '', 'type' => 'text', 'group' => 'general'],
 
             // Contact
             ['key' => 'contact_email', 'value' => 'info@techplay.gg', 'type' => 'text', 'group' => 'contact'],

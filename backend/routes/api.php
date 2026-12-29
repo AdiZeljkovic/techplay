@@ -58,7 +58,6 @@ use App\Http\Controllers\Api\V1\RedirectController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SearchController;
-use App\Http\Controllers\Api\V1\SeoController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\SocialAuthController;
@@ -72,7 +71,6 @@ use App\Http\Controllers\Api\V1\TrackingController;
 use App\Http\Controllers\Api\V1\TrophyCaseController;
 use App\Http\Controllers\Api\V1\UserRatingController;
 use App\Http\Controllers\Api\V1\VerificationController;
-use App\Http\Controllers\Api\V1\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -296,7 +294,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/shop/orders/cod', [ShopController::class, 'storeOrder'])->middleware('throttle:10,10,orders');
 
         // Game Ratings (Auth)
-        Route::get('/games/{slug}/ratings/my', [GameRatingController::class, 'my']);
         Route::middleware('throttle:30,1')->post('/games/{slug}/ratings', [GameRatingController::class, 'upsert']);
         Route::middleware('throttle:30,1')->delete('/games/{slug}/ratings', [GameRatingController::class, 'destroy']);
 
@@ -305,10 +302,6 @@ Route::prefix('v1')->group(function () {
         Route::middleware('throttle:60,1')->put('/collection/games/{slug}', [GameCollectionController::class, 'upsert']);
         Route::middleware('throttle:60,1')->delete('/collection/games/{slug}', [GameCollectionController::class, 'destroy']);
         Route::middleware('throttle:5,1')->post('/collection/import', [GameCollectionController::class, 'import']);
-
-        // Presence (Auth) — set / clear what you're currently playing
-        Route::post('/presence', [PresenceController::class, 'store']);
-        Route::delete('/presence', [PresenceController::class, 'destroy']);
 
         // Library index — slug→status map for badge rendering
         Route::get('/collection/index', [GameCollectionController::class, 'libraryIndex']);
@@ -319,9 +312,6 @@ Route::prefix('v1')->group(function () {
         // Upcoming releases from user's wishlist/backlog
         Route::get('/collection/upcoming', [GameCollectionController::class, 'upcoming']);
         Route::post('/calendar/{slug}/reminder', [CalendarController::class, 'toggleReminder']);
-
-        // Collection goals (targets are yours to set; progress is read live)
-        Route::put('/me/collection-goals', [CollectionGoalController::class, 'update']);
 
         // Trophy case — the five achievements the owner chooses to show
         Route::get('/me/trophy-case/available', [TrophyCaseController::class, 'available']);
@@ -494,9 +484,6 @@ Route::prefix('v1')->group(function () {
         // How many members there are, and a few of them for the homepage
         Route::get('/community', [CommunityController::class, 'index']);
 
-        // Presence (Public) — profile page reads who's playing what
-        Route::get('/presence/{username}', [PresenceController::class, 'show']);
-
         // Shop
         Route::get('/shop/products', [ShopController::class, 'index']);
         Route::get('/shop/products/{slug}', [ShopController::class, 'show']);
@@ -551,12 +538,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/characters/{slug}', [Gta6CharactersController::class, 'show']);
 
             Route::get('/vehicles', [Gta6VehiclesController::class, 'index']);
-            Route::get('/vehicles/classes', [Gta6VehiclesController::class, 'classes']);
-            Route::get('/vehicles/{slug}', [Gta6VehiclesController::class, 'show']);
 
             Route::get('/weapons', [Gta6WeaponsController::class, 'index']);
-            Route::get('/weapons/types', [Gta6WeaponsController::class, 'types']);
-            Route::get('/weapons/{slug}', [Gta6WeaponsController::class, 'show']);
         });
 
         // Comments
@@ -602,7 +585,6 @@ Route::prefix('v1')->group(function () {
         Route::get('/gw2/public/changes', [Gw2PublicController::class, 'changes']);
 
         Route::get('/games/hub', [GameHubController::class, 'index']);
-        Route::get('/games/random', [GameController::class, 'random']);
         Route::get('/games', [GameController::class, 'index']);
         // One call for a whole game page. Five separate ones per render put the
         // catalogue over the API's per-IP rate limit at twelve views a minute.
@@ -634,18 +616,6 @@ Route::prefix('v1')->group(function () {
     Route::get('/chat/attachments/{message}', [ChatController::class, 'attachment'])
         ->middleware('signed')
         ->name('chat.attachment');
-
-    // Manual Discord announcement relay (staff check inside the controller)
-    Route::middleware(['auth:sanctum', 'throttle:10,1'])
-        ->post('/webhooks/discord/notify', [WebhookController::class, 'notify']);
-
-    // SEO Tools (Admin only)
-    Route::middleware(['auth:sanctum'])->prefix('seo')->group(function () {
-        Route::post('/suggest-links', [SeoController::class, 'suggestLinks']);
-        Route::get('/orphan-pages', [SeoController::class, 'getOrphanPages']);
-        Route::get('/articles/{article}/inbound-links', [SeoController::class, 'getInboundLinks']);
-        Route::get('/articles/{article}/schemas', [SeoController::class, 'getSchemas']);
-    });
 
     // ═══════════════════════════════════════════════════════════════════════
     // GIVEAWAYS

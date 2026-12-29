@@ -48,37 +48,4 @@ class Gta6WeaponsController extends Controller
 
         return $this->success($data);
     }
-
-    /**
-     * GET /api/v1/gta6/weapons/{slug}
-     */
-    public function show(string $slug): JsonResponse
-    {
-        $data = Cache::remember("gta6.weapon.{$slug}", CacheService::TTL_DAY, function () use ($slug) {
-            return Gta6Weapon::where('is_published', true)->where('slug', $slug)->first();
-        });
-
-        if (! $data) {
-            return $this->notFound('Weapon not found');
-        }
-
-        return $this->success($data);
-    }
-
-    /**
-     * GET /api/v1/gta6/weapons/types — distinct types for filters
-     */
-    public function types(): JsonResponse
-    {
-        $data = Cache::remember('gta6.weapons.types', CacheService::TTL_DAY, function () {
-            return Gta6Weapon::where('is_published', true)
-                ->whereNotNull('weapon_type')
-                ->distinct()
-                ->orderBy('weapon_type')
-                ->pluck('weapon_type')
-                ->values();
-        });
-
-        return $this->success($data);
-    }
 }

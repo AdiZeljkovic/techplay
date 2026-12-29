@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\AchievementResource\Pages;
 use App\Models\Achievement;
+use App\Services\AchievementService;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -46,16 +47,11 @@ class AchievementResource extends Resource
                     ->numeric()
                     ->default(10),
                 Forms\Components\Select::make('criteria_type')
-                    ->options([
-                        'comments_count' => 'Comments Count',
-                        'login_streak' => 'Login Streak',
-                        'xp' => 'XP',
-                        'friends_count' => 'Friends Count',
-                        'gamertags' => 'Gamertags',
-                        'pc_specs' => 'PC Specs',
-                        'special' => 'Special',
-                        'email_verified' => 'Email Verified',
-                    ])
+                    ->label('Condition')
+                    // A retired badge keeps the condition it was earned under,
+                    // so opening one to fix a typo does not change its meaning.
+                    ->options(fn (?Achievement $record) => AchievementService::CONDITIONS
+                        + ($record && ! isset(AchievementService::CONDITIONS[$record->criteria_type]) ? [$record->criteria_type => $record->criteria_type.' (retired)'] : []))
                     ->required(),
                 Forms\Components\TextInput::make('criteria_value')
                     ->required()

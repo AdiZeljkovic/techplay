@@ -138,19 +138,6 @@ class GameRatingController extends Controller
     }
 
     /**
-     * GET /games/{slug}/ratings/my
-     * Auth — returns current user's rating for this game
-     */
-    public function my(Request $request, string $slug)
-    {
-        $rating = GameRating::where('game_slug', $slug)
-            ->where('user_id', $request->user()->id)
-            ->first();
-
-        return response()->json($rating);
-    }
-
-    /**
      * POST /games/{slug}/ratings
      * Auth — create or update rating
      */

@@ -43,7 +43,6 @@ class UserDataExportService
         'user_games' => ['column' => 'user_id', 'as' => 'collection'],
         'game_lists' => ['column' => 'user_id', 'as' => 'lists'],
         'game_ratings' => ['column' => 'user_id', 'as' => 'game_ratings'],
-        'collection_goals' => ['column' => 'user_id', 'as' => 'collection_goals'],
         'trophy_case_slots' => ['column' => 'user_id', 'as' => 'trophy_case'],
         'steam_achievements' => ['column' => 'user_id', 'as' => 'steam_achievements'],
         'gta6_marks' => ['column' => 'user_id', 'as' => 'gta6_progress'],

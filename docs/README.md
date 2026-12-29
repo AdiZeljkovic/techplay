@@ -333,7 +333,6 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 | `TasteMatchService` | ukus korisnika i poklapanje dva člana |
 | `SteamService`, `OpenXblService`, `PlayStationService`, `GogService`, `EpicService` | pet platformi |
 | `PresenceService` | ko šta trenutno igra (Steam) |
-| `SchemaService` | JSON-LD — **ali ga čita samo staff debug endpoint**, vidi §17 |
 | `SubmitIndexNow` (**job**, ne servis — `IndexNowService` ne postoji) | javlja Bingu/Yandexu pri objavi, vidi §13 |
 | `NginxPageCache` | briše nginx keš za pojedinu igru |
 | `ImageOptimizer` | GD, pravi `_thumb`/`_medium`/`_large` |
@@ -377,6 +376,19 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
   prijava potrošilo bi i „zaboravljena lozinka”, a lajkovi učešće u giveawayu. Zato strogi limiti
   imaju ime kao treći parametar (`throttle:3,10,contact`). Novi strogi limit dobija svoje ime.
 - `PUT /user/profile`: polje poslano prazno se briše, a polje koje nije poslano ostaje.
+
+### Čišćenje ostataka (30. 12. 2026.)
+
+Poslije obrisanih sistema (forum, WoW Analyzer, leaderboard, Feed, Support…) ostali su dijelovi koje niko ne poziva.
+Skinuto je: SEO alati za urednike i Discord webhook u API-ju, ručni „šta igram”, nasumična igra, posebni ciljevi po
+članu (tri predložena ostaju), emitovanje događaja koje sajt ne sluša (komentar, vodič, zaliha), četiri jednokratne
+komande, i postavke koje ništa nije čitalo (live chat, Analytics/GTM ID, ključne riječi, slogan, kontakt, stari nazivi
+mreža, prekidači za indeksiranje). **Postavka ide u admin tek kad je nešto čita.**
+
+- Uslov značke bira se iz `AchievementService::CONDITIONS`; svaki tamo mora imati granu u `resolveValue()`. Forma je
+  nudila osam od dvadesetak, pa bi čuvanje značke za završene igre tražilo drugi uslov.
+- Značke iz foruma su `is_hidden` i ostaju na profilima onih koji su ih zaradili.
+- `article_reads` i `users.pc_specs` drže podatke članova, a novi dizajn ih više ne puni.
 
 ### Discord bot (29. 12. 2026.)
 
@@ -756,8 +768,8 @@ obrisane (vidi „Uklonjeno” u §5), a dodana je `reward_marks`.
 | `users` | 60 |
 
 **73 od 120 tabela je prazno.** To nisu sve greške — dio je za funkcije koje još
-nisu puštene (`products`, `orders`), dio je mrtav ostatak
-(`faq_items`, `seo_metas`). Vidi §17.
+nisu puštene (`products`, `orders`). Prazni ostaci bez modela (`videos`, `faq_items`, `seo_metas`,
+`collection_goals`) su skinuti 30. 12. 2026.
 
 ### Konvencije
 
@@ -1240,7 +1252,7 @@ php artisan test --filter TestName
 vendor/bin/pint                         # formatiranje
 ```
 
-**1 145 testova prolazi**, 2 preskočena (29. 12. 2026, grana `redizajn`). PHPUnit, SQLite u memoriji.
+**1 139 testova prolazi**, 2 preskočena (29. 12. 2026, grana `redizajn`). PHPUnit, SQLite u memoriji.
 
 Frontend nema test alat — provjera je `npx tsc --noEmit`, `npx eslint` i
 `npm run build`. **`npm run build` lokalno pada** na `ECONNREFUSED` prema
@@ -1546,10 +1558,8 @@ Mrtvo, prazno ili nedovršeno — da niko ne gradi na tome.
 
 | Stvar | Istina |
 |---|---|
-| `SchemaService` | radi, ali ga čita **samo staff debug endpoint** — ništa što emituje nikad nije stiglo do čitaoca. JSON-LD koji Google vidi piše frontend. |
 | `ImageOptimizationService` | traži `intervention/image`, koje **nije u composer.json** — prijavljuje se kao nedostupan i svaki pozivalac tiho ne uradi ništa. Instaliraj paket ili obriši servis; **ne dodaj četvrti**. |
 | `maintenance_mode` postavka | middleware i `/coming-soon` obrisani; postavka je preživjela i **spojena je ni na šta**. Za gašenje sajta koristi `php artisan down` ili nginx. |
-| `faq_items`, `seo_metas` | prazne tabele bez modela; audit kaže da ih treba obrisati. **Nije urađeno** — brisanje tabela na produkciji traži izričitu odluku. |
 | `products`, `orders` | prazne jer shop **nije pušten**. PayPal je u sandboxu. |
 | Registar listing ključeva | mašinerija koju je trebao file store, a Redis je ne treba. Bezopasna, nije razmotana. |
 | `template/` | Next starter s kojim je sajt počeo. **Obrisan 7. 9. 2026** — niko ga nije referencirao od 20. juna. |

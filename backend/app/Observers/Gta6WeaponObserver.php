@@ -16,21 +16,19 @@ class Gta6WeaponObserver
 
     public function saved(Gta6Weapon $weapon): void
     {
-        $this->clearCache($weapon->slug);
+        $this->clearCache();
         // Detail pages were removed — weapons are a showcase-only listing
         app(RevalidationService::class)->revalidatePaths(['/gta6/weapons']);
     }
 
     public function deleted(Gta6Weapon $weapon): void
     {
-        $this->clearCache($weapon->slug);
+        $this->clearCache();
         app(RevalidationService::class)->revalidatePaths(['/gta6/weapons']);
     }
 
-    private function clearCache(string $slug): void
+    private function clearCache(): void
     {
-        Cache::forget("gta6.weapon.{$slug}");
-        Cache::forget('gta6.weapons.types');
 
         // Unfiltered list
         Cache::forget('gta6.weapons.'.md5(serialize(['search' => null, 'type' => null])));
