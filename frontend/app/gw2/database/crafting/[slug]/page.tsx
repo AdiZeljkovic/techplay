@@ -35,9 +35,9 @@ export default async function Recipe({ params }: P) {
   if (!r) notFound();
   const { item, requires, forge, tree, materials, used_in: used, prices } = r, p = prices?.materials, own = prices?.item, ads = r.indexable && r.craftable;
   return (
-    <Shell><AccountHost>
+    <Shell wide><AccountHost>
       <Ld of={crumbs(["Guild Wars 2 database", "/gw2/database"], ["Crafting", "/gw2/database/crafting"], [item.name, href(item.id, item.slug)])} />
-      <Page art="crafting" on="Database" data="Recipes" ad={ads} icon={item.icon} title={<span style={{ color: RARITY[item.rarity ?? ""] }}>{item.name}</span>}
+      <Page art="crafting" on="Recipes" ad={ads} icon={item.icon} title={<span style={{ color: RARITY[item.rarity ?? ""] }}>{item.name}</span>}
         line={<>{item.rarity} {item.type?.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()}{item.level ? `, level ${item.level}` : ""}.{requires?.disciplines.length ? ` Made by ${requires.disciplines.join(" or ")}, rating ${requires.min_rating}.` : ""}{forge ? ` Made in the Mystic Forge${forge.random ? `. It is random: about ${nf(forge.attempts)} ${forge.attempts === 1 ? "try" : "tries"} on average` : ""}.` : ""}</>}>
         <div className="gw__g">
           {(r.craftable || item.wiki) && <p className="tyr__lk rcl">{r.craftable && <a href={`/gw2/planner?item=${item.id}`}>Plan it against your bank</a>}{item.wiki?.url && <a href={item.wiki.url} target="_blank" rel="noopener noreferrer">Read on the wiki</a>}{item.wiki?.chat_link && <code>{item.wiki.chat_link}</code>}</p>}

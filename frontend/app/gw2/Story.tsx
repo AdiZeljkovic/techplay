@@ -13,8 +13,8 @@ export function Story() {
   const seasons = (d?.seasons ?? []).filter((s) => s.stories.length), chapters = seasons.reduce((n, s) => n + s.stories.filter((r) => r.steps_seen > 0).length, 0), started = seasons.filter((s) => s.steps_seen > 0).length;
   const who = c ? [c.race, c.profession, `level ${c.level}`].filter(Boolean).join(", ") : "";
   return (
-    <Page art="story" on="Hero" hero="Story" ad={known} title={!d ? "Your story" : known ? `Story detected on ${d.character}` : `Nothing read for ${d.character} yet`} line={who || "Story progress is read from your own account, one character at a time."}
-      side={d && d.characters.length > 1 && <div className="gw__set"><CharacterPick list={d.characters} current={d.character} label="Character" line={(x) => `${x.name}, ${[x.race, x.profession, `level ${x.level}`].filter(Boolean).join(", ")}`} /></div>}>
+    <Page art="story" on="Story" ad={known} title={!d ? "Your story" : known ? `Story detected on ${d.character}` : `Nothing read for ${d.character} yet`} line={who || "Story progress is read from your own account, one character at a time."}
+      set={d && d.characters.length > 1 && <div className="gw__set"><CharacterPick list={d.characters} current={d.character} label="Character" line={(x) => `${x.name}, ${[x.race, x.profession, `level ${x.level}`].filter(Boolean).join(", ")}`} /></div>}>
       {!d ? <Gate q={q} what="The game's seasons in order, with the chapters we can detect on each of your characters." needs="characters" /> : <>
         <Notice />
         {!known ? <section className="pl"><p>We have not read this character&apos;s story. That is not the same as it being empty. Story needs the characters and progression permissions on your key, and a full read.</p></section> : (

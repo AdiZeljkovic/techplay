@@ -19,7 +19,7 @@ export function Ledger() {
   const label = (p: Gw2OwnedProduct) => p.owned === null ? (p.how === "unknown" ? "The game does not say" : "Unknown") : !p.owned ? "Not owned" : p.how === "free" ? "Free" : p.how === "included" ? `Comes with ${p.with.map(name).join(" and ")}` : "Owned";
   const came = list.filter((p) => p.owned && (p.how === "included" || (p.how === "free" && p.kind === "living_world")));
   return (
-    <Page art="account" on="Hero" hero="Account" title={conn?.account_name ?? "Your account"} line={conn?.last_synced_at ? `Last read ${ago(conn.last_synced_at)}.` : "What the account holds, and what the key can see."}>
+    <Page art="account" on="Account" title={conn?.account_name ?? "Your account"} line={conn?.last_synced_at ? `Last read ${ago(conn.last_synced_at)}.` : "What the account holds, and what the key can see."}>
       {!d ? <Gate q={q} what="What you own, your legendary armory, the trading post, your collections, and the key we read them with." /> : <>
         <Notice />
         <div className="gw__g">

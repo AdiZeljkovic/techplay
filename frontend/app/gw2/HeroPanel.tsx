@@ -31,9 +31,9 @@ export function HeroPanel() {
   const fig = (href: string, label: string, value: string | number, note: string) => <li><a href={href}><span>{label}<small>{note}</small></span><b>{value}</b></a></li>;
 
   return (
-    <Page art="dashboard" on="Hero" hero="Overview" ad={!!d} icon={emblem(c?.profession)} title={gear?.character ?? d?.account.name ?? conn?.account_name ?? "Your hero"}
+    <Page art="dashboard" on="Overview" ad={!!d} icon={emblem(c?.profession)} title={gear?.character ?? d?.account.name ?? conn?.account_name ?? "Your hero"}
       line={!d ? null : !gear ? null : <>{c && `Level ${c.level} ${[c.race, c.profession].filter(Boolean).join(" ")}. `}{gear.crafting.length ? `Crafts as ${gear.crafting.join(" and ")}.` : "No crafting discipline is active, and ascended armour and weapons are crafted."}</>}
-      side={d && gear && d.characters.length > 1 && <div className="gw__set"><CharacterPick auto list={d.characters} current={gear.character} label="Advice is about" line={(x) => `${x.name}, ${x.profession ?? "unknown profession"}, level ${x.level}`} /></div>}>
+      set={d && gear && d.characters.length > 1 && <div className="gw__set"><CharacterPick auto list={d.characters} current={gear.character} label="Advice is about" line={(x) => `${x.name}, ${x.profession ?? "unknown profession"}, level ${x.level}`} /></div>}>
       {!d ? <Gate q={q} what="Your character's twelve worn pieces the way the game shows them, with the figures that matter beside them." /> : <>
         <Notice />
         <div className="gw__g">

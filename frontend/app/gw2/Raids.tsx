@@ -13,7 +13,7 @@ export function Raids() {
   /* Without the permission every count would read as none, which is not what we know */
   const read = !!conn?.permissions.includes("progression"), done = d?.raids.wings.reduce((n, w) => n + w.encounters.filter((e) => e.type === "Boss" && e.cleared_this_week).length, 0) ?? 0;
   return (
-    <Page art="raids" on="Hero" hero="Raids and bosses" ad={!!d} title={d && read ? `${done} of ${d.raids.bosses_total} raid bosses this week` : "Raids and bosses"} line="Raids reset weekly, world bosses and dungeon paths daily. Each figure here is for the reset you are in.">
+    <Page art="raids" on="Raids and bosses" ad={!!d} title={d && read ? `${done} of ${d.raids.bosses_total} raid bosses this week` : "Raids and bosses"} line="Raids reset weekly, world bosses and dungeon paths daily. Each figure here is for the reset you are in.">
       {!d ? <Gate q={q} what="Every raid wing with what you cleared this week, and the world bosses and dungeon paths you did today." /> : <>
         <Notice today />
         <div className="gw__g">

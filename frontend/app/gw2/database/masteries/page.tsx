@@ -19,9 +19,9 @@ export const metadata: Metadata = {
 export default async function MasteriesPage() {
   const order = Object.values(REGION), regions = (await getMasteries()).map((r) => ({ ...r, region: REGION[r.catalogue_region] ?? r.region })).sort((a, b) => order.indexOf(a.region) - order.indexOf(b.region));
   return (
-    <Shell><AccountHost>
+    <Shell wide><AccountHost>
       <Ld of={crumbs(["Guild Wars 2 database", "/gw2/database"], ["Mastery tracks", "/gw2/database/masteries"])} />
-      <Page art="masteries" on="Database" data="Mastery tracks" title="Masteries, tier by tier" line="What each track unlocks, what it costs, and how to start it, in the game's own words.">
+      <Page art="masteries" on="Mastery tracks" title="Masteries, tier by tier" line="What each track unlocks, what it costs, and how to start it, in the game's own words.">
         <Masteries regions={regions} />
       </Page>
     </AccountHost></Shell>

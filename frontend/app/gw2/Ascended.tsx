@@ -30,8 +30,8 @@ export function Ascended() {
   const line = !a ? "The set is read off your own characters, piece by piece." : whole ? `All ${a.total} pieces are ascended or better. ${a.core.done} of ${a.core.total} core slots counting trinkets and the back item.` : `${a.done} of ${a.total} pieces are ascended.${a.stats ? ` Planning the rest in ${a.stats}${a.weight ? `, ${a.weight.toLowerCase()} armour` : ""}.` : ""}`;
 
   return (
-    <Page art="ascended" on="Hero" hero="Ascended" ad={!!a} title={!a ? "Your ascended armour" : whole ? `${a.character.name}'s armour is all ascended` : `Finish ${a.character.name}'s ascended armour`} line={line}
-      side={a && <div className="gw__set">
+    <Page art="ascended" on="Ascended" ad={!!a} title={!a ? "Your ascended armour" : whole ? `${a.character.name}'s armour is all ascended` : `Finish ${a.character.name}'s ascended armour`} line={line}
+      set={a && <div className="gw__set">
         {a.characters.length > 1 && <CharacterPick list={a.characters} current={a.character.name} label="Character" line={(c) => `${c.name}, ${c.profession ?? "unknown profession"}, ${c.armour_done} of ${a.total}`} />}
         {!a.weight_known && <label><span>Armour weight</span><select value={weight || a.weight || ""} onChange={(e) => setWeight(e.target.value)}><option value="">Choose one</option>{["Heavy", "Medium", "Light"].map((w) => <option key={w}>{w}</option>)}</select></label>}
         {a.stat_options.length > 0 && <label><span>Stats</span><select value={stats || a.stats || ""} onChange={(e) => setStats(e.target.value)}>{!a.stats && <option value="">Choose some</option>}{a.stat_options.map((s) => <option key={s} value={s}>{s === a.stats_worn ? `${s} (what you wear)` : s}</option>)}</select></label>}

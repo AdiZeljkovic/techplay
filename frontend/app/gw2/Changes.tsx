@@ -27,7 +27,7 @@ export function Changes({ all }: { all: Gw2Change[] }) {
   };
   return (
     <Page art="whats-new" on="What changed" title="What changed while you were away" line="Every dated change worth knowing, with a source you can check." ad={all.length > 0}
-      side={<form className="gw__set" onSubmit={(e: FormEvent) => { e.preventDefault(); void save(date || null); }}>
+      set={<form className="gw__set" onSubmit={(e: FormEvent) => { e.preventDefault(); void save(date || null); }}>
         {mine ? <label><span>I last played on</span><input type="date" value={date} min="2012-08-28" max={new Date().toISOString().slice(0, 10)} disabled={busy} aria-invalid={!!error} onChange={(e) => setDate(e.target.value)} /></label>
           : <label><span>I last played in</span><select value={since} onChange={(e) => setSince(e.target.value)}><option value="all">Show everything</option>{years.map((y) => <option key={y} value={y}>{y}</option>)}</select></label>}
         {mine && date !== kept && <button type="submit" className="tyr__sk" disabled={busy}>{date ? "Show what changed since" : "Show everything"}</button>}
@@ -35,9 +35,11 @@ export function Changes({ all }: { all: Gw2Change[] }) {
         {error && <p className="tyr__err" role="alert">{error}</p>}
         <label><span>Kind of change</span><select value={cat} onChange={(e) => setCat(e.target.value)}><option value="all">All of them</option>{cats.map((c) => <option key={c} value={c}>{LABEL[c] ?? c.replace(/_/g, " ")}</option>)}</select></label>
         <label><span>Applies to</span><select value={game} onChange={(e) => setGame(e.target.value)}><option value="all">Everything</option>{games.map((c) => <option key={c}>{c}</option>)}</select></label>
+      </form>}>
+      <div className="gw__say">
         <p className="tyr__fine" role="status">{shown.length} of {list.length} changes{mine ? `${kept ? ` since ${full(kept)}` : ""}, only for what your account owns. The game does not report whether you own Visions of Eternity, so its changes stay in and are marked` : ""}.</p>
         {(state === "guest" || state === "none") && <p className="tyr__fine"><a href="/gw2">Connect your account</a> to see only what applies to what you own, since the day you left.</p>}
-      </form>}>
+      </div>
       <div className="gw__g">
         {groups.length === 0 ? <section className="pl"><p>{list.length ? "Nothing matches. Try a wider choice." : "Nothing we have recorded changed since then."}</p></section> : groups.map(([m, rows]) => (
           <section key={m} className="pl"><h2>{m}</h2>

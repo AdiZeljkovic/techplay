@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <Shell><AccountHost><Fractals /></AccountHost></Shell>;
+  return <Shell wide><AccountHost><Fractals /></AccountHost></Shell>;
 }

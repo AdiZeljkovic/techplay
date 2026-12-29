@@ -8,7 +8,7 @@ import { Shell } from "../../../studios/Shell";
 import { AccountHost } from "../../Account";
 import { ART } from "../../art";
 import { Page } from "../../Frame";
-import { GuideNav } from "../../GuideNav";
+import { shelf } from "../../guides";
 import { day } from "../../hero";
 import { crumbs, guideArticle } from "../../jsonld";
 import { Chain, Personal } from "../../Personal";
@@ -32,9 +32,9 @@ export default async function GuidePage({ params }: P) {
   if (!g) notFound();
   const next = Object.entries(g.next_steps ?? {}), sources = g.sources ?? [], [first, rest] = splitForAd(g.body ?? "");
   return (
-    <Shell><AccountHost>
+    <Shell wide><AccountHost>
       <Ld of={[guideArticle(g), crumbs(["Guild Wars 2", "/gw2/database"], [g.title, g.path])]} />
-      <Page art={ART[g.family] ?? "guides"} on="Guides" title={g.title} line={g.standfirst} ad side={<GuideNav guides={guides} on={g.title} />}>
+      <Page art={ART[g.family] ?? "guides"} on="Guides" title={g.title} line={g.standfirst} ad sub={shelf(guides, g)}>
         <div className="gw__g">
           <div className="gw__col c8">
           <article className="pl gtx">

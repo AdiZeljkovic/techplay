@@ -22,7 +22,7 @@ export function Legendary() {
   /* On a narrow page the answer is above the hall, out of sight of the tile that asked for it */
   useEffect(() => { const b = box.current; if (at === null || !b) return; const r = b.getBoundingClientRect(); if (r.top < 80 || r.top > innerHeight - 200) b.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [at]);
   return (
-    <Page art="legendary" on="Hero" hero="Legendary" ad={!!d} title={d && all.length ? `${plan} of ${all.length} legendaries can be planned now` : "Every legendary, and what it takes"} line="Most legendaries end in the Mystic Forge, and the game does not publish forge recipes. So every one used here carries its source, and a legendary without one says so.">
+    <Page art="legendary" on="Legendary" ad={!!d} title={d && all.length ? `${plan} of ${all.length} legendaries can be planned now` : "Every legendary, and what it takes"} line="Most legendaries end in the Mystic Forge, and the game does not publish forge recipes. So every one used here carries its source, and a legendary without one says so.">
       {!d ? <Gate q={q} what="Every legendary in the game, the ones your armory holds, and a plan against your own materials for each one we have a recipe for." /> : <>
         <Notice />
         <div className="gw__g">

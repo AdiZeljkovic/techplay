@@ -20,9 +20,9 @@ export default async function Database() {
   const [items, regions, atlas] = await Promise.all([getCraftable(), getMasteries(), getAtlas()]);
   const insights = atlas.reduce((n, a) => n + a.total, 0), places = atlas.reduce((n, a) => n + a.maps.length, 0), lines = regions.reduce((n, r) => n + r.tracks.length, 0);
   return (
-    <Shell><AccountHost>
+    <Shell wide><AccountHost>
       <Ld of={[application, crumbs(["Guild Wars 2 database", "/gw2/database"])]} />
-      <Page art="database" on="Database" data="Recipes" title="Every recipe and mastery in one place" line="No account needed. Recipes open into everything they are made from, down to the raw materials.">
+      <Page art="database" on="Recipes" title="Every recipe and mastery in one place" line="No account needed. Recipes open into everything they are made from, down to the raw materials.">
         <div className="gw__g">
           <Recipes items={items} />
           <section className="pl c4 dr"><h2><a href="/gw2/planner">Crafting planner</a></h2><p>Name an item and see what is left to get once everything you own is taken off.</p></section>

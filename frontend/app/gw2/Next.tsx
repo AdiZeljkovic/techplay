@@ -61,17 +61,16 @@ export function Next() {
   const x = cur?.details, left = (x?.steps_remaining ?? []).flatMap((s) => s.text ? [s.text] : []);
 
   return (
-    <Page art="next" on="What next" title="What should I do next?" line="Three things worth doing, and three more if none of those is it. Each one says how sure we are and what stands in the way."
-      side={d && goals.length > 0 && (
-        <section className="gw__nav" aria-labelledby="tyr-goal">
-          <h2 id="tyr-goal">Working towards</h2>
-          <ul>{goals.map((o) => <li key={o.slug}><button type="button" title={o.summary ?? undefined} disabled={!!flipping} aria-pressed={pinned(o.slug)} onClick={() => void choose(o.slug)}><span>{o.title}</span></button></li>)}</ul>
-          <p className="tyr__fine">{inUse ? `${pins.length > 1 ? `The advice follows the one you picked last: ${inUse.title}. ` : ""}Tonight's plan follows this goal too.` : "Pick one and the advice, and tonight's plan, follow it."}</p>
-        </section>
-      )}>
+    <Page art="next" on="What next" title="What should I do next?" line="Three things worth doing, and three more if none of those is it. Each one says how sure we are and what stands in the way.">
       {!d ? <Gate q={q} what="Advice built from your own account: what is worth doing now, how sure we are, and what stands in the way." /> : <>
         <Notice />
         <div className="gw__g" aria-busy={!!flipping}>
+          {goals.length > 0 && (
+            <section className="pl" aria-labelledby="tyr-goal">
+              <div className="pl__h"><h2 id="tyr-goal">Working towards</h2><p>{inUse ? `${pins.length > 1 ? `The advice follows the one you picked last: ${inUse.title}. ` : ""}Tonight's plan follows this goal too.` : "Pick one and the advice, and tonight's plan, follow it."}</p></div>
+              <ul className="chs">{goals.map((o) => <li key={o.slug}><button type="button" title={o.summary ?? undefined} disabled={!!flipping} aria-pressed={pinned(o.slug)} onClick={() => void choose(o.slug)}>{o.title}</button></li>)}</ul>
+            </section>
+          )}
           {quests.length === 0 || !cur ? <section className="pl"><h2>Nothing is outstanding on this account</h2><p>The advice comes back with the next read, when something changes.</p></section> : <>
             <section className="pl c5" aria-labelledby="nx-1">
               <h2 id="nx-1">Do these first</h2>

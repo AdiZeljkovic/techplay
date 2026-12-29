@@ -27,7 +27,7 @@ export function Climb() {
   const [pick, setPick] = useState<string | null>(null), on = rows.find((r) => r.name === (pick ?? first)) ?? rows[0], known = !!m?.insights_known;
 
   return (
-    <Page art="masteries" on="Hero" hero="Masteries" ad={!!m} title="Masteries" line="Where each region's next points are, what the unspent ones already buy, and what is closest to done. Points are locked to the region that earned them.">
+    <Page art="masteries" on="Masteries" ad={!!m} title="Masteries" line="Where each region's next points are, what the unspent ones already buy, and what is closest to done. Points are locked to the region that earned them.">
       {!m ? <Gate q={q} what="Every mastery region on your account: the points you have, what they buy today, and where the next ones are." /> : <>
         <Notice />
         {!on ? <section className="pl"><p>{conn?.permissions.includes("progression") === false ? "Your key has no progression permission, so we cannot see your masteries." : "No mastery region has been read for this account."}</p></section> : (
@@ -41,8 +41,7 @@ export function Climb() {
                 <li><b>{nf(on.points_needed)}</b><span>more points buy everything here</span></li>
               </ul>
             </section>
-            <div className="gw__col c7">
-            <section className="pl" aria-labelledby="cmb-buy">
+            <section className="pl c7" aria-labelledby="cmb-buy">
               <h2 id="cmb-buy">What the points buy</h2>
               <p className="tyr__fine">The next tier on every track not finished, cheapest first. A tier needs its experience filled as well as the points.</p>
               {on.next.length === 0 ? <p>Every {on.name} track is finished.</p> : (
@@ -55,10 +54,7 @@ export function Climb() {
                 ))}</ul>
               )}
             </section>
-              {on.nearly.length > 0 && <section className="pl"><h2>Achievements about to pay one</h2><ul className="ls ls--n">{on.nearly.map((w) => <li key={w.id}><div><b><Out w={w.wiki}>{w.name ?? "Unnamed achievement"}</Out></b><small>{w.next_step ?? `${nf(w.current)} of ${nf(w.max)}`}</small></div></li>)}</ul></section>}
-            </div>
-            <div className="gw__col c5">
-              <section className="pl" aria-labelledby="cmb-where">
+              <section className="pl c5" aria-labelledby="cmb-where">
                 <h2 id="cmb-where">Where the next points are</h2>
                 <p className="tyr__fine">{known ? `Insights still on ${on.name} maps for you, most first.` : `Insights on ${on.name} maps. We have not read which ones you have.`} Each opens in the atlas with its waypoint codes.</p>
                 {on.maps.length === 0 ? <p>{known && on.zones.length ? "Every insight here is collected." : "No insights on these maps."}</p> : (
@@ -66,10 +62,10 @@ export function Climb() {
                 )}
                 <p className="tyr__lk"><a href="/gw2">Plan an evening around them</a><a href="/gw2/database/masteries">Every tier in the catalogue</a></p>
               </section>
-            </div>
+              {on.nearly.length > 0 && <section className="pl"><h2>Achievements about to pay one</h2><ul className="ls ls--n">{on.nearly.map((w) => <li key={w.id}><div><b><Out w={w.wiki}>{w.name ?? "Unnamed achievement"}</Out></b><small>{w.next_step ?? `${nf(w.current)} of ${nf(w.max)}`}</small></div></li>)}</ul></section>}
             <section className="pl" aria-labelledby="cmb-win">
               <div className="pl__h"><h2 id="cmb-win">Easy wins</h2><p>Across the whole account, the ones that pay a mastery point first</p></div>
-              {m.easy_wins.length === 0 ? <p>Nothing is close to finishing right now.</p> : <Wins list={m.easy_wins} />}
+              {m.easy_wins.length === 0 ? <p>Nothing is close to finishing right now.</p> : <Wins list={m.easy_wins.slice(0, 4)} />}
             </section>
             {m.unpaired.length > 0 && <p className="tyr__fine">The game&apos;s account data does not say which of your points belong to {m.unpaired.map((t) => t.name).join(", ")}, so {m.unpaired.length === 1 ? "that track is" : "those tracks are"} only in <a href="/gw2/database/masteries">the catalogue</a>.</p>}
           </div>

@@ -2318,10 +2318,13 @@ napiše `sitemap-gw2.xml` ali **ne osvježi indeks koji ga imenuje**; treba i
 > - Oglasi su u `app/gw2/Ads.tsx`, najviše dva po stranici.
 > - Devet vodiča za mountove ima `personalise_as` kao `guide:mounts/x`, a API traži `guide:mounts:x`;
 >   frontend to prevodi.
-> - Izgled (29. 12. 2026.): početni ekran s mapom je ostao, a sve druge stranice stoje u `Page` iz `Frame.tsx`:
->   lijevo tamni panel s menijem i izborima, desno slika, naslov i ravne ploče. Ispod 1100 px panel je traka
->   iznad sadržaja, a ploče se slažu po širini koju imaju (`@container`), ne po širini prozora. Klasa stranice
->   je `gwp`; `gw` pripada člancima (`article.css`).
+> - Izgled (29. 12. 2026.): početni ekran s mapom i mapa insighta su ostali preko cijelog ekrana, s trakom `Tabs`
+>   na vrhu. Sve druge stranice stoje u `Page` iz `Frame.tsx`: jedan prozor preko slike, širok kao header
+>   (`<Shell wide>`, do 1584 px), s jednim menijem lijevo. Meni je lista `MENU` u istom fajlu; nova stranica se
+>   dodaje tamo i svoje ime daje kroz `on`. Izbori stranice (lik, statistike, filteri) idu kroz `set`, uz naslov.
+>   Ispod 1100 px meni se sklapa iza jednog dugmeta. Ploče se slažu po širini koju imaju (`@container`), ne po
+>   širini prozora. Klasa stranice je `gwp`; `gw` pripada člancima (`article.css`).
+>   Prva verzija istog dana išla je od ruba do ruba i na 2550 px se raspala: svaku stranicu gledati i na toj širini.
 > - `/gw2/items?q=` nudi samo ono što ima recept (igre, ili provjeren recept iz Mystic Forgea).
 > - Javni vodič nosi `chain`: lanac postignuća sa svim koracima, i za gosta (javni paket je verzija 5).
 > - `gw2_items.details` nosi `default_skin`, po njemu se nalazi predmet za skin koji fali i njegova cijena.

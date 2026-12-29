@@ -6,7 +6,7 @@ import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
 import { ART } from "../art";
 import { Page } from "../Frame";
-import { GuideNav, inOrder } from "../GuideNav";
+import { inOrder } from "../guides";
 import { crumbs } from "../jsonld";
 
 export const revalidate = 3600;
@@ -21,9 +21,9 @@ export const metadata: Metadata = {
 export default async function Guides() {
   const guides = await getGuides(), { road, mounts } = inOrder(guides);
   return (
-    <Shell><AccountHost>
+    <Shell wide><AccountHost>
       <Ld of={crumbs(["Guild Wars 2 guides", "/gw2/guides"])} />
-      <Page art="guides" on="Guides" title="How the game actually works" line="What each system does and what it asks of you. Start at the top if you just hit 80." side={<GuideNav guides={guides} />}>
+      <Page art="guides" on="Guides" title="How the game actually works" line="What each system does and what it asks of you. Start at the top if you just hit 80.">
         {guides.length === 0 && <section className="pl"><p>No guide is published yet.</p></section>}
         <ol className="gds">{road.map((g) => <li key={g.path}><a href={g.path}><img src={`/gw2/${ART[g.family] ?? "guides"}.webp`} alt="" loading="lazy" /><b>{g.title}</b>{g.standfirst && <small>{g.standfirst}</small>}</a></li>)}</ol>
         {mounts.length > 0 && <section className="pl"><h2>How to get every mount</h2><ul className="mts">{mounts.map((g) => <li key={g.path}><a href={g.path}>{g.icon && <img src={g.icon} alt="" width={48} height={48} loading="lazy" />}{g.title}</a></li>)}</ul></section>}

@@ -51,7 +51,7 @@ export function Planner() {
   const req = p?.requires, learn = p?.recipes_to_learn ?? [];
 
   return (
-    <Page art="crafting" on="Database" data="Crafting planner" title="Crafting planner" line="Name the thing you want. We count what you already own and tell you what is left to get." ad={!!p?.craftable}>
+    <Page art="crafting" on="Crafting planner" title="Crafting planner" line="Name the thing you want. We count what you already own and tell you what is left to get." ad={!!p?.craftable}>
       {!ready ? <><Gate what="Name an item and see what is left to get once everything you already own is taken off." /><p className="tyr__lk"><a href="/gw2/database">Browse the recipes, no account needed</a></p></> : <>
         <Notice />
         <div className="gw__g">
@@ -78,6 +78,11 @@ export function Planner() {
               </div>
             )}
           </section>
+          {!pick && <>
+            <section className="pl c4 dr"><h2><a href="/gw2/ascended">Your ascended armour</a></h2><p>The six pieces for one of your characters, already counted together.</p></section>
+            <section className="pl c4 dr"><h2><a href="/gw2/legendary">Legendaries</a></h2><p>Every one we have a sourced recipe for, ready to plan.</p></section>
+            <section className="pl c4 dr is-lone"><h2><a href="/gw2/database">All recipes</a></h2><p>Look through them by rarity and kind, and plan the one you like.</p></section>
+          </>}
           {p && plan.error && <p className="tyr__err" role="alert">{plan.error.message}</p>}
           {p && !p.craftable && <section className="pl"><p>This item has no recipe of its own, so there is nothing to plan.</p></section>}
           {p?.craftable && <>

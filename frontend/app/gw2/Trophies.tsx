@@ -27,7 +27,7 @@ export function Trophies() {
   const q = useGw2<Gw2Achievements>("/gw2/achievements"), a = q.data;
   const extra = a ? [a.points.daily !== null ? `${nf(a.points.daily)} daily` : null, a.points.monthly ? `${nf(a.points.monthly)} monthly` : null].filter(Boolean) : [];
   return (
-    <Page art="achievements" on="Hero" hero="Achievements" ad={!!a} title={a ? `${nf(a.points.total)} achievement points` : "Your achievements"} line={`Every tier you have reached, repeatable achievements up to their cap${extra.length ? `, and the ${extra.join(" and ")} points the game counts on their own` : ""}. Guild Wars 2 publishes no total, so this is the sum.`}>
+    <Page art="achievements" on="Achievements" ad={!!a} title={a ? `${nf(a.points.total)} achievement points` : "Your achievements"} line={`Every tier you have reached, repeatable achievements up to their cap${extra.length ? `, and the ${extra.join(" and ")} points the game counts on their own` : ""}. Guild Wars 2 publishes no total, so this is the sum.`}>
       {!a ? <Gate q={q} what="Your achievement points added up, the achievements closest to done, and how far you are in each of the game's groups." /> : <>
         <Notice />
         <div className="gw__g">

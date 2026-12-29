@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function WhatChanged() {
   const all = await getChanges();
   return (
-    <Shell><AccountHost>
+    <Shell wide><AccountHost>
       <Ld of={crumbs(["What changed in Guild Wars 2", "/gw2/whats-new"])} />
       <Changes all={[...all].sort((a, b) => b.date.localeCompare(a.date))} />
     </AccountHost></Shell>
