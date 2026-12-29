@@ -577,10 +577,6 @@ class AuthController extends Controller
             'cover_image' => 'nullable|image|max:5120|dimensions:max_width=8192,max_height=8192', // 5MB Max
             'remove_cover' => 'nullable|boolean',
             'profile_visibility' => 'nullable|in:public,friends',
-            // Whether we may email this reader at all. The column has existed
-            // since January and SendGiveawayReminders has been honouring it the
-            // whole time; nothing ever let anybody set it.
-            'email_notifications' => 'nullable|boolean',
             // May the site shelve a game because it saw you playing it? Default
             // on: without a library row there is nowhere to record the session.
             'auto_add_played_games' => 'nullable|boolean',
@@ -617,9 +613,6 @@ class AuthController extends Controller
             'tagline' => $text('tagline'),
             'playstyle_tags' => $validated['playstyle_tags'] ?? $user->playstyle_tags,
             'profile_visibility' => $validated['profile_visibility'] ?? $user->profile_visibility ?? User::VISIBILITY_PUBLIC,
-            'email_notifications' => $request->has('email_notifications')
-                ? $request->boolean('email_notifications')
-                : ($user->email_notifications ?? true),
             'auto_add_played_games' => $request->has('auto_add_played_games')
                 ? $request->boolean('auto_add_played_games')
                 : ($user->auto_add_played_games ?? true),

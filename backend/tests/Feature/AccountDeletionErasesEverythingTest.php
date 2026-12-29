@@ -50,7 +50,6 @@ class AccountDeletionErasesEverythingTest extends TestCase
         'daily_streak' => 'not personal',
         'last_daily_claim' => 'not personal',
         'last_seen_at' => 'not personal',
-        'email_notifications' => 'a flag',
         'settings' => 'preferences, no handle in them',
         'remember_token' => 'cleared on save by Laravel, not identity',
         'playstyle_tags' => 'a set of labels, not a handle',

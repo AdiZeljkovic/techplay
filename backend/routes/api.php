@@ -467,6 +467,7 @@ Route::prefix('v1')->group(function () {
 
         // Redirects
         Route::get('/redirects', [RedirectController::class, 'index']);
+        Route::get('/redirects/follow', [RedirectController::class, 'follow']);
 
         // Staff / About Us
         Route::get('/staff', [AboutController::class, 'index']);

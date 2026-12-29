@@ -77,7 +77,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'author_slug',
         'author_social_links',
         'profile_visibility',
-        'email_notifications',
         'auto_add_played_games',
     ];
 

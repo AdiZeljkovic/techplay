@@ -42,12 +42,9 @@ class SendGiveawayReminders implements ShouldQueue
             $recipientCount = 0;
 
             foreach ($giveaway->entries as $entry) {
-                if ($entry->user && $entry->user->email) {
-                    // Check if user has email notifications enabled (optional)
-                    if ($entry->user->email_notifications ?? true) {
-                        $entry->user->notify(new GiveawayReminderNotification($giveaway));
-                        $recipientCount++;
-                    }
+                if ($entry->user) {
+                    $entry->user->notify(new GiveawayReminderNotification($giveaway));
+                    $recipientCount++;
                 }
             }
 

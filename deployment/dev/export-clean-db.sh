@@ -72,7 +72,7 @@ for t in $FULL; do TABLES+=(-t "public.$t"); done
 # '!' is no bcrypt hash, so nobody can log in until dev-user.php sets a password.
 PUBLIC="(exists (select 1 from model_has_roles m where m.model_id = u.id) or exists (select 1 from articles a where a.author_id = u.id))"
 rows users \
-    "id,name,email,email_verified_at,password,username,display_name,author_slug,author_social_links,avatar_url,bio,tagline,role,rank_id,is_banned,xp,daily_streak,active_days_count,profile_visibility,email_notifications,created_at,updated_at" \
+    "id,name,email,email_verified_at,password,username,display_name,author_slug,author_social_links,avatar_url,bio,tagline,role,rank_id,is_banned,xp,daily_streak,active_days_count,profile_visibility,created_at,updated_at" \
     "select u.id,
         case when $PUBLIC then u.name else 'User ' || u.id end,
         'user' || u.id || '@dev.invalid',
@@ -86,7 +86,7 @@ rows users \
         case when $PUBLIC then u.bio end,
         case when $PUBLIC then u.tagline end,
         u.role, u.rank_id, u.is_banned, u.xp, u.daily_streak,
-        u.active_days_count, u.profile_visibility, false, u.created_at, u.updated_at
+        u.active_days_count, u.profile_visibility, u.created_at, u.updated_at
      from users u order by u.id"
 
 # Published on the site already; an address typed into the text is not carried over.

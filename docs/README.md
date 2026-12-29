@@ -519,7 +519,7 @@ Next.js 16, App Router, React 19, TypeScript. **Redizajn (grana `redizajn`, od 2
 /backlog-advisor
 /about /contact /privacy /terms /cookies /impressum /marketing /rating-system
 /login /register /forgot-password /reset-password /verify-email /auth/callback
-/settings               ?section=profile|connections|notifications|privacy|security|data
+/settings               ?section=profile|connections|library|look|privacy|security|data
 /welcome                prvi koraci novog člana: Steam, CSV, ručni izbor
 /messages /friends      samo otvaraju karticu chata na naslovnoj (/#chats, /#friends)
 ```
@@ -1457,10 +1457,15 @@ koja radi iza stranice koja se ne otvara nije funkcija.
 
 Dva objavljena članka se nisu mogla otvoriti skoro cijelu 2026: naslov je
 promijenjen pa vraćen, i dvije adrese su slale jedna na drugu.
-`Redirect::inForce()` zato izostavlja red čiju adresu koristi objavljen članak i
-svaki red koji vodi nazad na sebe, a forma u adminu takav red odbija. Sajt
-preusmjerenja čita **pri gradnji** (`next.config.ts`), pa novi red važi tek od
-sljedeće objave.
+Zato postoje dva puta:
+
+- **Adresa članka** (`/news/…`, `/reviews/…`, `/hardware/…`, `/guides/…`): kad se
+  objavljenom članku promijeni adresa, `ArticleObserver` sam upiše preusmjerenje.
+  Sajt pita `GET /redirects/follow` **tek kad članka na toj adresi nema**, pa važi
+  odmah i članak uvijek ima prednost. Više promjena zaredom prati do kraja.
+- **Sve ostalo** (`Redirect::inForce()`) sajt čita **pri gradnji**
+  (`next.config.ts`), pa novi red važi tek od sljedeće objave. Red koji vodi nazad
+  na sebe se izostavlja.
 
 ### Novi Filament resurs se ne pojavi dok se keš ne prebuildi
 

@@ -32,21 +32,21 @@ class Redirect extends Model
     ];
 
     /**
-     * The redirects the site may follow.
+     * What the site builds in: every active row except the address of a single
+     * article, which is answered live by follow(), and any row that leads back
+     * to itself.
      *
+     * Articles are left out because a row built in stands in front of the page.
      * Two published articles could not be opened for most of 2026: the title
      * was changed and changed back, and each address sent the reader to the
-     * other. So a row never stands in front of a published article, and a row
-     * that leads back to itself is left out.
+     * other.
      *
      * @return Collection<int, self>
      */
     public static function inForce(): Collection
     {
-        $rows = self::where('is_active', true)->get(['source_url', 'target_url', 'status_code']);
-        $taken = self::addressesInUse($rows->pluck('source_url')->all());
-
-        $rows = $rows->reject(fn (self $row) => in_array($row->source_url, $taken, true));
+        $rows = self::where('is_active', true)->get(['source_url', 'target_url', 'status_code'])
+            ->reject(fn (self $row) => preg_match(self::article(), $row->source_url) === 1);
         $next = $rows->pluck('target_url', 'source_url')->all();
 
         return $rows->reject(function (self $row) use ($next) {
@@ -65,6 +65,54 @@ class Redirect extends Model
     }
 
     /**
+     * Where an address with nothing on it leads now, through as many renames
+     * as it took. Null when there is no row for it, or only a circle.
+     *
+     * @return array{to: string, permanent: bool}|null
+     */
+    public static function follow(string $address): ?array
+    {
+        $at = $address;
+        $permanent = true;
+        $seen = [];
+
+        while (! isset($seen[$at])) {
+            $seen[$at] = true;
+            $row = self::where('source_url', $at)->where('is_active', true)->first();
+
+            if (! $row) {
+                return $at === $address ? null : ['to' => $at, 'permanent' => $permanent];
+            }
+
+            $permanent = $permanent && in_array($row->status_code, [301, 308], true);
+            $at = $row->target_url;
+
+            if (self::addressesInUse([$at]) !== []) {
+                return ['to' => $at, 'permanent' => $permanent];
+            }
+        }
+
+        return null;
+    }
+
+    /** An article moved. What pointed away from its new address goes. */
+    public static function moved(string $from, string $to): void
+    {
+        self::where('source_url', $to)->delete();
+
+        self::updateOrCreate(
+            ['source_url' => $from],
+            ['target_url' => $to, 'status_code' => 301, 'is_active' => true, 'note' => 'Auto: slug change'],
+        );
+    }
+
+    /** The address of a single article: a section's folder and one name. */
+    private static function article(): string
+    {
+        return '#^/('.implode('|', array_keys(self::SECTIONS)).')/([^/]+)$#';
+    }
+
+    /**
      * Which of these addresses a published article answers at.
      *
      * @param  list<string>  $addresses
@@ -75,7 +123,7 @@ class Redirect extends Model
         $slugs = [];
 
         foreach ($addresses as $address) {
-            if (preg_match('#^/('.implode('|', array_keys(self::SECTIONS)).')/([^/]+)$#', $address, $m)) {
+            if (preg_match(self::article(), $address, $m)) {
                 $slugs[$address] = [$m[1], $m[2]];
             }
         }

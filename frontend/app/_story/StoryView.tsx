@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { DisplayAd } from "@/components/ads/AdSense";
 import { Rasa } from "next/font/google";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import "../premiere/premiere.css";
 import "../premiere/head.css";
 import "./article.css";
@@ -17,6 +17,7 @@ import { Glyph } from "@/components/Glyph";
 import { Icon } from "@/components/ui";
 import { getMenus, PNAV, SITE } from "@/lib/premiere";
 import { vivid } from "@/lib/game";
+import { need } from "@/lib/api";
 import { getArticle, player } from "@/lib/article";
 import { Film, Helpful, InText, Library, Tools, Zoom } from "./Bits";
 import { Contents } from "./Contents";
@@ -191,7 +192,13 @@ const Author = ({ a }: { a: A }) => (
 
 export async function StoryView({ slug, kind }: { slug: string; kind: string }) {
   const a = await getArticle(slug, kind);
-  if (!a) notFound();
+  if (!a) {
+    /* renamed since: the backend keeps the old address (Redirect::follow) */
+    const at = `/${kind === "tech" ? "hardware" : kind}/${slug}`, moved = (await need(`/redirects/follow?address=${encodeURIComponent(at)}`, 300))?.data;
+    if (moved?.permanent) permanentRedirect(moved.to);
+    if (moved) redirect(moved.to);
+    notFound();
+  }
   /* the right article under the wrong section: send the reader, and Google, to its own address */
   if (a.kind !== kind) permanentRedirect(`${a.sectionHref}/${slug}`);
   const d = await getMenus();

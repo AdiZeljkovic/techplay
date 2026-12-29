@@ -35,10 +35,6 @@ class UserResource extends JsonResource
             'email' => $this->when($request->user()?->id === $this->id, $this->email),
             // Own settings only. Discord ships as a boolean rather than the id:
             // the page needs to know whether it is linked, not which account.
-            'email_notifications' => $this->when(
-                $request->user()?->id === $this->id,
-                (bool) ($this->email_notifications ?? true)
-            ),
             'auto_add_played_games' => $this->when(
                 $request->user()?->id === $this->id,
                 (bool) ($this->auto_add_played_games ?? true)

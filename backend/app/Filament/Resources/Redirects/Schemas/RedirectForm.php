@@ -23,7 +23,7 @@ class RedirectForm
                     ->unique(ignoreRecord: true)
                     ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) {
                         if (Redirect::addressesInUse(['/'.trim((string) $value, '/')]) !== []) {
-                            $fail('A published article is at this address, and a redirect would hide it.');
+                            $fail('A published article is at this address, so this redirect would never be used.');
                         }
                     }),
                 TextInput::make('target_url')

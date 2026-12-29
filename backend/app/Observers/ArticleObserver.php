@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Http\Controllers\SitemapController;
 use App\Jobs\PublishArticleFanout;
 use App\Models\Article;
+use App\Models\Redirect;
 use App\Models\UserGame;
 use App\Notifications\GameNewsNotification;
 use App\Notifications\WishlistGameReviewedNotification;
@@ -92,6 +93,8 @@ class ArticleObserver
             $article->load('category');
         }
 
+        $this->keepOldAddress($article);
+
         /*
          * A piece leaving `published` has to reach readers as loudly as one
          * arriving. This method returned immediately for any status other than
@@ -125,6 +128,34 @@ class ArticleObserver
                 $article->wasRecentlyCreated || $article->wasChanged('status'),
             );
         }
+    }
+
+    /**
+     * A published article that gets a new address leaves the old one leading to
+     * it: links from Google and from other sites keep working.
+     *
+     * This was here until 19 Feb 2026, when a rewrite of the file dropped it
+     * without anybody noticing. Back since 29 Dec 2026.
+     */
+    protected function keepOldAddress(Article $article): void
+    {
+        $old = $article->getOriginal('slug');
+
+        if (! $old || ! $article->wasChanged('slug') || $article->getOriginal('status') !== 'published') {
+            return;
+        }
+
+        $section = $this->getCategoryPath($article->category->type ?? '');
+
+        if (! $section) {
+            return;
+        }
+
+        Redirect::moved("/{$section}/{$old}", "/{$section}/{$article->slug}");
+
+        // The old address still answers with the article itself out of the caches.
+        $this->clearArticleShowCache($old);
+        $this->revalidationService->revalidateArticle($old, $section);
     }
 
     /**

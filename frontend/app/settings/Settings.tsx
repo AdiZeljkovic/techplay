@@ -48,7 +48,7 @@ function Board({ start }: { start: Section }) {
         <div className="st__main">
           {note && <p className={`st__msg${note.ok ? " is-ok" : " is-bad"}`} role={note.ok ? "status" : "alert"}>{note.text}</p>}
           {!account ? <p className="st__none" role="status">Loading your account.</p>
-            : at === "profile" ? <Profile a={account} /> : at === "connections" ? <Connections a={account} /> : at === "notifications" ? <Notifications a={account} />
+            : at === "profile" ? <Profile a={account} /> : at === "connections" ? <Connections a={account} /> : at === "library" ? <Library a={account} />
             : at === "look" ? <Card title="Theme" text="Kept in this browser, so your phone and your computer can differ."><ThemePick /></Card> : at === "privacy" ? <Privacy a={account} /> : at === "security" ? <Security a={account} /> : <Data a={account} />}
         </div>
       </div>
@@ -148,18 +148,12 @@ function useSwitch(a: Account, key: string) {
 function Switch({ s, title, text, done }: { s: ReturnType<typeof useSwitch>; title: string; text: string; done: [string, string] }) {
   return <button type="button" role="switch" aria-checked={s.on} className="st__sw" disabled={s.busy} onClick={() => void s.flip(done)}><span><b>{title}</b><small>{text}</small></span><i aria-hidden="true" /></button>;
 }
-function Notifications({ a }: { a: Account }) {
-  const mail = useSwitch(a, "email_notifications"), shelf = useSwitch(a, "auto_add_played_games");
+function Library({ a }: { a: Account }) {
+  const shelf = useSwitch(a, "auto_add_played_games");
   return (
-    <>
-      <Card title="Email">
-        <Switch s={mail} title="Email me" text="Giveaway reminders and anything else that has to reach you while you are away. Turning it off hides nothing on the site." done={["We will email you again.", "Emails are off. Everything still shows on the site."]} />
-        <p className="st__hint">What happens on the site always rings the bell in the header. Release reminders are set game by game, with the bell on any game that is not out yet.</p>
-      </Card>
-      <Card title="Your library">
-        <Switch s={shelf} title="Shelve what I play" text="When Steam or Discord shows you playing something for more than a couple of minutes, it goes on your shelf as Playing. This is also how those hours are counted." done={["We will shelve what we see you play.", "Off. Your library changes only when you change it."]} />
-      </Card>
-    </>
+    <Card title="Your library">
+      <Switch s={shelf} title="Shelve what I play" text="When Steam or Discord shows you playing something for more than a couple of minutes, it goes on your shelf as Playing. This is also how those hours are counted." done={["We will shelve what we see you play.", "Off. Your library changes only when you change it."]} />
+    </Card>
   );
 }
 
