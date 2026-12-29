@@ -4,6 +4,7 @@ namespace App\Http\Resources\V1;
 
 use App\Models\Article;
 use App\Services\ContentGameLinker;
+use App\Services\ReviewScore;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -64,7 +65,7 @@ class ReviewResource extends JsonResource
                 'release_date' => $reviewData['release_date'] ?? null,
                 'platforms' => $reviewData['platforms'] ?? [],
                 'genres' => $reviewData['genres'] ?? [],
-                'ratings' => $reviewData['ratings'] ?? [],
+                'ratings' => ReviewScore::ordered($reviewData['ratings'] ?? []),
                 'pros' => $reviewData['pros'] ?? [],
                 'cons' => $reviewData['cons'] ?? [],
                 'conclusion' => $reviewData['conclusion'] ?? null,

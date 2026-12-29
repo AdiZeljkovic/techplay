@@ -15,6 +15,7 @@ use App\Services\ImageDimensionService;
 use App\Services\OncePerMember;
 use App\Services\QuestService;
 use App\Services\RevalidationService;
+use App\Services\ReviewScore;
 use App\Services\SanitizationService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -56,6 +57,12 @@ class ArticleObserver
 
             $article->featured_image_width = $size[0] ?? null;
             $article->featured_image_height = $size[1] ?? null;
+        }
+
+        // The final score is worked out here as well as in the form, so no
+        // way of saving a review can leave it disagreeing with its parts.
+        if ($article->isDirty('review_data') && ReviewScore::isNew($article->review_data)) {
+            $article->review_score = ReviewScore::final($article->review_data);
         }
 
         // The content↔game spine: anything written about a game links to it
@@ -235,7 +242,7 @@ class ArticleObserver
 
         $authorSlug = $article->author?->author_slug;
         if ($authorSlug) {
-            Cache::forget("author.show.v1.{$authorSlug}");
+            Cache::forget("author.show.v2.{$authorSlug}");
         }
     }
 

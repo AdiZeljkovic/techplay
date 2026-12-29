@@ -25,9 +25,9 @@ export function Library({ slug, name }: { slug: string; name: string }) {
   useEffect(() => (open ? away(box.current, () => setOpen(false)) : undefined), [open]);
   const shut = useCallback((refocus: boolean) => { setGate(false); if (refocus) btn.current?.focus({ preventScroll: true }); }, []);
   return (
-    <div className="lm" ref={box}>
+    <div className="bmenu" ref={box}>
       <button ref={btn} className="pill" type="button" aria-expanded={user === "member" ? open : undefined} aria-haspopup={user === "member" ? "true" : "dialog"} onClick={() => (user === "member" ? setOpen(!open) : setGate(true))}>{word ?? "Add to library"}<span className="disc" aria-hidden="true" /></button>
-      {open && <div className="lm__p">{STATUS.map(([k, l]) => <button key={k} type="button" aria-pressed={st === k} onClick={() => { void shelve(slug, st === k ? null : { status: k }, name); setOpen(false); btn.current?.focus(); }}>{l}</button>)}</div>}
+      {open && <div className="bmenu__p">{STATUS.map(([k, l]) => <button key={k} type="button" aria-pressed={st === k} onClick={() => { void shelve(slug, st === k ? null : { status: k }, name); setOpen(false); btn.current?.focus(); }}>{l}</button>)}</div>}
       {gate && btn.current && <Gate name={name} from={btn.current} onClose={shut} title={`Add ${name} to your library`} text="Track what you play, what you finished and what you thought of it. It takes a free account." />}
     </div>
   );
@@ -41,9 +41,9 @@ function Share({ url, title }: { url: string; title: string }) {
   const u = encodeURIComponent(url), t = encodeURIComponent(title);
   const L: [string, string][] = [["X", `https://twitter.com/intent/tweet?text=${t}&url=${u}`], ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${u}`], ["Reddit", `https://reddit.com/submit?url=${u}&title=${t}`], ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${u}`], ["WhatsApp", `https://wa.me/?text=${t}%20${u}`]];
   return (
-    <div className="lm" ref={box}>
+    <div className="bmenu" ref={box}>
       <button className="ax__b" type="button" aria-expanded={open} onClick={() => setOpen(!open)}><Icon n="share" /><span>Share</span></button>
-      {open && <div className="lm__p">{L.map(([n, h]) => <a key={n} href={h} target="_blank" rel="noopener noreferrer">{n}</a>)}<button type="button" onClick={async () => { try { await navigator.clipboard.writeText(url); setDone(true); setTimeout(() => setDone(false), 1600); } catch { say(`Copying is blocked here. The address is ${url}`, "bad"); } }}>{done ? "Copied" : "Copy link"}</button></div>}
+      {open && <div className="bmenu__p">{L.map(([n, h]) => <a key={n} href={h} target="_blank" rel="noopener noreferrer">{n}</a>)}<button type="button" onClick={async () => { try { await navigator.clipboard.writeText(url); setDone(true); setTimeout(() => setDone(false), 1600); } catch { say(`Copying is blocked here. The address is ${url}`, "bad"); } }}>{done ? "Copied" : "Copy link"}</button></div>}
     </div>
   );
 }

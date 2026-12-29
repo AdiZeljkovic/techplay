@@ -2,13 +2,14 @@ import { generatePageMetadata } from "@/lib/seo";
 import { Shell } from "../studios/Shell";
 import { getReviews } from "@/lib/premiere";
 import { word } from "@/lib/format";
-import { RULES } from "../_company/copy";
+import { PRACTICE, RULES } from "../_company/copy";
 import { Btn, Chip, Head, Hero, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
 
 export const generateMetadata = () => generatePageMetadata("/rating-system", { title: "How We Score Games", description: "What every TechPlay score from 1 to 10 means, the five things each review is scored on, and who decides the final number." });
 
-/* How we score, in the About page's language. The final score is worked out the way the admin works it out (ReviewResource: the
-   average of the five pillars, to one decimal), and the bands' names are lib/format's `word`, the same the reviews print. Each band
+/* How we score, in the About page's language. The model is the editor-in-chief's own (December 2026): half the average of five pillars,
+   half the reviewer's impression, to one decimal, worked out in the backend's ReviewScore. The example's numbers are the ones his
+   document works through. The bands' names are lib/format's `word`, the same the reviews print. Each band
    is drawn with the site's red score disc and a ruler of ten cells that lights the scores it covers. */
 const SCORES: [string, string, number, number, string][] = [
   ["10", "Masterpiece", 10, 10, "As good as games get. No game is without flaws, but we would recommend this one to anybody."],
@@ -19,11 +20,11 @@ const SCORES: [string, string, number, number, string][] = [
   ["1–4", "Poor", 1, 4, "Serious problems with the design, the technology or both. We do not recommend it."],
 ];
 const PILLARS: [string, string, string][] = [
-  ["pad", "Gameplay", "Mechanics, controls and how it feels to play."],
-  ["image", "Visuals", "Art direction, detail and polish."],
-  ["sound", "Audio", "Sound, music and voice acting."],
-  ["book", "Narrative", "Story, pacing and characters."],
-  ["loop", "Replayability", "Length, variety and reasons to come back."],
+  ["pad", "Gameplay", "Controls, movement, combat, the rules of the game and its puzzles."],
+  ["book", "Narrative", "Script, dialogue, characters, pacing and what the world itself tells you."],
+  ["image", "Presentation", "Art style, lighting, animation, direction, voice acting, sound and music."],
+  ["globe", "Content", "How rich and varied it is, and whether what fills the hours is worth doing."],
+  ["cpu", "Performance", "Frame rate, resolution, loading times, stability and bugs."],
 ];
 const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -35,7 +36,7 @@ export default async function Page() {
     <Shell wide>
       <main id="main" className="co abt cpg">
         <Hero eye="How we review" title="Our Rating System" lede="What each score means, how we arrive at it and who decides." art={{ src: "/about/p-rating.webp", alt: "A ruler numbered one to ten with a red score disc marked 10 on its end, and two more discs marked 8 and 6", w: 2400, h: 900 }} />
-        <Nav items={[["The scale", "#scale"], ["How a score is made", "#pillars"], ...(latest.length ? [["Recent scores", "#latest"] as [string, string]] : []), ["Who decides", "#rules"], ["Read the reviews", "#contact"]]} />
+        <Nav items={[["The scale", "#scale"], ["How a score is made", "#pillars"], ["How we review", "#practice"], ...(latest.length ? [["Recent scores", "#latest"] as [string, string]] : []), ["Who decides", "#rules"], ["Read the reviews", "#contact"]]} />
 
         {/* ---- the scale ---- */}
         <section className="wrap cpg__sec" id="scale">
@@ -54,16 +55,34 @@ export default async function Page() {
         {/* ---- the five pillars ---- */}
         <section className="abt__band" id="pillars">
           <div className="wrap cpg__sec">
-            <Head eye="How a score is made" title="Five things, one average" lede="The reviewer gives each of these a score from 1 to 10. The number at the end of the review is their average, to one decimal. It is one person’s judgement, so every review carries its writer’s name." />
+            <Head eye="How a score is made" title="Half craft, half experience" lede="A game is more than the sum of its parts. So half of every score is the average of five pillars, each marked from 1 to 10, and half is the reviewer’s own impression of the whole game." />
             <ul className="cpg__tiles cpg__tiles--5" style={{ ["--n" as string]: 5 }}>
               {PILLARS.map(([icon, name, text], i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><h3>{name}</h3><p>{text}</p></div></li>)}
             </ul>
+            <div className="cpg__sum" {...rv(120)}>
+              <p className="cpg__k">An example</p>
+              <ol>
+                <li><b>8.1</b><span>The five pillars, averaged</span><small>Gameplay 6.0, Narrative 9.5, Presentation 8.5, Content 9.5, Performance 7.0</small></li>
+                <li><b>10</b><span>The reviewer’s impression</span><small>Weak combat, and a story nobody who played it will forget</small></li>
+                <li className="is-sum"><span className="sc" aria-hidden="true"><b>9.1</b></span><span>The final score<span className="sr">: 9.1</span></span><small>Halfway between the two, to one decimal</small></li>
+              </ol>
+              <p>Every review shows its five pillars and one final score. Older reviews were scored as the plain average of gameplay, visuals, audio, narrative and replayability. We have left those scores as they were published.</p>
+            </div>
           </div>
+        </section>
+
+        {/* ---- how a game reaches a review ---- */}
+        <section className="wrap cpg__sec" id="practice">
+          <Head eye="How we review" title="Free copies, no favours" />
+          <ul className="cpg__tiles cpg__tiles--5" style={{ ["--n" as string]: 5 }}>
+            {PRACTICE.map(({ icon, name, text }, i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><h3>{name}</h3><p>{text}</p></div></li>)}
+          </ul>
         </section>
 
         {/* ---- the scale at work: real reviews, real scores ---- */}
         {latest.length > 0 && (
-          <section className="wrap cpg__sec" id="latest">
+          <section className="abt__band" id="latest">
+           <div className="wrap cpg__sec">
             <Head eye="Recent scores" title="The scale at work">
               <Btn to={["All reviews", "/reviews"]} />
             </Head>
@@ -77,12 +96,13 @@ export default async function Page() {
                 </li>
               ))}
             </ul>
+           </div>
           </section>
         )}
 
         {/* ---- who decides the score: About's three rules, word for word ---- */}
-        <section className={latest.length ? "abt__band" : "wrap abt__edit"} id="rules">
-          <div className={latest.length ? "wrap abt__edit" : undefined}>
+        <section className={latest.length ? "wrap abt__edit" : "abt__band"} id="rules">
+          <div className={latest.length ? undefined : "wrap abt__edit"}>
             <div className="abt__hd" {...rv()}>
               <h2>Who decides the score</h2>
               <Btn to={["About TechPlay", "/about#editorial"]} />

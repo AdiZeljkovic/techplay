@@ -13,6 +13,7 @@ use App\Models\Article;
 use App\Models\Game;
 // Layout Components (from Schemas)
 use App\Policies\ArticlePolicy;
+use App\Services\ReviewScore;
 // Form Field Components (from Forms)
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
@@ -21,6 +22,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -28,6 +30,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
@@ -104,17 +107,44 @@ class ReviewResource extends Resource
             });
     }
 
+    /** The new model, unless an older review is being edited and left as it was. */
+    public static function scoresNew(Get $get, ?Article $record): bool
+    {
+        return (bool) $get('_rescore') || ! ReviewScore::isOld($record?->review_data);
+    }
+
+    private static function rating(string $key, string $label, ?string $hint, \Closure $calculate): TextInput
+    {
+        return TextInput::make("review_data.ratings.{$key}")
+            ->label($label)
+            ->helperText($hint)
+            ->numeric()
+            ->minValue(1)
+            ->maxValue(10)
+            ->step(0.1)
+            ->placeholder('1–10')
+            ->live(onBlur: true)
+            ->required(fn (Get $get, ?Article $record): bool => $get('status') === 'published' && self::scoresNew($get, $record))
+            ->afterStateUpdated($calculate);
+    }
+
     public static function form(Schema $schema): Schema
     {
         $calculateScore = function ($get, $set) {
-            $gameplay = (float) $get('review_data.ratings.gameplay');
-            $visuals = (float) $get('review_data.ratings.visuals');
-            $audio = (float) $get('review_data.ratings.audio');
-            $narrative = (float) $get('review_data.ratings.narrative');
-            $replayability = (float) $get('review_data.ratings.replayability');
+            $data = (array) $get('review_data');
 
-            $average = ($gameplay + $visuals + $audio + $narrative + $replayability) / 5;
-            $set('review_score', number_format($average, 1));
+            if (ReviewScore::isOld($data)) {
+                $ratings = $data['ratings'];
+                $average = array_sum(array_map(
+                    fn (string $key) => (float) ($ratings[$key] ?? 0),
+                    ['gameplay', 'visuals', 'audio', 'narrative', 'replayability'],
+                )) / 5;
+            } else {
+                // Nothing to show until all six are in.
+                $average = ReviewScore::final($data);
+            }
+
+            $set('review_score', $average === null ? null : number_format($average, 1));
 
             // Auto-set recommendation based on TechPlay rating system
             $recommendation = match (true) {
@@ -282,8 +312,8 @@ class ReviewResource extends Resource
                         // SCORE BOARD - Collapsible
                         Section::make('Score Board')
                             ->icon('heroicon-o-star')
-                            ->description('Rate different aspects of the game')
-                            ->collapsed()
+                            ->description('Five pillars and the author impression make the score')
+                            ->collapsed(fn (string $operation): bool => $operation !== 'create')
                             ->collapsible()
                             ->schema([
                                 TextInput::make('review_score')
@@ -292,45 +322,51 @@ class ReviewResource extends Resource
                                     ->dehydrated()
                                     ->numeric()
                                     ->suffix('/10')
-                                    ->helperText('Auto-calculated from individual ratings'),
+                                    ->helperText(fn (Get $get, ?Article $record): string => self::scoresNew($get, $record)
+                                        ? 'Half the average of the five pillars, half the author impression. Appears once all six are in.'
+                                        : 'The average of the five older categories.'),
+
+                                Toggle::make('_rescore')
+                                    ->label('Score this review again with the new model')
+                                    ->helperText('This review was published with the older five categories. Leave this off to keep them and the score as they are.')
+                                    ->visible(fn (?Article $record): bool => ReviewScore::isOld($record?->review_data))
+                                    ->dehydrated(false)
+                                    ->live()
+                                    ->afterStateUpdated(function (bool $state, $get, $set, ?Article $record) use ($calculateScore): void {
+                                        // Switching is also emptying: the score follows whichever set is on screen.
+                                        foreach (ReviewScore::OLD_ONLY as $key) {
+                                            $set("review_data.ratings.{$key}", $state ? null : data_get($record?->review_data, "ratings.{$key}"));
+                                        }
+                                        foreach (ReviewScore::NEW_ONLY as $key) {
+                                            $set("review_data.ratings.{$key}", null);
+                                        }
+                                        $set('review_data.author_impression', null);
+                                        $calculateScore($get, $set);
+                                    }),
 
                                 Grid::make(5)->schema([
-                                    TextInput::make('review_data.ratings.gameplay')
-                                        ->label('Gameplay')
-                                        ->numeric()
-                                        ->maxValue(10)
-                                        ->placeholder('0')
-                                        ->live()
-                                        ->afterStateUpdated($calculateScore),
-                                    TextInput::make('review_data.ratings.visuals')
-                                        ->label('Visuals')
-                                        ->numeric()
-                                        ->maxValue(10)
-                                        ->placeholder('0')
-                                        ->live()
-                                        ->afterStateUpdated($calculateScore),
-                                    TextInput::make('review_data.ratings.audio')
-                                        ->label('Audio')
-                                        ->numeric()
-                                        ->maxValue(10)
-                                        ->placeholder('0')
-                                        ->live()
-                                        ->afterStateUpdated($calculateScore),
-                                    TextInput::make('review_data.ratings.narrative')
-                                        ->label('Narrative')
-                                        ->numeric()
-                                        ->maxValue(10)
-                                        ->placeholder('0')
-                                        ->live()
-                                        ->afterStateUpdated($calculateScore),
-                                    TextInput::make('review_data.ratings.replayability')
-                                        ->label('Replay')
-                                        ->numeric()
-                                        ->maxValue(10)
-                                        ->placeholder('0')
-                                        ->live()
-                                        ->afterStateUpdated($calculateScore),
+                                    self::rating('gameplay', 'Gameplay', 'Controls, movement, combat, rules, puzzles', $calculateScore),
+                                    self::rating('narrative', 'Narrative', 'Script, dialogue, characters, pacing', $calculateScore),
+                                    self::rating('presentation', 'Presentation', 'Art, light, animation, acting, sound, music', $calculateScore)->visible(self::scoresNew(...)),
+                                    self::rating('content', 'Content', 'Variety and worth of what there is to do', $calculateScore)->visible(self::scoresNew(...)),
+                                    self::rating('performance', 'Performance', 'Frame rate, resolution, loading, bugs', $calculateScore)->visible(self::scoresNew(...)),
+                                    self::rating('visuals', 'Visuals', null, $calculateScore)->hidden(self::scoresNew(...)),
+                                    self::rating('audio', 'Audio', null, $calculateScore)->hidden(self::scoresNew(...)),
+                                    self::rating('replayability', 'Replay', null, $calculateScore)->hidden(self::scoresNew(...)),
                                 ]),
+
+                                TextInput::make('review_data.author_impression')
+                                    ->label('Author impression')
+                                    ->helperText('How the whole game felt to you, from 1 to 10. It makes half of the final score. Readers see only the final score.')
+                                    ->numeric()
+                                    ->minValue(1)
+                                    ->maxValue(10)
+                                    ->step(0.1)
+                                    ->suffix('/10')
+                                    ->live(onBlur: true)
+                                    ->visible(self::scoresNew(...))
+                                    ->required(fn (Get $get): bool => $get('status') === 'published')
+                                    ->afterStateUpdated($calculateScore),
                             ]),
 
                         // VERDICT - Collapsible

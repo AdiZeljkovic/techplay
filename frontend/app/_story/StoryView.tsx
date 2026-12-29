@@ -107,6 +107,30 @@ const Steps = ({ a }: { a: A }) => (a.steps.length === 0 ? null : (
   </section>
 ));
 
+/* The parts of the score as a radar, asked for by the scoring model of 2026-12-29: one spoke a pillar, the rings at 2, 4, 6, 8 and 10.
+   The numbers stand beside the names, so nothing has to be read off the shape. Older reviews have five categories of their own and
+   the plain average; newer ones have half their score from the reviewer's impression, and the line under the drawing says which. */
+function Radar({ r }: { r: [string, number][] }) {
+  const n = r.length, X = 180, Y = 138, S = 88, spot = (i: number, v: number) => { const a = (i / n) * 2 * Math.PI - Math.PI / 2; return [X + Math.cos(a) * S * v / 10, Y + Math.sin(a) * S * v / 10] as const; };
+  const web = (v: (i: number) => number) => r.map((_, i) => spot(i, v(i)).map((p) => p.toFixed(1)).join(",")).join(" ");
+  return (
+    <div className="syrd">
+      <svg viewBox="0 0 360 260" aria-hidden="true">
+        {[2, 4, 6, 8, 10].map((v) => <polygon key={v} className="syrd__w" points={web(() => v)} />)}
+        {r.map((_, i) => { const [x, y] = spot(i, 10); return <line key={i} className="syrd__w" x1={X} y1={Y} x2={x.toFixed(1)} y2={y.toFixed(1)} />; })}
+        <polygon className="syrd__a" points={web((i) => r[i][1])} />
+        {r.map(([k, v], i) => { const [x, y] = spot(i, v); return <circle key={k} className="syrd__d" cx={x.toFixed(1)} cy={y.toFixed(1)} r="4" />; })}
+        {r.map(([k, v], i) => {
+          const [x, y] = spot(i, 11.6), side = Math.abs(x - X) < 20 ? "middle" : x > X ? "start" : "end", low = y > Y + 40, dx = side === "middle" ? 0 : low ? (x > X ? -18 : 18) : 0;
+          return <text key={k} x={(x + dx).toFixed(1)} y={(low ? y + 12 : side === "middle" ? y - 18 : y - 4).toFixed(1)} textAnchor={side}><tspan>{k[0].toUpperCase() + k.slice(1)}</tspan><tspan className="syrd__n" x={(x + dx).toFixed(1)} dy="18">{v.toFixed(1)}</tspan></text>;
+        })}
+      </svg>
+      <dl className="sr">{r.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v.toFixed(1)} out of 10</dd></div>)}</dl>
+      <p>{r.some(([k]) => k === "presentation") ? "These five make half of the score. The other half is the reviewer\u2019s own impression of the whole game." : r.length === 5 ? "The score is the average of these five." : ""} <a href="/rating-system">How we score</a></p>
+    </div>
+  );
+}
+
 /* The verdict is the front page's stamp: the score on the red disc, the word large, on the colour of the review's picture */
 function Verdict({ a }: { a: A }) {
   const v = a.verdict;
@@ -124,7 +148,7 @@ function Verdict({ a }: { a: A }) {
       </div>
       {(v.ratings.length > 0 || v.pros.length > 0 || v.cons.length > 0) && (
         <div className="syvd__in">
-          {v.ratings.length > 0 && <dl className="syvd__r">{v.ratings.map(([k, n]) => <div key={k}><dt>{k}</dt><dd>{n}</dd><Bar v={n} /></div>)}</dl>}
+          {v.ratings.length > 2 ? <Radar r={v.ratings} /> : v.ratings.length > 0 && <dl className="syvd__r">{v.ratings.map(([k, n]) => <div key={k}><dt>{k}</dt><dd>{n}</dd><Bar v={n} /></div>)}</dl>}
           {(v.pros.length > 0 || v.cons.length > 0) && (
             <div className="syvd__pc">
               {v.pros.length > 0 && <div><h3>Good</h3><ul>{v.pros.map((p: string) => <li key={p}>{p}</li>)}</ul></div>}

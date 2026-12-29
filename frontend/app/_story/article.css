@@ -16,11 +16,11 @@
 .gb.is-stuck { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
 .gb .pill, .gb .track { flex: none; height: 44px; font-size: 14px; line-height: 20px; }
 .gb .pill { padding-left: 20px; gap: 12px; padding-right: 6px; } .gb .disc { width: 32px; height: 32px; }
-.lm { position: relative; flex: none; }
-.lm__p { position: absolute; z-index: 5; right: 0; top: calc(100% + 8px); display: grid; width: 200px; padding: 8px 0; border-radius: 12px; background: var(--s2); box-shadow: 0 24px 48px rgb(0 0 0 / calc(.6 * var(--x-sh))); }
-.lm__p a, .lm__p button { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; color: var(--x-ink); font: 500 14px/20px var(--body); text-align: left; }
-.lm__p a:hover, .lm__p button:hover { background: var(--s3); }
-.lm__p [aria-pressed="true"] { color: var(--pink); font-weight: 600; }
+.bmenu { position: relative; flex: none; }
+.bmenu__p { position: absolute; z-index: 5; right: 0; top: calc(100% + 8px); display: grid; width: 200px; padding: 8px 0; border-radius: 12px; background: var(--s2); box-shadow: 0 24px 48px rgb(0 0 0 / calc(.6 * var(--x-sh))); }
+.bmenu__p a, .bmenu__p button { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px; color: var(--x-ink); font: 500 14px/20px var(--body); text-align: left; }
+.bmenu__p a:hover, .bmenu__p button:hover { background: var(--s3); }
+.bmenu__p [aria-pressed="true"] { color: var(--pink); font-weight: 600; }
 
 /* Body and rail */
 .ab { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding-top: 48px; }
