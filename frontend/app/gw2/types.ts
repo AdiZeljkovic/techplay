@@ -1021,6 +1021,17 @@ export interface GuideSource {
   checked_at: string | null;
 }
 
+export interface GuideLink {
+  id: number;
+  name: string;
+  requirement: string | null;
+  done: boolean;
+  /* Null where the account has no record of it. */
+  current: number | null;
+  max: number | null;
+  steps_remaining: { index: number; text: string | null }[];
+}
+
 export interface PublicGuide {
   family: string;
   slug: string;
@@ -1032,6 +1043,8 @@ export interface PublicGuide {
   next_steps: Record<string, string>;
   /* What the reader's own account adds, named rather than resolved. */
   personalise_as: string | null;
+  /* The achievements the guide walks through, as they stand before anybody has started. */
+  chain?: GuideLink[];
   seo: { title: string; description: string | null; keywords: string[] };
   /* The wiki page for the one thing the guide is about. */
   wiki: Gw2WikiLink | null;
@@ -1048,6 +1061,8 @@ export interface PublicGuideSummary {
   standfirst: string | null;
   /* A free-text field in the admin; may be empty, absolute, or a site path. */
   hero_image: string | null;
+  /* The mount's own icon; null for every other family. */
+  icon?: string | null;
   path: string;
   updated_at: string | null;
 }

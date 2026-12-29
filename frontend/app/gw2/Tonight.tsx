@@ -5,6 +5,7 @@ import { say, send, why } from "@/lib/client";
 import { Gate, Notice, useAccount, useGw2 } from "./Account";
 import { RailAd, TopAd } from "./Ads";
 import { AVOID, CONFIDENCE, DEFAULT_MINUTES, REWARD, TIMES, walk, type Stop } from "./advisor";
+import { Bar } from "./Bits";
 import { Tabs } from "./Frame";
 import { nf } from "./hero";
 import { Resets } from "./Resets";
@@ -179,25 +180,25 @@ export function Tonight() {
         <TopAd />
         <div className="wrap tyr__below">
           <Notice today />
-          <div className="tyr__cols">
-            <section className="tyr__sec">
+          <div className="gw__g">
+            <section className="pl c4">
               <h2>Open right now</h2>
-              {t.season && <p className="tyr__sub">{t.season.title ?? "This season"} ends {new Date(t.season.ends_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.</p>}
+              {t.season && <p className="tyr__fine">{t.season.title ?? "This season"} ends {new Date(t.season.ends_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.</p>}
               {!t.vault ? <p>We have not read your vault. It needs the progression permission on your key.</p> : t.vault.open.length === 0 ? <p>Everything is done for this period.</p> : (
-                <ul className="tyr__vault">{t.vault.open.map((o) => <li key={`${o.period}${o.id}`}><span>{o.title}<small>{o.period === "weekly" ? "This week" : "Today"}, {o.current} of {o.target}</small></span><b>+{o.acclaim}</b><i><u style={{ width: `${o.current / Math.max(1, o.target) * 100}%` }} /></i></li>)}</ul>
+                <ul className="ls ls--n">{t.vault.open.map((o) => <li key={`${o.period}${o.id}`}><div><b>{o.title}</b><small>{o.period === "weekly" ? "This week" : "Today"}, {nf(o.current)} of {nf(o.target)}</small></div><em>+{o.acclaim}</em><Bar a={o.current} b={o.target} /></li>)}</ul>
               )}
             </section>
-            <section className="tyr__sec">
+            <section className="pl c4">
               <h2>What tonight moves</h2>
-              {t.priorities.length === 0 ? <p>Nothing is outstanding right now.</p> : <ul className="tyr__pr">{t.priorities.map((x) => <li key={x.key}><span>{x.label}{x.note && <small>{x.note}</small>}</span><b>{nf(x.current)} / {nf(x.target)}</b><i><u style={{ width: `${Math.min(100, x.current / Math.max(1, x.target) * 100)}%` }} /></i></li>)}</ul>}
+              {t.priorities.length === 0 ? <p>Nothing is outstanding right now.</p> : <ul className="ls ls--n">{t.priorities.map((x) => <li key={x.key}><div><b>{x.label}</b>{x.note && <small>{x.note}</small>}</div><em>{nf(x.current)} / {nf(x.target)}</em><Bar a={x.current} b={x.target} /></li>)}</ul>}
               {sums.length > 0 && <><h3>What the plan pays</h3><Pays /><p className="tyr__fine">Gold is not counted, because no step knows it.</p></>}
             </section>
-            <section className="tyr__sec">
+            <section className="pl c4 is-lone">
               <h2>If you have extra time</h2>
-              {p.if_you_have_longer.length === 0 ? <p>That is everything the advisor has for this account.</p> : <ul className="tyr__ex">{p.if_you_have_longer.map((s) => <li key={s.subject}><b>{s.title}</b><small>{span(s)}. {CONFIDENCE[s.confidence]}</small></li>)}</ul>}
+              {p.if_you_have_longer.length === 0 ? <p>That is everything the advisor has for this account.</p> : <ul className="ls ls--n">{p.if_you_have_longer.map((s) => <li key={s.subject}><div><b>{s.title}</b><small>{span(s)}. {CONFIDENCE[s.confidence]}</small></div></li>)}</ul>}
             </section>
+            {t.today && <Resets today={t.today} />}
           </div>
-          {t.today && <Resets today={t.today} />}
           <RailAd />
         </div>
       </>}

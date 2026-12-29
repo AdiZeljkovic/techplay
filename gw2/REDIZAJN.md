@@ -5,6 +5,9 @@ alata kakav je na produkciji. Analiza od 27. 9. (`ANALIZA-I-PLAN.md`, §8) i
 spisak iz `STANJE-I-SLJEDECE.md` §6 i dalje važe; ovo je plan izgleda, ne
 funkcija.
 
+> **29. 12. 2026:** na grani `redizajn` ovaj raspored je zamijenjen novim (vidi `docs/README.md` §21,
+> „Frontend”). Odluke o ukrasu, fontu, slikama i onome što ostaje van i dalje važe.
+
 ---
 
 ## 1. Odluke (28. 10. 2026.)

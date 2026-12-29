@@ -5,16 +5,18 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Gw2Guide;
 use App\Models\Gw2Source;
+use App\Services\Gw2\Advisor\GuidePersonalisation;
 use App\Services\Gw2\Advisor\MasteryInsights;
 use App\Services\Gw2\Advisor\MasteryRegions;
-use App\Services\Gw2\Advisor\WhatsNew;
 use App\Services\Gw2\Advisor\RecipeNode;
 use App\Services\Gw2\Advisor\RecipeTree;
+use App\Services\Gw2\Advisor\WhatsNew;
 use App\Services\Gw2\Wiki;
 use App\Traits\ApiResponse;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -52,7 +54,7 @@ class Gw2PublicController extends Controller
      * cached page for a day while the code that set it was live. A build id
      * says when ArenaNet changed; this says when we did.
      */
-    private const PAYLOAD_VERSION = 4;
+    private const PAYLOAD_VERSION = 5;
 
     /**
      * GET /gw2/public/recipe/{item}
@@ -207,10 +209,10 @@ class Gw2PublicController extends Controller
                 'per_item' => (object) $perItem,
                 'not_tradable' => $notTradable,
             ],
-            'observed_at' => $observed ? \Illuminate\Support\Carbon::parse($observed)->toIso8601String() : null,
+            'observed_at' => $observed ? Carbon::parse($observed)->toIso8601String() : null,
             // Past three days the nightly read has missed at least twice; the
             // page says so rather than presenting the number as today's.
-            'stale' => $observed ? \Illuminate\Support\Carbon::parse($observed)->lt(now()->subDays(3)) : true,
+            'stale' => $observed ? Carbon::parse($observed)->lt(now()->subDays(3)) : true,
         ];
     }
 
@@ -327,21 +329,45 @@ class Gw2PublicController extends Controller
      */
     public function guides(): JsonResponse
     {
-        return $this->success(Cache::remember($this->key('guides'), self::TTL, fn () => Gw2Guide::query()
-            ->published()
-            ->orderBy('family')
-            ->orderBy('sort_order')
-            ->get(['family', 'slug', 'title', 'standfirst', 'hero_image', 'updated_at'])
-            ->map(fn (Gw2Guide $g) => [
-                'family' => $g->family,
-                'slug' => $g->slug,
-                'title' => $g->title,
-                'standfirst' => $g->standfirst,
-                'hero_image' => $g->hero_image,
-                'path' => $g->path(),
-                'updated_at' => $g->updated_at?->toIso8601String(),
-            ])
-            ->all()));
+        return $this->success(Cache::remember($this->key('guides'), self::TTL, function () {
+            $icons = $this->mountIcons();
+
+            return Gw2Guide::query()
+                ->published()
+                ->orderBy('family')
+                ->orderBy('sort_order')
+                ->get(['family', 'slug', 'title', 'standfirst', 'hero_image', 'updated_at'])
+                ->map(fn (Gw2Guide $g) => [
+                    'family' => $g->family,
+                    'slug' => $g->slug,
+                    'title' => $g->title,
+                    'standfirst' => $g->standfirst,
+                    'hero_image' => $g->hero_image,
+                    // The game's own picture of the mount. Other families are
+                    // about a system, which has none.
+                    'icon' => $g->family === 'mounts' ? ($icons[str_replace('-', '_', $g->slug)] ?? null) : null,
+                    'path' => $g->path(),
+                    'updated_at' => $g->updated_at?->toIso8601String(),
+                ])
+                ->all();
+        }));
+    }
+
+    /**
+     * Mount id => the icon of its default skin. `mounts/types` has no picture.
+     *
+     * @return array<string, string>
+     */
+    private function mountIcons(): array
+    {
+        $read = fn (string $kind) => DB::table('gw2_reference')->where('kind', $kind)->pluck('payload')
+            ->map(fn ($payload) => json_decode($payload, true) ?: []);
+        $skins = $read('mounts_skins')->pluck('icon', 'id');
+
+        return $read('mounts_types')
+            ->mapWithKeys(fn ($m) => [$m['id'] ?? '' => $skins[$m['default_skin'] ?? 0] ?? null])
+            ->filter()
+            ->all();
     }
 
     /**
@@ -378,6 +404,8 @@ class Gw2PublicController extends Controller
                      * own account and cannot be in a page cached for everyone.
                      */
                     'personalise_as' => $guide->personalise_as,
+                    // The same list for everyone. An account ticks it off.
+                    'chain' => app(GuidePersonalisation::class)->chain((array) ($guide->achievement_ids ?? [])),
                     'wiki' => $this->guideWiki($guide),
                     'sources' => $this->guideSources($guide),
                     'seo' => [

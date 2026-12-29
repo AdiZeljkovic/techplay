@@ -4,7 +4,7 @@ import { Ld } from "@/components/Ld";
 import { getMasteries, REGION } from "@/lib/gw2";
 import { Shell } from "../../../studios/Shell";
 import { AccountHost } from "../../Account";
-import { Banner } from "../../Frame";
+import { Page } from "../../Frame";
 import { crumbs } from "../../jsonld";
 import { Masteries } from "../../Masteries";
 
@@ -21,10 +21,9 @@ export default async function MasteriesPage() {
   return (
     <Shell><AccountHost>
       <Ld of={crumbs(["Guild Wars 2 database", "/gw2/database"], ["Mastery tracks", "/gw2/database/masteries"])} />
-      <main id="main" className="tyr">
-        <Banner art="masteries" on="Database" title="Masteries, tier by tier" line="What each track unlocks, what it costs, and how to start it, in the game's own words." />
+      <Page art="masteries" on="Database" data="Mastery tracks" title="Masteries, tier by tier" line="What each track unlocks, what it costs, and how to start it, in the game's own words.">
         <Masteries regions={regions} />
-      </main>
+      </Page>
     </AccountHost></Shell>
   );
 }

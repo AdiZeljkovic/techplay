@@ -61,6 +61,20 @@ class Gw2PlanItemsTest extends TestCase
         $this->assertTrue($prices['stale'], 'five days old is past the three-day line');
     }
 
+    public function test_the_planner_search_offers_only_what_can_be_made(): void
+    {
+        $this->items([[46769, "Zojja's Wand"], [107311, "Zojja's Wand"], [500, "Zojja's Forged Wand"], [501, "Zojja's Draft Wand"]]);
+        $this->recipe(1, 46769, [[200, 2]]);
+        DB::table('gw2_forge_recipes')->insert([
+            ['output_item_id' => 500, 'ingredients' => '[]', 'source_url' => 'https://wiki.guildwars2.com/wiki/Wand', 'checked_at' => now()],
+            ['output_item_id' => 501, 'ingredients' => '[]', 'source_url' => null, 'checked_at' => null],
+        ]);
+
+        $found = $this->actingAs(User::factory()->create(), 'sanctum')->getJson('/api/v1/gw2/items?q=zojja')->assertOk()->json('data');
+
+        $this->assertSame([46769, 500], array_column($found, 'id'));
+    }
+
     public function test_the_vault_shelf_lists_only_limited_rewards_still_under_their_limit(): void
     {
         $this->items([[300, 'Featured Skin'], [301, 'Bought Out'], [302, 'Coins']]);
@@ -459,6 +473,66 @@ class Gw2PlanItemsTest extends TestCase
         $this->assertSame([700], array_column($collections['cheapest']['minis'], 'item_id'), 'the owned one is not offered');
         $this->assertSame('Herder', $collections['closest_titles'][0]['title']);
         $this->assertSame('Llama Herder', $collections['closest_titles'][0]['achievement']);
+    }
+
+    public function test_a_missing_skin_is_priced_by_the_item_that_carries_it(): void
+    {
+        $this->app->bind(Gw2Client::class, fn () => new class extends Gw2Client
+        {
+            public function public(string $path, array $query = []): array
+            {
+                // The shape /v2/items answers with: the skin beside the details.
+                return $query === [] ? [710] : [[
+                    'id' => 710, 'name' => 'Studded Coat', 'type' => 'Armor', 'rarity' => 'Fine', 'level' => 10,
+                    'details' => ['type' => 'Coat'], 'default_skin' => 107,
+                ]];
+            }
+        });
+
+        $this->assertSame(1, app(CatalogueSync::class)->refresh('items', 1));
+
+        DB::table('gw2_reference')->insert(['kind' => 'skins', 'ref_id' => 107, 'name' => 'Studded Coat', 'payload' => json_encode(['id' => 107, 'name' => 'Studded Coat'])]);
+        DB::table('gw2_item_prices')->insert(['item_id' => 710, 'sell_unit' => 50, 'buy_unit' => 40, 'sell_quantity' => 1, 'buy_quantity' => 1, 'observed_at' => now()]);
+
+        $id = $this->account(state: ['unlocks' => json_encode(['skins' => [], 'minis' => [], 'outfits' => [], 'titles' => []])]);
+
+        $this->assertSame([710], array_column(app(Collections::class)->for($id)['cheapest']['skins'], 'item_id'));
+    }
+
+    public function test_the_games_colour_tags_are_not_kept(): void
+    {
+        $this->app->bind(Gw2Client::class, fn () => new class extends Gw2Client
+        {
+            public function public(string $path, array $query = []): array
+            {
+                return $query === [] ? [366] : [['id' => 366, 'name' => '<c=#c7815d>Ultimate Dominator IX</c>', 'achievements' => [1]]];
+            }
+        });
+
+        app(CatalogueSync::class)->refresh('titles', 1);
+
+        $row = DB::table('gw2_reference')->where('kind', 'titles')->first();
+        $this->assertSame('Ultimate Dominator IX', $row->name);
+        $this->assertSame(['id' => 366, 'name' => 'Ultimate Dominator IX', 'achievements' => [1]], json_decode($row->payload, true));
+    }
+
+    public function test_a_discipline_below_the_rating_cannot_make_it(): void
+    {
+        $this->items([[100, 'Ascended Chestpiece'], [200, 'Deldrimor Steel Ingot']]);
+        $this->recipe(1, 100, [[200, 1]]);
+        $id = $this->account();
+
+        $crafting = fn (int $rating, bool $active) => DB::table('gw2_characters')->updateOrInsert(
+            ['gw2_account_id' => $id, 'name' => 'Smith'],
+            ['crafting' => json_encode([['discipline' => 'Armorsmith', 'rating' => $rating, 'active' => $active]]), 'observed_at' => now()],
+        );
+
+        $crafting(399, true);
+        $this->assertFalse(app(Dashboard::class)->plan($id, 100, 1)['requires']['have_it']);
+        $crafting(400, false);
+        $this->assertFalse(app(Dashboard::class)->plan($id, 100, 1)['requires']['have_it'], 'switched away from');
+        $crafting(400, true);
+        $this->assertTrue(app(Dashboard::class)->plan($id, 100, 1)['requires']['have_it']);
     }
 
     public function test_the_armory_says_how_many_more_copies_are_useful(): void

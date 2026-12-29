@@ -77,13 +77,17 @@ export function useGw2<T>(path: string | null, { keep = false }: { keep?: boolea
 }
 export type Q = { data: unknown; error: ApiError | null; message: string | null; reload: () => Promise<void> };
 
+/* What a visitor would get for signing in: every part of the advisor in a line */
+const PARTS = [["What next", "/gw2/next", "next", "Three things worth doing now, with the reason and how sure we are."], ["Overview", "/gw2/hero", "dashboard", "Your character's gear and the figures that matter, on one screen."], ["Ascended", "/gw2/ascended", "ascended", "Which pieces are left, and what they cost after what you own."], ["Achievements", "/gw2/achievements", "achievements", "Your real point total, and the ones a step from done."], ["Masteries", "/gw2/masteries", "masteries", "What your points buy today, and where the next ones are."], ["Fractals", "/gw2/fractals", "fractals", "Agony Resistance on each character, and today's fractals."], ["Raids and bosses", "/gw2/content", "raids", "What you cleared before the reset, and what is still open."], ["Legendary", "/gw2/legendary", "legendary", "Every legendary, and a plan for each one with a known recipe."]] as const;
+const Offer = () => <section aria-labelledby="tyr-of" className="offer"><h2 id="tyr-of">What it reads for you</h2><ul className="gds gds--p">{PARTS.map(([t, h, art, line]) => <li key={h}><a href={h}><img src={`/gw2/${art}.webp`} alt="" loading="lazy" /><b>{t}</b><small>{line}</small></a></li>)}</ul></section>;
+
 /* What stands in for the figures while there are none to show. what: the page's own sentence about what it would show. needs: the
    permission without which it can never show it, so a key that lacks it is not told to wait for a read. */
 export function Gate({ q, what, needs }: { q?: Q; what: string; needs?: string }) {
   const { state, conn, why: broke, again, sync, setOpen } = useAccount(), [sent, setSent] = useState(false);
   const retry = async () => { setSent(true); await sync(true); setSent(false); };
   if (state === "loading") return <p className="tyr__none" role="status">Opening your account</p>;
-  if (state === "guest") return <section className="tyr__gate"><h2 className="tyr__h">Sign in to see your own</h2><p>{what} It takes a free TechPlay account and a read-only key from ArenaNet.</p><p className="tyr__in"><a className="cmd" href="/register">Join TechPlay</a><a className="btn" href="/login">Sign in</a></p></section>;
+  if (state === "guest") return <><section className="tyr__gate"><h2 className="tyr__h">Sign in to see your own</h2><p>{what} It takes a free TechPlay account and a read-only key from ArenaNet.</p><p className="tyr__in">{q ? <a className="pill" href="/register">Join TechPlay<span className="disc" aria-hidden="true" /></a> : <a className="cmd" href="/register">Join TechPlay</a>}<a className="btn" href="/login">Sign in</a></p></section>{q && <Offer />}</>;
   if (state === "none") return <section className="tyr__gate"><h2 className="tyr__h">Connect your Guild Wars 2 account</h2><p>{what}</p><KeyForm /></section>;
   if (state === "error") return <section className="tyr__gate" role="alert"><p>{broke ?? "That did not load."}</p><button type="button" className="tyr__sk" onClick={again}>Try again</button></section>;
   if (state === "reading") return <section className="tyr__gate" role="status"><h2 className="tyr__h">Reading {conn?.account_name ?? "your account"}</h2><p>The first read takes about a minute. This page fills in by itself when it is done.</p><button type="button" className="tyr__sk" onClick={again}>Check now</button></section>;
@@ -137,13 +141,13 @@ export function Connection() {
   const missing = Object.entries(conn.missing_features ?? {}), when = (t: string | null) => t ? new Date(t).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "never";
   return (
     <>
-      <ul className="tyr__ex">
-        <li><b>Last read</b><small>{busy ? "One is on its way" : when(conn.last_synced_at)}</small></li>
-        <li><b>Last full read</b><small>{when(conn.last_full_sync_at)}</small></li>
-        <li><b>{conn.key_name ? `Key: ${conn.key_name}` : "Key"}</b><small>{conn.token_kind === "subtoken" ? `We hold a limited token${conn.token_expires_at ? `, until ${day(conn.token_expires_at)}` : ""}` : "We hold the key itself. Connect it again and we keep a limited token that expires in a year instead."}</small></li>
+      <ul className="ls ls--n">
+        <li><div><b>Last read</b></div><em>{busy ? "On its way" : when(conn.last_synced_at)}</em></li>
+        <li><div><b>Last full read</b></div><em>{when(conn.last_full_sync_at)}</em></li>
+        <li><div><b>{conn.key_name ? `Key: ${conn.key_name}` : "Key"}</b><small>{conn.token_kind === "subtoken" ? `We hold a limited token${conn.token_expires_at ? `, until ${day(conn.token_expires_at)}` : ""}` : "We hold the key itself. Connect it again and we keep a limited token that expires in a year instead."}</small></div></li>
       </ul>
       {conn.sync_status === "error" && conn.sync_error && <p className="tyr__err" role="status">{conn.sync_error}</p>}
-      {missing.length > 0 && <><h3>Your key does not share</h3><ul className="tyr__ex">{missing.map(([p, gives]) => <li key={p}><b>{p}</b><small>{gives}</small></li>)}</ul><p className="tyr__fine">A new key with these ticked brings them in.</p></>}
+      {missing.length > 0 && <><h3>Your key does not share</h3><ul className="ls ls--n">{missing.map(([p, gives]) => <li key={p}><div><b>{p}</b><small>{gives}</small></div></li>)}</ul><p className="tyr__fine">A new key with these ticked brings them in.</p></>}
       {ask === "key" ? <KeyForm onCancel={() => setAsk(null)} /> : ask === "off" ? (
         <><p className="tyr__fine">The key is deleted, and so is everything read with it, the history since you connected included. The game does not keep that and cannot give it back.</p>
           <p className="tyr__lk"><button type="button" className="tyr__txt" disabled={doing !== null} onClick={() => void run("off")}>Yes, disconnect</button><button type="button" className="tyr__txt" onClick={() => setAsk(null)}>Keep it</button></p></>

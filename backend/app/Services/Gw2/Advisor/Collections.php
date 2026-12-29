@@ -226,17 +226,17 @@ class Collections
      * Skin id => the tradeable items whose default skin it is.
      *
      * The one join that has to be worked out in PHP: the link lives inside
-     * each item's `details` blob. Restricted to items with a trading post price
-     * (about 28,000 of 74,000), and cached per catalogue build, because it only
+     * each item's `details` blob, put there by CatalogueSync. Restricted to items with a trading post price
+     * (about 28,000 of 74,000), and cached per read of the catalogue, because it only
      * changes when the game does.
      *
      * @return array<int, array<int, int>>
      */
     private function skinItems(): array
     {
-        $build = (int) DB::table('gw2_catalog_meta')->where('endpoint', 'items')->value('build_id');
+        $read = (string) DB::table('gw2_catalog_meta')->where('endpoint', 'items')->value('refreshed_at');
 
-        return Cache::remember("gw2:skin-items:{$build}", 86400, function () {
+        return Cache::remember('gw2:skin-items:'.md5($read), 86400, function () {
             $map = [];
 
             DB::table('gw2_items')

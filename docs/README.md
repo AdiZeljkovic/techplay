@@ -2318,6 +2318,18 @@ napiše `sitemap-gw2.xml` ali **ne osvježi indeks koji ga imenuje**; treba i
 > - Oglasi su u `app/gw2/Ads.tsx`, najviše dva po stranici.
 > - Devet vodiča za mountove ima `personalise_as` kao `guide:mounts/x`, a API traži `guide:mounts:x`;
 >   frontend to prevodi.
+> - Izgled (29. 12. 2026.): početni ekran s mapom je ostao, a sve druge stranice stoje u `Page` iz `Frame.tsx`:
+>   lijevo tamni panel s menijem i izborima, desno slika, naslov i ravne ploče. Ispod 1100 px panel je traka
+>   iznad sadržaja, a ploče se slažu po širini koju imaju (`@container`), ne po širini prozora. Klasa stranice
+>   je `gwp`; `gw` pripada člancima (`article.css`).
+> - `/gw2/items?q=` nudi samo ono što ima recept (igre, ili provjeren recept iz Mystic Forgea).
+> - Javni vodič nosi `chain`: lanac postignuća sa svim koracima, i za gosta (javni paket je verzija 5).
+> - `gw2_items.details` nosi `default_skin`, po njemu se nalazi predmet za skin koji fali i njegova cijena.
+>   `<c=…>` oznake boje skidaju se pri čitanju kataloga. **Poslije objave** jednom pokrenuti
+>   `gw2:catalogue --force` za `--only=items`, `--only=titles` i `--only=achievements`; stari redovi inače
+>   ostaju kakvi su bili.
+> - Planer kaže da neki lik može napraviti predmet samo ako je disciplina aktivna i dovoljno visoka za recept.
+
 Klijentski, i to namjerno: sve na stranici je nečiji vlastiti nalog pročitan
 ključem koji je samo on dao. Nema šta da se server-renderuje za pretraživač i
 nema šta da se keširа između posjetilaca, pa je stranica `noindex`. **Javne,

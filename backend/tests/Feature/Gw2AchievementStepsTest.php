@@ -10,6 +10,7 @@ use App\Services\Gw2\Advisor\GuidePersonalisation;
 use App\Services\Gw2\Advisor\Intent;
 use App\Services\Gw2\Advisor\Producers\NearlyDoneAchievements;
 use App\Services\Gw2\Advisor\SnapshotReader;
+use App\Services\Gw2\Wiki;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -134,7 +135,7 @@ class Gw2AchievementStepsTest extends TestCase
         $details = $signal->toArray()['details'];
         $this->assertArrayNotHasKey('steps_total', $details);
         $this->assertArrayNotHasKey('steps_remaining', $details);
-        $this->assertSame(\App\Services\Gw2\Wiki::named('Dungeon Frequenter'), $details['wiki']);
+        $this->assertSame(Wiki::named('Dungeon Frequenter'), $details['wiki']);
     }
 
     public function test_the_steps_that_are_left_reach_the_payload(): void
@@ -277,6 +278,12 @@ class Gw2AchievementStepsTest extends TestCase
          */
         $this->assertNull($block['items'][2]['current']);
         $this->assertSame(['Five.'], array_column($block['items'][2]['steps_remaining'], 'text'));
+
+        // The public page carries the same chain with nobody's progress on it.
+        $chain = $this->getJson('/api/v1/gw2/public/guides/mounts/skyscale')->assertOk()->json('data.chain');
+        $this->assertSame(['Skyscale Eggs', 'Skyscale Flight', 'Saving Skyscales'], array_column($chain, 'name'));
+        $this->assertSame(['One.', 'Two.'], array_column($chain[0]['steps_remaining'], 'text'));
+        $this->assertSame([false, false, false], array_column($chain, 'done'));
     }
 
     public function test_a_guide_with_no_curated_list_personalises_nothing(): void

@@ -4,7 +4,8 @@ import { Key, usePad, useTick } from "@/components/GameUi";
 import { refresh, say, send, useApi, why } from "@/lib/client";
 import { Gate, Notice, useAccount, useGw2 } from "./Account";
 import { CONFIDENCE, EFFORT, REWARD } from "./advisor";
-import { Banner } from "./Frame";
+import { Bar } from "./Bits";
+import { Page } from "./Frame";
 import { nf } from "./hero";
 import type { Gw2Dashboard, Gw2GoalOption, Gw2OpenQuestion, Recommendation } from "./types";
 
@@ -19,9 +20,9 @@ function Ask({ o }: { o: Gw2OpenQuestion }) {
     try { await send("/gw2/confirm", { method: "POST", body: { subject: o.subject, answer: a } }); say("Noted."); await refresh("/gw2/"); } catch (e) { say(why(e), "bad"); } finally { setTo(null); }
   };
   return (
-    <div className="tyr__ask"><h4>{o.question}</h4><p className="tyr__fine">{o.why}</p>
-      <ul>{SAYS.map(([v, l]) => <li key={v}><button type="button" disabled={!!to} aria-pressed={(to ?? o.answer) === v} onClick={() => void answer(v)}>{l}</button></li>)}</ul>
-    </div>
+    <li><div><b>{o.question}</b><small>{o.why}</small></div>
+      <ul className="chs" aria-label={o.question}>{SAYS.map(([v, l]) => <li key={v}><button type="button" disabled={!!to} aria-pressed={(to ?? o.answer) === v} onClick={() => void answer(v)}>{l}</button></li>)}</ul>
+    </li>
   );
 }
 
@@ -29,7 +30,7 @@ export function Next() {
   const { state } = useAccount(), q = useGw2<Gw2Dashboard>("/gw2/dashboard", { keep: true }), d = q.data;
   const goals = useApi<{ data?: Gw2GoalOption[] }>(state === "ready" ? "/gw2/goals" : null).data?.data ?? [];
   const [at, setAt] = useState(0), [flipping, setFlipping] = useState<string | null>(null);
-  const { on, flip, play } = useTick();
+  const { on, flip, play } = useTick(), card = useRef<HTMLElement>(null);
 
   const pins = d?.pins ?? [], inUse = goals.find((x) => x.slug === d?.goal_in_use), first = d?.advice.headline ?? [], quests = [...first, ...(d?.advice.alternatives ?? [])];
   const cur: Recommendation | undefined = quests[Math.min(at, quests.length - 1)];
@@ -47,10 +48,12 @@ export function Next() {
   }, [quests.length]);
   const pad = usePad({ left: () => {}, right: () => {}, up: () => moveR.current(-1), down: () => moveR.current(1), a: () => {}, x: () => {}, y: () => {} });
 
+  /* Where the two plates stack, the answer to a tap opens below the screen */
+  const reach = () => setTimeout(() => { const a = card.current; const r = a?.getBoundingClientRect(), l = a?.previousElementSibling?.getBoundingClientRect(); if (a && r && l && l.bottom <= r.top && r.top > innerHeight / 2) a.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, 60);
   const row = (s: Recommendation, i: number) => (
     <li key={s.subject}>
-      <button type="button" aria-pressed={s === cur} onClick={() => { setAt(i); play(520); }}>
-        {s.details?.icon ? <img src={s.details.icon} alt="" width={44} height={44} loading="lazy" /> : <img src={`/gw2/${ART[s.domain] ?? "dashboard"}.webp`} alt="" width={44} height={44} loading="lazy" className="is-art" />}
+      <button type="button" aria-pressed={s === cur} onClick={() => { setAt(i); play(520); reach(); }}>
+        <img src={s.details?.icon ?? `/gw2/${ART[s.domain] ?? "dashboard"}.webp`} alt="" width={48} height={48} loading="lazy" />
         <span><b>{s.title}</b><small>{CONFIDENCE[s.confidence]}{s.blockers.length ? ". Something stands in the way" : ""}</small></span>
       </button>
     </li>
@@ -58,52 +61,44 @@ export function Next() {
   const x = cur?.details, left = (x?.steps_remaining ?? []).flatMap((s) => s.text ? [s.text] : []);
 
   return (
-    <main id="main" className="tyr">
-      <Banner art="next" on="What next" title="What should I do next?" line="Three things worth doing, and three more if none of those is it. Each one says how sure we are and what stands in the way." />
-      <div className="wrap tyr__next">
-        {!d ? <Gate q={q} what="Advice built from your own account: what is worth doing now, how sure we are, and what stands in the way." /> : <>
-          <Notice />
-          {goals.length > 0 && (
-            <section aria-labelledby="tyr-goal">
-              <h2 id="tyr-goal" className="tyr__h">What are you working towards?</h2>
-              <ul className="tyr__goals">{goals.map((o) => <li key={o.slug}><button type="button" title={o.summary ?? undefined} disabled={!!flipping} aria-pressed={pinned(o.slug)} onClick={() => void choose(o.slug)}>{o.title}</button></li>)}</ul>
-              {inUse && <p className="tyr__fine">{pins.length > 1 ? `The advice follows the one you picked last: ${inUse.title}. ` : ""}Tonight's plan follows this goal too.</p>}
+    <Page art="next" on="What next" title="What should I do next?" line="Three things worth doing, and three more if none of those is it. Each one says how sure we are and what stands in the way."
+      side={d && goals.length > 0 && (
+        <section className="gw__nav" aria-labelledby="tyr-goal">
+          <h2 id="tyr-goal">Working towards</h2>
+          <ul>{goals.map((o) => <li key={o.slug}><button type="button" title={o.summary ?? undefined} disabled={!!flipping} aria-pressed={pinned(o.slug)} onClick={() => void choose(o.slug)}><span>{o.title}</span></button></li>)}</ul>
+          <p className="tyr__fine">{inUse ? `${pins.length > 1 ? `The advice follows the one you picked last: ${inUse.title}. ` : ""}Tonight's plan follows this goal too.` : "Pick one and the advice, and tonight's plan, follow it."}</p>
+        </section>
+      )}>
+      {!d ? <Gate q={q} what="Advice built from your own account: what is worth doing now, how sure we are, and what stands in the way." /> : <>
+        <Notice />
+        <div className="gw__g" aria-busy={!!flipping}>
+          {quests.length === 0 || !cur ? <section className="pl"><h2>Nothing is outstanding on this account</h2><p>The advice comes back with the next read, when something changes.</p></section> : <>
+            <section className="pl c5" aria-labelledby="nx-1">
+              <h2 id="nx-1">Do these first</h2>
+              <ol className="qs">{first.map((s, i) => row(s, i))}</ol>
+              {quests.length > first.length && <><h3>Or instead</h3><ol className="qs">{quests.slice(first.length).map((s, i) => row(s, i + first.length))}</ol></>}
+              <ul className="gw__keys trk__h"><li><Key k="↑" pad={pad} g="LS" /><Key k="↓" pad={pad} g="LS" />Move</li><li><button type="button" className="trk__so" aria-pressed={on} onClick={flip}>Sound {on ? "on" : "off"}</button></li></ul>
             </section>
-          )}
-
-          {quests.length === 0 || !cur ? <p className="tyr__none">Nothing is outstanding on this account.</p> : (
-            <div className="tyr__ql" aria-busy={!!flipping}>
-              <div>
-                <h2 className="tyr__h">Do these first</h2>
-                <ol className="tyr__qs">{first.map((s, i) => row(s, i))}</ol>
-                {quests.length > first.length && <><h2 className="tyr__h">Or instead</h2><ol className="tyr__qs">{quests.slice(first.length).map((s, i) => row(s, i + first.length))}</ol></>}
-                <ul className="tyr__keys2 trk__h"><li><Key k="↑" pad={pad} g="LS" /><Key k="↓" pad={pad} g="LS" />Move</li><li><button type="button" className="trk__so" aria-pressed={on} onClick={flip}>Sound {on ? "on" : "off"}</button></li></ul>
-              </div>
-              <article className="tyr__q" key={cur.subject} aria-live="polite">
-                <div className="tyr__qa"><img src={x?.background ?? `/gw2/${ART[cur.domain] ?? "dashboard"}.webp`} alt="" /><small className="tyr__cr">Art © ArenaNet</small></div>
-                <div className="tyr__qb">
-                  <h3>{cur.title}</h3>
-                  <dl><div><dt>How sure</dt><dd>{CONFIDENCE[cur.confidence]}</dd></div>{cur.effort && <div><dt>Effort</dt><dd>{EFFORT[cur.effort]}</dd></div>}{cur.minutes_low != null && <div><dt>Our estimate</dt><dd>{cur.minutes_low}–{cur.minutes_high} min</dd></div>}</dl>
-                  <p>{cur.body}</p>
-                  {x?.progress && <div className="tyr__bar2"><span>{nf(x.progress.current)} of {nf(x.progress.target)}{x.progress.unit ? ` ${x.progress.unit}` : ""}</span><i><u style={{ width: `${Math.min(100, x.progress.current / Math.max(1, x.progress.target) * 100)}%` }} /></i></div>}
-                  {left.length > 0 && <><h4>Still to do, in the game's own words</h4><ul className="tyr__left">{left.map((t) => <li key={t}>{t}</li>)}</ul></>}
-                  {cur.blockers.map((b) => <p key={b} className="tyr__blk">{b}</p>)}
-                  {(x?.rewards?.length ?? 0) > 0 && <ul className="tyr__rw">{x!.rewards!.flatMap((r, i) => REWARD[r.kind] ? [<li key={i}>{REWARD[r.kind].one(r)}</li>] : [])}</ul>}
-                  <p className="tyr__lk">{x?.action && <a href={x.action.href}>{x.action.label}</a>}{x?.wiki && <a href={x.wiki.url} target="_blank" rel="noopener noreferrer">Read on the wiki</a>}</p>
-                </div>
-              </article>
-            </div>
-          )}
-
+            <article ref={card} className="pl c7 qd" key={cur.subject} aria-live="polite">
+              <div className="qd__a"><img src={x?.background ?? `/gw2/${ART[cur.domain] ?? "dashboard"}.webp`} alt="" /><small className="tyr__cr">Art © ArenaNet</small></div>
+              <h2>{cur.title}</h2>
+              <dl><div><dt>How sure</dt><dd>{CONFIDENCE[cur.confidence]}</dd></div>{cur.effort && <div><dt>Effort</dt><dd>{EFFORT[cur.effort]}</dd></div>}{cur.minutes_low != null && <div><dt>Our estimate</dt><dd>{cur.minutes_low}–{cur.minutes_high} min</dd></div>}</dl>
+              <p>{cur.body}</p>
+              {x?.progress && <div className="brl"><span>{nf(x.progress.current)} of {nf(x.progress.target)}{x.progress.unit ? ` ${x.progress.unit}` : ""}</span><Bar a={x.progress.current} b={x.progress.target} /></div>}
+              {left.length > 0 && <><h3>Still to do, in the game&apos;s own words</h3><ul className="todo">{left.map((t) => <li key={t}>{t}</li>)}</ul></>}
+              {cur.blockers.map((b) => <p key={b} className="tyr__blk">{b}</p>)}
+              {(x?.rewards?.length ?? 0) > 0 && <ul className="tyr__rw">{x!.rewards!.flatMap((r, i) => REWARD[r.kind] ? [<li key={i}>{REWARD[r.kind].one(r)}</li>] : [])}</ul>}
+              {(x?.action || x?.wiki) && <p className="tyr__lk">{x?.action && <a href={x.action.href}>{x.action.label}</a>}{x?.wiki && <a href={x.wiki.url} target="_blank" rel="noopener noreferrer">Read on the wiki</a>}</p>}
+            </article>
+          </>}
           {d.open_questions.length > 0 && (
-            <section className="tyr__gap2" aria-labelledby="tyr-ask">
-              <h2 id="tyr-ask" className="tyr__h">Tell us, and we will stop guessing</h2>
-              <p className="tyr__fine">The game's API does not say these, so only you can.</p>
-              {d.open_questions.map((o) => <Ask key={o.subject} o={o} />)}
+            <section className="pl" aria-labelledby="tyr-ask">
+              <div className="pl__h"><h2 id="tyr-ask">Tell us, and we will stop guessing</h2><p>The game does not report these, so only you can.</p></div>
+              <ul className="ls ls--n ask">{d.open_questions.map((o) => <Ask key={o.subject} o={o} />)}</ul>
             </section>
           )}
-        </>}
-      </div>
-    </main>
+        </div>
+      </>}
+    </Page>
   );
 }

@@ -6,19 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Jobs\SyncGw2Account;
 use App\Models\ConnectedAccount;
 use App\Models\Gw2Goal;
+use App\Services\Gw2\Advisor\Collections;
 use App\Services\Gw2\Advisor\Dashboard;
 use App\Services\Gw2\Advisor\GuidePersonalisation;
-use App\Services\Gw2\Advisor\Collections;
 use App\Services\Gw2\Advisor\Intent;
 use App\Services\Gw2\Advisor\LegendaryArmory;
 use App\Services\Gw2\Advisor\LegendaryPlanner;
 use App\Services\Gw2\Advisor\MasteryInsights;
 use App\Services\Gw2\Advisor\Ownership;
 use App\Services\Gw2\Advisor\PlayerChoices;
-use App\Services\Gw2\Advisor\TradingPost;
-use App\Services\Gw2\Advisor\WhatsNew;
 use App\Services\Gw2\Advisor\SnapshotReader;
 use App\Services\Gw2\Advisor\StoryProgress;
+use App\Services\Gw2\Advisor\TradingPost;
+use App\Services\Gw2\Advisor\WhatsNew;
 use App\Services\Gw2\Gw2Connection;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
@@ -766,6 +766,10 @@ class Gw2Controller extends Controller
      * prefix, then anything containing it. Without the ordering, searching
      * "damask" returns "Bolt of Damask" somewhere below thirty items whose
      * description happens to mention it.
+     *
+     * Only what can be made: a planner that offers a thing without a recipe
+     * leads to an empty plan. "Zojja's Wand" is two items, and one has none.
+     * The forge half asks for the same proof the recipe tree does.
      */
     public function items(Request $request): JsonResponse
     {
@@ -779,6 +783,12 @@ class Gw2Controller extends Controller
 
         $items = DB::table('gw2_items')
             ->where('name', $like, '%'.$term.'%')
+            ->where(fn ($q) => $q
+                ->whereIn('id', DB::table('gw2_recipes')->select('output_item_id'))
+                ->orWhereIn('id', DB::table('gw2_forge_recipes')
+                    ->whereNotNull('checked_at')
+                    ->whereNotNull('source_url')
+                    ->select('output_item_id')))
             ->orderByRaw(
                 'case when lower(name) = ? then 0 when lower(name) like ? then 1 else 2 end, length(name), name',
                 [mb_strtolower($term), mb_strtolower($term).'%']

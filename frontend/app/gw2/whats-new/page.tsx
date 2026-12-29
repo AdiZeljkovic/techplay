@@ -5,7 +5,6 @@ import { getChanges } from "@/lib/gw2";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
 import { Changes } from "../Changes";
-import { Banner } from "../Frame";
 import { crumbs } from "../jsonld";
 
 export const revalidate = 3600;
@@ -20,10 +19,7 @@ export default async function WhatChanged() {
   return (
     <Shell><AccountHost>
       <Ld of={crumbs(["What changed in Guild Wars 2", "/gw2/whats-new"])} />
-      <main id="main" className="tyr">
-        <Banner art="whats-new" on="What changed" title="What changed while you were away" line="Every dated change worth knowing, with a source you can check." />
-        <Changes all={[...all].sort((a, b) => b.date.localeCompare(a.date))} />
-      </main>
+      <Changes all={[...all].sort((a, b) => b.date.localeCompare(a.date))} />
     </AccountHost></Shell>
   );
 }

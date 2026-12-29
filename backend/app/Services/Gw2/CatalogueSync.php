@@ -387,7 +387,11 @@ class CatalogueSync
                 'rarity' => $r['rarity'] ?? null,
                 'level' => (int) ($r['level'] ?? 0),
                 'icon' => $r['icon'] ?? null,
-                'details' => $this->json($r['details'] ?? null),
+                // `default_skin` sits beside `details` in the API, not in it.
+                // Kept with them, because it is what prices a missing skin.
+                'details' => $this->json(isset($r['default_skin'])
+                    ? ($r['details'] ?? []) + ['default_skin' => (int) $r['default_skin']]
+                    : ($r['details'] ?? null)),
                 'flags' => $this->json($r['flags'] ?? null),
                 'build_id' => $buildId,
             ], $rows), ['name', 'type', 'rarity', 'level', 'icon', 'details', 'flags', 'build_id']),
@@ -560,7 +564,13 @@ class CatalogueSync
 
     private function json(mixed $value): ?string
     {
-        return $value === null ? null : json_encode($value, JSON_UNESCAPED_UNICODE);
+        return $value === null ? null : self::plain(json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    }
+
+    /** Without the game's colour tags: `<c=#c7815d>Ultimate Dominator IX</c>`. */
+    private static function plain(string $value): string
+    {
+        return preg_replace('~<c[=@][^<>"]*>|</c>~u', '', $value) ?? $value;
     }
 
     /**
@@ -569,6 +579,6 @@ class CatalogueSync
      */
     private function text(string $value): string
     {
-        return mb_substr(mb_convert_encoding($value, 'UTF-8', 'UTF-8'), 0, 255);
+        return mb_substr(self::plain(mb_convert_encoding($value, 'UTF-8', 'UTF-8')), 0, 255);
     }
 }

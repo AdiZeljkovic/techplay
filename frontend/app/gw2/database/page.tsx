@@ -4,7 +4,7 @@ import { Ld } from "@/components/Ld";
 import { getAtlas, getCraftable, getMasteries } from "@/lib/gw2";
 import { Shell } from "../../studios/Shell";
 import { AccountHost } from "../Account";
-import { Banner } from "../Frame";
+import { Page } from "../Frame";
 import { application, crumbs } from "../jsonld";
 import { Recipes } from "../Recipes";
 
@@ -22,16 +22,14 @@ export default async function Database() {
   return (
     <Shell><AccountHost>
       <Ld of={[application, crumbs(["Guild Wars 2 database", "/gw2/database"])]} />
-      <main id="main" className="tyr">
-        <Banner art="database" on="Database" title="Every recipe and mastery in one place" line="No account needed. Recipes open into everything they are made from, down to the raw materials." />
-        <div className="wrap tyr__db">
-          <ul className="tyr__doors">
-            <li><a href="/gw2/database/masteries"><img src="/gw2/masteries.webp" alt="" /><span><b>Masteries</b><small>{lines} tracks across {regions.length} regions, tier by tier</small></span></a></li>
-            <li><a href="/gw2/database/insights"><img src="/gw2/achievements.webp" alt="" /><span><b>Mastery insights</b><small>{insights} spots on {places} maps, each with its nearest waypoint</small></span></a></li>
-          </ul>
+      <Page art="database" on="Database" data="Recipes" title="Every recipe and mastery in one place" line="No account needed. Recipes open into everything they are made from, down to the raw materials.">
+        <div className="gw__g">
           <Recipes items={items} />
+          <section className="pl c4 dr"><h2><a href="/gw2/planner">Crafting planner</a></h2><p>Name an item and see what is left to get once everything you own is taken off.</p></section>
+          <section className="pl c4 dr"><h2><a href="/gw2/database/masteries">Mastery tracks</a></h2><p>{lines} tracks across {regions.length} regions, tier by tier.</p></section>
+          <section className="pl c4 dr is-lone"><h2><a href="/gw2/database/insights">Mastery insights</a></h2><p>{insights} spots on {places} maps, each with its nearest waypoint.</p></section>
         </div>
-      </main>
+      </Page>
     </AccountHost></Shell>
   );
 }

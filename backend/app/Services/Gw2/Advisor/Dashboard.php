@@ -452,7 +452,12 @@ class Dashboard
             'requires' => $root->recipeId !== null ? [
                 'disciplines' => $root->disciplines,
                 'min_rating' => $root->minRating,
-                'have_it' => array_intersect($root->disciplines, $disciplines) !== [],
+                // Having the discipline is not having the rating: an Armorsmith
+                // at 463 cannot make a 500 recipe. Same test as an ascended set.
+                'have_it' => array_filter(
+                    app(AscendedSet::class)->crafters($gw2AccountId, $root->disciplines),
+                    fn ($c) => $c['active'] && $c['rating'] >= $root->minRating,
+                ) !== [],
             ] : null,
             /*
              * Recipes taught by a sheet that the account has not learned. A

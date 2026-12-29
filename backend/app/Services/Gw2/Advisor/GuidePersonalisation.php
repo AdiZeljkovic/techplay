@@ -215,16 +215,41 @@ class GuidePersonalisation
             ->where('slug', $slug)
             ->first(['title', 'achievement_ids']);
 
-        $ids = array_values(array_filter(array_map('intval', (array) ($guide->achievement_ids ?? []))));
+        $ids = (array) ($guide->achievement_ids ?? []);
+        $rows = $this->chain($ids, $this->achievementProgress($snapshot->accountId, array_map('intval', $ids)));
+
+        // Either no such guide or nobody has listed its achievements yet. Both
+        // render as a page with no personalisation, which is what the page was
+        // written to be.
+        return $rows === [] ? null : [
+            'kind' => 'collection',
+            'label' => 'Your progress through this chain',
+            'complete' => count(array_filter($rows, fn ($r) => $r['done'])),
+            'total' => count($rows),
+            'items' => $rows,
+            'note' => 'Step wording comes from the game itself. Which collections make up this '
+                .'chain, and the order to do them in, is ours — the game does not publish it.',
+        ];
+    }
+
+    /**
+     * The achievements in the curated order, with what is left of each.
+     *
+     * With no progress it is the chain as anybody meets it, which is what the
+     * public guide carries: the prose says "every step below", and until 29
+     * December 2026 a visitor without an account was shown none.
+     *
+     * @param  array<int, int|string>  $ids
+     * @param  array<int, array<string, mixed>>  $progress
+     * @return array<int, array<string, mixed>>
+     */
+    public function chain(array $ids, array $progress = []): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids)));
 
         if ($ids === []) {
-            // Either no such guide or nobody has listed its achievements yet.
-            // Both render as a page with no personalisation, which is what the
-            // page was written to be.
-            return null;
+            return [];
         }
-
-        $progress = $this->achievementProgress($snapshot->accountId, $ids);
 
         $catalogue = DB::table('gw2_achievements')
             ->whereIn('id', $ids)
@@ -233,7 +258,6 @@ class GuidePersonalisation
 
         $steps = new AchievementSteps($catalogue);
         $rows = [];
-        $done = 0;
 
         // The curated order, not the catalogue's — that order is the part a
         // person contributed and sorting it away would throw it out.
@@ -246,7 +270,6 @@ class GuidePersonalisation
 
             $mine = $progress[$id] ?? null;
             $complete = (bool) ($mine['done'] ?? false);
-            $done += $complete ? 1 : 0;
 
             $remaining = array_values(array_filter(
                 $steps->for($id, array_map('intval', (array) ($mine['bits'] ?? []))),
@@ -274,15 +297,7 @@ class GuidePersonalisation
             ];
         }
 
-        return $rows === [] ? null : [
-            'kind' => 'collection',
-            'label' => 'Your progress through this chain',
-            'complete' => $done,
-            'total' => count($rows),
-            'items' => $rows,
-            'note' => 'Step wording comes from the game itself. Which collections make up this '
-                .'chain, and the order to do them in, is ours — the game does not publish it.',
-        ];
+        return $rows;
     }
 
     /**
