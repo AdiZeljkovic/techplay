@@ -35,7 +35,7 @@ HTML,
     'what-supporting-techplay-gives-you' => [
         'excerpt' => 'What your support pays for, where to see the tiers and what support does not buy.',
         'content' => <<<'HTML'
-<p>No publisher stands behind TechPlay. Supporters help pay for hardware to review on, for the servers and for freelance writers.</p>
+<p>No game publisher stands behind TechPlay. Supporters help pay for hardware to review on, for the servers and for freelance writers.</p>
 
 <h2>The tiers</h2>
 <p>There are three: TechPlay Fan, Super Fan and TechPlay Legend. The <a href="https://techplay.gg/support">support page</a> shows the current price of each one and what it includes.</p>

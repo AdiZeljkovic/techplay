@@ -461,7 +461,7 @@ $answers[] = [
     'seo_description' => 'The three TechPlay supporter tiers, what each one includes, and what supporting actually pays for.',
     'focus_keyword' => 'support techplay tiers',
     'content' => <<<'HTML'
-<p>TechPlay has no publisher behind it. <a href="https://techplay.gg/support">Supporting the site</a> is what keeps the reviews answerable to readers rather than to whoever is buying the ads.</p>
+<p>No game publisher stands behind TechPlay. <a href="https://techplay.gg/support">Supporting the site</a> is what keeps the reviews answerable to readers rather than to whoever is buying the ads.</p>
 
 <h2>The three tiers</h2>
 <table>

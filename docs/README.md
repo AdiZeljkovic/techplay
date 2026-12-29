@@ -389,8 +389,10 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
   mjesta koja imamo, ništa se ne mijenja.
 - Mjesto koje je u oba njihova fajla je jedan pin i **zadržava ključ `L…`**: o njemu vise stare veze, ono što su igrači
   već označili i fotografije „u igri / uživo”.
-- Označeno se čuva u pregledaču (`techplay.gta.done`), ne na nalogu. Mapa uz to piše zbir po vrsti
-  (`techplay.gta.got`), pa hub pokaže napredak bez učitavanja svih mjesta.
+- **Označeno prati člana** (od 29. 12. 2026): tabela `gta6_marks`, `GET`/`POST /gta6/progress` (`{add, remove}` →
+  `{done, kinds}`). Pregledač i dalje čuva svoju kopiju (`techplay.gta.done`), pa gost radi kao i prije, a član ne čeka
+  mrežu. Oznaka stoji u `techplay.gta.wait` dok je nalog ne potvrdi. Ono što je gost označio pridruži se nalogu na koji se
+  prijavi; `techplay.gta.owner` čuva da se napredak dva člana na istom računaru ne pomiješa. Hub čita `kinds`.
 - Vrste, boje i ikone su u `lib/gtaKinds.ts`; ista lista vrsta je u `LeonidaMap::KINDS`. Nova vrsta traži oba.
 
 ### Uklonjeno (28. 12. 2026, vlasnikova odluka)
@@ -410,6 +412,8 @@ Kod i stare stranice su u gitu, u roditelju commita koji ovo uvodi.
   Gost sjedi za istim stolom kao član: klase `.adv` iz `advisor.css`, pa promjena karte ili špila mijenja obje strane.
   Kvalitet (18 poena) čita `games.rating` na skali **do 10**: od 6 naviše, ispod 6,4 se ne preporučuje. Do 29. 12. 2026.
   čitan je kao da je do 5, pa je skoro svaka igra dobijala svih 18.
+  **Ocjena s malo glasova vrijedi manje:** `trusted()` je vuče prema prosjeku kataloga (6,9) kao da je tu još 10 glasova
+  (`PRIOR_RATING`, `PRIOR_VOTES`). 9,8 od 5 glasova računa se kao 7,9. Na karti piše prava ocjena.
 - **Dostignuća** foruma i reputacije su sakrivena, ne obrisana: ko ih ima, zadržava ih.
 - **Članovi ocjenjuju od 1 do 10**, kao i redakcija (od 28. 12. 2026; prije 1 do 5). Vrh skale je
   `TechplayScore::TOP`, a riječi (Unplayable … Masterpiece) stoje samo u `SAY` (`frontend/lib/readers.ts`).
@@ -493,6 +497,16 @@ s naloga; pregledač pamti samo da je dobrodošlica počela. Brojke su u `php ar
   API Services" u privatnosti mora ostati.
 - **„Change my cookie choice"** (`legal/Choice.tsx`) otvara Googleov prozor za pristanak. Gdje
   se on ne prikazuje, npr. na devu ili uz blokator reklama, poslije 2,5 s ispiše objašnjenje.
+- **Izdavač je Futura Digital LLC**, 75 E 3rd St, Ste 7, Sheridan, WY 82801, SAD. Stoji na dva mjesta koja se mijenjaju
+  zajedno: `PUBLISHER` u `app/_company/copy.ts` (stranice) i `seo_organization_*` / `seo_address_*` u `site_settings`
+  (JSON-LD). Uz to ga pominje `legal/docs.json`. **EIN se ne objavljuje i ne upisuje u repo.** Redakcija je u Sarajevu
+  (`NEWSROOM`), a sajt postoji od 2021.
+- **Kako recenziramo** (besplatne kopije, bez provizije, bez poklona, bez Early Accessa, bez AI tekstova) je `PRACTICE` u
+  istom fajlu, na `/rating-system#practice`. To su izjave vlasnika od 29. 12. 2026; mijenjaju se samo kad ih on promijeni.
+- **„About 200,000" posjeta godišnje** na `/marketing` (`VISITS`) je procjena iz našeg brojača: 95.145 posjeta od 8. 9. do
+  29. 12. 2026. To su posjete, ne jedinstveni ljudi, i tako piše.
+- **Broj igara u naslovima i opisima** piše se kao `{games}` u `page_seo`. `PageSeo::printed()` ga zamijeni živim brojem,
+  zaokruženim naniže („341,000+"). Nikad ne upisivati broj rukom: tako je „140,000+" ostalo na 18 stranica.
 - **Riječ uz ocjenu** („Great", „Amazing"…) daje samo `word()` u `lib/format.ts`, pa je ista na
   člancima, naslovnici i `/rating-system`.
 - **Kontakti i zajedničke rečenice** su u `app/_company/copy.ts`. Rok za odgovor je svuda isti:
@@ -502,7 +516,19 @@ s naloga; pregledač pamti samo da je dobrodošlica počela. Brojke su u `php ar
 - **Brisanje naloga briše i `user_integrations`** (Discord i Battle.net tokeni). Do 29. 12. su
   ostajali, iako je politika tvrdila suprotno.
 - **Pogodnosti za podržavaoce koje `/support` nabraja nisu napravljene u kodu.** Prije objave
-  ih treba ili napraviti ili skinuti sa stranice.
+  ih treba ili napraviti ili skinuti sa stranice. Vlasnik, 29. 12: sistem za podršku se pravi na kraju. Do tada
+  niko nije platio (0 redova u `user_supports` na produkciji).
+
+### Ocjena recenzije (29. 12. 2026, model glavnog urednika)
+
+- **Konačna ocjena = 50 % prosjek pet stubova + 50 % utisak autora**, na jednu decimalu, polovina naviše. Stubovi:
+  gameplay, narrative, presentation, content, performance. Računa je samo `App\Services\ReviewScore`, i to
+  `ArticleObserver::saving`, pa broj poslan uz recenziju ne znači ništa. Dok nešto od šest ocjena fali, ocjene nema.
+- **Utisak autora se čitaocu ne prikazuje** i API ga ne šalje; na stranici su radar s pet stubova i konačna ocjena
+  (`Radar` u `StoryView.tsx`).
+- **Starije recenzije ostaju kakve su bile**: pet starih kategorija (gameplay, visuals, audio, narrative, replayability) i
+  objavljena ocjena. Prepoznaju se po starim ključevima (`ReviewScore::isOld`). U adminu ih „Score this review again
+  with the new model" prebaci na novi.
 
 ### Route handleri
 
@@ -555,7 +581,9 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **Community na naslovnici** (`.hh`): sve konzole su crvene, a bijele pod mišem.
 - **Kalendar** (`.dk`) i prozor cijelog dana (`.cdy`) su crveni (`--field`). Boja se više ne čita iz slike prve igre, pa je `tones.ts` obrisan, a `/api/calendar?top=` vraća samo igre.
 - **Slike alata** (`public/tools/<key>.svg`) su vlasnikovi crteži na crvenoj podlozi, iste u meniju headera, na
-  naslovnici i u meniju na telefonu. Slike se dugo čuvaju u pregledaču, pa izmijenjena slika dobija novo ime.
+  naslovnici i u meniju na telefonu. Adresu daje `toolArt()` u `lib/nav.ts`: pregledač i Cloudflare
+  čuvaju sliku mjesec dana, pa kad se crtež promijeni, diže se broj `?v=`. GW2 crtež od 29. 12. ima kompas
+  umjesto zmaja, koji je ličio na zvanični logo igre.
 - **Svaki klik je novo učitavanje stranice**, namjerno: linkovi su obični `<a>`, ne `next/link`. Stilovi su
   pisani po stranici i pri zamjeni sadržaja bi se miješali, a header crta svaka stranica za sebe. Brzinu
   daju dvije stvari bez skripti: `speculationrules` u `app/layout.tsx` (pregledač dohvati stranicu
@@ -665,6 +693,9 @@ nisu puštene (`products`, `orders`, `support_tiers`), dio je mrtav ostatak
 - **`gta_map_spots`** (29. 12. 2026, migracija `2026_12_29_100000`) zamijenila je `gta_locations`. Migracija briše
   staru tabelu i odmah puni novu iz `database/data/gta6_map.json.gz`, pa mreža pri deployu ne treba. Jedan red je jedno
   mjesto na mapi: `key`, `kind`, `type`, `name`, `description`, `area`, `real_place`, `edition`, `x`, `y`.
+- **`gta6_marks`** (29. 12. 2026, migracija `2026_12_29_182000`): `user_id` + `mark`, zajedno primarni ključ. Oznaka je
+  `p:<ključ mjesta>`, `vehicles:<slug>` ili `weapons:<slug>`. Briše se s nalogom i ide u izvoz podataka.
+- **Migracije `2026_12_29_180000` i `_181000`** upisuju izdavača, ulogu Publisher i `{games}`. Idu same pri deployu.
 - `gw2_*` tabele su opisane u §21. Promjene šeme od 28. 10. 2026:
   - `gw2_sources.subject` (nullable, unique) — red je wiki link za raid, krilo,
     tamnicu ili world bossa, i vidi se tek s `checked_at`
@@ -858,6 +889,9 @@ Uloge su Spatie, ne kolona `users.role` (ona je zaobilazila dozvole i ugašena j
 | Journalist | da | da | **ne** |
 | Editor | da | da | da |
 | Editor-in-Chief | da | da | da |
+
+Uz njih postoji **Publisher** (od 29. 12. 2026): titula bez ijedne dozvole, daje se pored prave uloge. Zbog nje na
+stranicama o nama uz Adija piše „Publisher", a „Editor-in-Chief" samo uz Nenada.
 
 **Počni od Journalista.** Podizanje na Editora je jedna linija; skidanje nakon
 što je neko objavio nije.
@@ -1077,6 +1111,9 @@ Testovi koji čuvaju skupo naučene stvari:
 | `Gw2MasteryArithmeticTest` | potrošene mastery tačke se slažu sa onim što nalog prijavljuje |
 | `Gw2RecipeTreeTest` | zaliha se oduzme tačno jednom, ma kroz koliko grana materijal stigao |
 | `Gw2SessionPlanTest` | zadati budžet se ne prekoračuje; pravilo bez procjene nije besplatno |
+| `ReviewScoreTest` | primjer iz specifikacije daje 9,1; stara recenzija ne gubi ništa kad se otvori i snimi |
+| `Gta6ProgressTest` | dva uređaja pune jednu listu; niko ne čita ni ne mijenja tuđu; briše se s nalogom |
+| `PageSeoCountsTheGamesTest` | broj igara u opisima je živ, i nijedan ukucan nije ostao |
 | `Gw2PublicPagesTest` | sitemap navodi tačno ono do čega indeks dolazi; javno ne traži nalog |
 
 ---
@@ -1204,6 +1241,12 @@ nulu prometa koji je zapravo tekao. Koristi `ip6 and tcp port 443`.
 
 Imaju istu specifičnost, pa odlučuje redoslijed u stylesheetu. Sastavljaj iz
 zajedničkih dijelova, nikad ne dodaji „override” na kraj.
+
+### Ista klasa u dvije komponente
+
+Meni „Add to library" i panel GTA mape su se oba zvala `.lm__p`. Produkcijski build spoji stilove, pa su pravila menija
+razvukla dugme „Only" preko cijele liste na mapi, ali samo na dodir. Meni se sada zove `.bmenu`. Prije nove kratke
+klase pretraži `app/**/*.css`.
 
 ### Element koji se vidi tek nakon hidracije
 

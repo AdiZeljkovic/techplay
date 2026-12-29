@@ -16,6 +16,7 @@ class StaffResource extends JsonResource
     {
         // Priority order for display role - editorial roles first, admin roles last
         $rolePriority = [
+            'Publisher' => 0,
             'Editor-in-Chief' => 1,
             'Editor' => 2,
             'Journalist' => 3,

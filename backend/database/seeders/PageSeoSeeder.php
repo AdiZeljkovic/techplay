@@ -27,7 +27,7 @@ class PageSeoSeeder extends Seeder
             // The row below described a support centre for eight months while
             // the page asked for money — see the 2026_09_03_100001 migration.
             // Label it "Support us" everywhere and the confusion stays fixed.
-            ['page_path' => '/support', 'page_name' => 'Support us', 'meta_title' => 'Support TechPlay: What Your Money Pays For', 'meta_description' => 'TechPlay has no publisher behind it. See what reader support pays for, what each tier includes and how payment works.', 'meta_keywords' => 'support techplay, donate, supporter tiers, independent gaming media'],
+            ['page_path' => '/support', 'page_name' => 'Support us', 'meta_title' => 'Support TechPlay: What Your Money Pays For', 'meta_description' => 'No game publisher stands behind TechPlay. See what reader support pays for, what each tier includes and how payment works.', 'meta_keywords' => 'support techplay, donate, supporter tiers, independent gaming media'],
             ['page_path' => '/help', 'page_name' => 'Help centre', 'meta_title' => 'Help Centre — Answers and Troubleshooting | TechPlay', 'meta_description' => 'Answers to what we are asked most: sign-in trouble, connecting Steam, Xbox, PlayStation, GOG and Epic, how XP works, emails, and what happens to your data.', 'meta_keywords' => 'techplay help, help centre, account help, connect steam account'],
 
             // Legal pages

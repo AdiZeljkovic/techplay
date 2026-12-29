@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import "./about-page.css";
 import { Glyph } from "@/components/Glyph";
 import type { Figures, Person } from "../legal/data";
-import { AIMS, BASE, CHIEF, COVER_HEAD, DESKS, EDIT_HEAD, EDIT_MORE, FIRM, HERO, INBOX, JOIN, LIB, MAIL, NAV, NO_ROLE, PART, RULES, STORES, TEAM_HEAD, TOUCH, WAYS, WHO } from "./copy";
+import { AIMS, BASE, COVER_HEAD, DESKS, EDIT_HEAD, EDIT_MORE, FIRM, HERO, INBOX, JOIN, LEADS, LIB, MAIL, NAV, NO_ROLE, PART, RULES, STORES, TEAM_HEAD, TOUCH, WAYS, WHO } from "./copy";
 import { AboutMotion } from "./AboutMotion";
 
 /* The About page, built to the owner's mockup of 2026-12-27: a full-width picture with the headline on it, a row of links to the
@@ -43,7 +43,7 @@ const Face = ({ p, size }: { p: Writer; size: number }) => <span className="abt_
 
 export function AboutPage({ d }: { d: About }) {
   const n = d.people.length;
-  const leads = d.people.filter((p) => p.role === CHIEF), mates = d.people.filter((p) => p.role !== CHIEF);
+  const lead = (r: string | null | undefined) => !!r && LEADS.includes(r), leads = d.people.filter((p) => lead(p.role)), mates = d.people.filter((p) => !lead(p.role));
   return (
     <>
       {/* ---- the picture and the headline ---- */}
@@ -96,7 +96,7 @@ export function AboutPage({ d }: { d: About }) {
         </ul>
       </section>
 
-      {/* ---- the team: the two who lead the newsroom on large cards, the other writers in a row, then the way in ---- */}
+      {/* ---- the team: the editor-in-chief and the publisher on large cards, the other writers in a row, then the way in ---- */}
       <section className="abt__band" id="team">
         <div className="wrap abt__team">
           <div className="abt__hd" {...rv()}>

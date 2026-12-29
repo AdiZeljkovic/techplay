@@ -24,6 +24,8 @@ class AuthorController extends Controller
     ];
 
     private array $rolePriority = [
+        // A title that wins over the editor's role its holder also carries.
+        'Publisher' => 0,
         'Editor-in-Chief' => 1,
         'Editor' => 2,
         'Journalist' => 3,
@@ -85,7 +87,7 @@ class AuthorController extends Controller
      */
     public function show(string $slug): JsonResponse
     {
-        $cacheKey = "author.show.v1.{$slug}";
+        $cacheKey = "author.show.v2.{$slug}";
 
         $data = Cache::remember($cacheKey, CacheService::TTL_LONG, function () use ($slug) {
             $user = $this->findEditorialAuthor($slug);

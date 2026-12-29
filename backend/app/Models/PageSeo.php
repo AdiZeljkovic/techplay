@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\CacheService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -23,6 +24,38 @@ class PageSeo extends Model
         if ($path !== null) {
             Cache::forget('page_seo.path.'.md5('/'.ltrim($path, '/')));
         }
+    }
+
+    /** Where an editor writes `{games}`, the page prints how many there are. */
+    public const GAMES = '{games}';
+
+    private const TEXTS = ['meta_title', 'meta_description', 'og_title', 'og_description'];
+
+    /**
+     * The row as a page prints it, with the count of the day in place.
+     *
+     * Filled on the way out rather than on save, so the admin form keeps the
+     * placeholder and a cleaned-up catalogue corrects every page by itself.
+     */
+    public function printed(): static
+    {
+        $row = clone $this;
+
+        foreach (self::TEXTS as $column) {
+            if (str_contains((string) $row->{$column}, self::GAMES)) {
+                $row->{$column} = str_replace(self::GAMES, self::gamesInWords(), $row->{$column});
+            }
+        }
+
+        return $row;
+    }
+
+    /** "341,000+": rounded down to the thousand, so it is never an overstatement. */
+    public static function gamesInWords(): string
+    {
+        $count = Cache::flexible('catalogue.count.v1', [CacheService::TTL_DAY, CacheService::TTL_DAY * 2], fn (): int => Game::count());
+
+        return $count < 1000 ? number_format($count) : number_format(intdiv($count, 1000) * 1000).'+';
     }
 
     protected $table = 'page_seo';

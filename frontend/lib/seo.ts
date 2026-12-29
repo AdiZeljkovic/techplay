@@ -185,7 +185,7 @@ export async function generatePageMetadata(
      * hands the decision back to it.
      */
     const title = dbTitle ?? defaults?.title ?? undefined;
-    const description = pageSeo?.meta_description || defaults?.description || settings.seo_meta_description || "TechPlay puts every game you own in one library — Steam, PlayStation and Xbox together, with the hours you played — then reads your taste back to you. Plus reviews, release dates and a 141,000-game catalogue.";
+    const description = pageSeo?.meta_description || defaults?.description || settings.seo_meta_description || "TechPlay puts every game you own in one library — Steam, PlayStation and Xbox together, with the hours you played — then reads your taste back to you. Plus reviews, release dates and a games database.";
     // The page title may now be undefined so the layout's default can take
     // over, but an og:title never inherits anything — a share card with no
     // title is a bare link, so it falls back to the site name here.

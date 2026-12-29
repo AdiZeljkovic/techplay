@@ -37,8 +37,12 @@ use Illuminate\Support\Facades\DB;
  */
 class AboutController extends Controller
 {
-    /** Editorial roles, in the order they should be shown. */
-    private const ROLE_ORDER = ['Editor-in-Chief', 'Editor', 'Journalist', 'Moderator'];
+    /**
+     * Titles the masthead knows. Somebody who holds several is shown under the
+     * first of theirs: the publisher keeps an editor's permissions and is not
+     * the editor-in-chief.
+     */
+    private const ROLE_ORDER = ['Publisher', 'Editor-in-Chief', 'Editor', 'Journalist', 'Moderator'];
 
     public function index()
     {
@@ -55,7 +59,7 @@ class AboutController extends Controller
      */
     private function team(): array
     {
-        return Cache::remember('about.team.v1', CacheService::TTL_LONG, function () {
+        return Cache::remember('about.team.v2', CacheService::TTL_LONG, function () {
             $authors = User::query()
                 ->whereNotNull('author_slug')
                 ->with('roles:id,name')

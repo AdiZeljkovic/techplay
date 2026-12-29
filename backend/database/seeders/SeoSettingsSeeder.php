@@ -44,15 +44,15 @@ class SeoSettingsSeeder extends Seeder
             // ORGANIZATION SCHEMA (for rich snippets)
             // ============================================
             'seo_organization_name' => 'TechPlay',
-            'seo_organization_legal_name' => 'Luminor Solutions d.o.o.',
-            'seo_organization_founding_year' => '2024',
+            'seo_organization_legal_name' => 'Futura Digital LLC',
+            'seo_organization_founding_year' => '2021',
             'seo_organization_founders' => 'TechPlay Team',
             'seo_contact_email' => 'info@techplay.gg',
             'seo_contact_phone' => '+387 33 123 456',
-            'seo_address_street' => 'Maršala Tita 9a',
-            'seo_address_city' => 'Sarajevo',
-            'seo_address_postal' => '71000',
-            'seo_address_country' => 'BA',
+            'seo_address_street' => '75 E 3rd St, Ste 7',
+            'seo_address_city' => 'Sheridan',
+            'seo_address_postal' => '82801',
+            'seo_address_country' => 'US',
 
             // ============================================
             // ROBOTS / INDEXING

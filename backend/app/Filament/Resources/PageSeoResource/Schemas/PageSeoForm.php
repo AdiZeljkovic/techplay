@@ -38,7 +38,7 @@ class PageSeoForm
                 Textarea::make('meta_description')
                     ->label('Meta Description')
                     ->placeholder('Brief description for search results...')
-                    ->helperText('150-160 characters recommended')
+                    ->helperText('150-160 characters recommended. Write {games} where the number of games should stand.')
                     ->rows(3)
                     ->maxLength(200)
                     ->columnSpanFull(),

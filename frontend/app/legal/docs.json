@@ -13,12 +13,12 @@
    {
     "n": "1",
     "title": "Who we are",
-    "html": "<p>TechPlay is published by <strong>Luminor Solutions, 71000 Sarajevo, Bosnia and Herzegovina</strong>. Luminor Solutions decides why and how your personal data is used, which makes it the data controller.</p><p>This policy covers techplay.gg, the help centre, TechPlay accounts and our Discord bot. Write to <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a> with any question about your data.</p>"
+    "html": "<p>TechPlay is published by <strong>Futura Digital LLC, 75 E 3rd St, Ste 7, Sheridan, WY 82801, United States</strong>. Futura Digital LLC decides why and how your personal data is used, which makes it the data controller. Our newsroom works from Sarajevo, Bosnia and Herzegovina.</p><p>This policy covers techplay.gg, the help centre, TechPlay accounts and our Discord bot. Write to <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a> with any question about your data.</p>"
    },
    {
     "n": "2",
     "title": "What we collect",
-    "html": "<h3>When you read the site</h3><ul><li><strong>Server logs:</strong> your IP address, your browser and the pages you ask for. Every web server records these.</li><li><strong>Our own visit count:</strong> the page, the kind of device, the country and the site you came from. We tell visits apart with a code made from your IP address and browser. The code changes every day and we do not store the address with it.</li><li><strong>Analytics and advertising data</strong> collected by Google and Microsoft. Section 4 explains each one.</li></ul><h3>When you have an account</h3><ul><li><strong>Account details:</strong> your username, your email address and your password, which we store only as a hash.</li><li><strong>Your profile:</strong> whatever you choose to add, such as a display name, picture, bio, location, PC specs and gaming handles.</li><li><strong>What you do here:</strong> your library, ratings, reviews, lists, comments, messages, friends, XP and quests.</li><li><strong>Sign-in with Google, Discord or Battle.net:</strong> your identifier with that service and the name, picture and email address it shares with us. We never see that password.</li></ul><h3>When you connect a game account</h3><ul><li><strong>Steam, PlayStation, Xbox, GOG and Epic Games:</strong> your account ID and name there, the games you own and, where the store shares them, your playtime and achievements. We also keep the access key the store gives us, in encrypted form, so that we can update your library.</li><li><strong>Guild Wars 2:</strong> the API key you paste in, encrypted, and the account details that key allows us to read, such as characters, items and progress.</li><li><strong>Discord:</strong> if you link it, our bot recognises you by your Discord ID and adds the XP you earn there to your account. We do not store what you write on the server.</li></ul><h3>When you write to us, enter a giveaway or pay</h3><ul><li><strong>Messages and the newsletter:</strong> your address and what you write. For newsletters we also record whether an issue was opened and which links were used.</li><li><strong>Giveaways:</strong> your entry, with the IP address and browser it came from, so that nobody can enter over and over.</li><li><strong>Orders and support:</strong> what you bought, where it goes and the PayPal reference. Your card or bank details stay with PayPal.</li></ul>"
+    "html": "<h3>When you read the site</h3><ul><li><strong>Server logs:</strong> your IP address, your browser and the pages you ask for. Every web server records these.</li><li><strong>Our own visit count:</strong> the page, the kind of device, the country and the site you came from. We tell visits apart with a code made from your IP address and browser. The code changes every day and we do not store the address with it.</li><li><strong>Analytics and advertising data</strong> collected by Google and Microsoft. Section 4 explains each one.</li></ul><h3>When you have an account</h3><ul><li><strong>Account details:</strong> your username, your email address and your password, which we store only as a hash.</li><li><strong>Your profile:</strong> whatever you choose to add, such as a display name, picture, bio, location, PC specs and gaming handles.</li><li><strong>What you do here:</strong> your library, ratings, reviews, lists, comments, messages, friends, XP, quests and what you tick off on our GTA 6 pages.</li><li><strong>Sign-in with Google, Discord or Battle.net:</strong> your identifier with that service and the name, picture and email address it shares with us. We never see that password.</li></ul><h3>When you connect a game account</h3><ul><li><strong>Steam, PlayStation, Xbox, GOG and Epic Games:</strong> your account ID and name there, the games you own and, where the store shares them, your playtime and achievements. We also keep the access key the store gives us, in encrypted form, so that we can update your library.</li><li><strong>Guild Wars 2:</strong> the API key you paste in, encrypted, and the account details that key allows us to read, such as characters, items and progress.</li><li><strong>Discord:</strong> if you link it, our bot recognises you by your Discord ID and adds the XP you earn there to your account. We do not store what you write on the server.</li></ul><h3>When you write to us, enter a giveaway or pay</h3><ul><li><strong>Messages and the newsletter:</strong> your address and what you write. For newsletters we also record whether an issue was opened and which links were used.</li><li><strong>Giveaways:</strong> your entry, with the IP address and browser it came from, so that nobody can enter over and over.</li><li><strong>Orders and support:</strong> what you bought, where it goes and the PayPal reference. Your card or bank details stay with PayPal.</li></ul>"
    },
    {
     "n": "3",
@@ -33,7 +33,7 @@
    {
     "n": "5",
     "title": "Where your data is kept",
-    "html": "<p>Our server is in Germany, and we run it from Bosnia and Herzegovina. Google, Microsoft, Cloudflare, Discord, PayPal and the game stores may also process data in the United States and other countries. Each describes the safeguards it uses for those transfers in its own policy.</p><p>We share personal data with the authorities only when the law obliges us to.</p>"
+    "html": "<p>Our server is in Germany, and we run it from Bosnia and Herzegovina. The company that publishes TechPlay is registered in the United States. Google, Microsoft, Cloudflare, Discord, PayPal and the game stores may also process data in the United States and other countries. Each describes the safeguards it uses for those transfers in its own policy.</p><p>We share personal data with the authorities only when the law obliges us to.</p>"
    },
    {
     "n": "6",
@@ -69,7 +69,7 @@
    {
     "n": "12",
     "title": "Changes and contact",
-    "html": "<p>When we change this policy, we change the date at the top. If a change matters to you as a member, we will also tell you by email or with a notice on the site.</p><p>Questions and requests: <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a><br />Post: Luminor Solutions, 71000 Sarajevo, Bosnia and Herzegovina</p>"
+    "html": "<p>When we change this policy, we change the date at the top. If a change matters to you as a member, we will also tell you by email or with a notice on the site.</p><p>Questions and requests: <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a><br />Post: Futura Digital LLC, 75 E 3rd St, Ste 7, Sheridan, WY 82801, United States</p>"
    }
   ]
  },
@@ -83,7 +83,7 @@
    {
     "n": "1",
     "title": "About these terms",
-    "html": "<p>These terms are an agreement between you and <strong>Luminor Solutions, 71000 Sarajevo, Bosnia and Herzegovina</strong>, the publisher of TechPlay. They cover techplay.gg, the help centre and TechPlay accounts.</p><p>By using TechPlay you accept them. If you do not agree, please do not use the site. How we handle personal data is explained in the <a href=\"/privacy\">Privacy Policy</a>.</p>"
+    "html": "<p>These terms are an agreement between you and <strong>Futura Digital LLC, 75 E 3rd St, Ste 7, Sheridan, WY 82801, United States</strong>, the publisher of TechPlay. They cover techplay.gg, the help centre and TechPlay accounts.</p><p>By using TechPlay you accept them. If you do not agree, please do not use the site. How we handle personal data is explained in the <a href=\"/privacy\">Privacy Policy</a>.</p>"
    },
    {
     "n": "2",
@@ -143,12 +143,12 @@
    {
     "n": "13",
     "title": "Law and disputes",
-    "html": "<p>The law of Bosnia and Herzegovina applies to these terms. If you are a consumer, you also keep every protection that the law of your own country gives you.</p><p>If something has gone wrong, write to <a href=\"mailto:redakcija@techplay.gg\">redakcija@techplay.gg</a> first. Most things can be settled that way.</p>"
+    "html": "<p>These terms follow the law of the State of Wyoming, United States, where our publisher is registered. If you are a consumer, you also keep every protection that the law of your own country gives you.</p><p>If something has gone wrong, write to <a href=\"mailto:redakcija@techplay.gg\">redakcija@techplay.gg</a> first. Most things can be settled that way.</p>"
    },
    {
     "n": "14",
     "title": "Changes and contact",
-    "html": "<p>We may update these terms. The date at the top shows when. If a change affects your rights, we will tell members by email or with a notice on the site before it takes effect.</p><p>Questions: <a href=\"mailto:redakcija@techplay.gg\">redakcija@techplay.gg</a><br />Post: Luminor Solutions, 71000 Sarajevo, Bosnia and Herzegovina</p>"
+    "html": "<p>We may update these terms. The date at the top shows when. If a change affects your rights, we will tell members by email or with a notice on the site before it takes effect.</p><p>Questions: <a href=\"mailto:redakcija@techplay.gg\">redakcija@techplay.gg</a><br />Post: Futura Digital LLC, 75 E 3rd St, Ste 7, Sheridan, WY 82801, United States</p>"
    }
   ]
  },
@@ -198,7 +198,7 @@
    {
     "n": "8",
     "title": "Changes and contact",
-    "html": "<p>We update this page when the cookies we use change, and the date at the top changes with it.</p><p>Questions: <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a><br />Post: Luminor Solutions, 71000 Sarajevo, Bosnia and Herzegovina</p>"
+    "html": "<p>We update this page when the cookies we use change, and the date at the top changes with it.</p><p>Questions: <a href=\"mailto:privacy@techplay.gg\">privacy@techplay.gg</a><br />Post: Futura Digital LLC, 75 E 3rd St, Ste 7, Sheridan, WY 82801, United States</p>"
    }
   ]
  }

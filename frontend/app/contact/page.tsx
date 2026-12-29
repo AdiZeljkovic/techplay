@@ -4,6 +4,7 @@ import { Ld } from "@/components/Ld";
 import { api, ORIGIN } from "@/lib/api";
 import { Shell } from "../studios/Shell";
 import { NETS } from "../premiere/Foot";
+import { NEWSROOM, PUBLISHER } from "../_company/copy";
 import { getStaff } from "../legal/data";
 import { Btn, Chip, Go, Head, Hero, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
 import { generatePageMetadata } from "@/lib/seo";
@@ -64,7 +65,8 @@ export default async function Page() {
               <div className="cpg__tile" {...rv(60)}>
                 <Chip n="pin" />
                 <h3>Phone and post</h3>
-                <address><b>Luminor Solutions</b>71000 Sarajevo<br />Bosnia and Herzegovina</address>
+                <address><b>{PUBLISHER.name}</b>{PUBLISHER.street}<br />{PUBLISHER.town}<br />{PUBLISHER.land}</address>
+                <p>Our newsroom is in {NEWSROOM}.</p>
                 <a className="cpg__tel" href="tel:+38762574783">+387 62 574 783<Go /></a>
               </div>
               <div className="cpg__tile" {...rv(120)}>

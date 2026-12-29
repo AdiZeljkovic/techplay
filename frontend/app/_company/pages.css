@@ -6,6 +6,7 @@
    The prefix is cpg: .cp belongs to the article page's comments, and those styles are loaded on every page. */
 .cpg h1 { font-size: clamp(40px, 5.3vw, 94px); line-height: .96; }
 .cpg address { font-style: normal; }
+.cpg__card-top > address { margin: 12px 0 14px; color: var(--x-ink); font: 500 17px/26px var(--body); }
 .cpg strong { font-family: var(--body); font-stretch: 100%; letter-spacing: 0; }
 .cpg__nb { white-space: nowrap; }
 .cpg [id] { scroll-margin-top: 88px; }
@@ -102,9 +103,10 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 .cpg__facts { border-radius: 22px; overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
 .cpg__facts dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cpg__facts dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: clamp(22px, 2.2vw, 36px); }
-.cpg__facts dl div:nth-child(2) { box-shadow: inset 1px 0 0 var(--rule); }
-.cpg__facts dl div:nth-child(3) { box-shadow: inset 0 1px 0 var(--rule); }
-.cpg__facts dl div:nth-child(4) { box-shadow: inset 1px 0 0 var(--rule), inset 0 1px 0 var(--rule); }
+/* the yearly visits across the top, the four counts under them two by two */
+.cpg__facts dl div:first-child { grid-column: 1 / -1; }
+.cpg__facts dl div:nth-child(even) { box-shadow: inset 0 1px 0 var(--rule); }
+.cpg__facts dl div:nth-child(2n+3) { box-shadow: inset 1px 0 0 var(--rule), inset 0 1px 0 var(--rule); }
 .cpg__facts dd { color: var(--x-ink); font: 700 clamp(30px, 2.8vw, 46px)/1.1 var(--head); font-stretch: 93%; letter-spacing: -.032em; font-variant-numeric: tabular-nums; }
 .cpg__facts dt { margin-top: 6px; color: var(--soft); font-size: clamp(15px, 1.12vw, 17px); line-height: 1.3; }
 .cpg .cpg__facts > p { padding: 16px clamp(22px, 2.2vw, 36px); background: var(--well); box-shadow: inset 0 1px 0 var(--rule); font-size: 14.5px; line-height: 1.5; }
@@ -451,3 +453,14 @@ a.cpg__tile:hover > .abt__go { color: var(--hot); transform: translate(2px, -2px
 }
 
 @media (max-width: 760px) { .cpg__tel { min-height: 40px; margin-top: 6px; } }
+
+/* a score worked through: the two halves and what they make */
+.cpg__sum { margin-top: clamp(12px, 1.3vw, 24px); padding: clamp(22px, 2.2vw, 38px); border-radius: 22px; background: var(--lift); box-shadow: inset 0 0 0 1px var(--rule); }
+.cpg__sum ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(24px, 3vw, 56px); margin-top: 18px; }
+.cpg__sum li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; gap: 4px 18px; }
+.cpg__sum li > b { grid-row: 1; color: var(--x-ink); font: 700 clamp(36px, 3.2vw, 54px)/64px var(--head); letter-spacing: -.032em; font-variant-numeric: tabular-nums; }
+.cpg__sum li > .sc { width: 64px; height: 64px; } .cpg__sum li > .sc b { font-size: 26px; line-height: 30px; }
+.cpg__sum li > span:not(.sc) { color: var(--x-ink); font: 600 17px/24px var(--head); }
+.cpg__sum li small { grid-column: 1 / -1; color: var(--soft); font: 400 15px/22px var(--body); }
+.cpg .cpg__sum > p:last-child { max-width: 900px; margin-top: 24px; padding-top: 20px; box-shadow: inset 0 1px 0 var(--rule); font-size: 15.5px; line-height: 1.56; }
+@media (max-width: 900px) { .cpg__sum ol { grid-template-columns: minmax(0, 1fr); } }

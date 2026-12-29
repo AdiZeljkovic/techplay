@@ -7,9 +7,12 @@ import { Btn, Chip, Head, Hero, Motion, Nav, Pill, Touch, nf, rv } from "../_com
 
 export const generateMetadata = () => generatePageMetadata("/marketing", { title: "Advertise with us", description: "Display ads, sponsored stories, video and giveaways on TechPlay, kept separate from what our editors write. See the formats and ask for a quote." });
 
-/* Advertise, in the About page's language. The page says what we sell, where it stands and what it does not buy. It makes no claim
-   about who the readers are: nothing on the site measures it for a stranger, so figures go out with a quote. The counts are the
-   server's own (/staff), the ways beyond a banner are About's (WAYS), and the rules are About's (RULES). */
+/* Advertise, in the About page's language. The page says what we sell, where it stands and what it does not buy. Of the readers it
+   gives one round figure, the owner's choice of 2026-12-29: visits, not people. Our own log counted 95,145 of them from 8 September to
+   29 December 2026 and about 15,000 in its last 30 days, so 200,000 a year is the pace, not a total already reached, and the page
+   says so. Detailed figures go out with a quote. The counts are the server's own (/staff), the ways beyond a banner are About's
+   (WAYS), and the rules are About's (RULES). */
+const VISITS = 200_000;
 const MAIL = "marketing@techplay.gg";
 const REASONS: [string, string, string][] = [
   ["bolt", "News and release dates", "Announcements, studio updates and a calendar of what comes out next."],
@@ -52,12 +55,13 @@ export default async function Page() {
             {f && (
               <div className="cpg__facts" {...rv(80)}>
                 <dl>
+                  <div><dt>Visits a year, at our current pace</dt><dd>About {nf(VISITS)}</dd></div>
                   <div><dt>Published articles</dt><dd>{nf(f.articles)}</dd></div>
                   <div><dt>Writers on the masthead</dt><dd>{nf(team.length)}</dd></div>
                   <div><dt>Games in the database</dt><dd>{nf(f.games)}</dd></div>
                   <div><dt>Studios and publishers</dt><dd>{nf(f.studios)}</dd></div>
                 </dl>
-                <p>What your campaign stands next to, counted by the site itself.</p>
+                <p>Counted by the site itself. The yearly visits are an estimate from our own log, which began in September 2026.</p>
               </div>
             )}
           </div>
@@ -66,7 +70,7 @@ export default async function Page() {
         {/* ---- what people read ---- */}
         <section className="abt__band" id="audience">
           <div className="wrap cpg__sec">
-            <Head eye="What people read" title="Four reasons people open TechPlay" lede="We put your campaign where it fits. Ask for our current audience figures and we will send them with the quote." />
+            <Head eye="What people read" title="Four reasons people open TechPlay" lede="We put your campaign where it fits. Ask for detailed audience figures and we will send them with the quote." />
             <ul className="cpg__tiles" style={{ "--n": 4 } as CSSProperties}>
               {REASONS.map(([icon, name, text], i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><Chip n={icon} /><h3>{name}</h3><p>{text}</p></div></li>)}
             </ul>

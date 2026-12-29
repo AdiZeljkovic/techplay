@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import { generatePageMetadata } from "@/lib/seo";
 import docs from "../legal/docs.json";
 import { Shell } from "../studios/Shell";
-import { NO_ROLE } from "../_company/copy";
-import { CHIEF, getWriters } from "../_company/people";
+import { CHIEF, NEWSROOM, NO_ROLE, PUBLISHER } from "../_company/copy";
+import { getWriters } from "../_company/people";
 import { Btn, Chip, Face, Go, Head, Hero, LEGAL, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
 
 export const generateMetadata = () => generatePageMetadata("/impressum", { title: "Impressum", description: "Who publishes TechPlay, who writes it and how to reach us. Publisher, editors, contacts and legal documents." });
@@ -11,7 +11,7 @@ export const generateMetadata = () => generatePageMetadata("/impressum", { title
 /* The Impressum, in the About page's language. The publisher's card, the two contact lines, the closing call and the copyright
    line are the live page's words (ImpressumClient.tsx). The masthead is the live staff list, grouped by the role the server gives
    each person, in the live page's order of roles. The three legal documents are linked as the live page's foot links them. */
-const ROLES: [string, string][] = [[CHIEF, "Editors-in-Chief"], ["Editor", "Editors"], ["Journalist", "Journalists"], ["Moderator", "Community moderators"]];
+const ROLES: [string, string][] = [[CHIEF, "Editors-in-Chief"], ["Publisher", "Publisher"], ["Editor", "Editors"], ["Journalist", "Journalists"], ["Moderator", "Community moderators"]];
 const JOIN = "mailto:redakcija@techplay.gg?subject=" + encodeURIComponent("I would like to join TechPlay");
 type Doc = { id: string; title: string; description: string; updated: string };
 
@@ -31,16 +31,16 @@ export default async function Page() {
 
         {/* ---- the publisher, and how to reach us ---- */}
         <section className="wrap cpg__sec" id="publisher">
-          <Head eye="The company" title="Publisher and owner" />
+          <Head eye="The company" title="Who publishes TechPlay" />
           <div className="cpg__pub">
             <div className="cpg__card" {...rv()}>
               <div className="cpg__card-top">
                 <Chip n="globe" />
-                <h3>Luminor Solutions</h3>
-                <small>Digital media and technology agency</small>
-                <p>Luminor Solutions publishes TechPlay and runs its business side: hosting, legal matters and partnerships. What we cover and how we score it is up to the editors.</p>
+                <h3>{PUBLISHER.name}</h3>
+                <address>{PUBLISHER.street}<br />{PUBLISHER.town}<br />{PUBLISHER.land}</address>
+                <p>{PUBLISHER.name} publishes TechPlay and runs its business side: hosting, legal matters and partnerships. What we cover and how we score it is up to the editors.</p>
               </div>
-              <div className="cpg__card-bar"><span>Sarajevo, Bosnia and Herzegovina</span><Btn to={["luminor.solutions", "https://luminor.solutions"]} /></div>
+              <div className="cpg__card-bar"><span>Newsroom in {NEWSROOM}</span><Btn to={["Who decides the score", "/rating-system#rules"]} /></div>
             </div>
             <div className="cpg__card" id="reach" {...rv(80)}>
               <div className="cpg__card-top">

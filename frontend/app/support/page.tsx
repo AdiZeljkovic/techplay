@@ -5,7 +5,7 @@ import { generatePageMetadata } from "@/lib/seo";
 import { Shell } from "../studios/Shell";
 import { Btn, Checks, Chip, Head, Hero, Ico, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
 
-export const generateMetadata = () => generatePageMetadata("/support", { title: "Support TechPlay", description: "TechPlay has no publisher behind it. See what reader support pays for, what each tier includes and how payment works." });
+export const generateMetadata = () => generatePageMetadata("/support", { title: "Support TechPlay", description: "No game publisher stands behind TechPlay. See what reader support pays for, what each tier includes and how payment works." });
 export const revalidate = 600;
 
 /* Support, as a calm company page (it was a game menu before; reading pages carry no game UI). The tiers, their prices, colours
@@ -32,7 +32,7 @@ export default async function Page() {
   return (
     <Shell wide>
       <main id="main" className="co abt cpg">
-        <Hero eye="Support" title="Support TechPlay" lede="No publisher stands behind TechPlay. Readers who chip in help keep it that way." art={{ src: "/about/p-support.webp", alt: "A TechPlay supporter card and three brass-rimmed tier badges in blue, violet and amber", w: 2400, h: 900 }} />
+        <Hero eye="Support" title="Support TechPlay" lede="No game publisher stands behind TechPlay. Readers who chip in help keep it that way." art={{ src: "/about/p-support.webp", alt: "A TechPlay supporter card and three brass-rimmed tier badges in blue, violet and amber", w: 2400, h: 900 }} />
         <Nav items={[["What it pays for", "#why"], ["The tiers", "#tiers"], ["How payment works", "#pay"], ["Questions", "#contact"]]} />
 
         {/* ---- what the money is for, and what it does not buy ---- */}

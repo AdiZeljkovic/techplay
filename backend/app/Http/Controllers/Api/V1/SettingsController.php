@@ -60,7 +60,7 @@ class SettingsController extends Controller
             return PageSeo::all();
         });
 
-        return response()->json($pages);
+        return response()->json($pages->map(fn (PageSeo $row) => $row->printed()));
     }
 
     /**
@@ -88,6 +88,6 @@ class SettingsController extends Controller
             return response()->json(['message' => 'Page SEO not found'], 404);
         }
 
-        return response()->json($pageSeo);
+        return response()->json($pageSeo->printed());
     }
 }

@@ -1,6 +1,11 @@
 /* What the About page says. The page is built to the owner's own mockup of 2026-12-27, and the words are the mockup's.
    Numbers (writers, articles, games, studios) are counted by the server and set into the sentences by the page. */
 
+/* The company behind the site, once. The Impressum, Contact, About and the footer read it from here; the legal documents spell it out
+   in legal/docs.json, and the admin's organisation settings feed the same facts to search engines. */
+export const PUBLISHER = { name: "Futura Digital LLC", street: "75 E 3rd St, Ste 7", town: "Sheridan, WY 82801", land: "United States" };
+export const NEWSROOM = "Sarajevo, Bosnia and Herzegovina";
+
 export const HERO = {
   eye: "About TechPlay",
   head: ["We play what", "we write about"],
@@ -42,8 +47,9 @@ export const DESKS: { name: string; text: string; href: string; src: string; alt
 ];
 
 export const TEAM_HEAD = "Our editorial team";
-/* the role the server gives the two people who lead the newsroom; they get the larger cards */
+/* the roles the server gives the two people who lead the site; they get the larger cards, the editor first */
 export const CHIEF = "Editor-in-Chief";
+export const LEADS: string[] = [CHIEF, "Publisher"];
 /* the role shown for a writer the server returns without one */
 export const NO_ROLE = "Contributor";
 export const MAIL = "redakcija@techplay.gg";
@@ -70,8 +76,16 @@ export const RULES: { icon: "shield" | "tag" | "edit"; name: string; text: strin
   { icon: "tag", name: "Clear sponsorship labels", text: "We label paid stories and name the sponsor at the top of each one." },
   { icon: "edit", name: "Visible corrections", text: "When we get a fact wrong, we update the article and explain what changed." },
 ];
+/* How a game reaches a review and what it may not bring with it: the owner's own answers of 2026-12-29 */
+export const PRACTICE: { icon: string; name: string; text: string }[] = [
+  { icon: "pad", name: "We get review copies free", text: "Publishers and developers send us most of the games we review. A free copy buys a look at the game, never a score." },
+  { icon: "tag", name: "Store links pay us nothing", text: "We earn no commission when you buy a game through a link on TechPlay, so we gain nothing by talking you into it." },
+  { icon: "gift", name: "No favours for a better score", text: "We do not accept gifts or paid trips offered to change what we think of a game or the number we give it." },
+  { icon: "clock", name: "We score finished games", text: "A game in Early Access can still change, so we no longer score one. Our few older Early Access reviews say so in the title." },
+  { icon: "edit", name: "Written by people", text: "We do not use AI to write our articles or reviews. The name on a review belongs to the person who played the game." },
+];
 export const FIRM: { name: string; text: string; more: [string, string] }[] = [
-  { name: "Publisher & ownership", text: "Luminor Solutions publishes TechPlay from Sarajevo and looks after hosting, legal matters and partnerships.", more: ["Company details", "/impressum"] },
+  { name: "Publisher & ownership", text: "Futura Digital LLC publishes TechPlay and looks after hosting, legal matters and partnerships. The newsroom works from Sarajevo.", more: ["Company details", "/impressum"] },
   { name: "How we\u2019re funded", text: "Advertising and reader support pay for TechPlay. Neither one buys a say in a review or its score.", more: ["Support TechPlay", "/support"] },
 ];
 
