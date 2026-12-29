@@ -96,7 +96,7 @@ export function AboutPage({ d }: { d: About }) {
         </ul>
       </section>
 
-      {/* ---- the team: the editor-in-chief and the publisher on large cards, the other writers in a row, then the way in ---- */}
+      {/* ---- the team: the editor-in-chief and the managing editor on large cards, the other writers in a row, then the way in ---- */}
       <section className="abt__band" id="team">
         <div className="wrap abt__team">
           <div className="abt__hd" {...rv()}>

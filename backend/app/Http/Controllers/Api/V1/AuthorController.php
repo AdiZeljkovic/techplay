@@ -25,7 +25,7 @@ class AuthorController extends Controller
 
     private array $rolePriority = [
         // A title that wins over the editor's role its holder also carries.
-        'Publisher' => 0,
+        'Managing Editor' => 0,
         'Editor-in-Chief' => 1,
         'Editor' => 2,
         'Journalist' => 3,

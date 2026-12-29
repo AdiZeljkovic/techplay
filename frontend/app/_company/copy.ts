@@ -49,7 +49,7 @@ export const DESKS: { name: string; text: string; href: string; src: string; alt
 export const TEAM_HEAD = "Our editorial team";
 /* the roles the server gives the two people who lead the site; they get the larger cards, the editor first */
 export const CHIEF = "Editor-in-Chief";
-export const LEADS: string[] = [CHIEF, "Publisher"];
+export const LEADS: string[] = [CHIEF, "Managing Editor"];
 /* the role shown for a writer the server returns without one */
 export const NO_ROLE = "Contributor";
 export const MAIL = "redakcija@techplay.gg";

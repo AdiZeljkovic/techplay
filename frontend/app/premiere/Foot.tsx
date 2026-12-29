@@ -58,7 +58,7 @@ export const Foot = ({ wide }: { wide?: boolean }) => (
       </nav>
     </div>
     <div className="ftx__base"><div className="wrap ftx__fine">
-      <div className="ftx__legal"><span>&copy; {new Date().getFullYear()} TechPlay</span>{LEGAL.map(([l, h]) => <a key={h} href={SITE + h}>{l}</a>)}</div>
+      <div className="ftx__legal"><span>&copy; 2021 - {new Date().getFullYear()} TechPlay</span>{LEGAL.map(([l, h]) => <a key={h} href={SITE + h}>{l}</a>)}</div>
       <div className="ftx__by"><a href={SITE + "/rss"}>RSS</a><span>Made by<a href="https://luminor.solutions/" target="_blank" rel="noopener noreferrer">Luminor Solutions</a></span><ToTop /></div>
     </div></div>
   </footer>

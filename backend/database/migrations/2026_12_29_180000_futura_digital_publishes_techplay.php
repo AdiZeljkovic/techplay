@@ -13,7 +13,7 @@ use Spatie\Permission\PermissionRegistrar;
  * founding year three years late. Both came from a seeder nobody had checked.
  *
  * The masthead also showed two editors-in-chief. There is one. The other person
- * owns the site and is its publisher, so `Publisher` becomes a role: a title
+ * runs the site and writes for it, so `Managing Editor` becomes a role: a title
  * with no permissions, held beside the roles that carry them, so nobody's
  * access changes.
  */
@@ -37,7 +37,7 @@ return new class extends Migration
         Cache::forget('settings.all');
         Cache::forget('settings.grouped');
 
-        $role = Role::findOrCreate('Publisher', 'web');
+        $role = Role::findOrCreate('Managing Editor', 'web');
         $owner = DB::table('users')->where('username', 'adi')->value('id');
 
         if ($owner) {
@@ -53,7 +53,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Role::where('name', 'Publisher')->where('guard_name', 'web')->first()?->delete();
+        Role::where('name', 'Managing Editor')->where('guard_name', 'web')->first()?->delete();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 };

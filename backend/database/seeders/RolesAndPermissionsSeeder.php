@@ -48,9 +48,9 @@ class RolesAndPermissionsSeeder extends Seeder
         $role->givePermissionTo('delete articles');
         $role->givePermissionTo('manage users');
 
-        // Publisher: a title on the masthead, held beside the roles that carry
+        // Managing Editor: a title on the masthead, held beside the roles that carry
         // permissions. It opens nothing by itself, and its migration may have made it already.
-        Role::findOrCreate('Publisher');
+        Role::findOrCreate('Managing Editor');
 
         // Super Admin
         $role = Role::create(['name' => 'Super Admin']);

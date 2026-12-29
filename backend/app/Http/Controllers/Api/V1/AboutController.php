@@ -42,7 +42,7 @@ class AboutController extends Controller
      * first of theirs: the publisher keeps an editor's permissions and is not
      * the editor-in-chief.
      */
-    private const ROLE_ORDER = ['Publisher', 'Editor-in-Chief', 'Editor', 'Journalist', 'Moderator'];
+    private const ROLE_ORDER = ['Managing Editor', 'Editor-in-Chief', 'Editor', 'Journalist', 'Moderator'];
 
     public function index()
     {

@@ -695,7 +695,7 @@ nisu puštene (`products`, `orders`, `support_tiers`), dio je mrtav ostatak
   mjesto na mapi: `key`, `kind`, `type`, `name`, `description`, `area`, `real_place`, `edition`, `x`, `y`.
 - **`gta6_marks`** (29. 12. 2026, migracija `2026_12_29_182000`): `user_id` + `mark`, zajedno primarni ključ. Oznaka je
   `p:<ključ mjesta>`, `vehicles:<slug>` ili `weapons:<slug>`. Briše se s nalogom i ide u izvoz podataka.
-- **Migracije `2026_12_29_180000` i `_181000`** upisuju izdavača, ulogu Publisher i `{games}`. Idu same pri deployu.
+- **Migracije `2026_12_29_180000` i `_181000`** upisuju izdavača, ulogu Managing Editor i `{games}`. Idu same pri deployu.
 - `gw2_*` tabele su opisane u §21. Promjene šeme od 28. 10. 2026:
   - `gw2_sources.subject` (nullable, unique) — red je wiki link za raid, krilo,
     tamnicu ili world bossa, i vidi se tek s `checked_at`
@@ -890,8 +890,8 @@ Uloge su Spatie, ne kolona `users.role` (ona je zaobilazila dozvole i ugašena j
 | Editor | da | da | da |
 | Editor-in-Chief | da | da | da |
 
-Uz njih postoji **Publisher** (od 29. 12. 2026): titula bez ijedne dozvole, daje se pored prave uloge. Zbog nje na
-stranicama o nama uz Adija piše „Publisher", a „Editor-in-Chief" samo uz Nenada.
+Uz njih postoji **Managing Editor** (od 29. 12. 2026): titula bez ijedne dozvole, daje se pored prave uloge. Zbog nje na
+stranicama o nama uz Adija piše „Managing Editor", a „Editor-in-Chief" samo uz Nenada.
 
 **Počni od Journalista.** Podizanje na Editora je jedna linija; skidanje nakon
 što je neko objavio nije.

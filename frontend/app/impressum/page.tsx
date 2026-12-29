@@ -11,7 +11,7 @@ export const generateMetadata = () => generatePageMetadata("/impressum", { title
 /* The Impressum, in the About page's language. The publisher's card, the two contact lines, the closing call and the copyright
    line are the live page's words (ImpressumClient.tsx). The masthead is the live staff list, grouped by the role the server gives
    each person, in the live page's order of roles. The three legal documents are linked as the live page's foot links them. */
-const ROLES: [string, string][] = [[CHIEF, "Editors-in-Chief"], ["Publisher", "Publisher"], ["Editor", "Editors"], ["Journalist", "Journalists"], ["Moderator", "Community moderators"]];
+const ROLES: [string, string][] = [[CHIEF, "Editors-in-Chief"], ["Managing Editor", "Managing Editor"], ["Editor", "Editors"], ["Journalist", "Journalists"], ["Moderator", "Community moderators"]];
 const JOIN = "mailto:redakcija@techplay.gg?subject=" + encodeURIComponent("I would like to join TechPlay");
 type Doc = { id: string; title: string; description: string; updated: string };
 
@@ -91,7 +91,7 @@ export default async function Page() {
           </ul>
         </section>
 
-        <Touch eye="Join us" head="Want to join the team?" text="We look for writers, video editors and developers who love games and check their facts. Tell us what you would like to do and send something you have made." note={`© ${new Date().getUTCFullYear()} TechPlay.gg. All rights reserved.`}>
+        <Touch eye="Join us" head="Want to join the team?" text="We look for writers, video editors and developers who love games and check their facts. Tell us what you would like to do and send something you have made." note={`© 2021 - ${new Date().getUTCFullYear()} TechPlay.gg. All rights reserved.`}>
           <Pill to={["Get in touch", JOIN]} />
         </Touch>
         <Motion />
