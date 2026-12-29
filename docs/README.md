@@ -498,6 +498,9 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **Donja traka na telefonu i tabletu** je isto ostrvo (izbor vlasnika, 29. 12. 2026): samo ikone,
   a stranica na kojoj si je crvena, s riječju. Koliko zauzima od dna ekrana kaže `--tabs` u
   `head.css`; što se računa do dna (visina prve priče, GTA mapa, kartica na profilu) čita nju, ne 64px.
+  Zadnje dugme otvara **meni** (`components/Chrome.tsx`, „kao aplikacija"): crvena kartica s profilom
+  ili pozivom gostu i pretragom, osam ikona, alati kao slike koje se listaju. Traka ostaje iznad menija,
+  pa ga isto dugme i zatvara. Na tabletu je meni ploča iznad trake.
 - **Strane sekcije** (`/news`, `/reviews`, `/hardware`, `/guides`): prva ima 17 priča, pet u vrhu i
   tri reda po četiri u mreži, a svaka sljedeća 12, jer nema vrh. Dvije veličine drži
   `App\Support\SectionPage`; ko ih mijenja, mijenja i mrežu u `app/_section/Section.tsx`.

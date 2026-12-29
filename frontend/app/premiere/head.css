@@ -7,7 +7,7 @@
 .P { --hdb: 88px; }
 
 /* ---------- The island ---------- */
-html[data-hd] .hdr, html[data-hd] .sx, html[data-hd] .sheet { --nf: #16141D; --card: #272431; --card-h: #353140; }
+html[data-hd] .hdr, html[data-hd] .sx { --nf: #16141D; --card: #272431; --card-h: #353140; }
 html[data-hd] .hdr { --key: #2A2734; --key-h: #3A3645; }
 /* The header itself is only a place to stand: the page beside the island stays clickable */
 html[data-hd] .hdr, html[data-hd] .hdr.is-solid, html[data-hd] .hdr:has(.panel.is-open) { top: 12px; background: none; box-shadow: none; pointer-events: none; }
@@ -52,8 +52,8 @@ html[data-hd] .hdr__tools .cmd:hover, html[data-hd] .mtop__join:hover { backgrou
 html[data-hd] .hdr__tools .cmd:hover::after { transform: translateX(3px); }
 
 /* The round buttons: a step lighter than the plate, white while what they open is open */
-html[data-hd] .hdr .iconbtn, html[data-hd] .sheet .iconbtn { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--key, #2A2734); color: #fff; transition: background var(--t1), color var(--t1); }
-html[data-hd] .hdr .iconbtn:hover, html[data-hd] .sheet .iconbtn:hover { background: var(--key-h, #3A3645); }
+html[data-hd] .hdr .iconbtn { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--key, #2A2734); color: #fff; transition: background var(--t1), color var(--t1); }
+html[data-hd] .hdr .iconbtn:hover { background: var(--key-h, #3A3645); }
 html[data-hd] .hdr .iconbtn[aria-expanded="true"] { background: #fff; color: #0C0B11; }
 html[data-hd] .hdr .iconbtn svg { width: 20px; height: 20px; }
 html[data-hd] .hdr .iconbtn .dot { top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; box-shadow: 0 0 0 3px var(--nf); font: 700 11px/20px var(--body); }
@@ -229,7 +229,7 @@ html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
   html[data-hd] .hdr__tools .cmd { gap: 10px; padding: 0 6px 0 16px; }
 }
 
-/* ---------- Tablet and phone: a smaller island, the bottom bar and the More sheet ---------- */
+/* ---------- Tablet and phone: a smaller island, the bottom bar and its menu ---------- */
 @media (max-width: 1279px) {
   .P { --hdb: 68px; }
   html[data-hd] .hdr, html[data-hd] .hdr.is-solid { top: 8px; }
@@ -251,15 +251,47 @@ html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
   html[data-hd] .tab:is([aria-current="page"], [aria-expanded="true"]) { flex: none; padding: 0 20px; background: #B3102F; color: #fff; }
   html[data-hd] .tab:is([aria-current="page"], [aria-expanded="true"]) span { position: static; width: auto; height: auto; clip-path: none; }
   html[data-hd] .tab[aria-current="page"]::before { display: none; }
-  html[data-hd] .sheet__box { padding: 14px 16px 28px; border-radius: 24px 24px 0 0; background: var(--nf); }
-  html[data-hd] .sheet__h { margin-bottom: 2px; padding-left: 6px; }
-  html[data-hd] .sheet h2 { font: 600 20px/28px var(--head); font-stretch: 116%; }
-  html[data-hd] .sheet section { padding-block: 12px 6px; border-top: 0; }
-  html[data-hd] .sheet .label { margin: 0 6px 8px; color: rgba(255,255,255,.78); }
-  html[data-hd] .sheet .links { gap: 8px; margin-top: 0; }
-  html[data-hd] .sheet .links button { cursor: pointer; text-align: left; border: 0; color: #fff; }
-html[data-hd] .sheet .links a, html[data-hd] .sheet .links button { display: flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 23px; background: var(--card); font: 600 14px/20px var(--body); transition: background var(--t1), color var(--t1); }
-  html[data-hd] .sheet .links :is(a, button):is(:hover, :active) { background: #fff; color: #0C0B11; }
+
+  /* The menu. A phone gives it the whole screen; the pictures take what height is left */
+  .mnu.is-open { position: fixed; inset: 0; z-index: 110; display: block; }
+  html[data-hd] .tabbar:has([aria-expanded="true"]) { z-index: 111; }
+  .mnu__scrim { position: absolute; inset: 0; background: #0C0B11; }
+  .mnu__box { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: max(12px, env(safe-area-inset-top, 0px)) 12px calc(var(--tabs) + 10px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; outline: 0; animation: mnu 200ms var(--ease) both; }
+  .mnu__box::-webkit-scrollbar { display: none; }
+  .mnu ul { margin: 0; padding: 0; list-style: none; }
+  .mnu a { color: #fff; text-decoration: none; }
+  .mnu svg { flex: none; width: 24px; height: 24px; }
+  .mnu__me { flex: none; padding: 14px; border-radius: 26px; background: #B3102F; color: #fff; }
+  .mnu__who { display: flex; align-items: center; gap: 12px; }
+  .mnu__who > a:first-child { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .mnu__who img { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #16141D; }
+  .mnu__who span { min-width: 0; }
+  .mnu__who b { display: block; overflow: hidden; font: 600 18px/24px var(--head); text-overflow: ellipsis; white-space: nowrap; }
+  .mnu__who small { display: block; font: 400 14px/20px var(--body); }
+  .mnu__set { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.22); }
+  .mnu__in b { display: block; padding: 2px 4px 0; font: 600 20px/26px var(--head); }
+  .mnu__in p { display: flex; gap: 8px; margin: 12px 0 0; }
+  .mnu__in .pill { flex: 1; justify-content: space-between; color: #0C0B11; }
+  .mnu__sign { display: grid; place-items: center; padding: 0 22px; border-radius: 26px; background: rgba(0,0,0,.22); font: 600 16px/20px var(--body); }
+  .mnu__find { display: flex; align-items: center; gap: 12px; width: 100%; height: 52px; margin-top: 14px; padding: 0 18px; border: 0; border-radius: 26px; background: #fff; color: #4A4657; font: 500 16px/20px var(--body); text-align: left; cursor: pointer; }
+  .mnu__find svg { color: #0C0B11; }
+  .mnu__in + .mnu__find { margin-top: 8px; background: rgba(0,0,0,.22); color: #fff; }
+  .mnu__in + .mnu__find svg { color: #fff; }
+  .mnu .mnu__apps { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 0; padding: 18px 6px 16px; border-radius: 22px; background: #1D1A27; }
+  .mnu__apps a { display: grid; justify-items: center; gap: 7px; font: 600 14px/18px var(--body); }
+  .mnu__apps i { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 20px; background: #353140; transition: background var(--t1), color var(--t1); }
+  .mnu__apps svg { width: 27px; height: 27px; }
+  .mnu__apps a:is(:hover, :active) i { background: #fff; color: #0C0B11; }
+  .mnu .mnu__tools { flex: 1 0 244px; display: flex; gap: 8px; max-height: 380px; margin-inline: -12px; padding-inline: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; scrollbar-width: none; }
+  .mnu__tools::-webkit-scrollbar { display: none; }
+  .mnu__tools li { flex: 0 0 min(262px, 70vw); scroll-snap-align: start; }
+  .mnu__tools a { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 22px; background: #1D1A27; }
+  .mnu__tools a > span { position: relative; flex: 1; min-height: 0; }
+  .mnu__tools img { object-fit: cover; }
+  .mnu__tools b { padding: 12px 16px 0; font: 600 19px/24px var(--head); }
+  .mnu__tools small { padding: 2px 16px 14px; color: rgba(255,255,255,.8); font: 400 14px/20px var(--body); }
+  .mnu__ft { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; margin: 0; padding: 0 8px; }
+  .mnu__ft :is(a, button) { padding: 8px 0; border: 0; background: none; color: rgba(255,255,255,.84); font: 500 14px/20px var(--body); cursor: pointer; }
 }
 @media (max-width: 760px) {
   html[data-hd] .sx__box { width: 100%; height: 100%; margin-top: 0; border-radius: 0; }
@@ -268,3 +300,13 @@ html[data-hd] .sheet .links a, html[data-hd] .sheet .links button { display: fle
   html[data-hd] .sx__bar input::placeholder { text-overflow: ellipsis; }
 }
 @media (max-width: 359px) { html[data-hd] .tab:is([aria-current="page"], [aria-expanded="true"]) { gap: 6px; padding: 0 13px; } }
+.mnu { display: none; }
+@keyframes mnu { from { opacity: 0; transform: translateY(16px); } }
+/* A tablet has room to spare: the menu is a plate over the bar */
+@media (min-width: 700px) and (max-width: 1279px) {
+  .mnu__scrim { background: rgba(8,7,12,.72); }
+  .mnu__box { inset: auto 0 calc(var(--tabs) + 10px); width: min(720px, 100% - 48px); max-height: calc(100dvh - var(--tabs) - 32px); margin-inline: auto; padding: 12px; border-radius: 34px; background: #0C0B11; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+  .mnu .mnu__apps { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .mnu .mnu__tools { flex: none; height: 224px; } .mnu .mnu__tools li { flex: 1 1 0; min-width: 0; } .mnu .mnu__tools b { padding: 10px 14px 12px; font-size: 16px; line-height: 20px; } .mnu .mnu__tools small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mnu__box { animation: none; } }

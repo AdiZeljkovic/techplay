@@ -339,7 +339,7 @@ kbd { padding: 1px 6px; border-radius: 4px; background: var(--s3); font: 500 12p
 .pop .cmd, .pop .btn { height: 40px; padding: 0 16px; font: 600 14px/20px var(--font-plex), sans-serif; }
 .pop :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
-.tabbar, .sheet { display: none; }
+.tabbar { display: none; }
 
 @media (max-width: 1540px) { .hsearch { width: 248px; } .nav__list { gap: 8px; } .hdr__in { gap: 20px; } .me__lv { display: none; } .door { padding: 0 12px; gap: 8px; } }
 @media (max-width: 1279px) {
@@ -372,16 +372,6 @@ kbd { padding: 1px 6px; border-radius: 4px; background: var(--s3); font: 500 12p
   .tab svg { width: 22px; height: 22px; }
   .tab[aria-current="page"] { color: #fff; }
   .tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 2px; background: var(--red); }
-  .sheet { position: fixed; inset: 0; z-index: 110; }
-  .sheet.is-open { display: block; }
-  .sheet__scrim { position: absolute; inset: 0; background: rgba(0,0,0,.66); }
-  .sheet__box { position: absolute; left: 0; right: 0; bottom: 0; max-height: 86dvh; overflow-y: auto; border-radius: 16px 16px 0 0; background: var(--s1); padding: 16px var(--g) 32px; animation: drop var(--t2) var(--ease) both; }
-  .sheet__h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .sheet h2 { font-size: 20px; line-height: 28px; }
-  .sheet section { padding-block: 12px; border-top: 1px solid var(--line); }
-  .sheet .label { color: var(--low); font: 500 13px/16px var(--body); }
-  .sheet .links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-top: 4px; }
-  .sheet .links a { display: flex; align-items: center; min-height: 44px; color: #fff; font-size: 15px; line-height: 20px; }
 }
 @media (max-width: 760px) {
   .P { --g: 16px; }
