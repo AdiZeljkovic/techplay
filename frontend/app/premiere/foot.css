@@ -1,74 +1,72 @@
-/* ---------- Site footer ("Kartice", chosen 2026-12-29) ----------
-   One red card with the brand and the ways out, four dark ones with the site, the small print under them.
-   The layout answers to the room the cards have (.ftx__box), not to the window: a page runs 1440 or 1680 wide. */
-.ftx { padding-bottom: 14px; background: #0A0910; color: var(--mid); }
-.ftx__box { container: ftx / inline-size; }
-.ftx__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+/* ---------- Site footer ("Kolone", chosen 2026-12-22) ----------
+   The brand and the ways out on the left, the site in five columns, the small print on a strip of its own.
+   .ftx--wide follows a page whose sections run 1680 wide on large screens (the front page). */
+.ftx { background: #0A0910; color: var(--mid); }
+.ftx__in { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 72px; padding-block: 64px 56px; }
 
-/* The red card */
-.ftx__b { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: 28px 26px 26px; border-radius: 24px; background: var(--field); color: #fff; }
-.ftx__logo img { width: auto; height: 34px; filter: brightness(0) invert(1); }
-.ftx__b > p { max-width: 380px; margin: 16px 0 24px; color: #fff; font: 400 16px/24px var(--body); text-wrap: pretty; }
-.ftx__go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: auto; }
+/* Brand: the logo and the line on top, the ways out held to the foot of the column */
+.ftx__b { display: flex; flex-direction: column; align-items: flex-start; }
+.ftx__logo { display: inline-block; }
+.ftx__logo img { width: auto; height: 38px; }
+.ftx__b > p { max-width: 340px; margin-top: 18px; font-size: 16px; line-height: 24px; text-wrap: pretty; }
+.ftx__go { display: grid; gap: 12px; width: 100%; max-width: 348px; margin-top: auto; padding-top: 32px; }
+/* Discord: a door in its own colour, built like the site's pill with its disc */
+.ftx__dc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; height: 64px; padding: 0 12px 0 20px; border-radius: 32px; background: #5865F2; color: #fff; transition: background var(--t1); }
+.ftx__dc:hover { background: #6B77F5; }
+.ftx__dc svg { width: 26px; height: 26px; }
+.ftx__dc b { display: block; color: #fff; font: 600 15px/20px var(--body); }
+.ftx__dc small { display: block; overflow: hidden; color: rgba(255,255,255,.88); font: 400 13px/18px var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.ftx__dc i { position: relative; width: 40px; height: 40px; border-radius: 50%; background: #fff; transition: transform var(--t2) var(--ease); }
+.ftx__dc i::before { content: ""; position: absolute; inset: 0; width: 11px; height: 11px; margin: auto; border-top: 2px solid #4752C4; border-right: 2px solid #4752C4; transform: translateX(-2px) rotate(45deg); }
+.ftx__dc:hover i { transform: translateX(4px); }
 .ftx__nets { display: flex; gap: 8px; }
-.ftx__so { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,.24); color: #fff; transition: background var(--t1), color var(--t1); }
+.ftx__so { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; transition: background var(--t1), color var(--t1); }
 .ftx__so:hover { background: #fff; color: #0C0B11; }
 .ftx__so svg { width: 18px; height: 18px; }
 
-/* The dark cards. Their rows share the height out, so each card is full whatever number of rows it has */
-.ftx__nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.ftx__c { display: flex; flex-direction: column; min-width: 0; padding: 20px 10px 10px; border-radius: 24px; background: #1D1A27; }
-.ftx__c h3 { padding: 0 12px 14px; color: #fff; font: 600 18px/24px var(--head); font-stretch: 116%; letter-spacing: -.005em; white-space: nowrap; }
-.ftx__c ul { display: grid; flex: 1; grid-auto-rows: minmax(46px, 1fr); min-height: 230px; margin: 0; padding: 0; list-style: none; }
-.ftx__c li { display: grid; min-width: 0; padding-block: 1px; border-top: 1px solid rgba(255,255,255,.08); }
-.ftx__c li a { display: flex; align-items: center; gap: 12px; min-width: 0; padding-inline: 12px; border-radius: 12px; color: #fff; transition: background var(--t1); }
-.ftx__c li a:hover { background: rgba(255,255,255,.08); }
-.ftx__c li span { min-width: 0; }
-.ftx__c li b, .ftx__c li small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.ftx__c li b { color: #fff; font: 600 15px/20px var(--body); }
-.ftx__c li small { margin-top: 1px; color: var(--low); font: 400 13px/18px var(--body); }
-.ftx__c li img { flex: none; width: 64px; height: 36px; border-radius: 7px; object-fit: cover; }
-.ftx__c--about ul { grid-template: repeat(4, minmax(46px, 1fr)) / 1fr 1fr; grid-auto-flow: column; column-gap: 12px; }
+/* The site in five columns, each as wide as its longest link, with the room shared out between them */
+.ftx__nav { display: flex; justify-content: space-between; gap: 24px; }
+.ftx__nav h3 { margin-bottom: 12px; color: #fff; font: 600 16px/24px var(--head); font-stretch: 116%; letter-spacing: -.005em; white-space: nowrap; }
+.ftx__nav a { display: block; padding-block: 5px; color: var(--mid); font: 400 15px/22px var(--body); white-space: nowrap; transition: color var(--t1); }
+.ftx__nav a:hover { color: #fff; }
 
-@container ftx (min-width: 600px) { .ftx__nav { grid-template-columns: 1fr 1fr; } }
-/* the red card lies down over the four */
-@container ftx (min-width: 680px) and (max-width: 1039px) {
-  .ftx__b { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 28px; padding: 24px; }
-  .ftx__b > p { margin: 12px 0 0; }
-  .ftx__go { grid-area: 1 / 2 / span 2; align-self: center; margin: 0; }
-}
-@container ftx (min-width: 1040px) and (max-width: 1299px) {
-  .ftx__b { flex-direction: row; align-items: center; gap: 28px; padding: 22px 24px; }
-  .ftx__logo { flex: none; } .ftx__b > p { margin: 0; }
-  .ftx__go { flex: none; flex-wrap: nowrap; margin: 0 0 0 auto; }
-}
-@container ftx (min-width: 1040px) { .ftx__nav { grid-template-columns: minmax(0, 1.12fr) minmax(0, .72fr) minmax(0, 1.12fr) minmax(0, 1.44fr); } }
-@container ftx (min-width: 1300px) { .ftx__in { grid-template-columns: minmax(0, 290px) minmax(0, 1fr); } }
-@container ftx (min-width: 1300px) and (max-width: 1499px) { .ftx__nav { grid-template-columns: minmax(0, 1.05fr) minmax(0, .66fr) minmax(0, 1.1fr) minmax(0, 1.6fr); } }
-@container ftx (min-width: 1500px) { .ftx__in { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); } .ftx__b { padding: 30px 30px 28px; } .ftx__b > p { font-size: 17px; line-height: 25px; } }
-
-/* The small print, under the cards */
-.ftx__fine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding: 12px 12px 0; color: var(--low); font: 400 13px/16px var(--body); }
+/* The small print, on a darker strip */
+.ftx__base { background: #060509; }
+.ftx__fine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; padding-block: 14px; color: var(--low); font: 400 13px/16px var(--body); }
 .ftx__legal, .ftx__by { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
 .ftx__fine a { display: inline-flex; align-items: center; min-height: 36px; transition: color var(--t1); }
 .ftx__fine a:hover { color: #fff; }
 .ftx__by span a { margin-left: 4px; color: var(--mid); }
 .ftx__up { display: inline-flex; align-items: center; gap: 10px; margin-left: 4px; color: #fff; font: 600 13px/16px var(--body); white-space: nowrap; }
-.ftx__up i { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #1D1A27; transition: background var(--t1), transform var(--t2) var(--ease); }
+.ftx__up i { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--red); transition: transform var(--t2) var(--ease); }
 .ftx__up i::before { content: ""; position: absolute; inset: 0; width: 10px; height: 10px; margin: auto; border-top: 2px solid #fff; border-left: 2px solid #fff; transform: translateY(2px) rotate(45deg); }
-.ftx__up:hover i { background: var(--red); transform: translateY(-3px); }
+.ftx__up:hover i { transform: translateY(-3px); }
 
-@media (min-width: 1680px) { .ftx--wide .wrap { max-width: 1680px; } }
+@media (min-width: 1680px) {
+  .ftx--wide .wrap { max-width: 1680px; }
+  .ftx--wide .ftx__in { grid-template-columns: 420px minmax(0, 1fr); gap: 120px; }
+}
+@media (max-width: 1279px) { .ftx__in { grid-template-columns: 300px minmax(0, 1fr); gap: 48px; } }
+@media (max-width: 1099px) {
+  .ftx__in { grid-template-columns: 1fr; gap: 40px; padding-block: 44px 40px; }
+  .ftx__b > p { max-width: 520px; }
+  .ftx__go { grid-template-columns: minmax(0, 348px) auto; align-items: center; justify-content: start; gap: 12px 16px; max-width: none; margin-top: 0; padding-top: 24px; }
+  /* Three columns: the long last group takes two of them, so the second row is as full as the first */
+  .ftx__nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+  .ftx__nav > div:last-child { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto repeat(4, auto); grid-auto-flow: column; align-content: start; column-gap: 24px; }
+  .ftx__nav > div:last-child h3 { grid-column: 1 / -1; grid-row: 1; }
+}
 @media (max-width: 760px) {
-  .ftx__b { padding: 24px 22px 22px; border-radius: 22px; }
+  .ftx__in { gap: 32px; padding-block: 32px 28px; }
   .ftx__logo img { height: 30px; }
-  .ftx__c { padding-top: 18px; border-radius: 22px; }
-  .ftx__c ul { min-height: 0; }
-  .ftx__c--games ul { grid-auto-rows: 58px; }
-  .ftx__c:is(.ftx__c--read, .ftx__c--tools) ul { grid-template-columns: 1fr 1fr; column-gap: 12px; }
-  .ftx__c--read li:first-child { grid-column: 1 / -1; } .ftx__c--tools li img { display: none; }
+  .ftx__b > p { margin-top: 14px; font-size: 15px; line-height: 22px; }
+  .ftx__go { grid-template-columns: 1fr; max-width: 420px; padding-top: 20px; }
+  .ftx__nav { grid-template-columns: 1fr 1fr; gap: 28px 16px; }
+  .ftx__nav > div:last-child { grid-column: 1 / -1; column-gap: 16px; }
+  .ftx__nav a { padding-block: 9px; white-space: normal; }
+  .ftx__fine { padding-block: 10px 14px; }
   .ftx__legal > span { width: 100%; padding-block: 8px 2px; }
   .ftx__by { width: 100%; }
   .ftx__up { margin-left: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .ftx__up:hover i { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ftx__up:hover i, .ftx__dc:hover i { transform: none; } }

@@ -474,10 +474,6 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   Vodiči su izuzetak: stoje u fasciklama po igri, pa broj redova zavisi od broja igara.
 - **`getMenus()` ili `getPremiere()`:** svaka stranica zove `getMenus()` (podaci za meni,
   zajednički i keširani). `getPremiere()` je samo za naslovnu i čita dvadesetak adresa više.
-- **Footer su „Kartice"** (izbor vlasnika, 29. 12. 2026; zamijenile „Kolone"; `premiere/Foot.tsx`): crvena s
-  logom, Discordom i mrežama, pa četiri tamne s linkovima. Redovi dijele visinu kartice, pa je svaka
-  puna do dna. Brojke i sljedeće izdanje dolaze iz `getMenus()`. Raspored ide po širini okvira
-  (`@container ftx`), ne prozora.
 - **Jedna crvena kartica po nizu**, svuda gdje stoje članci: prva `.lte__c` je na `--field`, ostale su
   tamne. Isto važi za fascikle vodiča (`.fd__c`) i veliku recenziju na naslovnici (`.rvf__big`).
   Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).

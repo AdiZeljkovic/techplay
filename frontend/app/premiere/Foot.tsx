@@ -1,18 +1,17 @@
 import "./foot.css";
 import type { ReactNode } from "react";
+import { Glyph } from "@/components/Glyph";
 import { api, HELP } from "@/lib/api";
-import { getMenus, SITE } from "@/lib/premiere";
+import { discord, FOOT, SITE } from "@/lib/premiere";
 import { ToTop } from "./ToTop";
 
-/* The site footer ("Kartice", chosen 2026-12-29 in place of "Kolone"): the site's own rule, one red card leads and the rest are
-   dark. The red one is the brand and the ways out. Every dark card is filled to its foot by its own kind of row: Games says what
-   stands behind each door, the tools show their picture, Read and TechPlay are plain. The small print stands under the cards.
-   `wide` follows a page whose sections run 1680 wide on large screens. */
+/* The site footer ("Kolone", chosen 2026-12-22): the brand and the ways out on the left, the site in four columns,
+   the small print on its own strip. `wide` follows a page whose sections run 1680 wide on large screens (the front page). */
 const DISCORD = "https://discord.gg/wPQG9gUMXH";
 const LEGAL = [["Privacy", "/privacy"], ["Terms", "/terms"], ["Cookies", "/cookies"], ["Impressum", "/impressum"]];
-const READ: [string, string][] = [["News", "/news"], ["The Feed", "/latest"], ["Reviews", "/reviews"], ["Guides", "/guides"], ["Hardware", "/hardware"]];
-/* Help Centre answers questions, Support Us takes donations */
-const ABOUT: [string, string][] = [["About Us", "/about"], ["Help Centre", HELP], ["Contact", "/contact"], ["Advertise With Us", "/marketing"], ["Our Rating System", "/rating-system"], ["Shop", "/shop"], ["Support Us", "/support"], ["RSS", "/rss"]];
+/* Production's own footer list, in its order and with its labels. Help Centre answers questions, Support Us takes donations. */
+const ABOUT: [string, string][] = [["About Us", "/about"], ["Help Centre", HELP], ["Contact", "/contact"], ["Advertise With Us", "/marketing"], ["Our Rating System", "/rating-system"], ["Shop", "/shop"], ["Support Us", "/support"]];
+const GROUPS: [string, [string, string][]][] = [...FOOT.slice(0, 3).map(([t, ls]) => [t, ls.map(([l, h]) => [l, h])] as [string, [string, string][]]), ["TechPlay", ABOUT]];
 const url = (h: string) => (h.startsWith("http") ? h : SITE + h);
 const n = (v: number) => v.toLocaleString("en-US");
 
@@ -27,51 +26,40 @@ export const NETS: [string, string, ReactNode][] = [
   ["twitter_url", "X", <path key="x" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231zm-1.161 17.52h1.833L7.084 4.126H5.117l11.966 15.644z" />],
 ];
 
-/* The red card: who this is, Discord first because that is where the community is, and the networks to follow */
-async function Brand() {
-  const r = await api<any>("/settings", 3600), s = r?.data ?? r ?? {}, nets = NETS.filter(([k]) => s[k]);
+/* The ways out. Discord is a door of its own, in its own colour and with who is there now, because that is where the community is;
+   the networks are places to follow. */
+async function Doors() {
+  const [r, dc] = await Promise.all([api<any>("/settings", 3600), discord()]), s = r?.data ?? r ?? {};
+  const nets = NETS.filter(([k]) => s[k]);
   return (
-    <div className="ftx__b">
-      <a className="ftx__logo" href="/" aria-label="TechPlay home"><img src="/brand/logo.png" alt="" width={800} height={135} loading="lazy" /></a>
-      <p>Gaming news, scored reviews, release dates, and one library for everything you play.</p>
-      <div className="ftx__go">
-        <a className="pill" href={s.discord_url || DISCORD} target="_blank" rel="noopener noreferrer">Join our Discord<span className="disc" aria-hidden="true" /></a>
-        {nets.length > 0 && <div className="ftx__nets">{nets.map(([k, l, d]) => (
-          <a className="ftx__so" key={k} href={s[k]} target="_blank" rel="noopener noreferrer" aria-label={l} title={l}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{d}</svg></a>
-        ))}</div>}
-      </div>
+    <div className="ftx__go">
+      <a className="ftx__dc" href={s.discord_url || DISCORD} target="_blank" rel="noopener noreferrer">
+        <Glyph n="discord" />
+        <span><b>Join our Discord</b>{dc?.online != null && <small>{n(dc.members)} members, {n(dc.online)} online</small>}</span>
+        <i aria-hidden="true" />
+      </a>
+      {nets.length > 0 && <div className="ftx__nets">{nets.map(([k, l, d]) => (
+        <a className="ftx__so" key={k} href={s[k]} target="_blank" rel="noopener noreferrer" aria-label={l} title={l}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{d}</svg></a>
+      ))}</div>}
     </div>
   );
 }
 
-const Card = ({ title, kind, children }: { title: string; kind: string; children: ReactNode }) => <div className={`ftx__c ftx__c--${kind}`}><h3>{title}</h3><ul>{children}</ul></div>;
-const Row = ({ to, name, sub, pic }: { to: string; name: string; sub?: string; pic?: string }) => (
-  <li><a href={url(to)}>{pic && <img src={pic} alt="" width={64} height={36} loading="lazy" />}<span><b>{name}</b>{sub && <small>{sub}</small>}</span></a></li>
-);
-
-export async function Foot({ wide }: { wide?: boolean }) {
-  const { count, studios, releases, tools } = await getMenus(), next = releases[0];
-  return (
-    <footer className={wide ? "ftx ftx--wide" : "ftx"}>
-      <div className="wrap">
-        <div className="ftx__box"><div className="ftx__in">
-          <Brand />
-          <nav className="ftx__nav" aria-label="Everything on TechPlay">
-            <Card title="Games" kind="games">
-              <Row to="/games" name="Game Database" sub={count ? `${n(count)} games on record` : undefined} />
-              <Row to="/calendar" name="Release Calendar" sub={next ? `Next: ${next.name}, ${next.when}` : undefined} />
-              <Row to="/studios" name="Studios" sub={studios.total ? `${n(studios.total)} studios on record` : undefined} />
-            </Card>
-            <Card title="Read" kind="read">{READ.map(([l, h]) => <Row key={h} to={h} name={l} />)}</Card>
-            <Card title="Hubs & Tools" kind="tools">{tools.map((x) => <Row key={x.key} to={x.href} name={x.name} pic={`/_next/image?url=%2Ftools%2F${x.key}.webp&w=128&q=75`} />)}</Card>
-            <Card title="TechPlay" kind="about">{ABOUT.map(([l, h]) => <Row key={h} to={h} name={l} />)}</Card>
-          </nav>
-        </div></div>
-        <div className="ftx__fine">
-          <div className="ftx__legal"><span>&copy; {new Date().getFullYear()} TechPlay</span>{LEGAL.map(([l, h]) => <a key={h} href={SITE + h}>{l}</a>)}</div>
-          <div className="ftx__by"><span>Made by<a href="https://luminor.agency" target="_blank" rel="noopener noreferrer">Luminor Solutions</a></span><ToTop /></div>
-        </div>
+export const Foot = ({ wide }: { wide?: boolean }) => (
+  <footer className={wide ? "ftx ftx--wide" : "ftx"}>
+    <div className="wrap ftx__in">
+      <div className="ftx__b">
+        <a className="ftx__logo" href="/" aria-label="TechPlay home"><img src="/brand/logo.png" alt="" width={800} height={135} loading="lazy" /></a>
+        <p>Gaming news, scored reviews, release dates, and one library for everything you play.</p>
+        <Doors />
       </div>
-    </footer>
-  );
-}
+      <nav className="ftx__nav" aria-label="Everything on TechPlay">
+        {GROUPS.map(([t, ls]) => <div key={t}><h3>{t}</h3>{ls.map(([l, h]) => <a key={h} href={url(h)}>{l}</a>)}</div>)}
+      </nav>
+    </div>
+    <div className="ftx__base"><div className="wrap ftx__fine">
+      <div className="ftx__legal"><span>&copy; {new Date().getFullYear()} TechPlay</span>{LEGAL.map(([l, h]) => <a key={h} href={SITE + h}>{l}</a>)}</div>
+      <div className="ftx__by"><a href={SITE + "/rss"}>RSS</a><span>Made by<a href="https://luminor.agency" target="_blank" rel="noopener noreferrer">Luminor Solutions</a></span><ToTop /></div>
+    </div></div>
+  </footer>
+);
