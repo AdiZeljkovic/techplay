@@ -209,7 +209,6 @@ class SitemapController extends Controller
 
         $staticPages = [
             ['/', 'daily', '1.0'],
-            ['/latest', 'hourly', '0.8'],
             ['/news', 'hourly', '0.9'],
             ['/reviews', 'daily', '0.9'],
             ['/hardware', 'daily', '0.9'],
@@ -266,7 +265,6 @@ class SitemapController extends Controller
         $guides = Guide::where('status', 'published')->max('updated_at');
         $changed = array_filter([
             '/' => $stories->max(),
-            '/latest' => max($stories->max(), $guides),
             '/news' => $stories['news'] ?? null,
             '/reviews' => $stories['reviews'] ?? null,
             '/hardware' => $stories['tech'] ?? null,

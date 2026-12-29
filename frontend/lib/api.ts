@@ -23,7 +23,7 @@ const ONE: Record<string, string> = { news: "news", reviews: "review", guides: "
 function tagsOf(path: string): string[] {
   const [a = "", b, c] = path.split("?")[0].split("/").filter(Boolean).map(decodeURIComponent);
   if (a in ONE) return b ? [a, `${ONE[a]}-${b}`] : [a];
-  if (a === "home" || a === "feed" || a === "newsroom") return ["news", "reviews", "tech", "guides"];
+  if (a === "home" || a === "newsroom") return ["news", "reviews", "tech", "guides"];
   if (a === "authors" && b) return [`author-${b}`];
   if (a === "help") return ["help", ...(b === "answers" && c ? [`help-article-${c}`] : b === "topics" && c ? [`help-category-${c}`] : [])];
   if (a === "gta6") return b === "characters" ? ["gta6-characters", ...(c ? [`gta6-character-${c}`] : [])] : [`gta6-${b}`];

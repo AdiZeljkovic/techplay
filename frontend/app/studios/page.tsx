@@ -1,7 +1,7 @@
 import "../premiere/premiere.css";
 import "../premiere/head.css";
 import "../premiere/home.css";
-import "../latest/feed.css";
+import "../_section/listing.css";
 import "../games/games.css";
 import "../games/game.css";
 import "./roster.css";

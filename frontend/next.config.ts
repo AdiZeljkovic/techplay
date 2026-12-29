@@ -348,6 +348,11 @@ const nextConfig: NextConfig = {
       { source: '/hub/:path*', destination: '/:path*', statusCode: 301 },
       { source: '/tech/:path*', destination: '/hardware/:path*', statusCode: 301 },
       { source: '/team', destination: '/about', statusCode: 301 },
+      // The Feed, everything in one stream, is gone (29 Dec 2026). A filtered address goes to its section.
+      ...[['reviews', '/reviews'], ['tech', '/hardware'], ['guides', '/guides']].map(([value, destination]) => (
+        { source: '/latest', has: [{ type: 'query' as const, key: 'type', value }], destination, statusCode: 301 as const }
+      )),
+      { source: '/latest', destination: '/news', statusCode: 301 },
       { source: '/games/platform/playstation-5', destination: '/games/platform/ps5', statusCode: 301 },
       { source: '/games/platform/nintendo-switch', destination: '/games/platform/switch', statusCode: 301 },
     ];

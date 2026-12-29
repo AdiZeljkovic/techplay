@@ -250,7 +250,7 @@ fi
 echo
 echo "Provjera: prati sve sto stranice traze."
 
-PROBE_PATHS=(/ /latest /news /reviews /games /calendar /lists /settings /gw2)
+PROBE_PATHS=(/ /news /reviews /games /calendar /lists /settings /gw2)
 
 # One real article — a route with its own chunks, and one a synthetic list of
 # paths would never cover.

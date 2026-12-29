@@ -64,7 +64,7 @@ export default async function Premiere() {
             <div className="col">
               <section className="wire" aria-labelledby="h-wire">
                 <div className="hd"><h2 id="h-wire">Latest</h2></div>
-                {d.wire.length > 0 ? <Latest items={d.wire} /> : <p className="wire__none">The latest stories did not load. <a href={`${SITE}/latest`}>Open the Feed</a></p>}
+                {d.wire.length > 0 ? <Latest items={d.wire} /> : <p className="wire__none">The latest stories did not load. <a href={`${SITE}/news`}>Open News</a></p>}
               </section>
             </div>
           </section>

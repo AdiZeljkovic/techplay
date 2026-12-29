@@ -180,7 +180,7 @@ class SitemapAndRobotsTest extends TestCase
 
         $body = $this->get('/sitemap-pages.xml')->assertOk()->getContent();
 
-        foreach (['/latest', '/studios', '/reader-reviews', '/author/the-writer'] as $path) {
+        foreach (['/studios', '/reader-reviews', '/author/the-writer'] as $path) {
             $this->assertStringContainsString("{$path}</loc>", $body);
         }
     }

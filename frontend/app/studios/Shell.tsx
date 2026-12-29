@@ -2,7 +2,7 @@ import "../premiere/premiere.css";
 import "../premiere/head.css";
 import "../_story/article.css";
 import "../_section/hub.css";
-import "../latest/feed.css";
+import "../_section/listing.css";
 import "../games/games.css";
 import "../games/game.css";
 import "../calendar/calendar.css";

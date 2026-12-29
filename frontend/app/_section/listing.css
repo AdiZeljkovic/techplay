@@ -1,6 +1,6 @@
-/* The Feed ("Okvir", chosen 2026-12-23): the whole page built from the front page's own parts. The front page's hero holds the five
-   newest, a bar under it stays while the stream moves, and the stories come in rows of three and four. Every story is the Latest card
-   of the front page: closed, on the colour of its own picture, the picture framed. The section pages reuse these controls (hub.css). */
+/* What every page that is a list shares ("Okvir", chosen 2026-12-23): the ground, the bar under the hero with its filter chips, and
+   the stories in rows of three and four. Every story is the Latest card of the front page. Used by the sections, the author's page,
+   the games, the calendar, the lists, the studios and the shop. */
 .P.feed { background: var(--bg); }
 .feed main { min-height: 100svh; }
 @media (min-width: 1680px) { .feed main .wrap { max-width: 1680px; } }
@@ -14,18 +14,12 @@
 .fch a[aria-current] small { color: color-mix(in srgb, var(--x-on) 60%, transparent); }
 
 .fbody { padding-bottom: 8px; }
-.fend { display: grid; justify-items: center; gap: 8px; min-height: 44px; margin: 32px 0 72px; color: rgb(var(--x-w) / .82); font: 400 14px/20px var(--body); }
-.fnone { padding: 160px var(--g) 120px; color: var(--x-ink); }
-.fnone h1 { font: 600 44px/50px var(--head); font-stretch: 116%; }
-.fnone p { margin-top: 12px; }
-.fnone a { text-decoration: underline; }
 
 /* ---------- the story: the front page's Latest card, with what a mixed stream needs ---------- */
 .feed .fdg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 /* the section first, its category after a small dot */
 .feed .lte__k strong i { position: relative; margin-left: 8px; padding-left: 10px; color: rgb(var(--x-w) / .8); font-style: normal; font-weight: 400; }
 .feed .lte__k strong i::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 3px; margin-top: -1px; border-radius: 50%; background: rgb(var(--x-w) / .6); }
-.feed .fdg > .lte__c.is-new { animation: rise var(--t3) var(--ease) backwards; }
 
 @media (min-width: 761px) {
   /* three to a row with the author, then four to a row */
@@ -67,7 +61,6 @@
 /* ---------- phone: the first story of a block is a whole card, the rest are short rows, as Latest is on the front page ---------- */
 @media (max-width: 760px) {
   .fbar h1 { font-size: 26px; line-height: 32px; }
-  .fend { margin: 24px 0 48px; }
   .feed .fdg { gap: 10px; }
   .feed .fdg > .lte__c { grid-column: auto; flex-direction: row; align-items: center; gap: 12px; padding: 8px; border-radius: 16px; }
   .feed .fdg > .lte__c .lte__p { flex: 0 0 116px; border-radius: 10px; }
@@ -87,8 +80,4 @@
   .feed .fdg > .lte__c.is-f .sc { top: 10px; right: 10px; width: 44px; height: 44px; }
   .feed .fdg > .lte__c.is-f .sc b { font-size: 15px; }
 }
-@media (prefers-reduced-motion: reduce) { .feed .fdg > .lte__c.is-new { animation: none; } }
-html[data-motion="off"] .feed .fdg > .lte__c.is-new { animation: none; }
 
-/* "Load more", the same on every list */
-@media (max-width: 760px) { .fend .btn { justify-self: stretch; justify-content: center; height: 48px; border-radius: 24px; font-size: 15px; } }

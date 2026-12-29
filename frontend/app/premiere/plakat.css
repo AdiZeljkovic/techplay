@@ -1,4 +1,4 @@
-/* The first screen on a phone (HeroPhone, "Plakat"): the front page, the Feed and the four sections open with it.
+/* The first screen on a phone (HeroPhone, "Plakat"): the front page and the four sections open with it.
    Up to 760px it stands in for the wide frame (.hxa); above that it does not show. */
 .mh { display: none; }
 

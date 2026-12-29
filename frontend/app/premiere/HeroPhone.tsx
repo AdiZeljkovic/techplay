@@ -2,7 +2,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import type { PSlide } from "@/lib/premiere";
 
-/* The first screen on a phone, on the front page, the Feed and the sections ("Plakat", chosen 2026-12-28): one story fills the screen as a tall framed slice with its
+/* The first screen on a phone, on the front page and the sections ("Plakat", chosen 2026-12-28): one story fills the screen as a tall framed slice with its
    words under it, and a swipe turns to the next. Above 760px it does not show and HeroFrame does the work.
    The stories, their order and every word are the portal's own, the same five the wide hero shows. */
 

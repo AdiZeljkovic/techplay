@@ -8,7 +8,7 @@ import { HeroPhone } from "../premiere/HeroPhone";
 import { Pager } from "./Parts";
 
 /* A section's page: News, Reviews, Hardware and Guides ("Okvir", chosen for News 2026-12-23 out of three whole-page candidates,
-   then given to the other three). It is the Feed's own page: the front page's hero holds the lead and the next four, the bar with
+   then given to the other three). It is built from the front page's parts: the front page's hero holds the lead and the next four, the bar with
    the section's categories stays while the page moves, and the stories come in rows that always close. Every story is the Latest
    card; a review carries its score on the red disc and its verdict in words. Guides lie in the front page's folders, one per game.
    What the page is stays the portal's: the lead, the categories with their counts, pages that each have an address. */

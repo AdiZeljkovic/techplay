@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     case "article": case "news": case "review": case "tech": case "guide": {
       if (!slug || !category) return no('Missing "slug" or "category" for article revalidation', 400);
       const kind = kindOf(category), at = `/${sectionOf(kind)}`;
-      return clear([`${at}/${slug}`, at, "/latest", "/"], [`${ONE[kind] ?? kind}-${slug}`, kind]);
+      return clear([`${at}/${slug}`, at, "/"], [`${ONE[kind] ?? kind}-${slug}`, kind]);
     }
     case "game":
       if (!slug) return no('Missing "slug" for game revalidation', 400);

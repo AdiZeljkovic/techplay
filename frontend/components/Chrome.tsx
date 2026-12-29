@@ -14,7 +14,7 @@ const MARK: Record<string, ReactNode> = {
   Reviews: <path d="m12 4 2.5 5.1 5.5.8-4 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4-3.9 5.5-.8z" />,
   Guides: <path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2ZM12 6v14" />,
   Hardware: <><rect x="7" y="7" width="10" height="10" rx="1.5" /><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" /></>,
-  Feed: <path d="M4 6h16M4 12h16M4 18h10" />,
+  Readers: <path d="M4 5h16v11h-9l-4 3.5V16H4zM8 9h8M8 12h5" />,
   Studios: <path d="M5 20V5h9v15M14 10h5v10M3 20h18M8.5 9h2M8.5 13h2" />,
   Trophies: <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6" />,
   Lists: <path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1" />,
@@ -75,7 +75,7 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
     });
   }, [path]);
 
-  const apps: [string, string][] = [["News", "/news"], ["Reviews", "/reviews"], ["Guides", "/guides"], ["Hardware", "/hardware"], ["Feed", "/latest"], ["Studios", "/studios"], member ? ["Trophies", `/profile/${encodeURIComponent(who)}?tab=achievements`] : ["Lists", "/lists"], ["Shop", "/shop"]];
+  const apps: [string, string][] = [["News", "/news"], ["Reviews", "/reviews"], ["Guides", "/guides"], ["Hardware", "/hardware"], ["Studios", "/studios"], ["Lists", "/lists"], member ? ["Trophies", `/profile/${encodeURIComponent(who)}?tab=achievements`] : ["Readers", "/reader-reviews"], ["Shop", "/shop"]];
   /* The dialog locks the page itself: let the menu let go of it first */
   const search = () => { setOpen(false); setTimeout(() => setSearchOpen(true)); };
   return (

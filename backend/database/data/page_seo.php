@@ -20,7 +20,6 @@
 return [
     // The front page and the lists of everything
     '/' => ['Homepage', 'TechPlay: Gaming News, Reviews and Your Game Library', 'Gaming news, reviews and release dates, plus one free library for the games you own on Steam, PlayStation, Xbox, GOG and Epic.'],
-    '/latest' => ['The Feed', 'Latest Gaming News, Reviews and Guides | TechPlay', 'Everything TechPlay publishes, newest first: gaming news, game reviews, hardware stories and guides in one feed.'],
     '/games' => ['Games Database', 'Video Game Database: {games} Games | TechPlay', 'Search {games} video games by platform, genre, year and score. Release dates, screenshots, trailers, system requirements and how long each game takes.'],
     '/calendar' => ['Release Calendar', 'Game Release Dates {year}: PC, PS5, Xbox, Switch | TechPlay', 'Every upcoming video game by release date. Browse new games of {year} by month, platform and genre, and get a reminder when one comes out.'],
     '/studios' => ['Game Studios', 'Game Studios: Developers and Publishers | TechPlay', 'Look up any game developer or publisher: every game it made, when it was founded, who owns it and what comes out next.'],

@@ -68,7 +68,7 @@ export function AboutPage({ d }: { d: About }) {
       <section className="wrap abt__cover" id="cover">
         <div className="abt__hd" {...rv()}>
           <h2>{COVER_HEAD}</h2>
-          <Btn to={[d.f ? `Browse all ${nf(d.f.articles)} articles` : "Browse all articles", "/latest"]} />
+          <Btn to={["Read our news", "/news"]} />
         </div>
         <ul className="abt__desks">
           {DESKS.map((k, i) => (

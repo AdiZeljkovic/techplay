@@ -1,7 +1,7 @@
 /* The author's page (2026-12-23). The top is the article's author box grown to a page: a card on the colour of the writer's own
    portrait, the portrait in a frame, the role, the name and the bio beside it, and inside the card a darker bar with what they
    write (the filter) and the ways out. It is not a profile header: no cover behind it, no round picture over one.
-   The stories under it are the section pages' rows (feed.css, section.css). */
+   The stories under it are the section pages' rows (listing.css, section.css). */
 .aup { margin-top: 96px; padding: 10px; border-radius: 26px; background: var(--c, var(--xn-1b1823)); color: var(--x-ink); }
 .aup__top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 28px; padding: 14px 24px 22px 14px; }
 .aup__p { position: relative; display: block; width: 152px; height: 152px; border-radius: 24px; box-shadow: 0 28px 56px -22px rgb(0 0 0 / calc(.7 * var(--x-sh))); }

@@ -17,7 +17,6 @@ export const NAV: NavItem[] = [
     { title: "News", links: [L("All news", "/news"), L("Gaming", "/news/gaming"), L("Industry", "/news/industry"), L("Consoles", "/news/consoles"), L("PC", "/news/pc")] },
     { title: "More", links: [L("Opinions", "/news/opinions"), L("Interviews", "/news/interviews"), L("E-sport", "/news/e-sport"), L("Movies & TV", "/news/movies-tv")] },
     { title: "Hardware", links: [L("All hardware", "/hardware"), L("Tech news", "/hardware/news"), L("Hardware reviews", "/hardware/reviews"), L("Benchmarks", "/hardware/benchmarks")] },
-    { title: "Stream", links: [L("The Feed", "/latest", "Everything published, newest first")] },
   ] },
   { id: "p-rev", label: "Reviews & Guides", href: SITE + "/reviews", cols: [
     { title: "Reviews", links: [L("All reviews", "/reviews"), L("Editor's Choice", "/reviews/editors-choice"), L("AAA Titles", "/reviews/aaa-titles"), L("Indie Gems", "/reviews/indie-gems"), L("Retro", "/reviews/retro")] },
@@ -32,7 +31,7 @@ export const NAV: NavItem[] = [
 
 export const FOOTER: { title: string; links: PLink[] }[] = [
   { title: "Games", links: [L("Game Database", "/games"), L("Release Calendar", "/calendar"), L("Studios", "/studios"), L("Game Lists", "/lists")] },
-  { title: "Read", links: [L("News", "/news"), L("The Feed", "/latest"), L("Reviews", "/reviews"), L("Guides", "/guides"), L("Hardware", "/hardware")] },
+  { title: "Read", links: [L("News", "/news"), L("Reviews", "/reviews"), L("Guides", "/guides"), L("Hardware", "/hardware")] },
   { title: "Hubs & Tools", links: [L("GTA 6 Hub", "/gta6"), L("GW2 Advisor", "/gw2"), L("What to play next", "/backlog-advisor")] },
   { title: "TechPlay", links: [L("About Us", "/about"), L("Help Centre", HELP), L("Contact", "/contact"), L("Advertise With Us", "/marketing"), L("Our Rating System", "/rating-system"), L("Shop", "/shop"), L("Support Us", "/support")] },
 ];
@@ -43,7 +42,7 @@ export const DESTINATIONS: (PLink & { keys: string })[] = [
   { ...L("Reviews", "/reviews", "Scored by the editors", "forum"), keys: "scores" },
   { ...L("Guides", "/guides", "How-tos and walkthroughs", "backlog"), keys: "walkthrough help" },
   { ...L("Hardware", "/hardware", "Tech news, benchmarks, reviews", "ql-games"), keys: "tech gpu pc" },
-  { ...L("The Feed", "/latest", "Everything published", "ql-mygames"), keys: "latest stream news" },
+  { ...L("News", "/news", "What happened, newest first", "ql-mygames"), keys: "latest stories" },
   { ...L("GTA 6 Hub", "/gta6", "Map, characters, vehicles, weapons", "gta6"), keys: "grand theft auto gta" },
   { ...L("GW2 Advisor", "/gw2", "What to do next in Guild Wars 2", "ql-mygames"), keys: "guild wars" },
   { ...L("What to play next", "/backlog-advisor", "Backlog Advisor", "backlog"), keys: "backlog recommendations" },

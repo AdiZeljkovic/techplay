@@ -9,7 +9,7 @@ import { DESTINATIONS } from "@/lib/nav";
 import { asset } from "@/lib/profile";
 import { standing } from "@/lib/ranks";
 
-const GO: Record<string, IcName> = { "Release calendar": "releases", "Game database": "games", Reviews: "reviews", Guides: "guides", Hardware: "hardware", "The Feed": "news", "GTA 6 Hub": "hub", "GW2 Advisor": "hub", "What to play next": "tools", Studios: "games" };
+const GO: Record<string, IcName> = { "Release calendar": "releases", "Game database": "games", Reviews: "reviews", Guides: "guides", Hardware: "hardware", News: "news", "GTA 6 Hub": "hub", "GW2 Advisor": "hub", "What to play next": "tools", Studios: "games" };
 
 type Row = { kind: string; title: string; sub: string; url: string; image?: string | null; icon?: string };
 
@@ -96,7 +96,7 @@ export function SearchDialog() {
     const go: Row[] = DESTINATIONS.filter((d) => term && (d.label.toLowerCase().includes(term) || d.keys.includes(term)))
       .slice(0, 3).map((d) => ({ kind: "Go to", title: d.label, sub: d.sub ?? "", url: d.href, icon: d.icon }));
     if (!term) {
-      const pick = ["Release calendar", "Reviews", "GTA 6 Hub", "The Feed", "Game database"];
+      const pick = ["Release calendar", "Reviews", "GTA 6 Hub", "News", "Game database"];
       return [{ label: "Jump to", rows: pick.map((p) => DESTINATIONS.find((d) => d.label === p)!).map((d) => ({ kind: "Go to", title: d.label, sub: d.sub ?? "", url: d.href, icon: d.icon })) }];
     }
     const of = (...k: string[]) => remote.filter((r) => k.includes(r.kind)), games = of("Game"), stories = of("Story", "Review", "Guide");

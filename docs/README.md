@@ -311,7 +311,7 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 | | |
 |---|---|
 | modeli | 81 |
-| servisi | 43 + `Chronicle/`, `Feed/`, `Gw2/`, `Releases/`, `Socialite/` |
+| servisi | 43 + `Chronicle/`, `Gw2/`, `Releases/`, `Socialite/` |
 | poslovi (jobs) | 19 |
 | observeri | 20 |
 | artisan naredbe | 67 |
@@ -469,7 +469,6 @@ Next.js 16, App Router, React 19, TypeScript. **Redizajn (grana `redizajn`, od 2
 ```
 /                       naslovna
 /news /reviews /guides /hardware        [[...path]]: indeks, kategorija, /page/[n] i članak
-/latest                 Feed
 /games                  [[...facet]]: /genre /platform /series /tag /year, ili /[slug] za igru
 /studios                /[slug] /country/[iso]
 /calendar               /[mjesec-godina] npr. /january-2027; svaki drugi /[slug] → trajno na /games/[slug]
@@ -568,7 +567,7 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   kao sadržaj, a boja stranice ide iza nje. Zato stranica ne smije početi praznim prostorom iznad
   sebe, nego njen prvi blok u boji sam napravi mjesto: `padding-top: var(--hdb)` (88px, ispod
   1280px 68px), nikad broj. Stil je u `app/premiere/head.css`. Traka koja ostaje pod headerom ide
-  na `top: var(--hdb)` i treba podlogu iza ostrva, kao `.fbar` na Feedu.
+  na `top: var(--hdb)` i treba podlogu iza ostrva, kao `.fbar` na sekcijama.
 - **Donja traka na telefonu i tabletu** je isto ostrvo (izbor vlasnika, 29. 12. 2026): samo ikone,
   a stranica na kojoj si je crvena, s riječju. Koliko zauzima od dna ekrana kaže `--tabs` u
   `head.css`; što se računa do dna (visina prve priče, GTA mapa, kartica na profilu) čita nju, ne 64px.
@@ -585,7 +584,7 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   - red dugmadi koji ne staje lista se u stranu, a izabrano je u vidnom polju (`.fch` u `Chrome.tsx`, `.ovt` na profilu, `.st__nav`);
   - polja za unos imaju slova od 16 px, inače iPhone zumira stranicu; sve što se dodiruje visoko je bar 40 px;
   - podnožje je u dvije kolone jednake visine, a ispod njega je mjesta za donju traku (`--tabs`);
-  - naslovnica, Feed i sekcije otvaraju se istim vrhom: jedna priča preko ekrana, ostale se listaju (`HeroPhone`, stilovi u `plakat.css`); širi ekran ima `HeroFrame`. Gdje se slika siječe kaže `tall`, koji pune `paint()` u `lib/section.ts` i `lib/feed.ts`;
+  - naslovnica i sekcije otvaraju se istim vrhom: jedna priča preko ekrana, ostale se listaju (`HeroPhone`, stilovi u `plakat.css`); širi ekran ima `HeroFrame`. Gdje se slika siječe kaže `tall`, koji puni `paint()` u `lib/section.ts`;
   - biblioteka člana na naslovnici: tri broja u jednoj ploči, dvije igre jedna pored druge; Discord i dugme pored njega su u istom redu;
   - na profilu je redoslijed: ime, dugmad, kartice, konzola; na recenziji je ploča igre niska traka, da tekst počne ranije.
 - **Strane sekcije** (`/news`, `/reviews`, `/hardware`, `/guides`): prva ima 17 priča, pet u vrhu i
@@ -636,6 +635,17 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   dinamičku. Ne pisati novi `fetch(slika, { cache: "no-store" })` u stranici.
 - **Naše slike** idu kroz `lib/shot.ts` u veličini u kojoj se prikazuju; naslovnice igara idu
   pravo s tuđeg CDN-a.
+
+### Meni bez grupe Discover, i bez Feeda (29. 12. 2026.)
+
+- **News, Reviews, Hardware i Guides su svaki svoja stavka u headeru**, sa svojim menijem: „All …" i kategorije lijevo, tri
+  najnovija članka desno. Vodiči nemaju kategorije, pa meni nudi nivoe koji imaju bar jedan vodič. Spisak je `PNAV` u
+  `lib/premiere.ts`, a paneli su u `MenusX.tsx`.
+- **Feed je obrisan cijeli:** stranica `/latest`, `/api/feed`, `lib/feed.ts`, API `/feed/latest` i `ContentFeed`. „Latest" na
+  naslovnici sada čita `latest_global` iz `/home`.
+- **Stara adresa vodi dalje (301):** `/latest` na `/news`, a `?type=reviews|tech|guides` na svoju sekciju (`next.config.ts`).
+- **RSS nije Feed i ostaje:** `/feed` i `/rss` su izvoz za čitače vijesti.
+- Zajednički stilovi listi, ranije `latest/feed.css`, su `app/_section/listing.css`.
 
 ### Šta stranica učitava (29. 12. 2026.)
 
@@ -871,7 +881,7 @@ nedostajuća integracija je upozorenje i ne prekida ništa.
 
 - **Naslov do 60 znakova, opis do oko 155.** Prvo ono što ljudi upisuju u pretragu, bez praznih fraza i bez tvrdnji koje
   stranica ne ispunjava. Naslov iz `page_seo` je konačan; naslov iz koda dobije `| TechPlay`.
-- **Jedan vidljiv H1 koji kaže šta je stranica.** Gdje je dizajn kratak („The Feed", „Release Calendar"), ostatak je u `.sr`.
+- **Jedan vidljiv H1 koji kaže šta je stranica.** Gdje je dizajn kratak („Release Calendar"), ostatak je u `.sr`.
 - **Podaci za pretraživače** idu kroz `components/Ld.tsx`: `trail()` je putanja, `listing()` lista. Recenzija je `Review`
   čiji je predmet `VideoGame`. Prosjek ocjena se ne navodi gdje ga nema.
 - **Članak bez svog naslova za Google** pretvara „Ime - review" u „Ime Review" (`_story/meta.ts`).

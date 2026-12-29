@@ -3,7 +3,7 @@ import "../premiere/premiere.css";
 import "../premiere/head.css";
 import "../premiere/home.css";
 import "../premiere/plakat.css";
-import "../latest/feed.css";
+import "./listing.css";
 import "./section.css";
 import { Foot } from "../premiere/Foot";
 import { menusX } from "../premiere/MenusX";
@@ -19,7 +19,7 @@ import { Folders, SectionPage, type GuideSet, type SectionData } from "./Section
 
 type Q = { section: string; cat?: string; page: number };
 
-/* One page for the four sections ("Okvir", chosen for News 2026-12-23): the Feed's page with the section's own categories.
+/* One page for the four sections ("Okvir", chosen for News 2026-12-23): the front page's hero, then the section's own categories.
    Reviews carry their scores, Guides lie in folders by game. Most read is not on any of them (asked 2026-12-23). */
 export async function SectionView({ section, cat, page }: Q) {
   const d = await getSection(section, cat, page);

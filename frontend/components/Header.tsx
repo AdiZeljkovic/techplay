@@ -54,7 +54,7 @@ const GLYPH: Record<string, ReactNode> = {
 
 /* Which paths light which item */
 const HERE: Record<string, string[]> = {
-  Discover: ["/news", "/reviews", "/hardware", "/guides"], Feed: ["/latest"], Games: ["/games", "/calendar"], Studios: ["/studios"],
+  News: ["/news"], Reviews: ["/reviews", "/reader-reviews"], Hardware: ["/hardware"], Guides: ["/guides"], Games: ["/games", "/calendar"], Studios: ["/studios"],
   Tools: ["/gta6", "/gw2", "/backlog-advisor", "/lists"], Shop: ["/shop", "/cart"],
 };
 

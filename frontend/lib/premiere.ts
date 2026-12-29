@@ -20,7 +20,7 @@ const plat = (p: string[] = []) => {
 };
 const gameOf = (t: string) => clean(t).replace(/\s*[-–:]\s*(early access )?review.*$/i, "").replace(/\s+early access$/i, "").replace(/, a relaxing.*$/i, "");
 const link = (a: any) => `${SITE}/${a.category?.type === "tech" ? "hardware" : a.review_score || a.category?.type === "reviews" ? "reviews" : "news"}/${a.slug}`;
-/* The feed writes Sarajevo time without a zone, /home writes UTC. Both are said in Sarajevo time. */
+/* A time without a zone is Sarajevo's already, /home writes UTC. Both are said in Sarajevo time. */
 const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Sarajevo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const at = (s?: string | null): [string, string] => { const v = String(s ?? ""); if (!v) return ["", ""]; if (!/T.*(Z|[+-]\d\d:?\d\d)$/.test(v)) return [v.slice(0, 10), v.slice(11, 16)]; const d = new Date(v); return [dayKey(d), clock.format(d)]; };
 const day = (d: string, today: string) => { if (!d) return ""; const n = daysBetween(d, today); return n === 0 ? "Today" : n === 1 ? "Yesterday" : n > 300 ? `${shortDate(d)} ${d.slice(0, 4)}` : shortDate(d); };
@@ -75,6 +75,9 @@ const TOOLS = [
 /* The genres: a picture for each is ours, the number of games is the catalogue's own */
 const genres = (hub: any) => Promise.all((S.browse.genres as { facet: string; name: string; url: string; src: string; pos: string }[]).map(async (g) => ({ ...g, count: (arr(hub?.data?.facets?.genres).find((f) => f.name === g.facet)?.count ?? null) as number | null, field: ground(await vivid(g.src)) })));
 
+/* Guides have no categories, they have levels: the menu names the ones that hold a guide */
+const LEVELS = ["beginner", "intermediate", "advanced"];
+
 /* The menus under the header, on every page. Nine reads, all of them shared by the whole site and kept, so a page adds none of its
    own: the front page's /home (news, reviews, hardware), the guides, the categories, the catalogue's counts, the studios, and three
    releases with their pictures. menusX() draws them. */
@@ -89,10 +92,10 @@ export const getMenus = cache(async () => {
   const [news, reviews, tech, how] = [three(H?.news, "news"), three(H?.reviews, "reviews"), three(H?.tech, "tech"), three(guides?.data, "guides")];
   /* What stands in for a section with nothing to show: the newest story there is, and when not one came back, the way to all of them */
   const any = [news, reviews, tech, how].flat()[0];
-  const slides = [any ? { type: any.label, short: any.title, href: any.url, art: any.img } : { type: "Stories", short: "Everything new, in the Feed", href: `${SITE}/latest`, art: "/tools/lists.svg" }] as (Pick<PSlide, "type" | "short" | "href" | "art"> & { score?: number })[];
+  const slides = [any ? { type: any.label, short: any.title, href: any.url, art: any.img } : { type: "Stories", short: "Everything new, in News", href: `${SITE}/news`, art: "/tools/lists.svg" }] as (Pick<PSlide, "type" | "short" | "href" | "art"> & { score?: number })[];
   return {
     slides, latest: { news, reviews, tech, guides: how }, tools: TOOLS,
-    nav: { news: arr(tree?.news), reviews: arr(tree?.reviews), tech: arr(tree?.tech) } as Record<"news" | "reviews" | "tech", { name: string; href: string }[]>,
+    nav: { news: arr(tree?.news), reviews: arr(tree?.reviews), tech: arr(tree?.tech), guides: LEVELS.filter((l) => arr(guides?.data).some((g) => g.difficulty === l)).map((l) => ({ name: l[0].toUpperCase() + l.slice(1), href: `/guides/${l}` })) } as Record<"news" | "reviews" | "tech" | "guides", { name: string; href: string }[]>,
     count: Number(hub?.data?.stats?.games ?? 0), genres: await genres(hub), studios: { total: Number(studios?.pagination?.total ?? 0), top: arr(studios?.data) },
     releases: next,
   };
@@ -117,11 +120,11 @@ async function players() {
 
 export async function getPremiere() {
   const today = dayKey(new Date());
-  const [menus, feed, home, soon, guideApi, all, folk, invite] = await Promise.all([getMenus(), api("/feed/latest?limit=12", 300), api("/home", 600), getReleases(), api("/guides", 600), getReviews(), players(), discord()]);
+  const [menus, home, soon, guideApi, all, folk, invite] = await Promise.all([getMenus(), api("/home", 600), getReleases(), api("/guides", 600), getReviews(), players(), discord()]);
 
-  const wire = arr(feed?.data?.items).filter((a) => a.kind === "article").slice(0, 7).map((a, k) => {
+  const wire = arr(home?.data?.latest_global).slice(0, 7).map((a, k) => {
     const score = a.review_score ? Number(a.review_score) : undefined, src = img(a.featured_image_url), [d, time] = at(a.published_at);
-    return { title: clean(a.title), url: SITE + a.url, img: shot(src, k < 3 ? 828 : 640), src, label: clean(a.category?.name ?? a.section), author: clean(a.author?.name ?? ""), avatar: shot(a.author?.avatar, 64), score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}` };
+    return { title: clean(a.title), url: link(a), img: shot(src, k < 3 ? 828 : 640), src, label: clean(a.category?.name ?? ""), author: clean(a.author?.display_name ?? ""), avatar: shot(a.author?.avatar_url, 64), score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}` };
   });
 
   /* The hero is the portal's own: the stories editors flag for it, in their order. field: the story's own colour, for type on a flat
@@ -156,11 +159,11 @@ export async function getPremiere() {
 }
 
 export { ground, S, SITE };
-/* The same bar as the live portal */
-export const PNAV = [["p-disc", "Discover", "/news"], ["", "Feed", "/latest"], ["p-games", "Games", "/games"], ["p-studios", "Studios", "/studios"], ["p-tools", "Tools", ""], ["", "Shop", "/shop"]].map(([id, label, h]) => ({ id: id || undefined, label, href: h ? SITE + h : undefined }));
+/* The bar: every section is an item of its own with its own menu (asked 2026-12-29; four of them shared one called Discover) */
+export const PNAV = [["p-news", "News", "/news"], ["p-rev", "Reviews", "/reviews"], ["p-hard", "Hardware", "/hardware"], ["p-guides", "Guides", "/guides"], ["p-games", "Games", "/games"], ["p-studios", "Studios", "/studios"], ["p-tools", "Tools", ""], ["", "Shop", "/shop"]].map(([id, label, h]) => ({ id: id || undefined, label, href: h ? SITE + h : undefined }));
 export const FOOT = [
   ["Games", [["Game Database", "/games"], ["Release Calendar", "/calendar"], ["Studios", "/studios"], ["Game Lists", "/lists"]]],
-  ["Read", [["News", "/news"], ["The Feed", "/latest"], ["Reviews", "/reviews"], ["Guides", "/guides"], ["Hardware", "/hardware"]]],
+  ["Read", [["News", "/news"], ["Reviews", "/reviews"], ["Guides", "/guides"], ["Hardware", "/hardware"]]],
   ["Hubs & Tools", [["GTA 6 Hub", "/gta6"], ["GW2 Advisor", "/gw2"], ["What to play next", "/backlog-advisor"]]],
   ["TechPlay", [["About Us", "/about"], ["Contact", "/contact"], ["Advertise", "/marketing"], ["Rating System", "/rating-system"], ["Shop", "/shop"], ["Support Us", "/support"]]],
 ] as const;

@@ -52,7 +52,7 @@ Calendar**, s podignutim portretom u sredini.
 | Ruta | Šta je | Stanje |
 |---|---|---|
 | `(tabs)/index` | Naslovnica: masthead, hero, featured slider, četiri panela, rail-ovi, „Most read" | ✅ prati sajt |
-| `(tabs)/news` | Feed — `/feed/latest`, filter sekcija, „For you" (`/feed/personalized`) | ✅ prati sajt |
+| `(tabs)/news` | Feed — `/feed/latest` | ❌ sajt i API od 29. 12. 2026. nemaju Feed; tab treba prebaciti na News (`getSection('news')`) prije nastavka rada |
 | `(tabs)/catalogue` | Game Database — hub, četiri ulaza, faset filteri, mreža omota | ✅ prati sajt |
 | `(tabs)/calendar` | Kalendar — hero, brojač, filteri, wishlist i podsjetnik | ✅ prati sajt |
 | `(tabs)/profile` | Profil / poziv na prijavu | ⚠️ nije provjeren prijavljen |

@@ -1,5 +1,5 @@
-/* The Game Database, "Okvir" (chosen 2026-12-24), built from the front page's parts: its frame (home.css .hxa), the Feed's bar
-   (feed.css) and the genre discs. In the list a game is a disc with its cover printed on it; on a shelf (the game's page, a
+/* The Game Database, "Okvir" (chosen 2026-12-24), built from the front page's parts: its frame (home.css .hxa), the sections' bar
+   (listing.css) and the genre discs. In the list a game is a disc with its cover printed on it; on a shelf (the game's page, a
    studio's page) it is still a cover in a frame. Nothing is blurred. The quick look, the shelf button and the filter sheet keep
    their styles in games.css. The two other candidates (Police, Katalog) are in _obrisano/2026-12-24/games-varijante. */
 .gdq { min-height: 100svh; background: var(--bg); color: var(--x-ink); }
@@ -102,7 +102,7 @@ html[data-motion="off"] .gdk__d { transition: none; }
 .gdq--bare { padding-top: var(--hdb); }
 a.gq__rs { display: inline-flex; align-items: center; }
 
-/* a filter: the Feed's chip, opening a list. The chosen one is white, as everything chosen on this site is. */
+/* a filter: the sections' chip, opening a list. The chosen one is white, as everything chosen on this site is. */
 .gdq .dd > button { gap: 6px; height: 40px; padding: 0 12px 0 16px; border-radius: 20px; background: rgb(var(--x-k) / calc(.5 * var(--x-ka))); box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .14); color: rgb(var(--x-w) / .9); transition: background var(--t1), box-shadow var(--t1); }
 .gdq .dd > button:hover { box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .4); color: var(--x-ink); }
 .gdq .dd > button.is-on { background: var(--x-inv); box-shadow: none; color: var(--x-on); font-weight: 600; }

@@ -23,7 +23,6 @@ use App\Http\Controllers\Api\V1\DiscordLibraryController;
 use App\Http\Controllers\Api\V1\DiscordMembershipController;
 use App\Http\Controllers\Api\V1\DiscordSubscriptionController;
 use App\Http\Controllers\Api\V1\DiscordXpController;
-use App\Http\Controllers\Api\V1\FeedController;
 use App\Http\Controllers\Api\V1\FriendController;
 use App\Http\Controllers\Api\V1\GameCollectionController;
 use App\Http\Controllers\Api\V1\GameController;
@@ -481,7 +480,6 @@ Route::prefix('v1')->group(function () {
             ->post('/help/answers/{slug}/helpful', [HelpController::class, 'helpful']);
 
         // Latest across the editorial sections
-        Route::get('/feed/latest', [FeedController::class, 'latest']);
 
         // News
         // One endpoint for news, reviews and tech — they are the same model

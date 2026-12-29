@@ -1,6 +1,6 @@
 /* A section's page: News, Reviews, Hardware and Guides ("Okvir", chosen for News 2026-12-23, then given to the other three).
-   It is the Feed's own page: the front page's hero, a bar with the section's categories that stays, rows of stories that close.
-   The card, the chips, the bar and the grid are the Feed's (latest/feed.css), the folders are the front page's (premiere/home.css);
+   It is built from the front page's parts: the front page's hero, a bar with the section's categories that stays, rows of stories that close.
+   The card, the chips, the bar and the grid are shared by every list (listing.css), the folders are the front page's (premiere/home.css);
    this file adds only what a section needs. Most read is gone from every section (asked 2026-12-23). */
 
 /* a category's way back to its section */

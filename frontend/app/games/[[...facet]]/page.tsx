@@ -6,7 +6,7 @@ import "../../premiere/head.css";
 import "../../_story/article.css";
 import "../../_section/hub.css";
 import "../../premiere/home.css";
-import "../../latest/feed.css";
+import "../../_section/listing.css";
 import "../games.css";
 import "../game.css";
 import "../gdb.css";
