@@ -308,16 +308,24 @@ abstract class StoreSync
         // creating a slug-2 twin keeps one game one page. Guarded by year:
         // an old game sharing the exact title (Batman Returns, 1992, eight
         // times over) must NOT be claimed, so only an undated row or one
-        // whose release year matches the store's anchor qualifies.
+        // whose release year matches the store's anchor qualifies. Nor may one
+        // that is already out: Forza Horizon 6 left in May for PC and Xbox, and
+        // the PS5 version due in January would have moved it back to unreleased.
         $anchorYear = $row['anchor']?->year;
+        $earliest = $row['anchor']?->copy()->subDays(config('releases.matching.never_merge_days'))->toDateString();
         $existing = Game::whereNull('match_key')
             ->whereRaw('lower(name) = ?', [mb_strtolower($title)])
-            ->where(function ($q) use ($anchorYear) {
+            ->where(function ($q) use ($anchorYear, $earliest) {
                 $q->whereNull('released');
                 if ($anchorYear) {
                     // Bounds as plain date comparisons, so Postgres and the
                     // SQLite test database read the same query.
-                    $q->orWhereBetween('released', [($anchorYear - 1).'-01-01', ($anchorYear + 1).'-12-31']);
+                    $q->orWhere(fn ($q) => $q
+                        ->whereBetween('released', [($anchorYear - 1).'-01-01', ($anchorYear + 1).'-12-31'])
+                        ->where(fn ($q) => $q
+                            ->whereNull('release_precision')
+                            ->orWhere('release_precision', '!=', 'day')
+                            ->orWhere('released', '>=', $earliest)));
                 }
             })
             ->orderByRaw('released is null')

@@ -900,10 +900,19 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 | 06:20 | `techplay-googlebot-watch` |
 | ponedjeljak 03:05 | `techplay-cf-ranges` |
 
-**Prodavnice koje ne odgovaraju (30. 12. 2026.):** Xboxov `sitemap.xml` vraća 403
-i njihov `robots.txt` i dalje vodi na njega; PlayStation Store više ne šalje
-spisak igara u stranici. `releases:sync` ih javlja poimence, a Steam i Nintendo
-rade.
+**Prodavnice (30. 12. 2026.).** Xboxov `sitemap.xml` vraća 403, a njihov
+`robots.txt` i dalje vodi na njega, pa nove Xbox igre ne stižu. PlayStation Store
+više ne šalje spisak u stranici; čita se istim upitom kojim ga traži pregledač
+(`PlaystationCatalog`), a datumi i dalje sa stranice proizvoda. Upit se zove po
+heš-u: ako ga Sony promijeni, `releases:sync` javi grešku s imenom prodavnice.
+Sva izdanja iste igre (Deluxe, Premium…) dijele broj naslova i ulaze kao jedna
+igra, s datumom običnog izdanja. Spisak ima stotinjak stavki, pa se čita cijeli
+svake sedmice i tako se primijeti odgađanje. Igra koja je već izašla drugdje
+zadržava svoj datum, a PS5 verzija je zaseban unos.
+
+**Testovi rade samo na SQLite u memoriji** i odbijaju svaku drugu bazu
+(`tests/TestCase.php`). `php artisan test --env=…` preskače čišćenje `.env` i 30. 12.
+2026. je tako obrisao testnu bazu na dev serveru.
 
 **Nije zakazano, pokreće se ručno:** `games:purge-adult`, `games:purge-clutter`.
 

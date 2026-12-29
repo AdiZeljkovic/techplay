@@ -10,12 +10,16 @@ use Illuminate\Support\Facades\Log;
 /**
  * Reads the PlayStation store.
  *
- * The most fragile source in this package, and the only one without an API of
- * any kind. Sony's GraphQL endpoint accepts none but its own whitelisted
- * queries, and the storefront is client-rendered, so the way in is the server's
- * own page payload.
+ * The most fragile source in this package, and the only one without an API meant
+ * for anybody else. It is read in two steps.
  *
- * It is steadier than that sounds. Each product page carries its record as JSON
+ * The list of what is coming is the storefront's own request for it. Until
+ * December 2026 the list was in the page and we read it there; now the page
+ * arrives empty and the browser asks Sony's GraphQL endpoint, which answers
+ * only queries it already knows, named by their hash. So we send the same one.
+ *
+ * The dates come from the product pages, which the server still fills in. Each
+ * carries its record as JSON
  * — the same JSON the browser would use — inside __NEXT_DATA__, and we read
  * that rather than the rendered markup. A redesign of how the page looks does
  * not touch it. A change to how the page is assembled would, which is why
@@ -27,6 +31,8 @@ class PlaystationCatalog
     use TalksToStores;
 
     private const SITE = 'https://store.playstation.com';
+
+    private const LISTING = 'https://web.np.playstation.com/api/graphql/v1/op';
 
     /**
      * Sony's "Pre-orders" collection — everything announced with a date.
@@ -41,19 +47,21 @@ class PlaystationCatalog
     private const CATEGORY = '3bf499d7-7acf-4931-97dd-2667494ee2c9';
 
     /**
-     * What that collection's page must call itself.
+     * The storefront's own "categoryGridRetrieve" query, by its hash.
      *
-     * Checked on every walk, because reading the wrong collection is silent:
-     * it returns products, with dates, that look perfectly reasonable until
-     * someone notices they are all in the past.
+     * It changes only when Sony rewrites that query. The endpoint then answers
+     * PersistedQueryNotFound, which productIds() reports; the new hash is in
+     * the address the store's category page calls, under "sha256Hash".
      */
-    private const CATEGORY_TITLE = 'pre-order';
+    private const LISTING_QUERY = '4ce7d410a4db2c8b635a48c1dcec375906ff63b19dadd87e073f8fd0c0481d35';
 
-    /** The listing pages hold 24 each; pre-orders run to a few hundred. */
-    private const MAX_PAGES = 30;
+    private const PER_PAGE = 100;
+
+    /** Pre-orders run to about a hundred; this only bounds a listing gone wrong. */
+    private const MAX_PAGES = 10;
 
     /**
-     * Every product in the coming-soon collection.
+     * Every product in the pre-orders collection that is not out yet.
      *
      * @return array<int,string>
      *
@@ -63,22 +71,28 @@ class PlaystationCatalog
     {
         $ids = [];
 
-        for ($page = 1; $page <= self::MAX_PAGES; $page++) {
-            $found = $this->idsOnPage($page);
-            $new = array_diff($found, array_keys($ids));
+        for ($page = 0; $page < self::MAX_PAGES; $page++) {
+            $grid = $this->listing($page * self::PER_PAGE);
 
-            if ($new === []) {
-                break;
+            foreach ($grid['products'] ?? [] as $product) {
+                $ids[$product['id']] = true;
             }
 
-            foreach ($new as $id) {
-                $ids[$id] = true;
+            if ($grid['pageInfo']['isLast'] ?? true) {
+                break;
             }
         }
 
-        Log::info('playstation listing walked', ['products' => count($ids)]);
+        // Sony always has something on pre-order. Nothing at all means the
+        // collection moved, and an empty answer would otherwise look like a
+        // quiet week for as long as nobody checks.
+        if ($ids === []) {
+            throw new \RuntimeException('PlayStation lists nothing on pre-order in category '.self::CATEGORY.' — Sony has probably moved the collection.');
+        }
 
-        return array_keys($ids);
+        Log::info('playstation listing read', ['products' => count($ids)]);
+
+        return array_map(strval(...), array_keys($ids));
     }
 
     /**
@@ -110,49 +124,67 @@ class PlaystationCatalog
         return $cache === [] ? null : $this->present($id, $cache);
     }
 
-    /** @return array<int,string> */
-    private function idsOnPage(int $page): array
+    /**
+     * One page of the collection, limited to what is still to come.
+     *
+     * @return array<string,mixed>
+     */
+    private function listing(int $offset): array
     {
         try {
-            $response = $this->http(30)->get(self::SITE.'/en-us/category/'.self::CATEGORY.'/'.$page);
+            $response = $this->http(30)
+                ->withHeaders(['Content-Type' => 'application/json', 'x-psn-store-locale-override' => 'en-US'])
+                ->get(self::LISTING, [
+                    'operationName' => 'categoryGridRetrieve',
+                    'variables' => json_encode([
+                        'id' => self::CATEGORY,
+                        'pageArgs' => ['size' => self::PER_PAGE, 'offset' => $offset],
+                        'sortBy' => ['name' => 'productReleaseDate', 'isAscending' => true],
+                        'filterBy' => ['productReleaseDate:future_release_date'],
+                        'facetOptions' => [],
+                    ]),
+                    'extensions' => json_encode(['persistedQuery' => ['version' => 1, 'sha256Hash' => self::LISTING_QUERY]]),
+                ]);
         } catch (ConnectionException $e) {
             throw new TransientFailure('playstation unreachable: '.$e->getMessage());
         }
 
-        if (! $response->successful()) {
-            throw new TransientFailure('playstation answered '.$response->status());
+        $grid = $response->json('data.categoryGridRetrieve');
+
+        if (! is_array($grid)) {
+            throw new TransientFailure('playstation listing answered '.$response->status().': '
+                .($response->json('errors.0.message') ?? 'no listing in the answer'));
         }
 
-        // The first page is asked to prove it is the collection we meant.
-        if ($page === 1) {
-            $this->assertRightCollection($response->body());
-        }
+        $this->assertOnlyUpcoming($grid);
 
-        preg_match_all('#/en-us/product/([A-Za-z0-9_\-]+)#', $response->body(), $m);
-
-        return array_values(array_unique($m[1] ?? []));
+        return $grid;
     }
 
     /**
-     * Refuse to walk a collection that is not the one we meant.
+     * Refuse a listing that is not limited to what is still to come.
      *
      * This exists because the alternative already happened: a category id that
      * looked right returned 1,440 products with perfectly plausible dates, and
-     * an hour went on downloading games that had come out the previous year.
-     * The page had been saying "All PS4 Games" in its title the whole time.
+     * an hour went on downloading games that had come out the previous year. A
+     * filter Sony no longer knows is ignored rather than refused, so the answer
+     * is held against Sony's own count of unreleased products in it.
+     *
+     * @param  array<string,mixed>  $grid
      */
-    private function assertRightCollection(string $html): void
+    private function assertOnlyUpcoming(array $grid): void
     {
-        preg_match('/<title>(.*?)<\/title>/s', $html, $m);
-        $title = mb_strtolower(html_entity_decode($m[1] ?? ''));
+        $upcoming = collect($grid['facetOptions'] ?? [])
+            ->firstWhere('name', 'productReleaseDate')['values'] ?? [];
+        $upcoming = (int) (collect($upcoming)->firstWhere('key', 'future_release_date')['count'] ?? 0);
+        $listed = (int) ($grid['pageInfo']['totalCount'] ?? 0);
 
-        if (! str_contains($title, self::CATEGORY_TITLE)) {
+        if ($listed > $upcoming) {
             throw new \RuntimeException(sprintf(
-                'PlayStation category %s is titled "%s", not a %s collection. '
-                .'Sony has moved it — sweep the store\'s landing pages for category links and read their titles.',
+                'PlayStation category %s lists %d products of which only %d are still to come. Sony has moved the collection or dropped the date filter.',
                 self::CATEGORY,
-                trim($m[1] ?? 'nothing'),
-                self::CATEGORY_TITLE,
+                $listed,
+                $upcoming,
             ));
         }
     }

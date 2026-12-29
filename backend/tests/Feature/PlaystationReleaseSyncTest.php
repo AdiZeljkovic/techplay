@@ -27,8 +27,8 @@ class PlaystationReleaseSyncTest extends TestCase
     /** A page body written by hand, when a test needs an exact shape. */
     private ?string $rawPage = null;
 
-    /** What the collection's page calls itself. */
-    private string $categoryTitle = 'Pre-orders | Official PlayStation Store US';
+    /** How many of the listed products Sony itself calls unreleased; all, unless told. */
+    private ?int $upcoming = null;
 
     protected function setUp(): void
     {
@@ -37,23 +37,21 @@ class PlaystationReleaseSyncTest extends TestCase
         config(['releases.delay_ms' => 0]);
 
         Http::fake([
-            'store.playstation.com/en-us/category/*' => function ($request) {
+            'web.np.playstation.com/api/graphql/*' => function ($request) {
                 if ($this->status !== 200) {
                     return Http::response('', $this->status);
                 }
 
-                // Everything sits on page one; later pages repeat nothing.
-                if (! str_ends_with($request->url(), '/1')) {
-                    return Http::response('<html></html>');
-                }
+                $asked = json_decode($request['variables'], true)['pageArgs'];
+                $ids = array_keys($this->products);
 
-                $links = collect(array_keys($this->products))
-                    ->map(fn (string $id) => "<a href=\"/en-us/product/{$id}\">x</a>")
-                    ->implode('');
-
-                return Http::response(
-                    "<html><title>{$this->categoryTitle}</title>{$links}</html>"
-                );
+                return Http::response(['data' => ['categoryGridRetrieve' => [
+                    'products' => array_map(fn (string $id) => ['id' => $id], array_slice($ids, $asked['offset'], $asked['size'])),
+                    'pageInfo' => ['totalCount' => count($ids), 'isLast' => count($ids) <= $asked['offset'] + $asked['size']],
+                    'facetOptions' => [['name' => 'productReleaseDate', 'values' => [
+                        ['key' => 'future_release_date', 'count' => $this->upcoming ?? count($ids)],
+                    ]]],
+                ]]]);
             },
 
             'store.playstation.com/en-us/product/*' => function ($request) {
@@ -203,7 +201,7 @@ class PlaystationReleaseSyncTest extends TestCase
         $this->assertSame('not a game (add_on)', GameStoreLink::first()->rejected_reason);
     }
 
-    public function test_a_product_outside_the_window_is_asked_about_once(): void
+    public function test_a_product_outside_the_window_is_parked_with_its_date(): void
     {
         $this->listing(['UP1' => $this->product(['releaseDate' => '2027-06-01T00:00:00Z'])]);
 
@@ -212,10 +210,53 @@ class PlaystationReleaseSyncTest extends TestCase
         $link = GameStoreLink::first();
         $this->assertSame('outside the window', $link->rejected_reason);
         $this->assertSame('2027-06-01', $link->payload['released']);
+    }
 
-        $before = $this->productPages();
+    public function test_the_editions_of_a_game_are_one_entry(): void
+    {
+        $this->listing([
+            'UP1-PPSA1_00-DELUXE' => $this->product(['name' => 'Until Dawn™ 2 Digital Deluxe Edition', 'releaseDate' => '2026-09-01T00:00:00Z']),
+            'UP1-PPSA1_00-STANDARD' => $this->product(['name' => 'Until Dawn™ 2 Standard Edition PS4 & PS5', 'descriptions' => []]),
+            'UP1-PPSA1_00-SKINS' => $this->product(['name' => 'Skins', 'storeDisplayClassification' => 'ADD-ON_PACK', 'releaseDate' => '2026-10-01T00:00:00Z']),
+            'UP2-PPSA2_00-GAME' => $this->product(['name' => 'Another Game']),
+        ]);
+
+        $this->assertSame(2, $this->sync()['created']);
+
+        $game = Game::firstWhere('name', 'Until Dawn 2');
+        $this->assertSame('2026-09-04', $game->released->toDateString(), 'the head start of a dearer edition is not the release');
+        $this->assertStringContainsString('A real description', $game->description);
+
+        $this->assertSame(0, $this->sync()['created'], 'the next week finds the same two games');
+        $this->assertSame(2, Game::count());
+    }
+
+    public function test_a_delay_moves_the_game(): void
+    {
+        $this->travelTo('2026-08-15');
+        $this->listing(['UP1-PPSA1_00-GAME' => $this->product()]);
         $this->sync();
-        $this->assertSame($before, $this->productPages(), 'a known product is never re-opened');
+
+        $this->listing(['UP1-PPSA1_00-GAME' => $this->product(['releaseDate' => '2027-02-01T00:00:00Z'])]);
+
+        $this->assertSame(1, $this->sync()['updated']);
+        $this->assertSame('2027-02-01', Game::first()->released->toDateString());
+    }
+
+    public function test_a_game_already_out_elsewhere_keeps_its_date(): void
+    {
+        Game::create(['name' => 'Forza Horizon 6', 'slug' => 'forza-horizon-6', 'released' => '2026-05-19', 'release_precision' => 'day']);
+        Game::create(['name' => 'Tropico 7', 'slug' => 'tropico-7', 'released' => '2026-12-31', 'release_precision' => 'year']);
+        $this->listing([
+            'UP1-PPSA1_00-GAME' => $this->product(['name' => 'Forza Horizon 6']),
+            'UP2-PPSA2_00-GAME' => $this->product(['name' => 'Tropico 7']),
+        ]);
+
+        $this->sync();
+
+        $this->assertSame('2026-05-19', Game::firstWhere('slug', 'forza-horizon-6')->released->toDateString());
+        $this->assertSame('2026-09-04', Game::firstWhere('slug', 'tropico-7')->released->toDateString(), 'a year becomes a day');
+        $this->assertSame(3, Game::count(), 'the PS5 version is an entry of its own');
     }
 
     public function test_a_parked_product_arrives_when_the_window_reaches_it(): void
@@ -227,16 +268,18 @@ class PlaystationReleaseSyncTest extends TestCase
         $this->assertSame('2027-06-01', Game::first()->released->toDateString());
     }
 
-    public function test_a_page_we_no_longer_recognise_is_skipped_not_guessed(): void
+    public function test_pages_we_no_longer_recognise_are_a_fault_not_a_guess(): void
     {
-        // If Sony changes how the page is assembled this is what happens: the
-        // product is left out rather than invented.
         $this->listing(['UP1' => $this->product()]);
         $this->unrecognisedPage = true;
 
-        $tally = $this->sync();
+        try {
+            $this->sync();
+            $this->fail('a listing of which nothing can be read must be reported');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString('could be read', $e->getMessage());
+        }
 
-        $this->assertSame(0, $tally['seen']);
         $this->assertSame(0, Game::count());
     }
 
@@ -244,12 +287,34 @@ class PlaystationReleaseSyncTest extends TestCase
     {
         // An id that looked right once returned 1,440 products with perfectly
         // plausible dates, and an hour went on downloading last year's games.
-        // The page had been saying "All PS4 Games" the whole time.
         $this->listing(['UP1' => $this->product()]);
-        $this->categoryTitle = 'All PS4 Games | Official PlayStation Store US';
+        $this->upcoming = 0;
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessageMatches('/All PS4 Games/');
+        $this->expectExceptionMessageMatches('/only 0 are still to come/');
+
+        $this->sync();
+    }
+
+    public function test_a_list_longer_than_one_page_is_read_to_its_end(): void
+    {
+        $products = [];
+        foreach (range(1, 101) as $n) {
+            $products["UP{$n}"] = $this->product(['name' => "Pre-order {$n}", 'releaseDate' => '2027-06-01T00:00:00Z']);
+        }
+        $this->listing($products);
+
+        $this->sync();
+
+        $this->assertSame(101, GameStoreLink::count());
+    }
+
+    public function test_an_empty_list_is_a_fault_not_a_quiet_week(): void
+    {
+        $this->listing([]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessageMatches('/nothing on pre-order/');
 
         $this->sync();
     }
@@ -262,10 +327,5 @@ class PlaystationReleaseSyncTest extends TestCase
         $this->expectException(TransientFailure::class);
 
         $this->sync();
-    }
-
-    private function productPages(): int
-    {
-        return Http::recorded(fn ($r) => str_contains($r->url(), '/en-us/product/'))->count();
     }
 }

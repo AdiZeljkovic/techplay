@@ -21,6 +21,9 @@ class TitleNormalizer
      * whole before "edition" can take a bite out of it.
      */
     private const EDITIONS = [
+        'digital deluxe edition',
+        'digital premium edition',
+        'digital deluxe version',
         'game of the year edition',
         'complete edition',
         'definitive edition',
