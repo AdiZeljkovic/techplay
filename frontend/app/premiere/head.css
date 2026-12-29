@@ -124,8 +124,8 @@ html[data-hd] .panel.is-open { animation: hd-sheet var(--t2) var(--ease) both; }
 .mx__chips a:hover { background: #fff; box-shadow: none; color: #0C0B11; }
 
 /* the card: closed, the picture framed inside it, as every story on the site */
-.mxc { --k: var(--c, var(--card, #272431)); --kh: color-mix(in srgb, var(--c, #353140) 86%, #fff); display: flex; flex-direction: column; min-width: 0; padding: 8px 8px 0; border-radius: 22px; background: var(--k); color: #fff; transition: background var(--t2); }
-.mxc:hover { background: var(--kh); }
+.mxc { display: flex; flex-direction: column; min-width: 0; padding: 8px 8px 0; border-radius: 22px; background: var(--card, #272431); color: #fff; transition: background var(--t2); }
+.mxc:hover { background: var(--card-h, #353140); }
 .mxc__p { position: relative; display: block; flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: rgba(0,0,0,.3); }
 .mxc__p::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); pointer-events: none; }
 .mxc__p > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--ease); }

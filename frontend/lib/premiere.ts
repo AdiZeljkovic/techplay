@@ -82,19 +82,19 @@ export const getMenus = cache(async () => {
   const today = dayKey(new Date());
   const [home, guides, hub, tree, studios, next] = await Promise.all([api("/home", 600), api("/guides", 600), api("/games/hub", 3600), api("/navigation/tree", 3600), api("/studios?per_page=8", 86400), coming(3)]);
   const H = home?.data;
-  const three = (l: unknown, kind: string) => Promise.all(arr(l).filter((a) => a.featured_image_url).slice(0, 3).map(async (a) => {
+  const three = (l: unknown, kind: string) => arr(l).filter((a) => a.featured_image_url).slice(0, 3).map((a) => {
     const src = img(a.featured_image_url);
-    return { title: clean(a.title), url: kind === "guides" ? `${SITE}/guides/${a.slug}` : link(a), img: shot(src, 640), label: clean(a.category?.name ?? (kind === "guides" ? a.game?.name ?? "Guide" : "")), score: a.review_score ? Number(a.review_score) : undefined, stamp: day(at(a.published_at)[0], today), field: ground(await vivid(src)) };
-  }));
-  const [news, reviews, tech, how] = await Promise.all([three(H?.news, "news"), three(H?.reviews, "reviews"), three(H?.tech, "tech"), three(guides?.data, "guides")]);
+    return { title: clean(a.title), url: kind === "guides" ? `${SITE}/guides/${a.slug}` : link(a), img: shot(src, 640), label: clean(a.category?.name ?? (kind === "guides" ? a.game?.name ?? "Guide" : "")), score: a.review_score ? Number(a.review_score) : undefined, stamp: day(at(a.published_at)[0], today) };
+  });
+  const [news, reviews, tech, how] = [three(H?.news, "news"), three(H?.reviews, "reviews"), three(H?.tech, "tech"), three(guides?.data, "guides")];
   /* What stands in for a section with nothing to show: the newest story there is, and when not one came back, the way to all of them */
   const any = [news, reviews, tech, how].flat()[0];
-  const slides = [any ? { type: any.label, short: any.title, href: any.url, art: any.img, color: any.field } : { type: "Stories", short: "Everything new, in the Feed", href: `${SITE}/latest`, art: "/tools/lists.webp", color: ground("") }] as (Pick<PSlide, "type" | "short" | "href" | "art" | "color"> & { score?: number; field?: string })[];
+  const slides = [any ? { type: any.label, short: any.title, href: any.url, art: any.img } : { type: "Stories", short: "Everything new, in the Feed", href: `${SITE}/latest`, art: "/tools/lists.webp" }] as (Pick<PSlide, "type" | "short" | "href" | "art"> & { score?: number })[];
   return {
     slides, latest: { news, reviews, tech, guides: how }, tools: TOOLS,
     nav: { news: arr(tree?.news), reviews: arr(tree?.reviews), tech: arr(tree?.tech) } as Record<"news" | "reviews" | "tech", { name: string; href: string }[]>,
     count: Number(hub?.data?.stats?.games ?? 0), genres: await genres(hub), studios: { total: Number(studios?.pagination?.total ?? 0), top: arr(studios?.data) },
-    releases: await Promise.all(next.map(async (r) => ({ ...r, field: ground(await vivid(r.art.src)) }))),
+    releases: next,
   };
 });
 export type Menus = Awaited<ReturnType<typeof getMenus>>;

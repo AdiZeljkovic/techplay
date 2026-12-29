@@ -477,6 +477,7 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **Jedna crvena kartica po nizu**, svuda gdje stoje članci: prva `.lte__c` je na `--field`, ostale su
   tamne. Isto važi za fascikle vodiča (`.fd__c`) i veliku recenziju na naslovnici (`.rvf__big`).
   Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).
+  U menijima headera (`.mxc`) sve su kartice tamne, bez crvene.
 - **Boja iz slike** (`lib/colour.ts`): sve što se čita sa slike ide kroz `once()`, jer se slika ne
   smije keširati (megabajti), a obični `no-store` fetch u stranici tu stranicu pretvori u
   dinamičku. Ne pisati novi `fetch(slika, { cache: "no-store" })` u stranici.
