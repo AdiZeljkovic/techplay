@@ -353,6 +353,24 @@ map \$cookie_tp_dev \$tp_signed_in { default 0; "$GATE_COOKIE" 1; }
 limit_req_zone \$http_cf_connecting_ip zone=tp_gate:1m rate=10r/m;
 js_import tp_name from /etc/nginx/techplay/public-name.js;
 map \$http_upgrade \$tp_connection { default upgrade; '' ''; }
+# The built site answers here when there is one (techplay-build), and next dev
+# when there is not. Only a file with a hash in its name may be kept: a dev
+# script keeps its address when its code changes, and old code would meet new
+# pages. private, because Cloudflare gives a public script four hours instead.
+upstream techplay_front {
+    server 127.0.0.1:3001;
+    server 127.0.0.1:3000 backup;
+}
+map \$upstream_http_cache_control \$tp_keep {
+    default "private, no-store";
+    ~immutable "private, max-age=31536000, immutable";
+}
+# Next lets a cache show a page for a year while it fetches a newer one. Meant for
+# a CDN, but a browser obeys it too, and would open last week's front page.
+map \$upstream_http_cache_control \$tp_page {
+    default \$upstream_http_cache_control;
+    ~^s-maxage "private, max-age=0, stale-while-revalidate=60";
+}
 map \$args \$tp_image {
     default \$args;
     "~^(?<tp_a>.*url=)https%3A%2F%2F${PUBLIC_HOST//./\\.}(?<tp_b>%2F.*)\$" "\${tp_a}http%3A%2F%2F$IP%3A8000\${tp_b}";
@@ -396,7 +414,7 @@ server {
     location = /_next/image {
         if (\$tp_signed_in = 0) { return 302 /__dev/login; }
         proxy_set_header Host $IP:3000;
-        proxy_pass http://127.0.0.1:3000/_next/image?\$tp_image;
+        proxy_pass http://techplay_front/_next/image?\$tp_image;
     }
 
     # nginx drops the outer proxy_set_header lines as soon as a location has one
@@ -410,10 +428,11 @@ server {
         include /etc/nginx/techplay/public-name.conf;
         proxy_pass http://127.0.0.1:8000;
     }
-    # A dev script keeps its address when its code changes, and Cloudflare tells
-    # browsers to keep scripts for four hours: old code then met new pages.
+    # Browsers ask for this without the cookie, on every page: behind the gate it
+    # used up the login attempts.
+    location = /manifest.json { proxy_pass http://techplay_front; }
     location ^~ /_next/ {
-        add_header Cache-Control "private, no-store" always;
+        add_header Cache-Control \$tp_keep always;
         add_header X-Robots-Tag "noindex, nofollow" always;
         proxy_hide_header Cache-Control;
         if (\$tp_signed_in = 0) { return 302 /__dev/login; }
@@ -424,7 +443,7 @@ server {
         proxy_set_header Connection \$tp_connection;
         proxy_set_header Accept-Encoding '';
         include /etc/nginx/techplay/public-name.conf;
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://techplay_front;
     }
     location / {
         if (\$tp_signed_in = 0) { return 302 /__dev/login; }
@@ -434,9 +453,13 @@ server {
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection \$tp_connection;
         proxy_set_header Accept-Encoding '';
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control \$tp_page always;
+        # nginx drops the server's own add_header lines once a location has one
+        add_header X-Robots-Tag "noindex, nofollow" always;
         js_header_filter tp_name.head;
         js_body_filter tp_name.body buffer_type=buffer;
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://techplay_front;
     }
 }
 CONF
@@ -504,6 +527,56 @@ MemoryMax=4G
 WantedBy=multi-user.target
 CONF
 
+# The site as readers will get it: built, on 3001, and what the domain shows.
+# next dev compiles pages as they are opened and sends its code again on every
+# click, so it says nothing about speed.
+cat > /etc/systemd/system/techplay-live.service <<CONF
+[Unit]
+Description=TechPlay frontend (built)
+After=network.target nginx.service php8.4-fpm.service postgresql.service
+ConditionPathExists=$ROOT-live/.next/BUILD_ID
+
+[Service]
+User=dev
+WorkingDirectory=$ROOT-live
+ExecStart=/usr/bin/npx next start --hostname 127.0.0.1 --port 3001
+Environment=NEXT_TELEMETRY_DISABLED=1
+Restart=always
+RestartSec=3
+MemoryMax=1500M
+
+[Install]
+WantedBy=multi-user.target
+CONF
+
+cat > /usr/local/bin/techplay-build <<'BUILD'
+#!/bin/bash
+# Builds what is in /srv/techplay/frontend and puts it on the domain. The old
+# build keeps answering until the new one is ready, and stays if this one fails.
+set -euo pipefail
+src=/srv/techplay/frontend live=/srv/techplay-live new=/srv/techplay-live.new
+rm -rf "$new"; install -d -o dev -g dev "$new"
+sudo -u dev bash -c "tar -C $src -cf - --exclude=./.next --exclude=./node_modules . | tar -xf - -C $new && cp -al $src/node_modules $new/node_modules"
+# Two compilers do not fit in 6 GB.
+systemctl stop techplay-next
+trap 'systemctl start techplay-next' EXIT
+if ! sudo -u dev env HOME=/home/dev NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=3072 \
+        npm --prefix "$new" run build > /tmp/techplay-build.log 2>&1; then
+    tail -n 30 /tmp/techplay-build.log; rm -rf "$new"; exit 1
+fi
+# A tab opened before this still asks for the previous build's files.
+if [ -d "$live/.next/static" ]; then
+    find "$live/.next/static" -type f -mtime +3 -delete
+    sudo -u dev cp -a --update=none "$live/.next/static/." "$new/.next/static/" || true
+fi
+rm -rf "$live.old"; [ -d "$live" ] && mv "$live" "$live.old"
+mv "$new" "$live"
+systemctl restart techplay-live
+rm -rf "$live.old"
+echo "Built $(cat $live/.next/BUILD_ID)"
+BUILD
+chmod 755 /usr/local/bin/techplay-build
+
 cat > /etc/postgresql/16/main/conf.d/dev.conf <<'CONF'
 shared_buffers = 512MB
 maintenance_work_mem = 256MB
@@ -515,5 +588,5 @@ CONF
 nginx -t -q
 systemctl daemon-reload
 systemctl restart postgresql php8.4-fpm nginx
-systemctl enable -q postgresql redis-server php8.4-fpm nginx techplay-next
+systemctl enable -q postgresql redis-server php8.4-fpm nginx techplay-next techplay-live
 echo "Dev box ready at http://$IP:3000"

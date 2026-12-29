@@ -82,6 +82,7 @@ Kontejner 107 `techplay-dev` na homelabu, `192.168.0.32`. Ne pali se sam. Isti U
 ```powershell
 .\deployment\dev\dev.ps1            # upali, pošalji kod, šalji izmjene dok radiš
 .\deployment\dev\dev.ps1 -Octane    # isto, ali API na Octaneu kao na produkciji
+.\deployment\dev\dev.ps1 -Build     # sagradi kao na produkciji i stavi na domenu
 .\deployment\dev\dev.ps1 -Test      # Pint, PHPUnit, tsc i ESLint tamo
 .\deployment\dev\dev.ps1 -Stop      # ugasi, vrati memoriju homelabu
 .\deployment\dev\refresh-db.ps1     # svježa kopija baze, oko minute
@@ -117,6 +118,15 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   nadogradi, promijeni verzije u `setup.sh` i pokreni ga opet.
 - **Baza je UTF8** kao na produkciji. `createdb` bez toga naslijedi SQL_ASCII iz kontejnera, i
   tada pukne upis obavijesti s emojijem ili našim slovima.
+- **Domena pokazuje sagrađenu verziju, kućna adresa razvojnu.** `techplay-build` (ili `dev.ps1 -Build`)
+  sagradi `/srv/techplay-live`, a `techplay-live` je drži na portu 3001; ako je nema, nginx pada na
+  `next dev`. Izmjena se na domeni vidi tek poslije gradnje. **Brzinu mjeriti samo na domeni:**
+  `next dev` na svaki klik ponovo šalje oko 1,6 MB koda, pa je stranica čekala 1–2 s umjesto 0,1 s
+  (mjereno 29. 12. 2026).
+- **Prije objave redizajna:** Next uz stranicu šalje `stale-while-revalidate` od godinu dana. To slušaju
+  i pregledači, pa bi povratnik prvo vidio staru naslovnicu. Na devu to ispravlja `$tp_page` u nginxu;
+  na produkciji isto treba u `nginx-site-techplay.conf`, uz `CDN-Cache-Control` s izvornom vrijednošću
+  da Cloudflare i dalje kešira.
 - **`techplay-next` ima `Restart=always`.** Turbopack zna pasti i izaći s kodom 0, što
   `on-failure` ne računa kao pad, pa bi sajt ostao ugašen.
 - **Redizajn** je na grani `redizajn` u `E:\Projekti\TechPlay-redizajn`. `dev.ps1` pokrenut odatle
@@ -511,6 +521,13 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   tamne. Isto važi za fascikle vodiča (`.fd__c`) i veliku recenziju na naslovnici (`.rvf__big`).
   Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).
   U menijima headera (`.mxc`) sve su kartice tamne, bez crvene.
+- **Svaki klik je novo učitavanje stranice**, namjerno: linkovi su obični `<a>`, ne `next/link`. Stilovi su
+  pisani po stranici i pri zamjeni sadržaja bi se miješali, a header crta svaka stranica za sebe. Brzinu
+  daju dvije stvari bez skripti: `speculationrules` u `app/layout.tsx` (pregledač dohvati stranicu
+  čim miš zastane na linku; samo dohvat, nikad `prerender`, da se ne broje posjete i oglasi koje niko
+  nije vidio) i `@view-transition` u `app/premiere/head.css` (stara stranica se za 0,18 s pretopi u
+  novu, header i donja traka stoje). Link koji nešto mijenja na serveru mora biti `rel="nofollow"`
+  ili na spisku izuzetaka u `AHEAD`, inače ga pokrene i sam prelazak mišem.
 - **Dvije teme, tamna i svijetla** (29. 12. 2026). Tamna je zadana. Izbor je u headeru (sunce/mjesec),
   u crvenoj kartici menija na telefonu i u `/settings?section=look`, gdje postoji i „kao uređaj".
   Čuva se u `localStorage` (`theme`), a `app/layout.tsx` postavlja `data-theme` na `<html>` prije

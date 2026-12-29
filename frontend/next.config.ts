@@ -7,13 +7,14 @@ const isDev = process.env.NODE_ENV !== 'production';
  * network. Next refuses its own dev resources to any origin but localhost, and
  * the policies below do not know the address either, so it is named once here,
  * and so is the domain it is reached by from outside: a comma-separated list.
- * Empty in production and on a plain `npm run dev`; see deployment/dev/.
+ * Empty in production and on a plain `npm run dev`; see deployment/dev/. Not tied
+ * to isDev: the box also serves a built copy, which needs its pictures too.
  */
 // PayPal's buttons are a script, a frame and calls back to PayPal. Left out of the policy, the browser refuses the script and
 // the buttons never appear. The sandbox answers on its own hostname and only ever in development.
 const PAYPAL = 'https://www.paypal.com https://www.paypalobjects.com' + (isDev ? ' https://www.sandbox.paypal.com' : '');
 
-const devHosts = isDev ? (process.env.NEXT_DEV_HOST ?? '').split(',').filter(Boolean) : [];
+const devHosts = (process.env.NEXT_DEV_HOST ?? '').split(',').filter(Boolean);
 
 const nextConfig: NextConfig = {
     ...(devHosts.length ? { allowedDevOrigins: devHosts } : {}),

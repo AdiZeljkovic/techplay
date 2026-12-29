@@ -311,3 +311,14 @@ html[data-hd] .sx__foot kbd:last-of-type { margin-right: 4px; }
   .mnu .mnu__tools { flex: none; height: 224px; } .mnu .mnu__tools li { flex: 1 1 0; min-width: 0; } .mnu .mnu__tools b { padding: 10px 14px 12px; font-size: 16px; line-height: 20px; } .mnu .mnu__tools small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mnu__box { animation: none; } }
+
+/* ---------- From one page to the next ----------
+   A click loads a whole new page; the browser melts the old one into it instead of flashing between them.
+   The header and the phone bar keep their place. No script, and nothing waits: where this is unknown the page simply opens. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.hdr { view-transition-name: hdr; }
+.tabbar { view-transition-name: tabs; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .18s; }
+::view-transition-group(hdr), ::view-transition-group(tabs) { z-index: 1; }

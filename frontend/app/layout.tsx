@@ -57,6 +57,14 @@ const Measure = () => (
   </>
 );
 
+/* Every click is a full page load, so the browser starts it as soon as the pointer rests on a link. Fetched, never run ahead:
+   a page run ahead would count a visit and an ad nobody saw. Browsers without this wait for the click. */
+const AHEAD = JSON.stringify({ prefetch: [{ eagerness: "moderate", where: { and: [
+  { href_matches: "/*" },
+  { not: { href_matches: ["/api/*", "/admin*", "/proxy/*", "/storage/*", "/consent", "/newsletter/*", "/unsubscribe*", "/__dev/*"] } },
+  { not: { selector_matches: "[rel~=nofollow], [target=_blank], [download]" } },
+] } }] });
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const s = await settings(), name = s.site_name || "TechPlay";
   const graph = [
@@ -76,6 +84,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: PREPAINT }} />
         {graph.map((g) => <script key={g["@id"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(g).replace(/</g, "\\u003c") }} />)}
         <link rel="preconnect" href={new URL(STORAGE).origin} crossOrigin="anonymous" />
+        <script type="speculationrules" dangerouslySetInnerHTML={{ __html: AHEAD }} />
         {LIVE && <Measure />}
       </head>
       <body style={{ margin: 0, background: "var(--x-page)" }} suppressHydrationWarning>
