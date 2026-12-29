@@ -517,10 +517,9 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   Vodiči su izuzetak: stoje u fasciklama po igri, pa broj redova zavisi od broja igara.
 - **`getMenus()` ili `getPremiere()`:** svaka stranica zove `getMenus()` (podaci za meni,
   zajednički i keširani). `getPremiere()` je samo za naslovnu i čita dvadesetak adresa više.
-- **Jedna crvena kartica po nizu**, svuda gdje stoje članci: prva `.lte__c` je na `--field`, ostale su
-  tamne. Isto važi za fascikle vodiča (`.fd__c`) i veliku recenziju na naslovnici (`.rvf__big`).
+- **Sve kartice članaka su iste** (`.lte__c`, fascikle vodiča `.fd__c`), i prva u nizu. Crvena (`--field`)
+  je samo velika recenzija na naslovnici (`.rvf__big`): vlasnikova odluka 29. 12. 2026, prije je prva bila crvena.
   Kartice ne dobijaju boju iz slike; nju imaju samo vrhovi stranica (`amb`).
-  U menijima headera (`.mxc`) sve su kartice tamne, bez crvene.
 - **Svaki klik je novo učitavanje stranice**, namjerno: linkovi su obični `<a>`, ne `next/link`. Stilovi su
   pisani po stranici i pri zamjeni sadržaja bi se miješali, a header crta svaka stranica za sebe. Brzinu
   daju dvije stvari bez skripti: `speculationrules` u `app/layout.tsx` (pregledač dohvati stranicu
@@ -545,7 +544,7 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   - **Ostrva** (`:where(...)` spisak u istom fajlu) ostaju tamna i u svijetloj temi: sve što stoji
     na slici, na crvenoj ili na boji iz igre. Novi element preko slike dodati na taj spisak.
   - Namjerno tamni u obje: početni ekran GW2 s mapom, Mastery insights i GTA mapa.
-  - U svijetloj su kartice članaka bijele umjesto tamnih; prva u nizu je crvena u obje.
+  - U svijetloj su kartice članaka bijele umjesto tamnih.
 - **Boja iz slike** (`lib/colour.ts`): sve što se čita sa slike ide kroz `once()`, jer se slika ne
   smije keširati (megabajti), a obični `no-store` fetch u stranici tu stranicu pretvori u
   dinamičku. Ne pisati novi `fetch(slika, { cache: "no-store" })` u stranici.

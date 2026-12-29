@@ -111,9 +111,8 @@ html[data-motion="off"] .hxa__bar i { animation: none; }
 .lte { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
 .lte__c { grid-column: span 3; display: flex; flex-direction: column; min-width: 0; padding: 8px 8px 0; border-radius: 22px; background: var(--c, var(--s2)); color: var(--x-ink); transition: background var(--t2), transform var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .lte__c:nth-child(-n+3) { grid-column: span 4; }
-/* one card leads: the first stands on the site's red, the rest are dark and leave the colour to their pictures */
+/* every card is the same plate and leaves the colour to its picture; on the homepage only the big review stands on red */
 .lte__c { --c: var(--xn-1d1a27); }
-.lte__c:first-child { --c: var(--field); }
 .lte__c:hover { background: color-mix(in srgb, var(--c, var(--s2)) 86%, #fff); }
 html:not([data-motion="off"]) .lte__c:hover { transform: translateY(-4px); box-shadow: 0 24px 40px -24px rgb(0 0 0 / calc(.9 * var(--x-sh))); }
 .lte__p { position: relative; display: block; flex: none; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px; background: rgb(var(--x-k) / calc(.3 * var(--x-ka))); }
@@ -557,7 +556,7 @@ html[data-motion="off"] .hh a { transition: none; }
 /* ---------- Guides ("Fascikle", chosen 2026-12-22): a folder per game in the colour of its own picture. The back board carries the
    tab, two sheets show over the pocket, and on the pocket are the picture and the guides; the guide under the pointer turns white. ---------- */
 .fd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.fd__c { --c: var(--xn-1d1a27); --back: var(--xn-2b2637); display: flex; flex-direction: column; min-width: 0; } .fd__c:first-child { --c: var(--field); --back: color-mix(in oklab, var(--field) 66%, #000); }
+.fd__c { --c: var(--xn-1d1a27); --back: var(--xn-2b2637); display: flex; flex-direction: column; min-width: 0; }
 .fd__c.is-wide { grid-column: span 2; } .fd__c:only-child { grid-column: 1 / -1; }
 /* the tab of the back board, and the small curve where it runs into the board */
 .fd__t { position: relative; display: flex; align-items: baseline; align-self: flex-start; gap: 12px; max-width: calc(100% - 44px); height: 44px; margin: 0; padding: 10px 24px 0 20px; border-radius: 14px 14px 0 0; background: var(--back); box-shadow: inset 0 1.5px 0 rgb(var(--x-w) / .16); }

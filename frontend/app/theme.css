@@ -8,10 +8,10 @@
    below, which gives it its light words). A plate on a tinted page takes a white wash instead of a grey one: the "tinted" list. */
 :root,
 :where(html[data-theme="light"]) :where(
-  .sc:not(.sc--lg), .sc--lg b, .disc, .shb, .ftx__dc, .cml .is-discord, .lte__c:first-child, .fd__c:first-child, .rvf__big, .gh__rv, .mnu__me,
+  .sc:not(.sc--lg), .sc--lg b, .disc, .shb, .ftx__dc, .cml .is-discord, .rvf__big, .gh__rv, .mnu__me,
   .tab:is([aria-current="page"], [aria-expanded="true"]), .ctg a, .dsk__d, .hh a, .rj__hit, .rj__act, .rt, .gt a, .hw a, .dk, .cdy, .gysh,
   .gyq, .gmf__bare, .gmf__play, .gmfb__v, .gs__v, .gpg__lb, .zv, .ql, .shc, .shk__l > li, .shk__sum, .shd, .sta__l, .std, .stf__l, .stores li,
-  .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gds:not(.gds--p) li:first-child a, .gw__in li > a[aria-current="page"],
+  .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gw__in li > a[aria-current="page"],
   .gwp .tyr__go, .qs button[aria-pressed="true"], .tyr:not(.gwp), .gth, .gh__top, .ghd a, .gtc__l a, .gtc__g a, .vc--map .lm, .sygc, .syvd,
   .gh__hero, .gd__hero, .abt__hero, .cpg__hero.has-art, .hs, .rm, .o3, .ru, .rvp__sc > b, .say p.is-bad, .ct__err, .whl__go:hover, .ghw__b a,
   .cq__shot button, .rp__lf i, .pvc, .aup, .qd__a, .gm.pv .pdk, .gm.pv .gm__item, .gm.pv .gm__dlg, .hxa__row[aria-selected="true"] .cka__lf i,
@@ -30,10 +30,10 @@ html[data-theme="light"] {
   --xn-060509: #F1EFF5; --xn-06050a: #F1EFF5; --xn-06402c: #E3F7F0; --xn-07060b: #F1EFF5; --xn-070a0f: #F1EFF5; --xn-08070c: #F1EFF5; --xn-090a10: #F1EFF5; --xn-0a090d: #F1EFF5; --xn-0a090f: #F1EFF5; --xn-0a0910: #F1EFF5; --xn-0a4a0c: #E3F7E4; --xn-0b090f: #F1EFF5; --xn-0b0a10: #F1EFF5; --xn-0c0b11: #F1EFF5; --xn-0d0c12: #F1EFF5; --xn-0d0e14: #F1EFF5; --xn-0e0c12: #F1EFF5; --xn-0e0c14: #F1EFF5; --xn-0e0d13: #F1EFF5; --xn-0e1a24: #FFFFFF; --xn-0e1b28: #E3EDF7; --xn-0f0d15: #F1EFF5; --xn-100e17: #F1EFF5; --xn-111522: #FFFFFF; --xn-121019: #FFFFFF; --xn-131a2c: #E3E9F7; --xn-14111b: #FFFFFF; --xn-14121b: #FFFFFF; --xn-141417: #FFFFFF; --xn-14161a: #FFFFFF; --xn-14263a: #E3EDF7; --xn-151019: #FFFFFF; --xn-15131c: #FFFFFF; --xn-16141d: #FFFFFF; --xn-16141f: #FFFFFF; --xn-17141f: #FFFFFF; --xn-17151f: #FFFFFF; --xn-17161e: #FFFFFF; --xn-191722: #FFFFFF; --xn-1a0f1a: #FFFFFF; --xn-1a1226: #FFFFFF; --xn-1a1724: #FFFFFF; --xn-1b0b13: #F1EFF5; --xn-1b1520: #FFFFFF; --xn-1b1823: #FFFFFF; --xn-1b1826: #FFFFFF; --xn-1d0a10: #F1EFF5; --xn-1d1a27: #FFFFFF; --xn-1f0e1a: #FFFFFF; --xn-1f1c2b: #FFFFFF; --xn-211e2b: #FFFFFF; --xn-22101d: #FFFFFF; --xn-221e2c: #FFFFFF; --xn-221f2c: #FFFFFF; --xn-24222c: #FFFFFF; --xn-262334: #ECE9F2; --xn-272431: #ECE9F2; --xn-2a0a14: #F7E3E9; --xn-2a0b12: #F7E3E8; --xn-2a0f1c: #F7E3ED; --xn-2a1430: #F3E3F7; --xn-2a2536: #ECE9F2; --xn-2a2632: #ECE9F2; --xn-2a2733: #ECE9F2; --xn-2a2734: #ECE9F2; --xn-2a2737: #ECE9F2; --xn-2b2440: #DED9E7; --xn-2b2637: #ECE9F2; --xn-2b2835: #ECE9F2; --xn-2c0e18: #F7E3EA; --xn-34313f: #DED9E7; --xn-353140: #DED9E7; --xn-383442: #DED9E7; --xn-3a0e1c: #F7E3EA; --xn-3a3448: #DED9E7; --xn-3a3546: #DED9E7; --xn-3a3645: #DED9E7; --xn-3a3a40: #DED9E7; --xn-433d52: #B9B2C7; --xn-4a0c1e: #F7E3E9; --xn-4a0d1a: #F7E3E8; --xn-4a4558: #B9B2C7; --xn-4a4657: #B9B2C7; --xn-5a5664: #B9B2C7; --xn-5e2f00: #F7EDE3; --xt-2fd07a: #1C7D49; --xt-5ee08f: #187E3E; --xt-5fb8ff: #1072C0; --xt-6fe3a0: #198145; --xt-7fe0a0: #0A6636; --xt-7fe3a8: #0A6636; --xt-8fa3ff: #4261F0; --xt-a9b2bf: #4A4557; --xt-b9f2cf: #188040; --xt-c9c5c2: #4A4557; --xt-d9d6e2: #17141F; --xt-e4e1de: #17141F; --xt-e4e1ec: #17141F; --xt-f2c14e: #91690C; --xt-f2cf7e: #7D5A00; --xt-f3f2f7: #17141F; --xt-f4f1e8: #17141F; --xt-f4f2f0: #17141F; --xt-ff3b47: #E0121F; --xt-ff6b75: #DE1220; --xt-ff9daf: #DD1237; --xt-ffb36b: #AA5A0E; --xt-ffd34d: #896A0B;
 }
 :where(html[data-theme="light"]) :where(
-  .sc:not(.sc--lg), .sc--lg b, .disc, .shb, .ftx__dc, .cml .is-discord, .lte__c:first-child, .fd__c:first-child, .rvf__big, .gh__rv, .mnu__me,
+  .sc:not(.sc--lg), .sc--lg b, .disc, .shb, .ftx__dc, .cml .is-discord, .rvf__big, .gh__rv, .mnu__me,
   .tab:is([aria-current="page"], [aria-expanded="true"]), .ctg a, .dsk__d, .hh a, .rj__hit, .rj__act, .rt, .gt a, .hw a, .dk, .cdy, .gysh,
   .gyq, .gmf__bare, .gmf__play, .gmfb__v, .gs__v, .gpg__lb, .zv, .ql, .shc, .shk__l > li, .shk__sum, .shd, .sta__l, .std, .stf__l, .stores li,
-  .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gds:not(.gds--p) li:first-child a, .gw__in li > a[aria-current="page"],
+  .soon, .lc, .lvw, .adv__front, .adv__back, .adv__past .adv__pile i, .gw__in li > a[aria-current="page"],
   .gwp .tyr__go, .qs button[aria-pressed="true"], .tyr:not(.gwp), .gth, .gh__top, .ghd a, .gtc__l a, .gtc__g a, .vc--map .lm, .sygc, .syvd,
   .gh__hero, .gd__hero, .abt__hero, .cpg__hero.has-art, .hs, .rm, .o3, .ru, .rvp__sc > b, .say p.is-bad, .ct__err, .whl__go:hover, .ghw__b a,
   .cq__shot button, .rp__lf i, .pvc, .aup, .qd__a, .gm.pv .pdk, .gm.pv .gm__item, .gm.pv .gm__dlg, .hxa__row[aria-selected="true"] .cka__lf i,
