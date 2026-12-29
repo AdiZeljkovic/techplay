@@ -244,6 +244,8 @@ return [
     'calendar' => [
         'min_stores' => 2,
         'min_wishlists' => 1,
+        // Lists chosen by the store itself, about a hundred titles long.
+        'picky_stores' => ['playstation'],
         'substantial' => [
             'screenshots' => 8,
             'description' => 600,

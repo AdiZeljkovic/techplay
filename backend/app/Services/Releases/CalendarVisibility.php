@@ -40,6 +40,13 @@ class CalendarVisibility
                 $links->whereNotNull('game_id');
             }, '>=', $rules['min_stores']);
 
+            // On pre-order at a store that picks what it lists. A console
+            // exclusive never reaches a second store: without this Until Dawn 2
+            // was missing from its own month.
+            $q->orWhereHas('storeLinks', function (Builder $links) use ($rules) {
+                $links->whereIn('store', $rules['picky_stores']);
+            });
+
             // Somebody cut a trailer, which asset flips do not do.
             $q->orWhereJsonLength('videos', '>', 0);
 
@@ -72,6 +79,7 @@ class CalendarVisibility
 
         return [
             'on '.$rules['min_stores'].'+ platforms' => $game->storeLinks->whereNotNull('game_id')->count() >= $rules['min_stores'],
+            'on pre-order at '.implode(', ', $rules['picky_stores']) => $game->storeLinks->whereIn('store', $rules['picky_stores'])->isNotEmpty(),
             'has a trailer' => count($game->videos ?? []) > 0,
             'wishlisted here' => $game->userGames()->where('status', 'wishlist')->count() >= $rules['min_wishlists'],
             'substantial listing' => count($game->screenshots ?? []) >= $rules['substantial']['screenshots']

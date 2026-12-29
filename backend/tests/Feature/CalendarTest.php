@@ -212,6 +212,7 @@ class CalendarTest extends TestCase
 
         // Each of these fails every rule but one.
         $this->entry(array_merge($bare, ['name' => 'Multi Platform']), ['steam', 'xbox']);
+        $this->entry(array_merge($bare, ['name' => 'Console Exclusive']), ['playstation']);
         $this->entry(array_merge($bare, [
             'name' => 'Substantial',
             'screenshots' => array_fill(0, 9, 'a.jpg'),
@@ -226,7 +227,7 @@ class CalendarTest extends TestCase
         $date = $bare['released'] ?? now()->startOfMonth()->addDays(7)->toDateString();
         $names = collect($this->getJson("/api/v1/calendar/day/{$date}")->assertOk()->json('data.games'))->pluck('name');
 
-        foreach (['Multi Platform', 'Substantial', 'Wanted Here'] as $name) {
+        foreach (['Multi Platform', 'Console Exclusive', 'Substantial', 'Wanted Here'] as $name) {
             $this->assertContains($name, $names, "{$name} earned its place");
         }
     }
