@@ -15,7 +15,7 @@ export function Cast({ cast, site }: { cast: Person[]; site: string }) {
       </section>
       <section className="vcc2 wrap">
         <header><h2>The cast</h2><label><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the cast" aria-label="Search the cast" /></label></header>
-        <p>Every confirmed character, updated as Rockstar reveals more.</p>
+        <p>The people of Leonida, each with a full profile.</p>
         <ul>{rest.map((c) => <li key={c.slug}><a href={`${site}/gta6/characters/${c.slug}`}><img src={c.image} alt="" loading="lazy" /><b>{c.name}</b></a></li>)}</ul>
         {!rest.length && <p>Nobody by that name.</p>}
       </section>

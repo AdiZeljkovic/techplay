@@ -8,14 +8,13 @@ import { useDone } from "./Done";
 export function Show({ items, what, title, lead, verb, verbOn }: { items: Thing[]; what: "vehicles" | "weapons"; title: string; lead: string; verb: string; verbOn: string }) {
   const { done, flip } = useDone(), { on, flip: sound, play } = useTick();
   const [q, setQ] = useState(""), [at, setAt] = useState(0);
-  const strip = useRef<HTMLUListElement>(null), stage = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const list = useMemo(() => { const t = q.trim().toLowerCase(); return t ? items.filter((i) => i.name.toLowerCase().includes(t)) : items; }, [items, q]);
   const cur = list[Math.min(at, Math.max(0, list.length - 1))], got = items.filter((i) => done.has(`${what}:${i.slug}`)).length;
 
   const go = (d: number) => { if (!list.length) return; setAt((a) => (a + d + list.length) % list.length); play(520); };
   const live_ = useRef(go); live_.current = go;
   useEffect(() => { setAt(0); }, [q]);
-  useEffect(() => { strip.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }, [at, q]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement) return;
@@ -52,7 +51,7 @@ export function Show({ items, what, title, lead, verb, verbOn }: { items: Thing[
         </div>
         <ul className="vcs__h2 trk__h wrap"><li><Key k="←" pad={pad} g="LS" /><Key k="→" pad={pad} g="LS" />Browse</li><li><button type="button" className="trk__so" aria-pressed={on} onClick={sound}>Sound {on ? "on" : "off"}</button></li></ul>
       </section>
-      <ul className="vcs__s wrap" ref={strip}>
+      <ul className="vcs__s wrap">
         {list.map((i, n) => <li key={i.slug}><button type="button" aria-current={n === at} onClick={() => { setAt(n); play(520); stage.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}><img src={i.image} alt="" loading="lazy" /><span>{i.name}</span>{done.has(`${what}:${i.slug}`) && <em>{verbOn}</em>}</button></li>)}
       </ul>
     </div>

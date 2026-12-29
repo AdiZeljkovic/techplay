@@ -15,5 +15,5 @@ export const generateMetadata = () => gtaMeta("/gta6/weapons", "weapons", {
 
 export default async function Weapons() {
   const items = await getThings("weapons");
-  return <Shell><Ld of={[crumbs(["Weapons", "/gta6/weapons"]), game(), ...(items.length ? [listOf("GTA 6 Weapons", items)] : [])]} /><DoneHost><main id="main" className="vc"><Tabs at="/gta6/weapons" /><Show items={items} what="weapons" title="GTA 6 Weapons" lead="Every confirmed firearm, melee weapon and explosive in Grand Theft Auto VI." verb="Mark as used" verbOn="Used" /></main></DoneHost></Shell>;
+  return <Shell><Ld of={[crumbs(["Weapons", "/gta6/weapons"]), game(), ...(items.length ? [listOf("GTA 6 Weapons", items)] : [])]} /><DoneHost><main id="main" className="vc"><Tabs at="/gta6/weapons" /><Show items={items} what="weapons" title="GTA 6 Weapons" lead="Firearms, melee weapons and explosives of Grand Theft Auto VI." verb="Mark as used" verbOn="Used" /></main></DoneHost></Shell>;
 }
