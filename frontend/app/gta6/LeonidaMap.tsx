@@ -6,7 +6,7 @@ import type { Map as LMap } from "leaflet";
 import { API, store } from "@/lib/client";
 import { DISTRICTS, GROUPS, KINDS } from "@/lib/gtaKinds";
 import { Compare } from "./Compare";
-import { GOT, useDone } from "./Done";
+import { GOT, Keep, useDone } from "./Done";
 import { KindIcon } from "./KindIcon";
 import { Back } from "./Parts";
 import { pinSize, sprites, type Sprites } from "./pins";
@@ -268,6 +268,7 @@ export function LeonidaMap({ counts, total }: { counts: Record<string, number>; 
               <button type="button" aria-pressed={!on.size} onClick={() => setOn(new Set())}>Nothing</button>
             </div>
             <label className="lm__hide"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />Hide what I found</label>
+            <Keep />
             {GROUPS.map((g) => {
               const ks = KINDS.filter((k) => k.group === g && counts[k.k]).sort((a, b) => Number(b.full) - Number(a.full)), any = ks.some((k) => on.has(k.k));
               return ks.length > 0 && (

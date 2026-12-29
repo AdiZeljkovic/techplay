@@ -40,6 +40,8 @@
 .lm .lm__set button[aria-pressed="true"] { background: var(--x-inv); color: var(--x-on); }
 .lm__hide { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; color: var(--x-ink); font: 400 14px/20px var(--body); cursor: pointer; }
 .lm__hide input { width: 18px; height: 18px; accent-color: var(--vp); }
+.lm .gkeep { padding: 0 8px 8px; color: rgb(var(--x-w) / .8); font: 400 13px/19px var(--body); }
+.lm .gkeep a { color: var(--x-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .lm__in h2 { display: flex; align-items: center; justify-content: space-between; margin: 10px 8px 2px; color: var(--x-ink); font: 700 15px/36px var(--head); font-stretch: 104%; }
 .lm .lm__in h2 button { width: auto; height: 36px; padding: 0; color: rgb(var(--x-w) / .8); font: 500 13px/18px var(--body); }
 .lm__in h2 button:hover { color: var(--x-ink); text-decoration: underline; }

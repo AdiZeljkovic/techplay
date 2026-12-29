@@ -46,6 +46,7 @@ class UserDataExportService
         'collection_goals' => ['column' => 'user_id', 'as' => 'collection_goals'],
         'trophy_case_slots' => ['column' => 'user_id', 'as' => 'trophy_case'],
         'steam_achievements' => ['column' => 'user_id', 'as' => 'steam_achievements'],
+        'gta6_marks' => ['column' => 'user_id', 'as' => 'gta6_progress'],
 
         // What we sent them, and what they did with it
         'mail_campaign_recipients' => ['column' => 'user_id', 'as' => 'newsletters_received'],

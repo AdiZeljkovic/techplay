@@ -19,7 +19,7 @@ const LIST = ["card", "flamingo", "waink", "stunt", "magazine", "treasure", "gan
 type Props = { counts: Record<string, number>; total: number; cast: Person[]; things: { vehicles: number; weapons: number }; news: Story[]; review: Review | null };
 
 function Checklist({ counts }: { counts: Record<string, number> }) {
-  const [got, setGot] = useState<Record<string, number>>({});
+  const [kept, setGot] = useState<Record<string, number>>({}), { kinds } = useDone(), got = kinds ?? kept;
   /* the map keeps the tally as it goes, so this page does not need eleven thousand places to count them */
   useEffect(() => { try { setGot(JSON.parse(store.get(GOT) ?? "{}")); } catch { /* nothing kept */ } }, []);
   const full = KINDS.filter((k) => k.full && counts[k.k]), have = full.reduce((n, k) => n + Math.min(got[k.k] ?? 0, counts[k.k]), 0), all = full.reduce((n, k) => n + counts[k.k], 0);

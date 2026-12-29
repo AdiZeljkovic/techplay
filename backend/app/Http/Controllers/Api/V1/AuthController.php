@@ -796,6 +796,9 @@ class AuthController extends Controller
         // centre both said they were deleted.
         UserIntegration::where('user_id', $id)->delete();
 
+        // The account is emptied, not removed, so the foreign key never fires.
+        DB::table('gta6_marks')->where('user_id', $id)->delete();
+
         // The paths were taken before the columns were cleared — see above.
         foreach ($ownedFiles as $path) {
             Storage::disk('public')->delete($path);

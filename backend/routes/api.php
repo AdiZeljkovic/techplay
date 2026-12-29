@@ -35,6 +35,7 @@ use App\Http\Controllers\Api\V1\GiveawayHubController;
 use App\Http\Controllers\Api\V1\GoogleAuthController;
 use App\Http\Controllers\Api\V1\Gta6CharactersController;
 use App\Http\Controllers\Api\V1\Gta6Controller;
+use App\Http\Controllers\Api\V1\Gta6ProgressController;
 use App\Http\Controllers\Api\V1\Gta6VehiclesController;
 use App\Http\Controllers\Api\V1\Gta6WeaponsController;
 use App\Http\Controllers\Api\V1\GuideController;
@@ -193,6 +194,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/auth/refresh', [AuthController::class, 'refresh']);
         Route::get('/auth/me', [AuthController::class, 'user']);
+        // What a member has ticked off on the GTA 6 pages.
+        Route::get('/gta6/progress', [Gta6ProgressController::class, 'show']);
+        Route::middleware('throttle:120,1')->post('/gta6/progress', [Gta6ProgressController::class, 'update']);
+
         Route::put('/user/profile', [AuthController::class, 'updateProfile']);
         Route::put('/user/password', [AuthController::class, 'changePassword']);
         // Throttle jer izvoz vise nije cetiri polja nego cijela kolekcija:

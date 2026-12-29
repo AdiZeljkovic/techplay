@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Thing } from "@/lib/gta6";
-import { useDone } from "./Done";
+import { Keep, useDone } from "./Done";
 
 /* The whole garage, or the whole arsenal, as a list to look through and tick off. A click opens the picture larger, no wider than
    the pictures can bear: most are 640 pixels, which is why the full-screen stage that stood here went. */
@@ -50,6 +50,7 @@ export function Show({ items, what, verb }: { items: Thing[]; what: "vehicles" |
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${items.length} ${what}`} aria-label={`Search ${what}`} />
         <p><b>{got}</b> of {items.length} {verb}<i aria-hidden="true"><u style={{ width: `${(got / items.length) * 100}%` }} /></i></p>
         <label><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />Hide {verb}</label>
+        <Keep />
       </div>
       {groups.length > 1 && (
         <div className="gtl__k" role="group" aria-label={`Kinds of ${what}`}>
