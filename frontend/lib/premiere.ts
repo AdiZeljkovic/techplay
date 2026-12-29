@@ -158,9 +158,3 @@ export async function getPremiere() {
 export { ground, S, SITE };
 /* The same bar as the live portal */
 export const PNAV = [["p-disc", "Discover", "/news"], ["", "Feed", "/latest"], ["p-games", "Games", "/games"], ["p-studios", "Studios", "/studios"], ["p-tools", "Tools", ""], ["", "Shop", "/shop"]].map(([id, label, h]) => ({ id: id || undefined, label, href: h ? SITE + h : undefined }));
-export const FOOT = [
-  ["Games", [["Game Database", "/games"], ["Release Calendar", "/calendar"], ["Studios", "/studios"], ["Game Lists", "/lists"]]],
-  ["Read", [["News", "/news"], ["The Feed", "/latest"], ["Reviews", "/reviews"], ["Guides", "/guides"], ["Hardware", "/hardware"]]],
-  ["Hubs & Tools", [["GTA 6 Hub", "/gta6"], ["GW2 Advisor", "/gw2"], ["What to play next", "/backlog-advisor"]]],
-  ["TechPlay", [["About Us", "/about"], ["Contact", "/contact"], ["Advertise", "/marketing"], ["Rating System", "/rating-system"], ["Shop", "/shop"], ["Support Us", "/support"]]],
-] as const;

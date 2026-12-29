@@ -12,7 +12,7 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
   const shut = () => { setOpen(false); btn.current?.focus(); };
 
   useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>("#main, .ft, #hdr");
+    const els = document.querySelectorAll<HTMLElement>("#main, .ftx, #hdr");
     els.forEach((el) => { el.inert = open; });
     document.body.style.overflow = open ? "hidden" : "";
     if (open) box.current?.querySelector<HTMLElement>("button")?.focus();
