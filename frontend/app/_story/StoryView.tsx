@@ -39,6 +39,7 @@ const Ava = ({ a, s }: { a: A["author"]; s: number }) => (a.avatar ? <img src={s
 /* The face of the article's text, and of nothing else on the site. `subsets` is only what gets preloaded: the letters with
    accents follow when a text has them. Routes that share this one's stylesheets preload it too, so it stays at one file. */
 const rasa = Rasa({ subsets: ["latin"], weight: "variable", variable: "--font-rasa" });
+const rasaItalic = Rasa({ subsets: ["latin"], weight: "variable", style: "italic", variable: "--font-rasa-i", preload: false });
 const Bar = ({ v }: { v: number }) => <span className="sybar" aria-hidden="true"><i style={{ width: `${Math.min(100, v * 10)}%` }} /></span>;
 
 /* who wrote it, where it is filed, when, how long it reads; a guide also says how hard it is */
@@ -184,7 +185,7 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
   return (
     <Session>
       <Ld of={a.ld} />
-      <div className={`P sty sty--${a.form} ${rasa.variable}`} style={css({ "--amb": amb, "--c": field })}>
+      <div className={`P sty sty--${a.form} ${rasa.variable} ${rasaItalic.variable}`} style={css({ "--amb": amb, "--c": field })}>
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />
         <main id="main">

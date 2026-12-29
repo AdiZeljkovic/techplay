@@ -532,6 +532,8 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
   `--body`), **Barlow Condensed** za meni u headeru i sitne oznake (`--slim`), **Rasa** (serif) samo za tekst
   članka, `.sty .prose` u `app/_story/story.css`. Rasa crta sitno, pa su joj veličine 2–3 px veće nego što bi
   bile u Rubiku; tabele, naslovi i potpisi u članku ostaju u Rubiku. U GW2 alatu nema serifa.
+  Tekst je poravnat s obje strane i lomi duge riječi, osim na telefonu gdje bi ostale rupe. Međunaslov (`h2`, ili
+  `h3` kad članak nema `h2`) otvara linija s crvenim početkom.
 - **Dvije teme, tamna i svijetla** (29. 12. 2026). Tamna je zadana. Izbor je u headeru (sunce/mjesec),
   u crvenoj kartici menija na telefonu i u `/settings?section=look`, gdje postoji i „kao uređaj".
   Čuva se u `localStorage` (`theme`), a `app/layout.tsx` postavlja `data-theme` na `<html>` prije

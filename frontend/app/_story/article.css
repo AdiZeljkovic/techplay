@@ -53,11 +53,7 @@
 .prose > p:first-child { color: var(--x-ink); font-size: 21px; line-height: 32px; text-wrap: pretty; }
 .prose > p:has(> .zm), .prose > .yt, .prose > .ad { max-width: none; }
 .prose > p:has(> .zm), .prose > .yt { margin-block: 32px; }
-.prose h2 { margin-top: 48px; color: var(--x-ink); font: 600 28px/36px var(--head); font-stretch: 110%; scroll-margin-top: 80px; text-wrap: balance; }
-.prose h3 { margin-top: 40px; color: var(--x-ink); font: 600 24px/32px var(--head); font-stretch: 108%; scroll-margin-top: 80px; text-wrap: balance; }
 .prose strong, .prose b { color: var(--x-ink); font-family: var(--body); font-stretch: 100%; font-weight: 600; letter-spacing: 0; }
-.prose a { color: var(--x-ink); text-decoration: underline; text-decoration-color: var(--pink); text-underline-offset: 4px; }
-.prose a:hover { color: var(--pink); }
 .zm { display: block; width: 100%; padding: 0; border-radius: 12px; overflow: hidden; cursor: zoom-in; }
 .prose img { display: block; width: 100%; height: auto; background: var(--s2); transition: transform 700ms var(--ease); }
 .zm:hover img { transform: scale(1.015); }
@@ -160,7 +156,7 @@
   .gb { position: static; }
   .prose { font-size: 17px; line-height: 28px; } .prose[data-size="0"] { font-size: 15px; line-height: 24px; } .prose[data-size="2"] { font-size: 19px; line-height: 32px; }
   .prose > p:first-child { font-size: 18px; line-height: 28px; }
-  .prose h2 { font-size: 24px; line-height: 32px; } .prose h3 { font-size: 20px; line-height: 28px; } .mr ol { display: block; } .mr li:nth-child(2) { box-shadow: inset 0 1px 0 var(--line); }
+  .mr ol { display: block; } .mr li:nth-child(2) { box-shadow: inset 0 1px 0 var(--line); }
   .jp { grid-template-columns: minmax(0, 1fr); padding: 16px; background: linear-gradient(170deg, var(--xn-090a10) 0, var(--xn-090a10) 30%, var(--xn-4a0d1a) 72%, #8E1029); } .jp > img { width: 136px; height: 136px; justify-self: center; } .jp h2 { font-size: 24px; line-height: 32px; }
   .gw { margin-top: 32px; padding-block: 64px; } .gw .hd h2 { flex: 1; font-size: 28px; line-height: 36px; } .gw .hd { flex-wrap: nowrap; }
   .sr ol { grid-auto-columns: 112px; gap: 12px; } .do { gap: 8px; margin-top: 32px; } .sr { margin-top: 32px; }

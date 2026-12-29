@@ -93,11 +93,31 @@
 .sty .prose > * { max-width: none; }
 .symp { padding: 0; } .symp > div { min-height: 250px; border-radius: 22px; }
 .syad { margin-top: 48px; padding: 0; }
-.sty .prose h2, .sty .prose h3 { scroll-margin-top: 104px; font-stretch: 116%; }
+/* Both edges straight, as in print. Long words may break, or the gaps between the others grow too wide. Not on a phone: seven
+   words a line leave holes whatever breaks. */
+.sty .prose :is(p, li) { text-align: justify; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }
+.sty .prose :is(td, th, figcaption, .em) :is(p, li) { text-align: left; hyphens: manual; }
+.sty .prose em, .sty .prose i { font-family: var(--font-rasa-i), Georgia, serif; }
+/* A section opens on a rule with a red start, a part of a section on its heading alone. Where the writer used only h3, those are the sections. */
+.sty .prose :is(h2, h3, h4, h5, h6) { color: var(--x-ink); font-family: var(--head); font-weight: 700; text-align: left; hyphens: manual; scroll-margin-top: 104px; }
+.sty .prose h2, .sty .prose:not(:has(> h2)) > h3 { position: relative; margin-top: 52px; padding-top: 22px; border-top: 1px solid rgb(var(--x-w) / .16); font-size: 30px; line-height: 37px; letter-spacing: -.012em; }
+.sty .prose h2::before, .sty .prose:not(:has(> h2)) > h3::before { content: ""; position: absolute; top: -2px; left: 0; width: 64px; height: 3px; background: var(--x-hot); }
+.sty .prose > :is(h2, h3):first-child:first-child { margin-top: 0; padding-top: 0; border: 0; } .sty .prose > :is(h2, h3):first-child:first-child::before { content: none; }
+.sty .prose h3 { margin-top: 38px; font-size: 24px; line-height: 31px; letter-spacing: -.008em; }
+.sty .prose :is(h4, h5, h6) { margin-top: 30px; font-size: 20px; line-height: 27px; }
+.sty .prose h2 + * { margin-top: 16px; } .sty .prose :is(h3, h4, h5, h6) + * { margin-top: 12px; }
+.sty .prose ul { padding-left: 26px; } .sty .prose ol { padding-left: 34px; }
+.sty .prose li + li { margin-top: 10px; } .sty .prose li { padding-left: 4px; }
+.sty .prose li::marker { color: var(--x-hot); } .sty .prose ol > li::marker { font: 700 .78em var(--head); }
+.sty .prose blockquote { padding: 24px 30px 26px; border-radius: 18px; background: var(--xn-1b1823); color: var(--x-ink); font-size: 1.08em; line-height: 1.48; margin: 32px 0; }
+.sty .prose blockquote > * + * { margin-top: 14px; }
+.sty .prose hr { height: 1px; margin-block: 44px; border: 0; background: rgb(var(--x-w) / .16); }
+.sty .prose code { padding: 2px 7px; border-radius: 6px; background: rgb(var(--x-w) / .09); color: var(--x-ink); font: 500 .76em/1.4 ui-monospace, monospace; hyphens: manual; }
 .sty .prose .zm, .sty .prose .yt { position: relative; border-radius: 18px; }
 .sty .prose .zm::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .14); pointer-events: none; }
 .sty--guide .prose > p:has(> .zm) { max-width: 600px; margin-block: 20px; }
-.sty .prose a:hover { color: var(--x-ink); text-decoration-thickness: 2px; }
+.sty .prose a { color: var(--x-ink); font-weight: 500; text-decoration: underline 2px var(--x-hot); text-underline-offset: .2em; transition: color var(--t1), background var(--t1); }
+.sty .prose a:hover { color: var(--x-hot); background: rgb(200 16 46 / .1); }
 
 /* the game the story is about: the Latest card's family, on the colour of the game's own picture */
 .sygc { padding: 8px 8px 0; border-radius: 22px; background: var(--c, var(--xn-1b1823)); color: var(--x-ink); }
@@ -384,3 +404,9 @@
   .sty .cm__0, .sty .cth__off { min-height: 56px; padding: 12px 14px; border-radius: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .sygc__p img, .syst__d, .syct__h .sybar i, .sty .cp .cmd::after { transition: none; } .sty .cp .cmd:hover::after { transform: none; } .sygc__p:hover img, .syst:hover .syst__d { transform: none; } }
+@media (max-width: 760px) {
+  .sty .prose :is(p, li) { text-align: left; hyphens: manual; }
+  .sty .prose h2, .sty .prose:not(:has(> h2)) > h3 { margin-top: 42px; padding-top: 18px; font-size: 25px; line-height: 31px; }
+  .sty .prose h3 { margin-top: 32px; font-size: 21px; line-height: 27px; }
+  .sty .prose blockquote { padding: 18px 20px 20px; border-radius: 16px; margin-block: 26px; }
+}
