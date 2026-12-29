@@ -35,6 +35,18 @@ if [[ "$PULL" == "yes" ]]; then
     git pull --ff-only
 fi
 
+# Skripta se izvrsava iz /usr/local/bin, a zivi u repou. Do 30.12.2026. je bila
+# jedina koju deploy nije drzao u koraku: na serveru je stajala kopija od 10. 9.,
+# pa novi koraci ne bi ni krenuli. TP_FRESH cuva od vrtenja u krug.
+SELF=/usr/local/bin/techplay-deploy.sh
+SRC="$ROOT/deployment/techplay-deploy.sh"
+if [[ -z "${TP_FRESH:-}" && -f "$SRC" ]] && ! cmp -s "$SRC" "$SELF"; then
+    step "deploy skripta se promijenila, nastavlja nova"
+    bash -n "$SRC"
+    install -m 755 "$SRC" "$SELF"
+    TP_FRESH=1 exec "$SELF" "$TARGET" --no-pull
+fi
+
 # Vlasnistvo se vraca uvijek, i kad se nije povlacilo — jedan rucni `nano` kao
 # root je dovoljan da se razbije, a provjera je jeftina.
 step "vlasnistvo"
@@ -130,6 +142,10 @@ if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
         rm -f /etc/logrotate.d/techplay-ga-hits
         systemctl reset-failed logrotate.service 2>/dev/null || true
     fi
+
+    # Sedmicni zapis o koristenju indeksa: PostgreSQL te brojace pamti sam, a
+    # zapise niko ne cita. Stari .tsv fajlovi u /var/log/techplay-index-usage ostaju.
+    rm -f /etc/cron.d/techplay-index-usage /usr/local/bin/techplay-index-usage
 
     # Healthcheck i backup: obje skripte zive u repou, obje se izvrsavaju iz
     # /usr/local/bin, i do 29.08.2026. ih deploy nije dirao. Izmjena u repou je

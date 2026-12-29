@@ -127,6 +127,9 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   i pregledači, pa bi povratnik prvo vidio staru naslovnicu. Na devu to ispravlja `$tp_page` u nginxu;
   na produkciji isto treba u `nginx-site-techplay.conf`, uz `CDN-Cache-Control` s izvornom vrijednošću
   da Cloudflare i dalje kešira.
+- **Prva objava redizajna ide iz repoa, ne iz `/usr/local/bin`.** Tamo je kopija od 10. 9. koja ne zna nove
+  korake i ne ažurira samu sebe: `cd /var/www/techplay && git pull --ff-only && bash deployment/techplay-deploy.sh --no-pull`.
+  Poslije toga se skripta sama drži u koraku. Ista objava briše i sedmični `techplay-index-usage`.
 - **Prije objave redizajna, obavezno i nginx `location /api/v1`.** Živi nginx šalje cijeli `/api` Laravelu, a redizajn
   ima svoje adrese pod `/api` (`games`, `search`, `calendar`, `studios`, `feed`…). Bez te izmjene bi pretraga, „Load more"
   i dani u kalendaru vraćali 404. Popravljeno samo u `deployment/nginx-site-techplay.conf`; na server mora ručno.
