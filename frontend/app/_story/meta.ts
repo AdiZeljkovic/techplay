@@ -10,7 +10,7 @@ export async function storyMeta(slug: string, kind: string): Promise<Metadata> {
   const r = await need(`/${kind}/${encodeURIComponent(slug)}`, 900), a = kind === "guides" ? r?.guide : r?.data;
   if (!a?.title) return { title: "Article not found", robots: ROBOTS_NOINDEX };
   /* a guide keeps its search pair in columns of its own */
-  const title = a.meta_title || a.seo_title || a.title, description = a.meta_description || a.seo_description || a.excerpt || (a.review_score ? `Rating: ${a.review_score}/10. Read our full review of ${a.title}.` : "Read more on TechPlay.");
+  const title = String(a.meta_title || a.seo_title || a.title).replace(/\s+[-–—]\s+((?:early access )?review)$/i, (_, w: string) => (/early/i.test(w) ? " Early Access Review" : " Review")), description = a.meta_description || a.seo_description || a.excerpt || (a.review_score ? `Rating: ${a.review_score}/10. Read our full review of ${a.title}.` : "Read more on TechPlay.");
   const url = a.canonical_url || `${ORIGIN}/${PATH[kind]}/${slug}`, src = a.featured_image_url;
   const images = src ? [{ url: /^https?:/.test(src) ? src : STORAGE + String(src).replace(/^\//, ""), alt: a.featured_image_alt || a.title, ...(a.featured_image_width && a.featured_image_height ? { width: a.featured_image_width, height: a.featured_image_height } : {}) }] : [];
   const social = { title: a.title as string, description: (a.excerpt || description) as string, images };

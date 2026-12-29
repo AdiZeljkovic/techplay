@@ -206,6 +206,11 @@ Schedule::command('sitemap:generate')
     ->withoutOverlapping(90)
     ->onFailure($reportFailure('sitemap:generate'));
 
+// After Monday's sync, merge and series pass, and after each night's enrichment.
+Schedule::command('games:announce')
+    ->dailyAt('07:30')
+    ->onFailure($reportFailure('games:announce'));
+
 // New titles enter through the store aggregator below — RAWG, Moby and IGDB
 // are all retired, and the catalogue is TechPlay's own from here on.
 

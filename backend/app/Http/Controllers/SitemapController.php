@@ -14,8 +14,11 @@ use App\Models\HelpArticle;
 use App\Models\HelpCategory;
 use App\Models\Product;
 use App\Models\Studio;
+use App\Models\User;
 use App\Services\Gw2\Advisor\MasteryInsights;
+use App\Services\Releases\CalendarVisibility;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +30,40 @@ class SitemapController extends Controller
 
     private string $apiUrl;
 
-    private const CACHE_TTL = 3600; // 1 hour cache
+    /**
+     * What robots.txt says until an editor writes something else.
+     *
+     * One group for everybody. A crawler obeys the most specific group that
+     * names it and ignores the rest, and the file before this gave Googlebot
+     * and Bingbot groups of their own holding nothing but `Allow` — so every
+     * `Disallow` above them applied to nobody that mattered, and Googlebot spent
+     * 258 fetches in a fortnight on the cookie-consent endpoint.
+     *
+     * /login and /register are not here: they answer `noindex`, and a page that
+     * may not be fetched is a page whose noindex is never read.
+     */
+    public const ROBOTS = <<<'TXT'
+        User-agent: *
+        Allow: /
+        Disallow: /api/
+        Disallow: /admin
+        Disallow: /proxy/
+        Disallow: /consent
+        Disallow: /*?_rsc=
+
+        User-agent: Mediapartners-Google
+        Allow: /
+
+        User-agent: meta-externalagent
+        User-agent: Amazonbot
+        Disallow: /
+        TXT;
+
+    /** The filter pages that are written for (app/games/facets.ts); any other answers noindex. */
+    private const GENRES = [
+        'action', 'rpg', 'adventure', 'strategy', 'shooter', 'puzzle', 'horror', 'indie',
+        'platformer', 'simulation', 'racing', 'sports', 'fighting', 'casual',
+    ];
 
     public function __construct()
     {
@@ -79,6 +115,9 @@ class SitemapController extends Controller
         if (GameSeries::indexable()->exists()) {
             $sitemaps[] = 'sitemap-series.xml';
         }
+        if (self::sought()->exists()) {
+            $sitemaps[] = 'sitemap-games-sought.xml';
+        }
         if (Article::where('status', 'published')->whereBetween('published_at', [now()->subHours(48), now()])->exists()) {
             $sitemaps[] = 'sitemap-news.xml';
         }
@@ -86,25 +125,27 @@ class SitemapController extends Controller
             $sitemaps[] = 'sitemap-images.xml';
         }
 
-        // Get actual last-modified dates per sitemap type
-        $lastmod = Cache::remember('sitemap.index.lastmod', 300, function () {
-            $articleLastmod = Article::where('status', 'published')->max('updated_at');
-            $guideLastmod = Guide::where('status', 'published')->max('updated_at');
-            $productLastmod = Product::where('is_active', true)->max('updated_at');
+        /*
+         * When each file last had something new in it, or nothing at all.
+         *
+         * Four of these said "seven days ago" at every hour of every day. A date
+         * that moves by itself teaches a crawler that the dates here mean
+         * nothing, and it then ignores the true ones beside it.
+         */
+        $lastmod = Cache::remember('sitemap.index.lastmod.v2', 300, function () {
+            $article = Article::where('status', 'published')->max('updated_at');
 
-            return [
-                'sitemap-hub.xml' => now()->subDays(7)->toIso8601String(),
-                'sitemap-series.xml' => now()->subDays(1)->toIso8601String(),
-                'sitemap-pages.xml' => now()->subDays(7)->toIso8601String(),
-                'sitemap-articles.xml' => $articleLastmod ? Carbon::parse($articleLastmod)->toIso8601String() : now()->toIso8601String(),
-                'sitemap-categories.xml' => now()->subDays(7)->toIso8601String(),
-                'sitemap-guides.xml' => $guideLastmod ? Carbon::parse($guideLastmod)->toIso8601String() : now()->toIso8601String(),
-                'sitemap-products.xml' => $productLastmod ? Carbon::parse($productLastmod)->toIso8601String() : now()->toIso8601String(),
-                'sitemap-news.xml' => $articleLastmod ? Carbon::parse($articleLastmod)->toIso8601String() : now()->toIso8601String(),
-                'sitemap-images.xml' => $articleLastmod ? Carbon::parse($articleLastmod)->toIso8601String() : now()->toIso8601String(),
-            ];
+            return array_map(fn ($at) => Carbon::parse($at)->toIso8601String(), array_filter([
+                'sitemap-articles.xml' => $article,
+                'sitemap-categories.xml' => $article,
+                'sitemap-news.xml' => $article,
+                'sitemap-images.xml' => $article,
+                'sitemap-guides.xml' => Guide::where('status', 'published')->max('updated_at'),
+                'sitemap-products.xml' => Product::where('is_active', true)->max('updated_at'),
+                'sitemap-series.xml' => GameSeries::indexable()->max('updated_at'),
+                'sitemap-games-sought.xml' => self::sought()->max('updated_at'),
+            ]));
         });
-
         // Game sitemaps — paginated, 50,000 URLs per file (Google limit).
         // Game::indexable() is the single rule; it mirrors what the page
         // itself will agree to index, so the sitemap stops submitting URLs
@@ -134,7 +175,9 @@ class SitemapController extends Controller
         foreach ($sitemaps as $sitemap) {
             $xml .= "  <sitemap>\n";
             $xml .= "    <loc>{$this->frontendUrl}/{$sitemap}</loc>\n";
-            $xml .= '    <lastmod>'.($lastmod[$sitemap] ?? now()->toIso8601String())."</lastmod>\n";
+            if (isset($lastmod[$sitemap])) {
+                $xml .= "    <lastmod>{$lastmod[$sitemap]}</lastmod>\n";
+            }
             $xml .= "  </sitemap>\n";
         }
 
@@ -152,12 +195,15 @@ class SitemapController extends Controller
 
         $staticPages = [
             ['/', 'daily', '1.0'],
+            ['/latest', 'hourly', '0.8'],
             ['/news', 'hourly', '0.9'],
             ['/reviews', 'daily', '0.9'],
             ['/hardware', 'daily', '0.9'],
             ['/guides', 'weekly', '0.8'],
             ['/calendar', 'daily', '0.7'],
             ['/games', 'weekly', '0.7'],
+            ['/studios', 'weekly', '0.7'],
+            ['/reader-reviews', 'daily', '0.5'],
             ['/shop', 'weekly', '0.6'],
             /*
              * /giveaways is not here on purpose.
@@ -195,9 +241,53 @@ class SitemapController extends Controller
             ['/gta6/everything-we-know', 'weekly', '0.9'],
         ];
 
+        // The pages that are lists of stories change when a story does; for the
+        // rest there is no date worth claiming.
+        $stories = Article::query()
+            ->where('status', 'published')
+            ->join('categories', 'categories.id', '=', 'articles.category_id')
+            ->selectRaw('categories.type as type, max(articles.updated_at) as at')
+            ->groupBy('categories.type')
+            ->pluck('at', 'type');
+        $guides = Guide::where('status', 'published')->max('updated_at');
+        $changed = array_filter([
+            '/' => $stories->max(),
+            '/latest' => max($stories->max(), $guides),
+            '/news' => $stories['news'] ?? null,
+            '/reviews' => $stories['reviews'] ?? null,
+            '/hardware' => $stories['tech'] ?? null,
+            '/guides' => $guides,
+        ]);
+
         foreach ($staticPages as [$page, $changefreq, $priority]) {
-            $xml .= $this->urlEntry("{$this->frontendUrl}{$page}", null, $changefreq, $priority);
+            $at = isset($changed[$page]) ? Carbon::parse($changed[$page])->toIso8601String() : null;
+            $xml .= $this->urlEntry("{$this->frontendUrl}{$page}", $at, $changefreq, $priority);
         }
+
+        // "What comes out in March" is a search of its own, so every month has
+        // an address. From the last three to a year ahead, once enough games
+        // carry a date in it.
+        for ($i = -3; $i <= 12; $i++) {
+            $month = now()->startOfMonth()->addMonths($i);
+            $dated = app(CalendarVisibility::class)->apply(
+                Game::query()->whereNotNull('match_key')->whereBetween('released', [$month->toDateString(), $month->copy()->endOfMonth()->toDateString()])
+            )->count();
+
+            if ($dated >= 5) {
+                $xml .= $this->urlEntry("{$this->frontendUrl}/calendar/".strtolower($month->format('F-Y')), null, $i < 0 ? 'monthly' : 'daily', $i < 0 ? '0.4' : '0.7');
+            }
+        }
+
+        // The people who write here. Every byline links to one of these and no
+        // sitemap had ever named them.
+        User::whereIn('id', Article::where('status', 'published')->select('author_id'))
+            ->with('roles')
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (User $user) => $user->isStaff())
+            ->each(function (User $user) use (&$xml) {
+                $xml .= $this->urlEntry("{$this->frontendUrl}/author/".($user->author_slug ?: $user->username), null, 'weekly', '0.5');
+            });
 
         // GTA 6 character profile pages (vehicles/weapons have no detail pages)
         Gta6Character::where('is_published', true)
@@ -267,12 +357,14 @@ class SitemapController extends Controller
          * Counted rather than listed. When a category fills up it returns here
          * on the next generation with nobody having to remember it.
          */
-        $counts = Article::query()
+        $rows = Article::query()
             ->where('status', 'published')
             ->join('categories', 'categories.id', '=', 'articles.category_id')
-            ->selectRaw('categories.slug as slug, count(*) as total')
+            ->selectRaw('categories.slug as slug, count(*) as total, max(articles.updated_at) as changed')
             ->groupBy('categories.slug')
-            ->pluck('total', 'slug');
+            ->get();
+        $changed = $rows->pluck('changed', 'slug')->map(fn ($at) => Carbon::parse($at)->toIso8601String());
+        $counts = $rows->pluck('total', 'slug');
 
         // News categories - URL format: /news/gaming, DB slug: news-gaming
         $newsCategories = ['gaming', 'pc', 'consoles', 'movies-tv', 'industry', 'e-sport', 'opinions', 'interviews'];
@@ -280,35 +372,18 @@ class SitemapController extends Controller
             if (($counts["news-{$cat}"] ?? 0) < 1) {
                 continue;
             }
-            $xml .= $this->urlEntry("{$this->frontendUrl}/news/{$cat}", null, 'daily', '0.6');
+            $xml .= $this->urlEntry("{$this->frontendUrl}/news/{$cat}", $changed["news-{$cat}"], 'daily', '0.6');
         }
 
-        /*
-         * Review categories - URL format: /reviews/aaa-titles, DB slug:
-         * reviews-aaa-titles.
-         *
-         * `latest` is not a category at all: ReviewController treats
-         * `reviews-latest` as "every review, no extra filter", so nothing is
-         * ever assigned to it and counting rows against it returns zero. It
-         * showed 38 reviews while the count said none, and the first version of
-         * this filter dropped the page because of it.
-         *
-         * It is listed here rather than counted, and it earns its place from
-         * the section having any reviews at all.
-         */
-        $anyReview = collect($counts)->filter(
-            fn ($n, $slug) => str_starts_with((string) $slug, 'reviews-') && $n > 0
-        )->isNotEmpty();
-
-        if ($anyReview) {
-            $xml .= $this->urlEntry("{$this->frontendUrl}/reviews/latest", null, 'daily', '0.6');
-        }
-
+        // Review categories - URL format: /reviews/aaa-titles, DB slug:
+        // reviews-aaa-titles. `latest` is not among them: it is every review with
+        // no filter, so the page names /reviews as its canonical address and a
+        // sitemap holds canonical addresses only.
         foreach (['aaa-titles', 'editors-choice', 'indie-gems', 'retro'] as $cat) {
             if (($counts["reviews-{$cat}"] ?? 0) < 1) {
                 continue;
             }
-            $xml .= $this->urlEntry("{$this->frontendUrl}/reviews/{$cat}", null, 'daily', '0.6');
+            $xml .= $this->urlEntry("{$this->frontendUrl}/reviews/{$cat}", $changed["reviews-{$cat}"], 'daily', '0.6');
         }
 
         // Hardware categories - URL format: /hardware/benchmarks
@@ -332,7 +407,7 @@ class SitemapController extends Controller
             if (($counts[$dbSlug] ?? 0) < 1) {
                 continue;
             }
-            $xml .= $this->urlEntry("{$this->frontendUrl}/hardware/{$cat}", null, 'weekly', '0.6');
+            $xml .= $this->urlEntry("{$this->frontendUrl}/hardware/{$cat}", $changed[$dbSlug], 'weekly', '0.6');
         }
 
         $xml .= '</urlset>';
@@ -532,14 +607,7 @@ class SitemapController extends Controller
     {
         $xml = $this->xmlHeader();
 
-        $genres = [
-            'action', 'indie', 'adventure', 'rpg', 'strategy', 'shooter',
-            'casual', 'simulation', 'puzzle', 'arcade', 'platformer', 'racing',
-            'sports', 'massively-multiplayer', 'family', 'fighting', 'board-games',
-            'educational', 'card', 'dungeon-crawler', 'point-and-click', 'horror',
-        ];
-
-        $platforms = ['pc', 'playstation', 'xbox', 'nintendo', 'mobile'];
+        $platforms = ['pc', 'playstation', 'ps5', 'xbox', 'nintendo', 'switch', 'mobile'];
 
         /*
          * Tags that exist in the catalogue, not tags that sound like they
@@ -584,7 +652,7 @@ class SitemapController extends Controller
             'anime', 'sci-fi', 'fantasy', 'post-apocalyptic',
         ];
 
-        foreach ($genres as $genre) {
+        foreach (self::GENRES as $genre) {
             $xml .= $this->urlEntry("{$this->frontendUrl}/games/genre/{$genre}", null, 'weekly', '0.7');
         }
 
@@ -592,7 +660,8 @@ class SitemapController extends Controller
             $xml .= $this->urlEntry("{$this->frontendUrl}/games/platform/{$platform}", null, 'weekly', '0.7');
         }
 
-        for ($year = (int) now()->year; $year >= 1990; $year--) {
+        // Next year's page is where its announced games stand.
+        for ($year = (int) now()->year + 1; $year >= 1990; $year--) {
             $priority = $year >= 2015 ? '0.6' : '0.4';
             $xml .= $this->urlEntry("{$this->frontendUrl}/games/year/{$year}", null, 'monthly', $priority);
         }
@@ -600,6 +669,47 @@ class SitemapController extends Controller
         foreach ($popularTags as $tag) {
             $xml .= $this->urlEntry("{$this->frontendUrl}/games/tag/{$tag}", null, 'weekly', '0.6');
         }
+
+        $xml .= '</urlset>';
+
+        return response($xml, 200)->header('Content-Type', 'application/xml');
+    }
+
+    /**
+     * The games people are looking for now, in a file of their own.
+     *
+     * Three hundred thousand games go out in alphabetical files, where one that
+     * comes out on Friday has the same standing as one from 1987. Two weeks of
+     * search visits (December 2026) say what people come for: nearly all of the
+     * two thousand that landed on a game landed on one just out or about to be.
+     *
+     * So: out in the last ninety days or still ahead, plus the ones players have
+     * voted on most and the ones this site has written about. Every one of them
+     * is in the alphabetical files too, which is allowed; this file is also the
+     * one whose indexing is worth reading on its own in Search Console.
+     */
+    public static function sought(): Builder
+    {
+        return Game::indexable()->where(fn (Builder $q) => $q
+            ->where('released', '>', now()->subDays(90))
+            ->orWhere('ratings_count', '>=', 50)
+            ->orWhereIn('id', Article::where('status', 'published')->whereNotNull('game_id')->select('game_id')));
+    }
+
+    public function soughtGames(): Response
+    {
+        $xml = $this->xmlHeader();
+
+        self::sought()
+            ->select('id', 'slug', 'updated_at')
+            ->orderByDesc('released')
+            ->orderBy('id')
+            ->limit(50000)
+            ->get()
+            ->filter(fn (Game $game) => preg_match('/[a-z0-9]/i', (string) $game->slug))
+            ->each(function (Game $game) use (&$xml) {
+                $xml .= $this->urlEntry("{$this->frontendUrl}/games/{$game->slug}", $game->updated_at?->toIso8601String(), 'weekly', '0.9');
+            });
 
         $xml .= '</urlset>';
 
@@ -704,9 +814,9 @@ class SitemapController extends Controller
      * reason the game series got one: a section this new is one whose indexing
      * you want to be able to read on its own in Search Console.
      *
-     * Only the public half. Everything under /gw2 itself is somebody's own
-     * account, renders nothing for a signed-out crawler, and carries noindex —
-     * listing it would be asking Google to fetch thirteen empty pages.
+     * Only the public half: the front door, the reference and the guides. The
+     * pages about somebody's own account carry noindex, and listing them would be
+     * asking Google to fetch thirteen empty pages.
      *
      * Every URL carries the item id. Names in this catalogue are not unique —
      * 74,265 items share 51,604 names and one appears 135 times — so the slug
@@ -716,7 +826,7 @@ class SitemapController extends Controller
     {
         $xml = $this->xmlHeader();
 
-        foreach (['/gw2/database', '/gw2/database/crafting', '/gw2/database/masteries', '/gw2/database/insights', '/gw2/whats-new'] as $path) {
+        foreach (['/gw2', '/gw2/database', '/gw2/database/masteries', '/gw2/database/insights', '/gw2/whats-new'] as $path) {
             $xml .= $this->urlEntry("{$this->frontendUrl}{$path}", null, 'weekly', '0.7');
         }
 

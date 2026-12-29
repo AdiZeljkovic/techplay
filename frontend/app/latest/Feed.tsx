@@ -67,7 +67,7 @@ export function FeedPage({ first, last, total, type, counts }: { first: Card[]; 
       {slides.length > 0 && <div className="top"><HeroFrame slides={slides} /><HeroPhone slides={slides} /></div>}
       <div className={slides.length > 0 ? "fbar" : "fbar fbar--top"}>
         <div className="wrap fbar__in">
-          <h1>The Feed</h1>
+          <h1>The Feed<span className="sr">: the latest gaming news, reviews and guides</span></h1>
           <nav className="fch" aria-label="Filter the feed">{TYPES.map(([t, l], i) => <a key={t} href={url(t)} aria-current={type === t ? "page" : undefined}>{l}{counts[i] != null && <small>{nf(counts[i]!)}</small>}</a>)}</nav>
         </div>
       </div>

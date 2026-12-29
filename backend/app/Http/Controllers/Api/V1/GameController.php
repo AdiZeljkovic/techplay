@@ -149,6 +149,11 @@ class GameController extends Controller
         return response()->json($game);
     }
 
+    /** How many votes at the catalogue's average every rating is weighed against. */
+    private const TRUST = 25;
+
+    private const AVERAGE = 6.9;
+
     public function index(Request $request)
     {
         $search = $request->input('search', '');
@@ -179,7 +184,7 @@ class GameController extends Controller
             ? GameSeries::where('slug', $seriesSlug)->value('series_key')
             : null;
 
-        $cacheKey = 'games.index.v4.'.md5(json_encode([
+        $cacheKey = 'games.index.v5.'.md5(json_encode([
             $search, $genre, $platform, $tag, $ordering, $yearFrom, $yearTo, $minRating, $status, $page, $pageSize, $seriesKey,
         ]));
 
@@ -229,7 +234,15 @@ class GameController extends Controller
                 // whatever the planner felt like, and it would change between
                 // requests on the most visible page of the section.
                 '-popularity' => $q->orderByRaw('popularity DESC NULLS LAST')->orderByDesc('views')->orderBy('id'),
-                default => $q->orderByRaw('rating DESC NULLS LAST'),  // -rating (default)
+                // -rating (default). Weighed by how many people voted: the
+                // plain average led "Open world" with an add-on five people
+                // gave 9.99. Every game starts as if TRUST people had given it
+                // the catalogue's own average, and real votes pull it away.
+                // The unrated follow, the ones people look up first.
+                default => $q->orderByRaw(
+                    '(ratings_count * NULLIF(rating, 0) + ?) / (ratings_count + ?) DESC NULLS LAST',
+                    [self::TRUST * self::AVERAGE, self::TRUST]
+                )->orderByRaw('popularity DESC NULLS LAST')->orderBy('id'),
             };
 
             $games = $q->paginate($pageSize, ['*'], 'page', $page);

@@ -10,7 +10,7 @@ import { Masteries } from "../../Masteries";
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
-  title: "Guild Wars 2 Mastery Tracks — Every Tier and What It Costs",
+  title: "GW2 Masteries: Every Track, Tier and Cost",
   description: "All Guild Wars 2 mastery tracks by region, with the mastery point cost of every tier. Central Tyria, Heart of Thorns, Path of Fire, Icebrood Saga, End of Dragons, Secrets of the Obscure and Janthir Wilds.",
   keywords: ["gw2 mastery points cost", "guild wars 2 mastery tracks", "gw2 gliding mastery", "gw2 how many mastery points", "gw2 mastery tiers"],
   alternates: { canonical: "/gw2/database/masteries" },

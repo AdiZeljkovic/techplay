@@ -181,7 +181,7 @@ export function Roster(p: Props) {
       <Stage items={lead} />
       <div className="fbar">
         <div className="wrap fbar__in stu__bar">
-          <h1>{p.land ? `Studios in ${the(p.land.name)}` : "Studios"}</h1>
+          <h1>{p.land ? `Game Studios in ${the(p.land.name)}` : "Game Studios"}</h1>
           <div className="stu__q">
             <Icon n="search" /><label className="sr" htmlFor="stu-q">Find a studio</label>
             <input id="stu-q" type="search" placeholder="Find a studio" value={typed} autoComplete="off" onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") reveal(); }} />

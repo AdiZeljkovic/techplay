@@ -10,7 +10,7 @@ import { Recipes } from "../Recipes";
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
-  title: "Guild Wars 2 Database — Crafting Recipes and Mastery Tracks",
+  title: "GW2 Database: Crafting Recipes and Masteries",
   description: "Every craftable item in Guild Wars 2 broken down to the last material, and every mastery track with what each tier costs. No account needed.",
   keywords: ["guild wars 2 database", "gw2 crafting recipes", "gw2 mastery tracks", "gw2 crafting materials list"],
   alternates: { canonical: "/gw2/database" },

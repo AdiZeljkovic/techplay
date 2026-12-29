@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SubmitIndexNow;
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\Game;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -128,32 +132,89 @@ class SitemapAndRobotsTest extends TestCase
         $this->assertStringNotContainsString('/reviews/retro', $body);
     }
 
-    /**
-     * /reviews/latest is not a category and counting rows against it says zero.
-     *
-     * ReviewController reads `reviews-latest` as "every review, no extra
-     * filter", so nothing is ever assigned to it. The page carries 38 reviews
-     * while the count reads none, and the first version of the emptiness filter
-     * dropped it out of the sitemap for exactly that reason.
-     */
-    public function test_reviews_latest_survives_although_nothing_is_filed_under_it(): void
+    /** /reviews/latest is /reviews under a second address, and says so in its canonical. */
+    public function test_reviews_latest_is_not_submitted_beside_the_section_it_repeats(): void
     {
         $this->articleIn('reviews-aaa-titles', 'reviews');
 
         $body = $this->get('/sitemap-categories.xml')->assertOk()->getContent();
 
-        $this->assertStringContainsString('/reviews/latest', $body);
         $this->assertStringContainsString('/reviews/aaa-titles', $body);
+        $this->assertStringNotContainsString('/reviews/latest', $body);
     }
 
-    /** With no reviews at all, even the catch-all has nothing to show. */
-    public function test_reviews_latest_goes_too_when_the_section_is_empty(): void
+    /** A crawler obeys only the group that names it, so a group of its own must repeat every rule or not exist. */
+    public function test_no_search_engine_has_a_group_that_drops_the_common_rules(): void
+    {
+        $body = $this->get('/robots.txt')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Disallow: /api/', $body);
+        $this->assertStringContainsString('Disallow: /consent', $body);
+        $this->assertStringNotContainsStringIgnoringCase('googlebot', $body);
+        $this->assertStringNotContainsStringIgnoringCase('bingbot', $body);
+        // Their noindex has to be readable.
+        $this->assertStringNotContainsString('/login', $body);
+    }
+
+    /** The index claims a date only where something really changed on it. */
+    public function test_the_index_makes_up_no_dates(): void
     {
         $this->articleIn('news-gaming', 'news');
+        Article::query()->update(['updated_at' => '2026-03-01 10:00:00']);
 
-        $body = $this->get('/sitemap-categories.xml')->assertOk()->getContent();
+        $body = $this->get('/sitemap.xml')->assertOk()->getContent();
 
-        $this->assertStringNotContainsString('/reviews/latest', $body);
+        $this->assertMatchesRegularExpression('~sitemap-articles\.xml</loc>\s*<lastmod>2026-03-01T~', $body);
+        $this->assertMatchesRegularExpression('~sitemap-pages\.xml</loc>\s*</sitemap>~', $body);
+        $this->assertMatchesRegularExpression('~sitemap-hub\.xml</loc>\s*</sitemap>~', $body);
+    }
+
+    /** The lists a reader starts from, and the people who write, are in the file of pages. */
+    public function test_the_lists_and_the_authors_are_offered(): void
+    {
+        $category = Category::firstOrCreate(['slug' => 'news-gaming'], ['name' => 'Gaming', 'type' => 'news']);
+        $writer = User::factory()->create(['username' => 'the-writer']);
+        Role::findOrCreate('Journalist', 'web');
+        $writer->assignRole('Journalist');
+        Article::create(['title' => 'By a writer', 'slug' => 'by-a-writer', 'status' => 'published', 'published_at' => now()->subHour(), 'category_id' => $category->id, 'author_id' => $writer->id, 'content' => '<p>Body.</p>']);
+
+        $body = $this->get('/sitemap-pages.xml')->assertOk()->getContent();
+
+        foreach (['/latest', '/studios', '/reader-reviews', '/author/the-writer'] as $path) {
+            $this->assertStringContainsString("{$path}</loc>", $body);
+        }
+    }
+
+    /** A game just out or still ahead has a file of its own; an old one nobody voted on does not get into it. */
+    public function test_the_games_people_look_for_now_have_their_own_file(): void
+    {
+        $told = str_repeat('A game about finding the way home. ', 3);
+        Game::create(['slug' => 'out-last-week', 'name' => 'Out last week', 'released' => now()->subWeek(), 'description' => $told]);
+        Game::create(['slug' => 'still-ahead', 'name' => 'Still ahead', 'released' => now()->addMonths(2), 'description' => $told]);
+        Game::create(['slug' => 'old-and-quiet', 'name' => 'Old and quiet', 'released' => '1994-01-01', 'description' => $told]);
+        Game::create(['slug' => 'nobody-described-it', 'name' => 'Nobody described it', 'released' => now()->subWeek()]);
+
+        $body = $this->get('/sitemap-games-sought.xml')->assertOk()->getContent();
+
+        $this->assertStringContainsString('/games/out-last-week<', $body);
+        $this->assertStringContainsString('/games/still-ahead<', $body);
+        $this->assertStringNotContainsString('old-and-quiet', $body);
+        $this->assertStringNotContainsString('nobody-described-it', $body);
+        $this->assertStringContainsString('sitemap-games-sought.xml', $this->get('/sitemap.xml')->getContent());
+    }
+
+    public function test_new_games_are_announced_in_one_request(): void
+    {
+        Queue::fake();
+        SiteSetting::set('seo_indexnow_key', 'tp00000000000000000000000000000000');
+        $told = str_repeat('A game about finding the way home. ', 3);
+        Game::create(['slug' => 'out-last-week', 'name' => 'Out last week', 'released' => now()->subWeek(), 'description' => $told]);
+        Game::create(['slug' => 'still-ahead', 'name' => 'Still ahead', 'released' => now()->addMonths(2), 'description' => $told]);
+        Game::create(['slug' => 'old-and-quiet', 'name' => 'Old and quiet', 'released' => '1994-01-01', 'description' => $told]);
+
+        $this->artisan('games:announce')->assertSuccessful();
+
+        Queue::assertPushed(SubmitIndexNow::class, fn (SubmitIndexNow $job) => count($job->urls) === 2 && str_ends_with($job->urls[1], '/games/out-last-week'));
     }
 
     /**
@@ -280,5 +341,35 @@ class SitemapAndRobotsTest extends TestCase
         $body = $this->get('/sitemap.xml')->assertOk()->getContent();
 
         $this->assertStringNotContainsString('sitemap-news.xml', $body);
+    }
+
+    /** "Games coming out in March" is a search of its own, and an empty month is no answer to it. */
+    public function test_a_month_with_dated_games_has_an_address_of_its_own(): void
+    {
+        $month = now()->startOfMonth()->addMonth();
+
+        foreach (range(1, 5) as $i) {
+            Game::create([
+                'name' => "Dated {$i}", 'slug' => "dated-{$i}", 'match_key' => "dated-{$i}",
+                'released' => $month->copy()->addDays($i)->toDateString(), 'videos' => ['https://youtu.be/aaaaaaaaaaa'],
+            ]);
+        }
+
+        $body = $this->get('/sitemap-pages.xml')->assertOk()->getContent();
+
+        $this->assertStringContainsString('/calendar/'.strtolower($month->format('F-Y')).'</loc>', $body);
+        $this->assertStringNotContainsString('/calendar/'.strtolower($month->copy()->addMonth()->format('F-Y')).'</loc>', $body);
+    }
+
+    /** Five people's 9.99 is not a better game than four thousand people's 9.4. */
+    public function test_the_top_rated_list_weighs_a_score_by_its_votes(): void
+    {
+        foreach ([['few', 9.99, 5], ['many', 9.4, 4000], ['good', 8.0, 4000], ['unrated', null, 0]] as [$slug, $rating, $votes]) {
+            Game::create(['name' => $slug, 'slug' => $slug, 'rating' => $rating, 'ratings_count' => $votes, 'released' => '2020-01-01']);
+        }
+
+        $order = array_column($this->getJson('/api/v1/games?ordering=-rating')->assertOk()->json('results'), 'slug');
+
+        $this->assertSame(['many', 'good', 'few', 'unrated'], $order);
     }
 }

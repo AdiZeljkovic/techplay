@@ -8,7 +8,7 @@ import { crumbs, game, gtaMeta } from "../meta";
 
 export const revalidate = 86400;
 export const generateMetadata = () => gtaMeta("/gta6/map", "map", {
-  title: "GTA 6 Interactive Map: Every Collectible, Safe and Shop in Leonida",
+  title: "GTA 6 Interactive Map: Collectibles, Safes and Shops",
   description: "The full map of Leonida with 11,000+ places: collectible cards, cocaine flamingos, WAiNK scans, safes, stunt jumps, robberies, weapons and shops. Filter, search and tick off what you find.",
   keywords: ["GTA 6 interactive map", "GTA 6 collectibles map", "GTA 6 map all locations", "GTA 6 collectible cards", "GTA 6 safes", "GTA 6 Leonida map", "Vice City map GTA 6"],
 });

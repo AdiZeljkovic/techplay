@@ -29,7 +29,7 @@ const KINDS = ["news", "reviews", "tech", "guides"];
 const read = async ({ params, searchParams }: Q) => { const { slug } = await params, s = await searchParams; return getAuthor(slug, KINDS.includes(s.type ?? "") ? s.type! : "all", Math.max(1, parseInt(s.page ?? "1") || 1)); };
 export async function generateMetadata(q: Q): Promise<Metadata> {
   const d = await read(q); if (!d) return { title: "Author not found", robots: ROBOTS_NOINDEX };
-  const a = d.author, title = `Articles by ${a.name}`, url = ORIGIN + d.base;
+  const a = d.author, title = a.role ? `${a.name}, ${a.role}` : `Articles by ${a.name}`, url = ORIGIN + d.base;
   const description = a.bio ? (a.bio.length > 155 ? `${a.bio.slice(0, 155).replace(/\s+\S*$/, "")}…` : a.bio) : `Read all articles by ${a.name}, ${a.role || "writer"} at TechPlay.`;
   return { title, description, alternates: { canonical: url }, robots: ROBOTS_INDEX, openGraph: { title, description, url, siteName: "TechPlay", type: "profile", images: a.avatar ? [{ url: a.avatar, alt: a.name }] : [] }, twitter: { card: "summary", title, description, images: a.avatar ? [a.avatar] : [] } };
 }

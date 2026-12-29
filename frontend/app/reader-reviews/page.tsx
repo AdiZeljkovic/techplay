@@ -5,6 +5,8 @@ import { record } from "@/lib/game";
 import { recentReviews, reviewPage } from "@/lib/readers";
 import { generatePageMetadata } from "@/lib/seo";
 import { ReaderCard } from "@/components/ReaderCard";
+import { Ld, trail } from "@/components/Ld";
+import { ORIGIN } from "@/lib/api";
 import { Shell } from "../studios/Shell";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -28,12 +30,13 @@ export default async function ReaderReviews(props: Props) {
   const to = (n: number) => { const q = new URLSearchParams({ ...(slug ? { game: slug } : {}), ...(n > 1 ? { page: String(n) } : {}) }).toString(); return `/reader-reviews${q ? `?${q}` : ""}`; };
   return (
     <Shell>
+      <Ld of={trail(ORIGIN, ["Game Reviews", "/reviews"], g ? [`Reader reviews of ${name}`, `/reader-reviews?game=${g.slug}`] : ["Reader Reviews", "/reader-reviews"])} />
       <main id="main" className="rdp"><div className="wrap rdp__in">
         <p className="rdp__up"><a href="/reviews">Reviews</a>{g && <> · <a href={`/games/${g.slug}`}>{name}</a></>}</p>
         <header className="rdp__h">
           {g?.cover_url && <img src={g.cover_url} alt="" width={72} height={96} referrerPolicy="no-referrer" />}
           <div>
-            <h1>{g ? <>Reader reviews of {name}</> : "From readers"}</h1>
+            <h1>{g ? <>Reader reviews of {name}</> : "Reader Reviews"}</h1>
             <p>{g ? "What members who played it say, in their own words. Open one to reply." : "The newest reviews members wrote, on every game. Open one to reply, or find the game and write your own."}</p>
           </div>
         </header>

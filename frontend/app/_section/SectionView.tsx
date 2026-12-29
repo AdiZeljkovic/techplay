@@ -11,6 +11,8 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
+import { Ld, listing, trail } from "@/components/Ld";
+import { ORIGIN } from "@/lib/api";
 import { getMenus, PNAV } from "@/lib/premiere";
 import { getSection, paint } from "@/lib/section";
 import { Folders, SectionPage, type GuideSet, type SectionData } from "./Section";
@@ -34,8 +36,10 @@ export async function SectionView({ section, cat, page }: Q) {
   };
   /* a game's folder wears the picture of its newest guide */
   const sets: GuideSet[] = guides ? d.games.map((g) => ({ game: g.game, art: g.items.find((x) => x.img)?.img, items: g.items })) : [];
+  const here = d.pages.current > 1 ? `${d.base}/page/${d.pages.current}` : d.base, shown = [d.lead, ...data.rest].filter((x) => !!x);
   return (
     <Session>
+      <Ld of={[listing(ORIGIN, here, data.title, shown.map((x) => ({ name: x.title, href: x.href }))), trail(ORIGIN, [d.c.title, at()], ...(d.cat ? [[data.title, d.base] as [string, string]] : []))]} />
       <div className="P feed hbn">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(p)} />

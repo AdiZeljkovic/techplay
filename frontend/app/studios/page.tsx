@@ -11,6 +11,8 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
+import { Ld, listing, trail } from "@/components/Ld";
+import { ORIGIN } from "@/lib/api";
 import { getMenus, PNAV } from "@/lib/premiere";
 import { generatePageMetadata } from "@/lib/seo";
 import { getStudios } from "@/lib/studios";
@@ -28,6 +30,7 @@ export default async function StudiosPage({ searchParams }: { searchParams: Prom
   const [d, r, first] = await Promise.all([getMenus(), getRoster(), getStudios({ sort, country, search }).then(async (f) => ({ items: await tinted(f.items), last: f.last, ok: f.ok }))]);
   return (
     <Session>
+      <Ld of={[listing(ORIGIN, "/studios", "Game Studios", first.items.map((x) => ({ name: x.name, href: `/studios/${x.slug}` }))), trail(ORIGIN, ["Game Studios", "/studios"])]} />
       <div className="P feed">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />

@@ -28,7 +28,7 @@ export function backdrop(slug: string, art: any[], shots: any[]) {
 export const record = cache(async (slug: string) => { const b = await need(`/games/${encodeURIComponent(slug)}/bundle`, 0); return b?.game?.slug ? b : null; });
 
 /* The day, or only what is really known of it: the catalogue files "2027" and "Q1 2027" on the last day of their time */
-function known(day: string, precision: unknown) {
+export function known(day: string, precision: unknown) {
   const y = day.slice(0, 4);
   if (!day || precision === "year") return y;
   if (precision === "quarter") return `Q${Math.ceil(Number(day.slice(5, 7)) / 3)} ${y}`;

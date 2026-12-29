@@ -7,7 +7,7 @@ import { Head, More } from "../Parts";
 
 export const revalidate = 3600;
 export const generateMetadata = () => gtaMeta("/gta6/everything-we-know", "everything-we-know", {
-  title: "GTA 6: Everything We Know After Launch - PC, Online, Length, Map Size and Updates",
+  title: "GTA 6 Facts: PC, Online, Length, Map Size and Updates",
   description: "GTA 6 facts checked since launch: story length and missions, endings, map size, frame rate on every console, sales, awards, every update, and what is known about GTA 6 on PC and GTA 6 Online.",
   keywords: ["GTA 6 everything we know", "GTA 6 PC", "GTA 6 Online", "GTA 6 length", "GTA 6 map size", "GTA 6 60fps", "GTA 6 update", "GTA 6 sales", "GTA 6 price", "Leonida"],
 }, "article");

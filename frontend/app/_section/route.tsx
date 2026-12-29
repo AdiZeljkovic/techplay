@@ -29,7 +29,7 @@ export async function sectionMeta(section: string, { params }: P): Promise<Metad
   if (!x) return { title: "Page not found", robots: ROBOTS_NOINDEX };
   if (x.kind === "article") return storyMeta(x.slug, SECTIONS[section].key);
   const d = await getSection(section, x.cat, x.page), c = SECTIONS[section];
-  const meta = await generatePageMetadata(`/${section}${x.cat ? `/${x.cat}` : ""}`, { title: d?.name ? `${d.name} - ${c.title}` : c.title, description: c.line });
+  const meta = await generatePageMetadata(`/${section}${x.cat ? `/${x.cat}` : ""}`, { title: d?.name ?? c.title, description: c.line });
   /* an empty category is an empty archive, and a deep page is not a landing page of its own */
   if (d && d.pages.total === 0) return { ...meta, robots: ROBOTS_NOINDEX };
   return x.page > 1 ? { ...meta, title: `${d?.name ?? c.title}, page ${x.page}`, alternates: { canonical: `${ORIGIN}/${section}${x.cat ? `/${x.cat}` : ""}/page/${x.page}` } } : meta;

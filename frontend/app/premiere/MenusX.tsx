@@ -7,7 +7,7 @@ import { toolArt } from "@/lib/nav";
    Same links and data as Menus.tsx. One anatomy: an index with a cursor on the left; on the right closed cards with a
    framed picture, the card the site's stories already wear (Latest), every one of them dark.
    Nothing here is typed in: stories, counts, releases and studios all come from getMenus(). */
-const PLATFORMS: [string, string][] = [["PC", "/games/platform/pc"], ["PlayStation", "/games/platform/playstation"], ["Xbox", "/games/platform/xbox"], ["Nintendo", "/games/platform/nintendo"], ["Mobile", "/games/platform/mobile"]];
+const PLATFORMS: [string, string][] = [["PC", "/games/platform/pc"], ["PlayStation", "/games/platform/playstation"], ["PS5", "/games/platform/ps5"], ["Xbox", "/games/platform/xbox"], ["Nintendo", "/games/platform/nintendo"], ["Switch", "/games/platform/switch"], ["Mobile", "/games/platform/mobile"]];
 const COUNTRIES: [string, string][] = [["United States", "us"], ["Japan", "jp"], ["United Kingdom", "gb"], ["Germany", "de"], ["France", "fr"], ["Canada", "ca"]];
 const nf = (n: number) => n.toLocaleString("en-GB");
 

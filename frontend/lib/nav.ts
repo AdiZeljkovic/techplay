@@ -10,7 +10,7 @@ export const NAV: NavItem[] = [
   { id: "p-games", label: "Games", href: SITE + "/games", cols: [
     { title: "Browse", links: [L("Game Database", "/games", "Every game on record", "ql-games"), L("Studios", "/studios", "Who made what", "ql-community"), L("Game Lists", "/lists", "Rankings by the community", "backlog")] },
     { title: "By genre", links: [L("Action", "/games/genre/action"), L("RPG", "/games/genre/rpg"), L("Adventure", "/games/genre/adventure"), L("Indie", "/games/genre/indie"), L("Strategy", "/games/genre/strategy")] },
-    { title: "By platform", links: [L("PC", "/games/platform/pc"), L("PlayStation", "/games/platform/playstation"), L("Xbox", "/games/platform/xbox"), L("Nintendo", "/games/platform/nintendo"), L("Mobile", "/games/platform/mobile")] },
+    { title: "By platform", links: [L("PC", "/games/platform/pc"), L("PlayStation", "/games/platform/playstation"), L("PS5", "/games/platform/ps5"), L("Xbox", "/games/platform/xbox"), L("Nintendo", "/games/platform/nintendo"), L("Switch", "/games/platform/switch"), L("Mobile", "/games/platform/mobile")] },
   ] },
   { label: "Releases", href: SITE + "/calendar" },
   { id: "p-news", label: "News", href: SITE + "/news", cols: [

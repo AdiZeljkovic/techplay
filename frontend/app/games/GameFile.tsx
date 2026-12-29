@@ -13,6 +13,7 @@ import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
 import { Glyph } from "@/components/Glyph";
 import { ORIGIN } from "@/lib/api";
+import { genrePage } from "@/lib/games";
 import { getGame, vivid, type Game } from "@/lib/game";
 import { getMenus, ground, PNAV } from "@/lib/premiere";
 import { ratio } from "@/lib/shape";
@@ -90,7 +91,7 @@ export async function GameFile({ slug }: { slug: string }) {
 
   /* the facts: who made it stands on the game's card, how it plays under "Details" */
   const top: [string, ReactNode][] = [];
-  if (g.genres.length) top.push(["Genre", g.genres.join(", ")]);
+  if (g.genres.length) top.push(["Genre", <Line key="g" l={g.genres.map((name) => ({ name, href: genrePage(name) }))} />]);
   if (g.devs.length) top.push(["Developer", <Line key="d" l={g.devs} />]);
   if (g.pubs.length) top.push(["Publisher", <Line key="p" l={g.pubs} />]);
   if (g.seriesSlug) top.push(["Series", <a key="s" href={`/games/series/${g.seriesSlug}`}>{g.seriesName || g.seriesSlug}</a>]);
@@ -161,12 +162,12 @@ export async function GameFile({ slug }: { slug: string }) {
   const Title = (
     <div className={`gyk${plate ? "" : " is-solo"}`}>
       <div className="gyk__say">
-        <nav className="sycr" aria-label="Breadcrumb"><a href="/games">Game Database</a>{g.genres[0] && <span>{g.genres[0]}</span>}</nav>
+        <nav className="sycr" aria-label="Breadcrumb"><a href="/games">Game Database</a>{g.genres[0] && (genrePage(g.genres[0]) ? <a href={genrePage(g.genres[0])}>{g.genres[0]}</a> : <span>{g.genres[0]}</span>)}</nav>
         <h1 className={g.name.length > 34 ? "long" : undefined}>{g.name}</h1>
         {(maker || (!g.soon && g.year)) && (
           <p className="gyk__by">
             {maker && <span className="gyk__dev">{maker.logo && <i className="gyk__lg"><img src={maker.logo} alt="" referrerPolicy="no-referrer" /></i>}<span><Line l={g.devs} /></span></span>}
-            {!g.soon && g.year && <span>{g.year}</span>}
+            {!g.soon && g.year && <span><a href={`/games/year/${g.year}`}>{g.year}</a></span>}
           </p>
         )}
       </div>

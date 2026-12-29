@@ -13,9 +13,10 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
+import { Ld, listing, trail } from "@/components/Ld";
 import { getMenus, PNAV } from "@/lib/premiere";
 import { ORIGIN } from "@/lib/api";
-import { ROBOTS_INDEX } from "@/lib/seo";
+import { ROBOTS_INDEX, shareImage } from "@/lib/seo";
 import { getStudios, landName } from "@/lib/studios";
 import { PeekHost } from "../../../games/Game";
 import { Roster } from "../../Roster";
@@ -28,8 +29,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { iso } = await params, r = /^[a-z]{2}$/i.test(iso) ? await getStudios({ country: iso }) : null;
   const name = r ? landName(iso) ?? r.items[0]?.country : "";
   if (!name || (r?.ok && !r.items.length)) return { title: "Game studios" };
-  const title = `Game studios in ${the(name)}`, description = `Developers and publishers based in ${the(name)}, and every game of theirs in the TechPlay database.`, at = `${ORIGIN}/studios/country/${iso.toLowerCase()}`;
-  return { title, description, robots: ROBOTS_INDEX, alternates: { canonical: at }, openGraph: { title, description, url: at, type: "website", siteName: "TechPlay" }, twitter: { card: "summary_large_image", title, description } };
+  const images = await shareImage(), title = `Game Studios in ${the(name)}: Full List`, description = `Game developers and publishers from ${the(name)}, the ones with the most games first. Open a studio for its games, release dates and history.`, at = `${ORIGIN}/studios/country/${iso.toLowerCase()}`;
+  return { title, description, robots: ROBOTS_INDEX, alternates: { canonical: at }, openGraph: { title, description, url: at, type: "website", siteName: "TechPlay", images }, twitter: { card: "summary_large_image", title, description, images: images.map((x) => x.url) } };
 }
 
 /* Studios of one country: the Studios page held to that country (2026-12-24). The frame holds the country's studios with the
@@ -43,6 +44,7 @@ export default async function Country({ params, searchParams }: P) {
   if (!land) notFound();
   return (
     <Session>
+      <Ld of={[listing(ORIGIN, `/studios/country/${land.iso.toLowerCase()}`, `Game studios in ${the(land.name)}`, land.first.items.map((x) => ({ name: x.name, href: `/studios/${x.slug}` }))), trail(ORIGIN, ["Game Studios", "/studios"], [land.name, `/studios/country/${land.iso.toLowerCase()}`])]} />
       <div className="P feed">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />

@@ -141,6 +141,14 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
     }
 }
 
+/** The site's own share picture, for a page that has none of its own. A page that sets `openGraph` replaces the layout's whole block, picture included. */
+export async function shareImage() {
+    const s = await fetchSiteSettings();
+    return s.seo_og_image_default
+        ? [{ url: `${STORAGE_URL}/${s.seo_og_image_default}`, width: Number(s.seo_og_image_default_width) || undefined, height: Number(s.seo_og_image_default_height) || undefined, alt: s.site_name || 'TechPlay' }]
+        : [];
+}
+
 /**
  * Generate SEO metadata for a page with admin panel integration
  * 

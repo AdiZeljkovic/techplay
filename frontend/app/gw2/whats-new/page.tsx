@@ -9,7 +9,7 @@ import { crumbs } from "../jsonld";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
-  title: "What changed in Guild Wars 2 — for returning players",
+  title: "Returning to Guild Wars 2: What Has Changed",
   description: "Every change since 2023 that a returning Guild Wars 2 player needs to know, dated and sourced: expansions, the Wizard's Vault, relics, raids, the October 2026 Living World bundling.",
   alternates: { canonical: "/gw2/whats-new" },
 };

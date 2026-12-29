@@ -7,7 +7,7 @@ const ERAS: Record<string, [number, number]> = { "2020s": [2020, 2029], "2010s":
 
 /* URL slug to the value the API stores, as in frontend/lib/gameFacets.ts, with the RPG spelling that matches the data */
 const GENRE: Record<string, [string, string]> = { action: ["Action", "Action"], rpg: ["Role-playing (RPG)", "RPG"], shooter: ["Shooter", "Shooter"], indie: ["Indie", "Indie"], adventure: ["Adventure", "Adventure"], strategy: ["Strategy", "Strategy"], puzzle: ["Puzzle", "Puzzle"], horror: ["Horror", "Horror"], racing: ["Racing", "Racing"], sports: ["Sports", "Sports"], platformer: ["Platform", "Platformer"], simulation: ["Simulation", "Simulation"] };
-const PLATFORM: Record<string, string> = { pc: "PC", playstation: "PlayStation", xbox: "Xbox", nintendo: "Nintendo", mobile: "Mobile", retro: "Retro" };
+const PLATFORM: Record<string, string> = { pc: "PC", playstation: "PlayStation", xbox: "Xbox", nintendo: "Nintendo", mobile: "Mobile", retro: "Retro", ps5: "PS5", switch: "Switch" };
 export const TAG: Record<string, string> = { fantasy: "Fantasy", horror: "Horror", "sci-fi": "Sci-fi / futuristic", "open-world": "Open world", anime: "Anime / Manga", "first-person": "1st-person", "third-person": "3rd-person (Other)", "1st-person": "1st-person", "3rd-person": "3rd-person (Other)", "top-down": "Top-down", "side-view": "Side view", "turn-based": "Turn-based", "real-time": "Real-time", "post-apocalyptic": "Post-apocalyptic", "hack-and-slash": "Hack and slash" };
 export const title = (s: string) => s.split("-").filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
 
@@ -62,6 +62,10 @@ export function facet(kind?: string, value?: string): { q: Q; heading: string; f
   if (kind === "series") return { q: { series: value, ordering: "released" }, heading: title(value), fixed: { series: value } };
   return null;
 }
+
+/* The genre pages with something to say, by the short name a game's page gives the genre */
+const WRITTEN: Record<string, string> = { Action: "action", "Role-playing": "rpg", RPG: "rpg", Adventure: "adventure", Strategy: "strategy", Shooter: "shooter", Puzzle: "puzzle", Indie: "indie", Platform: "platformer", Simulation: "simulation", Racing: "racing", Sports: "sports", Fighting: "fighting" };
+export const genrePage = (name: string) => (Object.hasOwn(WRITTEN, name) ? `/games/genre/${WRITTEN[name]}` : undefined);
 
 /* A series' own record: its name as it is written, and how much of it there is. null when there is no such series. */
 export type Series = { slug: string; name: string; games_count: number; first_year: number | null; last_year: number | null; described_count: number; platforms: string[]; genres: string[] };

@@ -117,6 +117,11 @@ class GenerateSitemap extends Command
                 $sitemaps['sitemap-gw2.xml'] = fn () => $sitemap->gw2();
             }
 
+            // Same question index() asks, so the two agree on whether it exists.
+            if (SitemapController::sought()->exists()) {
+                $sitemaps['sitemap-games-sought.xml'] = fn () => $sitemap->soughtGames();
+            }
+
             // Images are article covers, but the file is 222 KB and rebuilding
             // it belongs with the slow half rather than every fifteen minutes.
             $sitemaps['sitemap-images.xml'] = fn () => $sitemap->images();

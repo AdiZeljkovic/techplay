@@ -34,6 +34,30 @@ class PageSeoCountsTheGamesTest extends TestCase
         $this->assertSame('Search {games} titles', PageSeo::getForPath('/games-test')->meta_title);
     }
 
+    /** December asks about next year; a typed year would be wrong on the first of January. */
+    public function test_the_year_turns_a_month_early(): void
+    {
+        PageSeo::create(['page_path' => '/year-test', 'page_name' => 'Y', 'meta_title' => 'Release Dates {year}', 'meta_description' => 'x']);
+
+        $this->travelTo('2026-11-15');
+        $this->assertSame('Release Dates 2026', PageSeo::getForPath('/year-test')->printed()->meta_title);
+        $this->travelTo('2026-12-29');
+        $this->assertSame('Release Dates 2027', PageSeo::getForPath('/year-test')->printed()->meta_title);
+    }
+
+    /** A search result cuts what is longer, and a typed year or count goes stale. */
+    public function test_every_text_fits_a_search_result_and_types_no_number(): void
+    {
+        foreach (require database_path('data/page_seo.php') as $path => $row) {
+            $title = str_replace(['{games}', '{year}'], ['341,000+', '2027'], $row[1]);
+            $text = str_replace(['{games}', '{year}'], ['341,000+', '2027'], $row[2]);
+
+            $this->assertLessThanOrEqual(60, mb_strlen($title), "{$path}: {$title}");
+            $this->assertLessThanOrEqual(155, mb_strlen($text), "{$path}: {$text}");
+            $this->assertDoesNotMatchRegularExpression('/\b20\d\d\b/', $row[1].$row[2], $path);
+        }
+    }
+
     public function test_a_large_count_is_rounded_down(): void
     {
         Cache::shouldReceive('flexible')->andReturn(341030);

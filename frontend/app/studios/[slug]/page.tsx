@@ -59,10 +59,14 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const s = await studioRecord((await params).slug);
   if (!s) return { title: "Studio not found" };
   const name = clean(s.name), at = `${ORIGIN}/studios/${s.slug}`, since = s.founded ? String(s.founded).slice(0, 4) : "", words = clean(s.description);
-  const description = words ? (words.length > 155 ? `${words.slice(0, 154).trimEnd()}…` : words) : `Every game developed and published by ${name}${s.country?.name ? `, a studio from ${the(s.country.name)}` : ""}${since ? `, founded in ${since}` : ""}.`;
+  /* what the record holds comes first, because that is what a studio is looked up for; its own words follow while there is room */
+  const made = Number(s.developed_count ?? 0), put = Number(s.published_count ?? 0), few = (n: number) => `${n} ${n === 1 ? "game" : "games"}`;
+  const lead = [made && `developed ${few(made)}`, put && `published ${made ? put : few(put)}`].filter(Boolean).join(" and ");
+  const fact = `${name}${s.country?.name || since ? ` (${[s.country?.name, since && `founded ${since}`].filter(Boolean).join(", ")})` : ""}${lead ? ` ${lead}` : ""}.`, room = 155 - fact.length - 1;
+  const description = !words || room < 40 ? `${fact} See them with release dates, platforms and ratings.` : `${fact} ${words.length > room ? `${words.slice(0, room - 1).replace(/\s+\S*$/, "")}…` : words}`;
   /* the share card is drawn (app/og/studio): a mark on its own is a small logo in the middle of nothing */
   const card = { url: `${ORIGIN}/og/studio?slug=${encodeURIComponent(s.slug)}`, width: 1200, height: 630, alt: name };
-  return { title: `${name} — games, releases and history`, description, alternates: { canonical: at }, robots: s.indexable ? ROBOTS_INDEX : { index: false, follow: true }, openGraph: { title: name, description, url: at, type: "website", siteName: "TechPlay", images: [card] }, twitter: { card: "summary_large_image", title: name, description, images: [card.url] } };
+  return { title: `${name} Games, Release Dates and Studio History`, description, alternates: { canonical: at }, robots: s.indexable ? ROBOTS_INDEX : { index: false, follow: true }, openGraph: { title: name, description, url: at, type: "website", siteName: "TechPlay", images: [card] }, twitter: { card: "summary_large_image", title: name, description, images: [card.url] } };
 }
 /* The @id is the one a game's page gives this company, so the two are read as the same studio */
 const firm = (s: Record<string, any>) => { const at = `${ORIGIN}/studios/${s.slug}`; return { "@context": "https://schema.org", "@type": "Organization", "@id": `${at}#organization`, mainEntityOfPage: at, name: clean(s.name), ...(s.description ? { description: clean(s.description) } : {}), ...(s.logo_url ? { logo: s.logo_url } : {}), ...(s.website ? { url: s.website } : {}), ...(s.founded ? { foundingDate: String(s.founded).slice(0, 4) } : {}), ...(s.country?.alpha2 ? { address: { "@type": "PostalAddress", addressCountry: s.country.alpha2 } } : {}), ...(s.parent ? { parentOrganization: { "@type": "Organization", "@id": `${ORIGIN}/studios/${s.parent.slug}#organization`, name: clean(s.parent.name) } } : {}) }; };
@@ -168,7 +172,7 @@ export default async function StudioPage({ params }: P) {
 
   return (
     <Session>
-      <Ld d={firm(await studioRecord(slug))} /><Ld d={crumbs(ORIGIN, [["Home", "/"], ["Studios", "/studios"], [s.name, `/studios/${s.slug}`]])} />
+      <Ld d={firm(await studioRecord(slug))} /><Ld d={crumbs(ORIGIN, [["Home", "/"], ["Game Studios", "/studios"], [s.name, `/studios/${s.slug}`]])} />
       <div className="P sty gmf gy gy--a stf">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />

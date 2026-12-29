@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const r = await getRecipe(await idOf(params));
   if (!r) return { title: "Not found", robots: { index: false, follow: false } };
   const { item, materials, requires } = r, description = r.craftable ? `${item.name} takes ${materials.length} different ${materials.length === 1 ? "material" : "materials"} to craft${requires ? `, and ${requires.disciplines.join(" or ")} at ${requires.min_rating}` : ""}. Full breakdown, every tier of the tree.` : `${item.name} is not crafted. See what it is used for and where it fits.`;
-  return { title: `${item.name} — Guild Wars 2 crafting materials`, description, alternates: { canonical: href(item.id, item.slug) }, robots: { index: r.indexable, follow: true }, openGraph: { title: `${item.name} — what it takes to craft`, description, images: item.icon ? [{ url: item.icon }] : undefined } };
+  return { title: `${item.name}: GW2 Recipe and Materials`, description, alternates: { canonical: href(item.id, item.slug) }, robots: { index: r.indexable, follow: true }, openGraph: { title: `${item.name} — what it takes to craft`, description, images: item.icon ? [{ url: item.icon }] : undefined } };
 }
 
 export default async function Recipe({ params }: P) {

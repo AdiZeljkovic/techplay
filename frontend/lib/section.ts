@@ -14,6 +14,14 @@ export const SECTIONS: Record<string, Sec> = {
   guides: { key: "guides", title: "Gaming Guides", line: "Walkthroughs, builds and the bits the game never explains.", param: "difficulty", tint: "#1C152E", cta: "Read the guide", cats: { beginner: "beginner", intermediate: "intermediate", advanced: "advanced" } },
 };
 
+/* A category's own page is called what people look for. Its tab, beside its neighbours, keeps the short name. */
+const HEAD: Record<string, Record<string, string>> = {
+  news: { gaming: "Video Game News", consoles: "Console News", pc: "PC Gaming News", "movies-tv": "Movie & TV News", industry: "Games Industry News", "e-sport": "Esports News", opinions: "Gaming Opinions", interviews: "Gaming Interviews" },
+  reviews: { latest: "Latest Game Reviews", "editors-choice": "Editor's Choice Games", "aaa-titles": "AAA Game Reviews", "indie-gems": "Indie Game Reviews", retro: "Retro Game Reviews" },
+  hardware: { news: "Tech News", reviews: "Hardware Reviews", benchmarks: "PC Benchmarks", guides: "Tech Guides" },
+  guides: { beginner: "Beginner Guides", intermediate: "Intermediate Guides", advanced: "Advanced Guides" },
+};
+
 const abs = (u?: string | null) => (!u || /^https?:/.test(u) ? u ?? undefined : `${STORAGE}${u.replace(/^\//, "")}`);
 const tidy = (t: string) => (!t || /[.!?…"”]$/.test(t) ? t : `${t.replace(/\s+\S*$/, "").replace(/[\s,;:–—-]+$/, "")}…`);
 const titleCase = (s: string) => s.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
@@ -73,7 +81,7 @@ export async function getSection(section: string, cat: string | undefined, page:
   const pages = { current: meta.current_page ?? page, last: meta.last_page ?? 1, total: meta.total ?? rows.length };
   const route = (slug: string) => Object.entries(c.cats).find(([, v]) => v === slug)?.[0];
   const tabs = (h?.categories ?? []).map((x: any) => ({ name: clean(x.name), count: x.count as number, path: route(x.slug) })).filter((t: any) => t.path);
-  const name = cat ? tabs.find((t: any) => t.path === cat)?.name ?? (({ "e-sport": "Esports", "movies-tv": "Movies & TV", "aaa-titles": "AAA Titles", pc: "PC", "editors-choice": "Editor's Choice", news: "Tech News" } as Record<string, string>)[cat] ?? titleCase(cat)) : undefined;
+  const name = cat ? HEAD[section]?.[cat] ?? titleCase(cat) : undefined;
   const first = page === 1;
   const lead = !first ? undefined : !cat && h?.featured ? rows.find((r) => r.slug === h.featured.slug) ?? item(h.featured, c.key, today) : rows[0];
   const rest = rows.filter((r) => r.slug !== lead?.slug);

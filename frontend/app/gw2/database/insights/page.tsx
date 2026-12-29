@@ -10,7 +10,7 @@ import { crumbs } from "../../jsonld";
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
-  title: "Guild Wars 2 Mastery Insights — every map, with waypoint codes",
+  title: "GW2 Mastery Insights: Maps and Waypoint Codes",
   description: "Every Mastery Insight in Guild Wars 2, map by map, with the nearest waypoint's chat code for each. From the game's own data.",
   alternates: { canonical: "/gw2/database/insights" },
 };

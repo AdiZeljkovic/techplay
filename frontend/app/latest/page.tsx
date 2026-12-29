@@ -9,6 +9,8 @@ import { Session } from "@/components/Session";
 import { Header } from "@/components/Header";
 import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
+import { Ld, listing, trail } from "@/components/Ld";
+import { ORIGIN } from "@/lib/api";
 import { getMenus, PNAV } from "@/lib/premiere";
 import { getCounts, getFeed, TYPES } from "@/lib/feed";
 import { generatePageMetadata } from "@/lib/seo";
@@ -23,6 +25,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<{ t
   const [d, f, counts] = await Promise.all([getMenus(), getFeed({ type }), getCounts()]);
   return (
     <Session>
+      <Ld of={[listing(ORIGIN, "/latest", "Latest gaming news, reviews and guides", f.items.map((x) => ({ name: x.title, href: x.href }))), trail(ORIGIN, ["The Feed", "/latest"])]} />
       <div className="P feed">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />

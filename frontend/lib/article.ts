@@ -106,7 +106,7 @@ function prepare(html: string, dims: Record<string, number[] | null> = {}) {
   return { html: slots(out), toc };
 }
 
-/* What a search engine reads about the piece, in the shapes the site has always sent: a news story, a scored product, a guide. */
+/* What a search engine reads about the piece, in the shapes the site has always sent: a news story, a scored review, a guide. */
 function facts(a: any, kind: string, slug: string, art: string | null | undefined) {
   const url = `${ORIGIN}/${PATH[kind]}/${slug}`, { published, modified } = articleDates(a), name = a.author?.display_name || a.author?.name || a.author?.username || "TechPlay";
   const author = { "@type": "Person", name, ...(a.author?.username ? { url: `${ORIGIN}/author/${a.author.author_slug || a.author.username}` } : {}) };
@@ -115,9 +115,10 @@ function facts(a: any, kind: string, slug: string, art: string | null | undefine
   const trail = [["Home", ORIGIN], [SECTION[kind], `${ORIGIN}/${PATH[kind]}`], [clean(a.title), url]];
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: trail.map(([n, item], i) => ({ "@type": "ListItem", position: i + 1, name: n, item })) };
   if (kind === "reviews" && a.review_score) return [crumbs, {
-    "@context": "https://schema.org", "@type": "Product", name: a.item_name || a.review_data?.game_title || a.title, image, description,
-    review: { "@type": "Review", name: headline, url, datePublished: published, dateModified: modified, author, publisher, reviewRating: { "@type": "Rating", ratingValue: String(a.review_score), bestRating: "10", worstRating: "1" } },
-    aggregateRating: { "@type": "AggregateRating", ratingValue: String(a.review_score), bestRating: "10", worstRating: "1", ratingCount: "1" },
+    /* One critic's score, said as one: this used to go out as a shop product with an "average" of a single vote */
+    "@context": "https://schema.org", "@type": "Review", name: headline, headline, url, mainEntityOfPage: { "@type": "WebPage", "@id": url }, description, image, datePublished: published, dateModified: modified, author, publisher,
+    itemReviewed: { "@type": "VideoGame", name: clean(a.game?.name || a.review_data?.game_title || a.item_name || a.title), ...(a.game?.slug ? { url: `${ORIGIN}/games/${a.game.slug}` } : {}), ...(a.game?.cover_url || image.length ? { image: a.game?.cover_url || image[0] } : {}) },
+    reviewRating: { "@type": "Rating", ratingValue: String(a.review_score), bestRating: "10", worstRating: "1" },
   }];
   const steps = ((a.steps ?? []) as any[]).filter((x) => x?.title || x?.description);
   return [crumbs, {

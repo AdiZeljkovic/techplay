@@ -60,7 +60,7 @@ const Measure = () => (
 const AHEAD = JSON.stringify({ prefetch: [{ eagerness: "moderate", where: { and: [
   { href_matches: "/*" },
   { not: { href_matches: ["/api/*", "/admin*", "/proxy/*", "/storage/*", "/consent", "/newsletter/*", "/unsubscribe*", "/__dev/*"] } },
-  { not: { selector_matches: "[rel~=nofollow], [target=_blank], [download]" } },
+  { not: { selector_matches: "[rel~=nofollow], [target=_blank], [download], [data-stay]" } },
 ] } }] });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

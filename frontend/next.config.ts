@@ -341,6 +341,10 @@ const nextConfig: NextConfig = {
     // Folders the redesign renamed or folded into a panel or another page.
     const moved = [
       { source: '/hub/:path*', destination: '/:path*', statusCode: 301 },
+      { source: '/tech/:path*', destination: '/hardware/:path*', statusCode: 301 },
+      { source: '/team', destination: '/about', statusCode: 301 },
+      { source: '/games/platform/playstation-5', destination: '/games/platform/ps5', statusCode: 301 },
+      { source: '/games/platform/nintendo-switch', destination: '/games/platform/switch', statusCode: 301 },
     ];
 
     try {

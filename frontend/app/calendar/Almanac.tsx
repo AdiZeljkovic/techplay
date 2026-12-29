@@ -4,6 +4,7 @@ import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties, t
 import { Track } from "@/components/Session";
 import { Icon } from "@/components/ui";
 import type { Cal, Rel } from "@/lib/calendar";
+import { monthPath } from "@/lib/months";
 import { ShelfBtn } from "../games/Shelf";
 import { Dd, PeekCtx, usePeek } from "../games/Tile";
 import { DaySheet } from "./DaySheet";
@@ -17,7 +18,7 @@ import { DaySheet } from "./DaySheet";
    The other candidates (Karte, Kartice) are in _obrisano/2026-12-24/calendar-varijante-2. */
 
 export type Feat = { slug: string; name: string; src: string; pos: string; field: string; on: string; plats: string };
-type Props = { init: Cal; q0: { platform: string; genre: string }; stage: Feat[]; lead: number; day0: { date: string; games: Rel[] } | null };
+type Props = { init: Cal; q0: { platform: string; genre: string }; stage: Feat[]; lead: number; day0: { date: string; games: Rel[] } | null; own?: boolean };
 
 const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -149,10 +150,9 @@ export function Almanac(p: Props) {
   useEffect(() => {
     if (start.current) { start.current = false; return; }
     const out = new URLSearchParams(q);
-    if (key !== month) out.set("month", key);
-    const s = out.toString();
-    history.replaceState(history.state, "", s ? `/calendar?${s}` : "/calendar");
-  }, [key, q, month]);
+    const s = out.toString(), to = key !== month || p.own ? monthPath(key) : "/calendar";
+    history.replaceState(history.state, "", s ? `${to}?${s}` : to);
+  }, [key, q, month, p.own]);
 
   const sel = pick.startsWith(d.month.key) && d.days.some((x) => x.date === pick && x.games.length) ? pick : d.days.find((x) => x.date >= d.today && x.games.length)?.date ?? d.days.find((x) => x.games.length)?.date ?? "";
   const dkey = `${sel}|${q}`;
@@ -181,7 +181,7 @@ export function Almanac(p: Props) {
   /* the months are one track; when it is narrower than its months, the chosen one is brought into it. Only the track moves, never the page */
   const track = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const c = track.current, b = c?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    const c = track.current, b = c?.querySelector<HTMLElement>("[aria-current]");
     if (!c || !b || c.scrollWidth <= c.clientWidth) return;
     c.scrollLeft += b.getBoundingClientRect().left - c.getBoundingClientRect().left - (c.clientWidth - b.offsetWidth) / 2;
   }, [key]);
@@ -208,11 +208,11 @@ export function Almanac(p: Props) {
       <Stage items={p.stage} today={d.today} lead={p.lead} />
       <div className="fbar">
         <div className="wrap fbar__in ck__bar">
-          <h1>Release Calendar</h1>
+          <h1>Release Calendar<span className="sr">{!p.own ? ": upcoming games by date" : key < month ? `: games released in ${label}` : `: games coming out in ${label}`}</span></h1>
           <div className="ck__mo">
             <button className="rnd" type="button" aria-label="Previous month" onClick={() => setKey(shift(key, -1))}><Icon n="left" /></button>
             <div className="ck__ch" role="group" aria-label="Months" ref={track}>
-              {[0, 1, 2, 3, 4, 5].map((n) => shift(base, n)).map((m, n) => <button key={m} type="button" aria-pressed={m === key} aria-label={`${MON[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`} onClick={() => setKey(m)}>{MON[Number(m.slice(5)) - 1]}{yearOn(m, n) && <small>{m.slice(0, 4)}</small>}</button>)}
+              {[0, 1, 2, 3, 4, 5].map((n) => shift(base, n)).map((m, n) => <a key={m} href={monthPath(m)} data-stay="" aria-current={m === key ? "page" : undefined} aria-label={`${MON[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); setKey(m); }}>{MON[Number(m.slice(5)) - 1]}{yearOn(m, n) && <small>{m.slice(0, 4)}</small>}</a>)}
             </div>
             <button className="rnd" type="button" aria-label="Next month" onClick={() => setKey(shift(key, 1))}><Icon n="arrow" /></button>
           </div>
@@ -267,6 +267,23 @@ export function Almanac(p: Props) {
             </section>
           )}
         </div>
+        {/* a month's own page also says the month in words: every day that has a release, its first games, and the rest of the day one button away */}
+        {p.own && anything && (
+          <section className={busy ? "ckl is-busy" : "ckl"} aria-labelledby="ckl-h">
+            <h2 id="ckl-h">{key < month ? `Games released in ${label}` : `Games coming out in ${label}`}</h2>
+            <ol>
+              {d.days.filter((x) => x.games.length).map((x) => (
+                <li key={x.date}>
+                  <div>
+                    <h3>{LONG.format(Date.parse(x.date))}</h3>
+                    <ul>{x.games.map((g) => <li key={g.slug}><a href={`/games/${g.slug}`}>{g.name}</a>{g.plats && <small>{g.plats}</small>}</li>)}</ul>
+                    {x.total > x.games.length && <button type="button" onClick={() => setDay(x.date)}>All games out on {short(x.date)}</button>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
         <aside className="ad ck__ad" aria-label="Advertisement"><DisplayAd /></aside>
       </div>
 

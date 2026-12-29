@@ -9,7 +9,7 @@ import { crumbs, game, gtaMeta, listOf } from "../meta";
 
 export const revalidate = 3600;
 export const generateMetadata = () => gtaMeta("/gta6/weapons", "weapons", {
-  title: "GTA 6 Weapons: The Complete Arsenal of Guns, Melee and Explosives",
+  title: "GTA 6 Weapons List: Guns, Melee and Explosives",
   description: "The GTA 6 weapon list with pictures: pistols, rifles, shotguns, SMGs, melee weapons and explosives from Leonida. Search the arsenal and mark what you have used.",
   keywords: ["GTA 6 weapons", "GTA 6 guns", "GTA VI arsenal", "GTA 6 weapons list", "GTA 6 all weapons"],
 });

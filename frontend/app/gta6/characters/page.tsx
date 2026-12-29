@@ -8,7 +8,7 @@ import { Cast } from "./Cast";
 
 export const revalidate = 3600;
 export const generateMetadata = () => gtaMeta("/gta6/characters", "characters", {
-  title: "GTA 6 Characters: Jason, Lucia and the Cast of Leonida",
+  title: "GTA 6 Characters: Jason, Lucia and the Full Cast",
   description: "Meet the characters of GTA 6, from protagonists Jason Duval and Lucia Caminos to the supporting cast of Vice City and Leonida, each with a full profile.",
   keywords: ["GTA 6 characters", "GTA 6 characters list", "Jason Duval", "Lucia Caminos", "GTA VI cast", "who are the characters in GTA 6"],
 });

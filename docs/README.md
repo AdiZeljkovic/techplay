@@ -127,6 +127,9 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   i pregledači, pa bi povratnik prvo vidio staru naslovnicu. Na devu to ispravlja `$tp_page` u nginxu;
   na produkciji isto treba u `nginx-site-techplay.conf`, uz `CDN-Cache-Control` s izvornom vrijednošću
   da Cloudflare i dalje kešira.
+- **Prije objave redizajna, obavezno i nginx `location /api/v1`.** Živi nginx šalje cijeli `/api` Laravelu, a redizajn
+  ima svoje adrese pod `/api` (`games`, `search`, `calendar`, `studios`, `feed`…). Bez te izmjene bi pretraga, „Load more"
+  i dani u kalendaru vraćali 404. Popravljeno samo u `deployment/nginx-site-techplay.conf`; na server mora ručno.
 - **`techplay-next` ima `Restart=always`.** Turbopack zna pasti i izaći s kodom 0, što
   `on-failure` ne računa kao pad, pa bi sajt ostao ugašen.
 - **Redizajn** je na grani `redizajn` u `E:\Projekti\TechPlay-redizajn`. `dev.ps1` pokrenut odatle
@@ -460,7 +463,7 @@ Next.js 16, App Router, React 19, TypeScript. **Redizajn (grana `redizajn`, od 2
 /latest                 Feed
 /games                  [[...facet]]: /genre /platform /series /tag /year, ili /[slug] za igru
 /studios                /[slug] /country/[iso]
-/calendar               /[slug] → trajno na /games/[slug]
+/calendar               /[mjesec-godina] npr. /january-2027; svaki drugi /[slug] → trajno na /games/[slug]
 /profile/[username]     /review/[game]; ekrani: overview library achievements progression timeline reviews taste
 /reader-reviews         recenzije čitalaca, ?game=
 /lists                  /[user]/[slug] /tag/[t]
@@ -516,8 +519,9 @@ s naloga; pregledač pamti samo da je dobrodošlica počela. Brojke su u `php ar
   naslova). Karticu otvara njen naziv; komponenta `Chip` i crteži su obrisani iz `_company/Kit.tsx`. Ne vraćati ih.
 - **Kontakti i zajedničke rečenice** su u `app/_company/copy.ts`. Rok za odgovor je svuda isti:
   dva radna dana.
-- **Naslovi i opisi za Google** su u tabeli `page_seo`; mijenjaju se migracijom i u
-  `PageSeoSeeder` zajedno.
+- **Naslovi i opisi za Google** su u tabeli `page_seo`. Tekst je na jednom mjestu, `database/data/page_seo.php`; čitaju ga i
+  migracija `2026_12_29_220000` i `PageSeoSeeder`. Za kasniju izmjenu promijeni taj fajl i dodaj novu migraciju.
+- **`{year}` u `page_seo`** daje tekuću godinu, a u decembru već sljedeću, jer se tad traže liste za nju. Godinu ne upisivati rukom.
 - **Brisanje naloga briše i `user_integrations`** (Discord i Battle.net tokeni). Do 29. 12. su
   ostajali, iako je politika tvrdila suprotno.
 - **Pogodnosti za podržavaoce koje `/support` nabraja nisu napravljene u kodu.** Prije objave
@@ -832,17 +836,54 @@ nedostajuća integracija je upozorenje i ne prekida ništa.
 
 ## 12. SEO
 
+### Pravila za svaku stranicu (29. 12. 2026.)
+
+- **Naslov do 60 znakova, opis do oko 155.** Prvo ono što ljudi upisuju u pretragu, bez praznih fraza i bez tvrdnji koje
+  stranica ne ispunjava. Naslov iz `page_seo` je konačan; naslov iz koda dobije `| TechPlay`.
+- **Jedan vidljiv H1 koji kaže šta je stranica.** Gdje je dizajn kratak („The Feed", „Release Calendar"), ostatak je u `.sr`.
+- **Podaci za pretraživače** idu kroz `components/Ld.tsx`: `trail()` je putanja, `listing()` lista. Recenzija je `Review`
+  čiji je predmet `VideoGame`. Prosjek ocjena se ne navodi gdje ga nema.
+- **Članak bez svog naslova za Google** pretvara „Ime - review" u „Ime Review" (`_story/meta.ts`).
+
+### Liste igara
+
+- **„Best …" se slaže po ocjeni s težinom glasova**: `(glasovi × ocjena + 25 × 6,9) / (glasovi + 25)`
+  (`GameController`, `TRUST` i `AVERAGE`). Goli prosjek je na vrh stavljao igre s pet glasova.
+- **U indeks idu samo stranice s vlastitim tekstom** u `app/games/facets.ts`. Svaka druga riječ u adresi radi za čitaoca, ali je
+  `noindex`. PS5 i Switch imaju svoje; `/playstation-5` i `/nintendo-switch` vode na njih (301).
+- **`?page=N` je prava stranica**, s vlastitom kanonskom adresom. „Load more games" je običan link koji skripta dopuni; do 40.
+  strane je u indeksu. Link ima `data-stay`, pa ga pravila za učitavanje unaprijed preskaču.
+- **Naslov igre** kaže samo ono što stranica zaista ima (vrijeme prelaska, zahtjevi, trailer): `aboutGame()` i `fit()`.
+
+### Mjeseci u kalendaru
+
+`/calendar/january-2027` je stranica za „games coming out in January 2027". Otvara isti kalendar na tom mjesecu, a ispod je lista
+po danima, koje na `/calendar` nema. Mjesec s manje od tri dana s igrama je `noindex`. Stara adresa `?month=2027-01` i dalje radi, a
+kanonska joj je nova. Imena mjeseci su u `lib/months.ts`; ne uvoziti ih iz `lib/calendar.ts`, jer on povlači serverski kod.
+
 ### Sitemapi
 
-`sitemap.xml` je indeks nad 15 mapa. Igre su podijeljene u 6 fajlova po 50 000:
-**295 024 URL-a**. `Game::indexable()` namjerno izostavlja igre s opisom kraćim
-od 50 znakova nakon skidanja tagova.
+`sitemap.xml` je indeks nad 19 mapa. Igre su u 7 fajlova po 50 000: **303 146 adresa** (29. 12. 2026.). `Game::indexable()`
+namjerno izostavlja igre s opisom kraćim od 50 znakova nakon skidanja tagova.
+
+- **`sitemap-games-sought.xml`** (oko 14 000) su igre koje ljudi zaista traže: nove, najavljene i poznate. Stoji uz veliku mapu
+  da pretraživač ne traži ono bitno među 300 000 adresa. Piše se noću.
+- **`<lastmod>` samo kad je tačan.** Stranica bez pravog datuma izmjene ga nema. Google prestane vjerovati cijeloj mapi čiji su
+  datumi uvijek „danas".
+- **Nema `noindex` adresa u mapi.** Liste žanrova u `SitemapController::GENRES` i `facets.ts` mijenjaju se zajedno.
+- **Testovi na devu prepišu `public/sitemap*.xml` probnim podacima.** Poslije njih pokreni `php artisan sitemap:generate`.
+
+`games:announce` svako jutro u 07:30 javi Bingu i ostalima (IndexNow) nove i najavljene igre, jednim zahtjevom. Bing je u drugoj
+polovini decembra 2026. poslao 1 267 od 2 791 posjete iz pretrage, skoro sve na nove igre.
 
 ### robots.txt
 
-Dozvoljava sve osim `/api/`, `/admin/`, `/_next/data/`, `/login`, `/register` i
-`?_rsc=`. Imenuje Googlebot, Googlebot-News, Bingbot, Mediapartners i AI botove;
-`meta-externalagent` i `Amazonbot` su izričito zabranjeni.
+Piše ga `SitemapController::ROBOTS`. Zabranjeni su `/api/`, `/admin`, `/proxy/`, `/consent` i `?_rsc=` (Googlebot je za dvije
+sedmice 258 puta čitao `/consent`). `meta-externalagent` i `Amazonbot` su zabranjeni svuda.
+
+- **Bot kojeg imenuje posebna grupa ne čita grupu `*`.** Zato se Googlebot i Bingbot ne imenuju: ranije su tako smjeli i ono što
+  je svima ostalima bilo zabranjeno.
+- **`/login` i `/register` se ne zabranjuju**, jer su `noindex`, a to bot vidi samo ako smije otvoriti stranicu.
 
 ### Obrisane igre vraćaju 410
 

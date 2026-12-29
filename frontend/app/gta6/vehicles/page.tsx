@@ -9,7 +9,7 @@ import { crumbs, game, gtaMeta, listOf } from "../meta";
 
 export const revalidate = 3600;
 export const generateMetadata = () => gtaMeta("/gta6/vehicles", "vehicles", {
-  title: "GTA 6 Vehicles: Cars, Bikes, Boats and Aircraft with Pictures",
+  title: "GTA 6 Vehicles List: Cars, Bikes, Boats and Aircraft",
   description: "The GTA 6 vehicle list with pictures: cars, motorcycles, boats and aircraft of Leonida. Search the garage and mark what you have driven.",
   keywords: ["GTA 6 vehicles", "GTA 6 cars", "GTA 6 all cars", "GTA VI vehicle list", "GTA 6 motorcycles"],
 });

@@ -11,7 +11,7 @@ import { DoneHost } from "./Done";
 
 export const revalidate = 900;
 export const generateMetadata = () => gtaMeta("/gta6", "hub", {
-  title: "GTA 6 Hub: Interactive Map, Collectibles, Characters and News",
+  title: "GTA 6 Hub: Map, Collectibles, Characters and News",
   description: "Everything for Grand Theft Auto VI in one place: an interactive map with 11,000+ places and a 100% checklist, characters, vehicles, weapons, our review and the latest news.",
   keywords: ["GTA 6", "Grand Theft Auto VI", "GTA 6 map", "GTA 6 characters", "GTA 6 vehicles", "GTA 6 review", "GTA VI", "GTA 6 guide"],
 });

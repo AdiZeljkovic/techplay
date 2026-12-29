@@ -20,7 +20,7 @@ const idOf = async (p: P["params"]) => Number.parseInt((await p).map, 10) || 0;
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const m = await getMapDetail(await idOf(params));
   if (!m) return { title: "Not found", robots: { index: false, follow: false } };
-  return { title: `${m.name} mastery insights — Guild Wars 2`, description: `All ${m.total} Mastery Insights in ${m.name}, with the nearest waypoint's chat code for each.`, alternates: { canonical: mapHref(m) } };
+  return { title: `${m.name} Mastery Insights in GW2`, description: `All ${m.total} Mastery Insights in ${m.name}, with the nearest waypoint's chat code for each.`, alternates: { canonical: mapHref(m) } };
 }
 
 /* One map's insights, the atlas opened on it. The address is "id-slug"; the id decides. */

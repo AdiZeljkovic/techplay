@@ -82,7 +82,9 @@ html[data-motion="off"] .gdk__d { transition: none; }
 .gdq .em { padding-block: 72px; }
 .gdq .em b { display: block; margin-bottom: 6px; color: var(--x-ink); font: 600 22px/28px var(--head); font-stretch: 116%; }
 .gdq .em button { color: var(--x-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.gq__more { display: flex; justify-content: center; margin-top: 44px; }
+.gq__more, .gq__up { display: flex; justify-content: center; margin-top: 44px; }
+.gq__up { margin: 0 0 32px; }
+.gq__more .btn[aria-disabled] { opacity: .6; }
 .gq__body { padding-bottom: 8px; }
 .gq__ad { margin-top: 64px; padding: 0; }
 
@@ -145,6 +147,7 @@ a.gq__rs { display: inline-flex; align-items: center; }
 /* ---------- narrower desktops: the name gives the row some room ---------- */
 @media (max-width: 1439px) {
   .gq__bar h1 { font-size: 28px; line-height: 36px; }
+  .gq__bar.is-own h1 { overflow: visible; font-size: 24px; line-height: 28px; white-space: normal; text-wrap: balance; }
   .gdq .dd > button span { max-width: 104px; }
 }
 @media (max-width: 1279px) {
@@ -165,7 +168,7 @@ a.gq__rs { display: inline-flex; align-items: center; }
 /* ---------- phone: the name on its own line, the search and the filters under it ---------- */
 @media (max-width: 760px) {
   .gq__bar { flex-wrap: wrap; }
-  .gq__bar h1 { flex: 1 0 100%; }
+  .gq__bar h1, .gq__bar.is-own h1 { flex: 1 0 100%; white-space: normal; text-wrap: balance; }
   .gq__bar .gqs { flex: 1 1 0; min-width: 0; }
   .gdk { row-gap: 24px; padding-top: 12px; }
   .gdk a > b { margin-top: 10px; padding-inline: 4px; font-size: 13px; line-height: 17px; }

@@ -29,6 +29,15 @@ class PageSeo extends Model
     /** Where an editor writes `{games}`, the page prints how many there are. */
     public const GAMES = '{games}';
 
+    /**
+     * `{year}`: the year people are asking about.
+     *
+     * Forty titles carried a typed 2026 and all of them would have been a year
+     * old on the same night. It turns a month early, because "game release
+     * dates 2027" is what December searches for.
+     */
+    public const YEAR = '{year}';
+
     private const TEXTS = ['meta_title', 'meta_description', 'og_title', 'og_description'];
 
     /**
@@ -44,6 +53,9 @@ class PageSeo extends Model
         foreach (self::TEXTS as $column) {
             if (str_contains((string) $row->{$column}, self::GAMES)) {
                 $row->{$column} = str_replace(self::GAMES, self::gamesInWords(), $row->{$column});
+            }
+            if (str_contains((string) $row->{$column}, self::YEAR)) {
+                $row->{$column} = str_replace(self::YEAR, (string) now()->addMonthNoOverflow()->year, $row->{$column});
             }
         }
 

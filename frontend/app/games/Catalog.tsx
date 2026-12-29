@@ -25,7 +25,7 @@ import { Dd, PeekCtx, usePeek, type Opt } from "./Tile";
 type Got = { items: GameCard[]; count: number; more: boolean; ok: boolean };
 export type StageGame = { slug: string; name: string; src: string; pos: string; field: string; released: string; plats: string; genres: string[]; rating: number | null };
 type Mark = "top" | "new" | "soon" | "ahead" | undefined;
-type Props = { total: number; genres: Opt[]; platforms: Opt[]; eras: Opt[]; status: Opt[]; init: Q; first: Got; stage: StageGame[]; heading?: string; fixed?: Q; base?: string };
+type Props = { total: number; genres: Opt[]; platforms: Opt[]; eras: Opt[]; status: Opt[]; init: Q; first: Got; stage: StageGame[]; heading?: string; fixed?: Q; base?: string; page?: number; order?: string };
 const NONE: Q = {};
 
 /* What is shown: production's four views and its two plain orders, in one list. id, the name in the list, the word for it, what it asks for. */
@@ -155,7 +155,7 @@ export function Catalog(p: Props) {
   const [count, setCount] = useState(p.first.count);
   const [more, setMore] = useState(p.first.more);
   const [ok, setOk] = useState(p.first.ok);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(p.page ?? 1);
   const [busy, setBusy] = useState(false);
   const [stale, setStale] = useState(false);
   const [stop, setStop] = useState(false);
@@ -187,11 +187,11 @@ export function Catalog(p: Props) {
   useEffect(() => {
     if (start.current) { start.current = false; return; }
     const u = new URLSearchParams(location.search), out = new URLSearchParams();
-    for (const key of KEYS) if (f[key]) out.set(key, String(f[key]));
+    for (const key of KEYS) if (f[key] && !(key === "ordering" && f.ordering === p.order)) out.set(key, String(f[key]));
     const seen = u.get("game"); if (seen) out.set("game", seen);
     const qs = out.toString(), to = qs ? `${base}?${qs}` : base;
     if (to !== location.pathname + location.search) history.replaceState(history.state, "", to);
-  }, [f, base]);
+  }, [f, base, p.order]);
 
   useEffect(() => {
     if (skip.current) { skip.current = false; return; }
@@ -209,7 +209,9 @@ export function Catalog(p: Props) {
     try { const r = await fetch(`/api/games?${query(page + 1)}`).then(read); if (id !== req.current) return; setItems((x) => [...x, ...r.items.filter((n) => !x.some((o) => o.slug === n.slug))]); setMore(r.more); setPage(page + 1); } catch { if (id === req.current) { setStop(true); say("The next games did not load. Try again.", "bad"); } } finally { if (id === req.current) setBusy(false); }
   };
   const set = (x: Q) => setF((c) => ({ ...c, ...x }));
-  const reset = () => { setTyped(""); setF({}); };
+  const reset = () => { setTyped(""); setF(p.order ? { ordering: p.order } : {}); };
+  /* the page before and the page after have addresses of their own: a reader without scripts and a search engine follow them, everyone else gets the games in place */
+  const toPage = (n: number) => { const o = new URLSearchParams(); for (const key of KEYS) if (f[key] && !(key === "ordering" && f.ordering === p.order)) o.set(key, String(f[key])); if (n > 1) o.set("page", String(n)); return o.size ? `${base}?${o}` : base; };
 
   const ord = f.ordering ?? "-popularity", st = f.status ?? "";
   const shown = ord === "name" ? "az" : ord === "released" ? (st === "upcoming" ? "soon" : "old") : ord === "-released" ? "new" : ord === "-rating" ? "top" : "pop";
@@ -261,11 +263,12 @@ export function Catalog(p: Props) {
         </div>
 
         <div className="wrap fbody gq__body">
+          {(p.page ?? 1) > 1 && <p className="gq__up"><a className="btn" href={toPage((p.page ?? 1) - 1)}>Previous games</a></p>}
           <h2 className="sr" id="h-res" aria-live="polite">{phrase}{stale || !ok ? "" : `, ${fmt(count)}`}</h2>
           {!ok ? <p className="em">The games did not load. <button type="button" onClick={() => setF({ ...f })}>Try again</button></p>
             : items.length === 0 ? <div className="em"><b>Nothing matches that</b><p>Try fewer filters, or a different spelling.</p></div>
             : <ol className={`gdk${busy ? " is-busy" : ""}`} aria-labelledby="h-res">{items.map((g, k) => <Disc key={g.slug} g={g} list={list} mark={mark} z={items.length - k} />)}</ol>}
-          {more && ok && <div className="gq__more"><button className="btn" type="button" disabled={busy} onClick={load}>{busy ? "Loading" : stop ? "Try again" : "Load more games"}</button></div>}
+          {more && ok && <div className="gq__more"><a className="btn" href={toPage(page + 1)} data-stay="" aria-disabled={busy || undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); if (!busy) load(); }}>{busy ? "Loading" : stop ? "Try again" : "Load more games"}</a></div>}
           <aside className="ad gq__ad" aria-label="Advertisement"><DisplayAd /></aside>
         </div>
 

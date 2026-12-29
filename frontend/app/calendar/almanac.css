@@ -27,11 +27,11 @@
 .ck__mo .rnd:hover { background: rgb(var(--x-w) / .16); }
 .ck__ch { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .ck__ch::-webkit-scrollbar { display: none; }
-.ck__ch button { display: inline-flex; flex: none; align-items: baseline; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 20px; color: rgb(var(--x-w) / .9); font: 500 15px/40px var(--body); white-space: nowrap; outline-offset: -3px; transition: background var(--t1), color var(--t1); }
-.ck__ch button small { color: rgb(var(--x-w) / .72); font-size: 13px; font-variant-numeric: tabular-nums; }
-.ck__ch button:hover { background: rgb(var(--x-w) / .14); color: var(--x-ink); }
-.ck__ch button[aria-pressed="true"] { background: var(--x-inv); color: var(--x-on); font-weight: 600; }
-.ck__ch button[aria-pressed="true"] small { color: color-mix(in srgb, var(--x-on) 66%, transparent); }
+.ck__ch a { display: inline-flex; flex: none; align-items: baseline; justify-content: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 20px; color: rgb(var(--x-w) / .9); font: 500 15px/40px var(--body); white-space: nowrap; outline-offset: -3px; transition: background var(--t1), color var(--t1); }
+.ck__ch a small { color: rgb(var(--x-w) / .72); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ck__ch a:hover { background: rgb(var(--x-w) / .14); color: var(--x-ink); }
+.ck__ch a[aria-current] { background: var(--x-inv); color: var(--x-on); font-weight: 600; }
+.ck__ch a[aria-current] small { color: color-mix(in srgb, var(--x-on) 66%, transparent); }
 .ck__fl { display: flex; flex: none; align-items: center; gap: 8px; }
 .ck__rs { height: 48px; padding: 0 8px; color: var(--x-ink); font: 600 15px/20px var(--body); text-decoration: underline; text-decoration-color: rgb(var(--x-w) / .4); text-underline-offset: 4px; white-space: nowrap; }
 .ck__rs:hover { text-decoration-color: var(--x-ink); }
@@ -51,6 +51,22 @@
 .ck .em h2 { margin-bottom: 6px; color: var(--x-ink); font: 600 22px/28px var(--head); font-stretch: 116%; }
 .ck .em button { color: var(--x-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .ck__ad { margin-top: 64px; padding: 0; }
+
+/* a month's own page: its days in words, on the page's own ground, three to a row */
+.ckl { margin-top: 56px; transition: opacity var(--t1); }
+.ckl.is-busy { opacity: .5; }
+.ckl h2 { margin-bottom: 20px; font: 600 32px/40px var(--head); letter-spacing: -.012em; }
+.ckl ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.ckl ol > li { padding: 18px 0; border-top: 1px solid rgb(var(--x-w) / .14); }
+.ckl h3 { color: rgb(var(--x-w) / .72); font: 500 14px/20px var(--body); }
+.ckl ul li { margin-top: 6px; }
+.ckl ul a { display: block; color: var(--x-ink); font: 600 16px/22px var(--body); overflow-wrap: anywhere; }
+.ckl ul a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ckl ul small { display: block; color: rgb(var(--x-w) / .72); font: 400 13px/18px var(--body); }
+.ckl button { min-height: 32px; margin-top: 6px; color: var(--x-ink); font: 600 14px/20px var(--body); text-align: left; text-decoration: underline; text-decoration-color: rgb(var(--x-w) / .4); text-underline-offset: 4px; }
+.ckl button:hover { text-decoration-color: var(--x-ink); }
+@media (max-width: 1099px) { .ckl ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .ckl { margin-top: 40px; } .ckl h2 { font-size: 24px; line-height: 32px; } .ckl ol { grid-template-columns: minmax(0, 1fr); } }
 
 /* the one action a game carries: the bell while it is still to come, the shelf once it is out */
 .ck .track--icon, .dk .shb { position: static; display: grid; place-items: center; flex: none; gap: 0; width: 38px; height: 38px; padding: 0; border-radius: 50%; background: rgb(var(--x-w) / .14); box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .34); color: var(--x-ink); opacity: 1; transition: background var(--t1), box-shadow var(--t1), color var(--t1); }
@@ -150,7 +166,7 @@
   .ck__bar h1 { flex: 1 1 auto; }
   .ck__mo { order: 3; flex: 1 0 100%; }
   .ck__ch { flex: 1; }
-  .ck__ch button { flex: 1 0 auto; }
+  .ck__ch a { flex: 1 0 auto; }
   /* the month lies across the top, the day's sheet under it */
   .dk { --d: 44px; grid-template-columns: minmax(0, 1fr); }
   .ckr > a { grid-template-columns: 108px minmax(0, 1fr); gap: 14px; }
