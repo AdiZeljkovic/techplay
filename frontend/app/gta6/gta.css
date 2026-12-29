@@ -157,9 +157,6 @@
 .gtq summary::-webkit-details-marker { display: none; }
 .gtq summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border-right: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(45deg); transition: transform var(--t2) var(--ease); }
 .gtq details[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
-.gtsrc { max-width: 1000px; margin-top: 20px; color: rgba(255,255,255,.84); font: 400 15px/28px var(--body); }
-.gtsrc a { color: #fff; text-decoration: underline; text-decoration-color: rgba(255,255,255,.5); text-underline-offset: 4px; }
-.gtsrc a:hover { text-decoration-color: #fff; }
 .gtq details p { padding: 0 20px 20px; color: rgba(255,255,255,.92); font: 400 16px/26px var(--body); }
 
 @media (max-width: 1280px) {

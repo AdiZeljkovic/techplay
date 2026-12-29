@@ -77,17 +77,6 @@ const SINCE: [string, string, string][] = [
   ["11 December 2026", "The score", "The original music by Justice comes out as an album"],
 ];
 
-const SOURCES: [string, string][] = [
-  ["Take-Two", "https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records"],
-  ["PlayStation Store", BUY.ps],
-  ["Xbox", BUY.xbox],
-  ["Rockstar's update notes", "https://support.rockstargames.com/articles/2Xfk96a8GyQSMKFrogTzNL/gtavi-title-update-930-087-001-notes-ps5-xbox-series-x-or-s"],
-  ["Metacritic", "https://www.metacritic.com/game/grand-theft-auto-vi/"],
-  ["GamesBeat on PC", "https://gamesbeat.com/grand-theft-auto-vis-pc-release-is-slated-for-q1-2027/"],
-  ["Digital Foundry's tests, via Wccftech", "https://wccftech.com/playstation-5-pro-grand-theft-auto-vi-60-fps-most-stable/amp/"],
-  ["Shacknews on the map", "https://www.shacknews.com/article/151228/what-is-the-map-size-gta-6"],
-];
-
 const questions = (places: number): [string, string][] => [
   ["Is GTA 6 on PC?", "Not yet. Rockstar has only released it on PlayStation 5 and Xbox Series X|S. GamesBeat reports a PC version for the first quarter of 2027, but nothing is official. Anything offered as GTA 6 for PC today is not Rockstar's, and Take-Two has been having unofficial ports taken down."],
   ["Is there a GTA 6 Online?", "No. GTA 6 is a single-player game and Rockstar has not announced an online mode or a date. Bloomberg reports that one is expected in 2027, and Kotaku's sources say it is unlikely before summer. GTA Online for GTA 5 is still running."],
@@ -131,7 +120,6 @@ export default async function Know() {
           <h2>Questions people ask</h2>
           {/* two columns that open on their own, so an answer never leaves a hole beside it */}
           <div className="gtq">{[faq.slice(0, half), faq.slice(half)].map((col, i) => <div key={i}>{col.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>)}</div>
-          <p className="gtsrc">Sources: {SOURCES.map(([t, h], i) => <span key={h}>{i > 0 && ", "}<a href={h} target="_blank" rel="noopener noreferrer">{t}</a></span>)}.</p>
         </section>
         <More at="/gta6/everything-we-know" />
       </main>
