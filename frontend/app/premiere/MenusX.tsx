@@ -1,3 +1,4 @@
+import { shot } from "@/lib/shot";
 import type { ReactNode } from "react";
 import { Mx } from "./Mx";
 import { SITE } from "@/lib/premiere";
@@ -16,7 +17,7 @@ function Card({ href, img, pos, label, stamp, score, title, sub }: { href: strin
   return (
     <a className="mxc" href={href}>
       <span className="mxc__p">
-        <img src={img} alt="" loading="lazy" referrerPolicy="no-referrer" style={pos ? { objectPosition: pos } : undefined} />
+        <img src={shot(img, 640)} alt="" loading="lazy" referrerPolicy="no-referrer" style={pos ? { objectPosition: pos } : undefined} />
         {score != null && <i className="sc"><b>{score.toFixed(1)}</b></i>}
       </span>
       <span className="mxc__x">
@@ -69,7 +70,7 @@ export function menusX(d: any): Record<string, ReactNode> {
             <div className="mx__gen">
               {d.genres.map((g: any) => (
                 <a className="mxc mxc--s" key={g.name} href={g.url}>
-                  <span className="mxc__p"><img src={g.src} alt="" loading="lazy" referrerPolicy="no-referrer" style={g.pos ? { objectPosition: g.pos } : undefined} /></span>
+                  <span className="mxc__p"><img src={shot(g.src, 640)} alt="" loading="lazy" referrerPolicy="no-referrer" style={g.pos ? { objectPosition: g.pos } : undefined} /></span>
                   <span className="mxc__x"><b>{g.name}</b>{g.count != null && <i>{nf(g.count)}</i>}</span>
                 </a>
               ))}

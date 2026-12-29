@@ -1,3 +1,4 @@
+import { shot } from "@/lib/shot";
 import { Glyph } from "@/components/Glyph";
 import { SITE } from "@/lib/api";
 import type { getPremiere } from "@/lib/premiere";
@@ -20,7 +21,7 @@ export function Community({ players, discord }: { players: Player[]; discord: { 
             <a href={`${SITE}/profile/${p.username}`}>
               <span className="hh__s"><img src={p.src} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: p.pos }} /></span>
               <span className="hh__x"><strong>{nf(p.hours)}</strong><span>hours in <b>{p.game}</b></span></span>
-              <span className="hh__w">{p.avatar && <img src={p.avatar} alt="" width={36} height={36} loading="lazy" />}<span><b>{p.name}</b><small>{p.rank}, Level {p.level}</small></span></span>
+              <span className="hh__w">{p.avatar && <img src={shot(p.avatar, 128)} alt="" width={36} height={36} loading="lazy" />}<span><b>{p.name}</b><small>{p.rank}, Level {p.level}</small></span></span>
               <Pad />
             </a>
           </li>

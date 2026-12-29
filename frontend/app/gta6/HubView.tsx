@@ -1,4 +1,5 @@
 "use client";
+import { shot } from "@/lib/shot";
 import { useEffect, useState } from "react";
 import { Glyph } from "@/components/Glyph";
 import { store } from "@/lib/client";
@@ -42,7 +43,7 @@ const Cards = ({ items }: { items: Story[] }) => (
   <div className="lte lte--row">
     {items.map((a) => (
       <a className="lte__c" href={a.href} key={a.href}>
-        <span className="lte__p">{a.image && <img src={a.image} alt="" width={640} height={360} loading="lazy" />}</span>
+        <span className="lte__p">{a.image && <img src={shot(a.image, 640)} alt="" width={640} height={360} loading="lazy" />}</span>
         <span className="lte__x"><small className="lte__k"><strong>{a.label}</strong></small><b>{a.title}</b></span>
       </a>
     ))}
@@ -100,9 +101,9 @@ export function HubView({ counts, total, cast, things, news, review }: Props) {
   return (
     <main id="main" className="vc gh">
       <section className="gh__top">
-        <img className="gh__art" src="/gta6/hero.jpg" alt="" fetchPriority="high" />
+        <img className="gh__art" src={shot("/gta6/hero.jpg", 1920)} alt="" fetchPriority="high" />
         <div className="gh__in wrap">
-          <h1><img src="/gta6/logo.png" alt="GTA 6 Hub: Grand Theft Auto VI" width={245} height={200} /></h1>
+          <h1><img src={shot("/gta6/logo.png", 640)} alt="GTA 6 Hub: Grand Theft Auto VI" width={245} height={200} /></h1>
           <p>Out now on PlayStation 5 and <span>Xbox Series X|S</span>.</p>
           <div className="gh__v">
             <a className="pill" href="/gta6/map">Open the map<span className="disc" aria-hidden="true" /></a>
@@ -114,7 +115,7 @@ export function HubView({ counts, total, cast, things, news, review }: Props) {
       <section className="ghm wrap" aria-labelledby="gm-h">
         <header className="gh__h"><h2 id="gm-h">The map of Leonida</h2></header>
         <div className="ghm__b">
-          <a className="ghm__map" href="/gta6/map" aria-label="Open the interactive map"><img src="/gta6/leonida.webp" alt="" loading="lazy" />{total > 0 && <span><b>{nf(total)}</b> places, from safes and stunt jumps to every collectible card</span>}</a>
+          <a className="ghm__map" href="/gta6/map" aria-label="Open the interactive map"><img src={shot("/gta6/leonida.webp", 1200)} alt="" loading="lazy" />{total > 0 && <span><b>{nf(total)}</b> places, from safes and stunt jumps to every collectible card</span>}</a>
           <Checklist counts={counts} />
         </div>
       </section>

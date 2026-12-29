@@ -1,3 +1,4 @@
+import { shot } from "@/lib/shot";
 import type { ReactNode } from "react";
 
 /* What the pages under the hub share. They have no bar of their own: a link back at the top, the rest of the hub at the bottom. */
@@ -12,7 +13,7 @@ export const DOORS: Door[] = [
 
 export const Doors = ({ items }: { items: Door[] }) => (
   <section className="ghd wrap" aria-label="More in the hub">
-    <ul>{items.map((d) => <li key={d.h}><a href={d.h}><img src={d.art} alt="" style={{ objectPosition: d.pos }} loading="lazy" /><span><b>{d.t}</b><small>{d.s}</small></span></a></li>)}</ul>
+    <ul>{items.map((d) => <li key={d.h}><a href={d.h}><img src={shot(d.art, 640)} alt="" style={{ objectPosition: d.pos }} loading="lazy" /><span><b>{d.t}</b><small>{d.s}</small></span></a></li>)}</ul>
   </section>
 );
 export const More = ({ at }: { at: string }) => <Doors items={DOORS.filter((d) => d.h !== at)} />;
@@ -23,7 +24,7 @@ export const Back = ({ to = [] }: { to?: [string, string][] }) => (
 
 export const Head = ({ art, pos, title, children }: { art: string; pos: string; title: string; children: ReactNode }) => (
   <section className="gth">
-    <img src={art} alt="" style={{ objectPosition: pos }} fetchPriority="high" />
+    <img src={shot(art, 1920)} alt="" style={{ objectPosition: pos }} fetchPriority="high" />
     <div className="wrap"><Back /><h1>{title}</h1><p>{children}</p></div>
   </section>
 );

@@ -1,3 +1,4 @@
+import { shot } from "@/lib/shot";
 import type { CSSProperties } from "react";
 import "./about-page.css";
 import { Glyph } from "@/components/Glyph";
@@ -25,7 +26,7 @@ const Go = () => <svg className="abt__go" viewBox="0 0 16 16" fill="none" stroke
 const Pill = ({ to }: { to: [string, string] }) => <a className="pill" href={to[1]}>{to[0]}<span className="disc" aria-hidden="true" /></a>;
 const Btn = ({ to }: { to: [string, string] }) => <a className="btn" href={to[1]}>{to[0]}</a>;
 const Dot = () => <span className="abt__dot" aria-hidden="true" />;
-const Face = ({ p, size }: { p: Writer; size: number }) => <span className="abt__face">{p.avatar ? <img src={p.avatar} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" /> : initials(p.name)}</span>;
+const Face = ({ p, size }: { p: Writer; size: number }) => <span className="abt__face">{p.avatar ? <img src={shot(p.avatar, 256)} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" /> : initials(p.name)}</span>;
 
 export function AboutPage({ d }: { d: About }) {
   const n = d.people.length;
@@ -50,7 +51,7 @@ export function AboutPage({ d }: { d: About }) {
       {/* ---- who we are: the words run to the page's right edge, the picture is as tall as they are ---- */}
       <section className="wrap" id="story">
         <div className="abt__who">
-          <figure className="abt__ph" {...rv()}><img src="/about/desk.webp" alt={WHO.alt} width={1251} height={884} /></figure>
+          <figure className="abt__ph" {...rv()}><img src={shot("/about/desk.webp", 1080)} alt={WHO.alt} width={1251} height={884} /></figure>
           <div {...rv(80)}>
             <h2>{WHO.head}</h2>
             <p className="abt__say">{WHO.text.replace("{n}", spell(n))}</p>
@@ -73,7 +74,7 @@ export function AboutPage({ d }: { d: About }) {
           {DESKS.map((k, i) => (
             <li key={k.name} {...rv(i * 60)}>
               <a className="abt__desk" href={k.href}>
-                <figure><img src={k.src} alt={k.alt} width={1200} height={740} loading="lazy" /></figure>
+                <figure><img src={shot(k.src, 828)} alt={k.alt} width={1200} height={740} loading="lazy" /></figure>
                 <h3>{k.name}<Go /></h3>
                 <p>{k.text}</p>
               </a>
@@ -140,7 +141,7 @@ export function AboutPage({ d }: { d: About }) {
             )}
             <div className="abt__acts"><Pill to={BASE.more} /></div>
           </div>
-          <figure className="abt__set" {...rv(80)}><img className="is-dk" src="/about/platform.webp" alt={BASE.alt} width={1080} height={750} loading="lazy" /><img className="is-lt" src="/about/platform-light.webp" alt={BASE.alt} width={1080} height={750} loading="lazy" /></figure>
+          <figure className="abt__set" {...rv(80)}><img className="is-dk" src={shot("/about/platform.webp", 1080)} alt={BASE.alt} width={1080} height={750} loading="lazy" /><img className="is-lt" src={shot("/about/platform-light.webp", 1080)} alt={BASE.alt} width={1080} height={750} loading="lazy" /></figure>
         </div>
         <div className="abt__rule" />
         <div className="abt__lib" {...rv()}>
@@ -196,7 +197,7 @@ export function AboutPage({ d }: { d: About }) {
               <p>{TOUCH.text}</p>
               <div className="abt__acts"><Pill to={TOUCH.more} /><Btn to={PART.more} /></div>
             </div>
-            <div className="abt__art" aria-hidden="true"><img className="is-dk" src="/about/mark.webp" alt="" width={1070} height={664} loading="lazy" /><img className="is-lt" src="/about/mark-light.webp" alt="" width={1070} height={664} loading="lazy" /></div>
+            <div className="abt__art" aria-hidden="true"><img className="is-dk" src={shot("/about/mark.webp", 828)} alt="" width={1070} height={664} loading="lazy" /><img className="is-lt" src={shot("/about/mark-light.webp", 828)} alt="" width={1070} height={664} loading="lazy" /></div>
           </div>
           <ul className="abt__mail">
             {INBOX.map(([t, what, m]) => <li key={m}><a href={`mailto:${m}`}><small>{t}</small><p>{what}</p><b>{m}<Go /></b></a></li>)}

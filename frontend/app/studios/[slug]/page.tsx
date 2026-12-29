@@ -1,3 +1,4 @@
+import { shot } from "@/lib/shot";
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -194,7 +195,7 @@ export default async function StudioPage({ params }: P) {
                     <li key={g.slug} style={css({ "--c": g.field })}>
                       <a href={`/games/${g.slug}`}>
                         <span className="ctg__l">
-                          <span className="ctg__p"><img src={g.art} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: g.pos }} /></span>
+                          <span className="ctg__p"><img src={shot(g.art, 640)} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: g.pos }} /></span>
                           <span className="ctg__x"><b>{g.name}</b><small>{[g.year, g.plats].filter(Boolean).join(" \u00B7 ") || "\u00A0"}</small></span>
                         </span>
                       </a>
@@ -214,7 +215,7 @@ export default async function StudioPage({ params }: P) {
                 <div className={`lte lte--row gmf__news n${news.length}`}>
                   {news.map((a) => (
                     <a className="lte__c" key={a.href} href={a.href}>
-                      <span className="lte__p"><img src={a.img} alt="" loading="lazy" referrerPolicy="no-referrer" /></span>
+                      <span className="lte__p"><img src={shot(a.img, 640)} alt="" loading="lazy" referrerPolicy="no-referrer" /></span>
                       <span className="lte__x"><small className="lte__k"><strong>News</strong>{a.when && <span>{a.when}</span>}</small><b>{a.title}</b></span>
                     </a>
                   ))}

@@ -154,7 +154,7 @@ export function Auth({ mode: start, q, members, wall }: Props) {
 
   const solo = mode !== "login" && mode !== "register";
   /* Eight columns of covers, each list doubled so the slow drift loops without a seam */
-  const COLS = 8, cols = Array.from({ length: COLS }, (_, i) => wall.filter((_, k) => k % COLS === i));
+  const COLS = 8, cols = Array.from({ length: COLS }, (_, i) => wall.filter((_, k) => k % COLS === i).slice(0, 5));
   return (
     <main id="main" className={`acc acc--${mode}${solo ? " acc--solo" : ""}`}>
       <div className="acc__form">

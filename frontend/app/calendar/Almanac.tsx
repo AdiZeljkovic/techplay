@@ -1,4 +1,6 @@
 "use client";
+import { useNear } from "@/lib/near";
+import { shot } from "@/lib/shot";
 import { DisplayAd } from "@/components/ads/AdSense";
 import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Track } from "@/components/Session";
@@ -76,6 +78,7 @@ function Stage({ items, today, lead }: { items: Feat[]; today: string; lead: num
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const near = useNear(i, items.length);
   const n = items.length, s = items[i];
   if (!s) return null;
   const go = (k: number) => { const t = (k + n) % n; setI(t); tabs.current[t]?.focus(); };
@@ -90,12 +93,12 @@ function Stage({ items, today, lead }: { items: Feat[]; today: string; lead: num
     <div className="hxa cka" style={{ ["--amb" as string]: s.field } as CSSProperties}>
       <div className="wrap hxa__in">
         <div className="hxa__stage" {...hold}>
-          {items.map((x, k) => <a key={x.slug} className={k === i ? "on" : undefined} href={`/games/${x.slug}`} tabIndex={-1} aria-hidden="true"><img src={x.src} alt="" referrerPolicy="no-referrer" style={{ objectPosition: x.pos }} {...(k === lead ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} /></a>)}
+          {items.map((x, k) => <a key={x.slug} className={k === i ? "on" : undefined} href={`/games/${x.slug}`} tabIndex={-1} aria-hidden="true"><img src={near(k) ? x.src : undefined} alt="" referrerPolicy="no-referrer" style={{ objectPosition: x.pos }} {...(k === lead ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} /></a>)}
         </div>
         <div className="hxa__list" role="tablist" aria-orientation="vertical" aria-label="The biggest games still to come" {...hold}>
           {items.map((x, k) => (
             <button key={x.slug} id={`st-${x.slug}`} ref={(el) => { tabs.current[k] = el; }} role="tab" type="button" className="hxa__row" aria-selected={k === i} aria-controls="stage-panel" tabIndex={k === i ? 0 : -1} onClick={() => setI(k)} onKeyDown={keys(k)}>
-              <img src={x.src} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: x.pos }} />
+              <img src={shot(x.src, 384)} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: x.pos }} />
               <span className="cka__x"><b>{x.name}</b><small>{[x.plats, away(x.on, today)].filter(Boolean).join(" · ")}<span className="sr">, {FULL.format(Date.parse(x.on))}</span></small></span>
               <span className="cka__lf" aria-hidden="true"><i>{MON[Number(x.on.slice(5, 7)) - 1]}</i><em>{Number(x.on.slice(8))}</em></span>
               {k === i && <span className="hxa__bar" aria-hidden="true"><i key={x.slug} style={{ animationPlayState: running ? "running" : "paused" }} onAnimationEnd={() => setI((k + 1) % n)} /></span>}

@@ -1,4 +1,5 @@
 "use client";
+import { shot } from "@/lib/shot";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSession } from "@/components/Session";
 import { ApiError, refresh, say, send, useApi, why } from "@/lib/client";
@@ -79,7 +80,7 @@ export type Q = { data: unknown; error: ApiError | null; message: string | null;
 
 /* What a visitor would get for signing in: every part of the advisor in a line */
 const PARTS = [["What next", "/gw2/next", "next", "Three things worth doing now, with the reason and how sure we are."], ["Overview", "/gw2/hero", "dashboard", "Your character's gear and the figures that matter, on one screen."], ["Ascended", "/gw2/ascended", "ascended", "Which pieces are left, and what they cost after what you own."], ["Achievements", "/gw2/achievements", "achievements", "Your real point total, and the ones a step from done."], ["Masteries", "/gw2/masteries", "masteries", "What your points buy today, and where the next ones are."], ["Fractals", "/gw2/fractals", "fractals", "Agony Resistance on each character, and today's fractals."], ["Raids and bosses", "/gw2/content", "raids", "What you cleared before the reset, and what is still open."], ["Legendary", "/gw2/legendary", "legendary", "Every legendary, and a plan for each one with a known recipe."]] as const;
-const Offer = () => <section aria-labelledby="tyr-of" className="offer"><h2 id="tyr-of">What it reads for you</h2><ul className="gds gds--p">{PARTS.map(([t, h, art, line]) => <li key={h}><a href={h}><img src={`/gw2/${art}.webp`} alt="" loading="lazy" /><b>{t}</b><small>{line}</small></a></li>)}</ul></section>;
+const Offer = () => <section aria-labelledby="tyr-of" className="offer"><h2 id="tyr-of">What it reads for you</h2><ul className="gds gds--p">{PARTS.map(([t, h, art, line]) => <li key={h}><a href={h}><img src={shot(`/gw2/${art}.webp`, 640)} alt="" loading="lazy" /><b>{t}</b><small>{line}</small></a></li>)}</ul></section>;
 
 /* What stands in for the figures while there are none to show. what: the page's own sentence about what it would show. needs: the
    permission without which it can never show it, so a key that lacks it is not told to wait for a read. */

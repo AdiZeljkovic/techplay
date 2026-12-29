@@ -1,4 +1,6 @@
 "use client";
+import { useNear } from "@/lib/near";
+import { shot } from "@/lib/shot";
 import { DisplayAd } from "@/components/ads/AdSense";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Ic } from "@/components/Ic";
@@ -79,6 +81,7 @@ function Stage({ items, open }: { items: StageGame[]; open: (g: Seed, list?: See
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const near = useNear(i, items.length);
   const n = items.length, s = items[i];
   if (!s) return null;
   const go = (k: number) => { const t = (k + n) % n; setI(t); tabs.current[t]?.focus(); };
@@ -93,12 +96,12 @@ function Stage({ items, open }: { items: StageGame[]; open: (g: Seed, list?: See
     <div className="hxa gqa" style={{ ["--amb" as string]: s.field } as CSSProperties}>
       <div className="wrap hxa__in">
         <div className="hxa__stage" {...hold}>
-          {items.map((x, k) => <a key={x.slug} className={k === i ? "on" : undefined} href={`/games/${x.slug}`} tabIndex={-1} aria-hidden="true"><img src={x.src} alt="" style={{ objectPosition: x.pos }} {...(k === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} /></a>)}
+          {items.map((x, k) => <a key={x.slug} className={k === i ? "on" : undefined} href={`/games/${x.slug}`} tabIndex={-1} aria-hidden="true"><img src={near(k) ? x.src : undefined} alt="" style={{ objectPosition: x.pos }} {...(k === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} /></a>)}
         </div>
         <div className="hxa__list" role="tablist" aria-orientation="vertical" aria-label="Featured games" {...hold}>
           {items.map((x, k) => (
             <button key={x.slug} id={`st-${x.slug}`} ref={(el) => { tabs.current[k] = el; }} role="tab" type="button" className="hxa__row" aria-selected={k === i} aria-controls="stage-panel" tabIndex={k === i ? 0 : -1} onClick={() => setI(k)} onKeyDown={keys(k)}>
-              <img src={x.src} alt="" loading="lazy" style={{ objectPosition: x.pos }} />
+              <img src={shot(x.src, 384)} alt="" loading="lazy" style={{ objectPosition: x.pos }} />
               <span><small>{[x.released.slice(0, 4), x.plats].filter(Boolean).join(" · ")}{x.rating != null && <i className="sc sc--xs">{x.rating.toFixed(1)}</i>}</small><b>{x.name}</b></span>
               {k === i && <span className="hxa__bar" aria-hidden="true"><i key={x.slug} style={{ animationPlayState: running ? "running" : "paused" }} onAnimationEnd={() => setI((k + 1) % n)} /></span>}
             </button>

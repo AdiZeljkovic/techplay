@@ -1,3 +1,4 @@
+import { shot } from "@/lib/shot";
 import { generatePageMetadata } from "@/lib/seo";
 import { Shell } from "../studios/Shell";
 import { getReviews } from "@/lib/premiere";
@@ -90,7 +91,7 @@ export default async function Page() {
               {latest.map((r, i) => (
                 <li key={r.url} {...rv(i * 50)}>
                   <a className="cpg__rv" href={r.url}>
-                    <figure><img src={r.art.src} alt="" loading="lazy" referrerPolicy="no-referrer" /><span className="sc"><b>{r.score.toFixed(1)}</b></span></figure>
+                    <figure><img src={shot(r.art.src, 640)} alt="" loading="lazy" referrerPolicy="no-referrer" /><span className="sc"><b>{r.score.toFixed(1)}</b></span></figure>
                     <div><span className="cpg__k">{word(r.score)}</span><h3>{r.game}</h3>{r.author && <small>Reviewed by {r.author}</small>}</div>
                   </a>
                 </li>

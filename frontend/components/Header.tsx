@@ -5,7 +5,7 @@ import { Icon } from "./ui";
 import { Bell } from "./Bell";
 import { ThemeButton } from "./Theme";
 import { CartBtn } from "./CartBtn";
-import { Chats } from "./chat/Chats";
+import dynamic from "next/dynamic";
 import { COUNTS, type Counts } from "./chat/data";
 import { RankUp, rankMe } from "./RankUp";
 import { useSession } from "./Session";
@@ -14,6 +14,10 @@ import { NAV, type NavItem } from "@/lib/nav";
 import type { ReactNode } from "react";
 import { SITE } from "@/lib/api";
 import { rankColor, rankMini, rankTitle } from "@/lib/ranks";
+
+/* The chat card is a third of the site's own script and a guest never opens it: fetched for members, once the page is quiet */
+const card = () => import("./chat/Chats");
+const Chats = dynamic(() => card().then((m) => m.Chats), { ssr: false });
 
 function Panel({ item, open }: { item: NavItem; open: boolean }) {
   return (
@@ -65,6 +69,7 @@ export function Header({ nav = NAV, panels, tints, wide }: { nav?: NavItem[]; pa
   /* the numbers on the envelope and the bell, once a minute as on production, and when the reader comes back to the tab */
   const counts = useApi<Counts>(member ? COUNTS : null, { every: 60000 }), unread = counts.data?.unread_messages ?? 0;
   const { reload: recount } = counts;
+  useEffect(() => { if (!member) return; const t = setTimeout(() => void card().catch(() => {}), 2500); return () => clearTimeout(t); }, [member]);
   useEffect(() => { if (!member) return; const f = () => { if (!document.hidden) void recount(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [member, recount]);
   const [rank, setRank] = useState<string | null>(null), asked = useRef(false);
   const hoverT = useRef<ReturnType<typeof setTimeout>>(undefined);

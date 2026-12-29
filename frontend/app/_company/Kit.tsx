@@ -1,3 +1,4 @@
+import { shot } from "@/lib/shot";
 import type { CSSProperties, ReactNode } from "react";
 import "./about-page.css";
 import "./pages.css";
@@ -79,7 +80,7 @@ export function Touch({ id = "contact", eye, head, text, note, more, mail, child
             {more}
             {note && <p className="cpg__fine">{note}</p>}
           </div>
-          <div className="abt__art" aria-hidden="true"><img className="is-dk" src="/about/mark.webp" alt="" width={1070} height={664} loading="lazy" /><img className="is-lt" src="/about/mark-light.webp" alt="" width={1070} height={664} loading="lazy" /></div>
+          <div className="abt__art" aria-hidden="true"><img className="is-dk" src={shot("/about/mark.webp", 828)} alt="" width={1070} height={664} loading="lazy" /><img className="is-lt" src={shot("/about/mark-light.webp", 828)} alt="" width={1070} height={664} loading="lazy" /></div>
         </div>
         {mail && <ul className="abt__mail">{mail.map(([t, what, m]) => <li key={m}><a href={`mailto:${m}`}><small>{t}</small><p>{what}</p><b>{m}<Go /></b></a></li>)}</ul>}
       </div>
@@ -94,7 +95,7 @@ export const Checks = ({ items }: { items: string[] }) => (
 
 /* a person's picture in a circle, or their initials where the server has no picture */
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-export const Face = ({ name, avatar, size }: { name: string; avatar: string | null; size: number }) => <span className="abt__face">{avatar ? <img src={avatar} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" /> : initials(name)}</span>;
+export const Face = ({ name, avatar, size }: { name: string; avatar: string | null; size: number }) => <span className="abt__face">{avatar ? <img src={shot(avatar, 256)} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" /> : initials(name)}</span>;
 
 /* the legal family, as the row under the head of each of its pages */
 export const LEGAL: [string, string][] = [["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"], ["Cookie Policy", "/cookies"], ["Impressum", "/impressum"]];

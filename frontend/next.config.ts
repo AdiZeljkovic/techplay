@@ -94,7 +94,7 @@ const nextConfig: NextConfig = {
               // loads, no message is ever drawn, every European reader keeps
               // the denied default, and AdSense goes on reporting that we have
               // no CMP while we believe we have one.
-              `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://www.facebook.com https://accounts.google.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://adservice.google.com https://fundingchoicesmessages.google.com https://challenges.cloudflare.com https://*.adtrafficquality.google https://static.cloudflareinsights.com https://*.clarity.ms ${PAYPAL}`,
+              `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://accounts.google.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://adservice.google.com https://fundingchoicesmessages.google.com https://challenges.cloudflare.com https://*.adtrafficquality.google https://static.cloudflareinsights.com https://*.clarity.ms ${PAYPAL}`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               // Permissive img-src to allow all CDNs (avatars, banners, game covers, ads)
@@ -155,7 +155,7 @@ const nextConfig: NextConfig = {
        * because the trap is the pattern, not the folder.
        */
       ...[
-        '/images/:file*', '/ranks/:file*', '/art/:file*', '/brand/:file*', '/menu/:file*', '/tools/:file*', '/about/:file*',
+        '/images/:file*', '/ranks/:file*', '/art/:file*', '/brand/:file*', '/menu/:file*', '/tools/:file*', '/about/:file*', '/gw2/:file*', '/community/:file*',
         // Brand marks sit at the root and are on every page.
         '/techplay-logo.png', '/techplay-mark.png', '/logo.png',
         '/favicon.ico', '/favicon-16x16.png', '/favicon-32x32.png', '/apple-touch-icon.png',

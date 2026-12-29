@@ -20,7 +20,7 @@ export default async function Gta6() {
   const [map, cast, cars, guns, news, review] = await Promise.all([getMapCounts(), getCast(), getThings("vehicles"), getThings("weapons"), getNews(), getReview()]);
   return (
     <Shell>
-      <Ld of={[game({ description: "Open-world action-adventure game set in Vice City and the state of Leonida, out since November 19, 2026.", applicationCategory: "Game", image: `${HUB}/og-hub.png` }), crumbs()]} />
+      <Ld of={[game({ description: "Open-world action-adventure game set in Vice City and the state of Leonida, out since November 19, 2026.", applicationCategory: "Game", image: `${HUB}/og-hub.jpg` }), crumbs()]} />
       <DoneHost><HubView counts={map.counts} total={map.total} cast={cast} things={{ vehicles: cars.length, weapons: guns.length }} news={news} review={review} /></DoneHost>
     </Shell>
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useNear } from "@/lib/near";
 import type { PSlide } from "@/lib/premiere";
 
 /* The front page's hero ("Okvir", chosen 2026-12-22). The story's picture stands whole and sharp in a frame, the five stories
@@ -10,6 +11,7 @@ export function HeroFrame({ slides }: { slides: PSlide[] }) {
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const near = useNear(i, slides.length);
   const n = slides.length, s = slides[i];
   if (!s) return null;
   const go = (k: number) => { const t = (k + n) % n; setI(t); tabs.current[t]?.focus(); };
@@ -25,7 +27,7 @@ export function HeroFrame({ slides }: { slides: PSlide[] }) {
     <div className="hxa" style={{ ["--amb" as string]: s.field ?? s.color } as CSSProperties}>
       <div className="wrap hxa__in">
         <div className="hxa__stage" {...hold}>
-          {slides.map((x, k) => <a key={x.id} className={k === i ? "on" : undefined} href={x.href} tabIndex={-1} aria-hidden="true"><img src={x.art} alt="" style={{ objectPosition: x.pos }} {...(k === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} /></a>)}
+          {slides.map((x, k) => <a key={x.id} className={k === i ? "on" : undefined} href={x.href} tabIndex={-1} aria-hidden="true"><img src={near(k) ? x.art : undefined} alt="" style={{ objectPosition: x.pos }} {...(k === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} /></a>)}
         </div>
         <div className="hxa__list" role="tablist" aria-orientation="vertical" aria-label="Featured stories" {...hold}>
           {slides.map((x, k) => (

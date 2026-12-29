@@ -1,4 +1,5 @@
 "use client";
+import { shot } from "@/lib/shot";
 import { DisplayAd } from "@/components/ads/AdSense";
 import { useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Icon } from "@/components/ui";
@@ -35,7 +36,7 @@ const Where = ({ s }: { s: { country: string; founded: string } }) => <small>{s.
 
 /* A studio's plate: its mark on white, or its first letters when the record has no mark */
 const Plate = ({ s, eager }: { s: Mini; eager?: boolean }) => <span className="stp">{s.logo ? <img src={s.logo} alt="" loading={eager ? undefined : "lazy"} referrerPolicy="no-referrer" /> : <b aria-hidden="true">{s.name.slice(0, 2)}</b>}</span>;
-const Pic = ({ src, pos, eager }: { src: string; pos: string; eager?: boolean }) => <img src={src} alt="" referrerPolicy="no-referrer" style={{ objectPosition: pos }} {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} />;
+const Pic = ({ src, pos, eager }: { src: string; pos: string; eager?: boolean }) => <img src={shot(src, eager ? 1200 : 640)} alt="" referrerPolicy="no-referrer" style={{ objectPosition: pos }} {...(eager ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} />;
 
 /* The front page's frame, holding the houses. What is framed is the studio: its mark, and the games it made. */
 function Stage({ items }: { items: House[] }) {

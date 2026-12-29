@@ -1,3 +1,4 @@
+import { shot } from "@/lib/shot";
 import type { CSSProperties, ReactNode } from "react";
 import { DisplayAd } from "@/components/ads/AdSense";
 import { notFound } from "next/navigation";
@@ -260,7 +261,7 @@ export async function GameFile({ slug }: { slug: string }) {
                 <div className={`lte lte--row gmf__news n${news.length}`}>
                   {news.map((a) => (
                     <a className="lte__c" key={a.href} href={a.href}>
-                      <span className="lte__p"><img src={a.img} alt="" loading="lazy" referrerPolicy="no-referrer" />{a.score != null && <i className="sc" aria-label={`Scored ${Number(a.score).toFixed(1)}`}><b>{Number(a.score).toFixed(1)}</b></i>}</span>
+                      <span className="lte__p"><img src={shot(a.img, 640)} alt="" loading="lazy" referrerPolicy="no-referrer" />{a.score != null && <i className="sc" aria-label={`Scored ${Number(a.score).toFixed(1)}`}><b>{Number(a.score).toFixed(1)}</b></i>}</span>
                       <span className="lte__x"><small className="lte__k"><strong>{a.kind}</strong>{a.when && <span>{a.when}</span>}</small><b>{a.title}</b></span>
                     </a>
                   ))}

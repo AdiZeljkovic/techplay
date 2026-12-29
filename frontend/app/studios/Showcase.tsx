@@ -1,4 +1,5 @@
 "use client";
+import { shot } from "@/lib/shot";
 import { useState, type CSSProperties, type ReactNode } from "react";
 
 /* The top of a studio's page, the game page's "Izlog" piece for piece: the band in a colour, on it the name with its plate,
@@ -29,7 +30,7 @@ export function Showcase({ studio, logo, games, thumbs, known, field, title, fac
             <div className="gmfb__th" role="group" aria-label={`Games by ${studio}`}>
               {games.slice(0, thumbs).map((x, i) => (
                 <button key={x.slug} type="button" aria-pressed={at === i} aria-label={x.name} title={x.name} onClick={() => setAt(i)}>
-                  <img src={x.art} alt="" loading="lazy" style={{ objectPosition: x.pos }} referrerPolicy="no-referrer" />
+                  <img src={shot(x.art, 384)} alt="" loading="lazy" style={{ objectPosition: x.pos }} referrerPolicy="no-referrer" />
                 </button>
               ))}
             </div>

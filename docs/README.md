@@ -637,6 +637,28 @@ listama) · `/api/img` i `/api/tone` (slika i njena boja; čitaju samo hostove i
 - **Naše slike** idu kroz `lib/shot.ts` u veličini u kojoj se prikazuju; naslovnice igara idu
   pravo s tuđeg CDN-a.
 
+### Šta stranica učitava (29. 12. 2026.)
+
+Pregledano je 38 javnih adresa i 8 za člana. Nijedan obrisan sistem (forum, leaderboard, WoW Analyzer, Social Hub) se
+više ne poziva. Najveći višak bile su slike od 1920 px za kartice od 160 do 560 px.
+
+- **Slika se traži u veličini u kojoj se crta: `shot(src, širina)`** iz `lib/shot.ts`. Naše slike (upload i `public/`) idu
+  kroz `/_next/image`, a IGDB, Steam i Microsoft imaju manje verzije na svojoj adresi. MobyGames ih nema. Slike s tuđih
+  servera nikad ne idu kroz naš optimizator (pad 18. 8. 2026, vidi `images` u `next.config.ts`).
+- **Pozornica s više velikih slika koristi `useNear`** (`lib/near.ts`): prvo samo prikazana, pa sljedeća. `loading="lazy"`
+  tu ne pomaže, jer slike stoje jedna na drugoj pa ih pregledač smatra vidljivim.
+- **Chat se skida samo članovima**, 2,5 s poslije učitavanja ili na klik.
+- **Rasa se ne učitava unaprijed**, jer ju je Next slao i stranicama bez teksta članka.
+
+| Slike po stranici (računar, cijela stranica) | Prije | Poslije |
+|---|---|---|
+| Naslovnica | 5,8 MB | 2,0 MB |
+| Studios | 4,2 MB | 1,6 MB |
+| GTA 6 hub | 2,2 MB | 0,6 MB |
+| About | 2,1 MB | 0,6 MB |
+| Kalendar | 1,6 MB | 0,6 MB |
+
+129.908 naslovnica se još učitava s `cdn.mobygames.com`; mijenjaju se uz čišćenje baze u januaru 2027.
 ### Sesija
 
 `components/Session.tsx`: token je i dalje u `localStorage`, pa prijava sa starog sajta važi i

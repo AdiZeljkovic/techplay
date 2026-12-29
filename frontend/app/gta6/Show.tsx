@@ -1,4 +1,5 @@
 "use client";
+import { shot } from "@/lib/shot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Thing } from "@/lib/gta6";
 import { Keep, useDone } from "./Done";
@@ -62,7 +63,7 @@ export function Show({ items, what, verb }: { items: Thing[]; what: "vehicles" |
         <ul className={`gtl__g is-${what}`}>
           {(short ? list.slice(0, FIRST) : list).map((i) => (
             <li key={i.slug} className={has(i) ? "is-done" : undefined}>
-              <button type="button" className="gtl__o" onClick={() => show(i.slug)}><span><img src={i.image} alt="" loading="lazy" /></span><b>{i.name}</b><small>{NAMES[i.kind] ?? i.kind}{i.spots > 0 && <i>{i.kind && ", "}{i.spots} on the map</i>}</small></button>
+              <button type="button" className="gtl__o" onClick={() => show(i.slug)}><span><img src={shot(i.image, 640)} alt="" loading="lazy" /></span><b>{i.name}</b><small>{NAMES[i.kind] ?? i.kind}{i.spots > 0 && <i>{i.kind && ", "}{i.spots} on the map</i>}</small></button>
               <button type="button" className="gtl__t" aria-pressed={has(i)} aria-label={`${i.name}: ${verb}`} title={`Mark as ${verb}`} onClick={() => flip(`${what}:${i.slug}`)}><Check /></button>
             </li>
           ))}

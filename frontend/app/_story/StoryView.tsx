@@ -36,9 +36,9 @@ type Rel = { title: string; img: string; href: string; label: string };
 
 const css = (o: Record<string, string>) => o as CSSProperties;
 const Ava = ({ a, s }: { a: A["author"]; s: number }) => (a.avatar ? <img src={shot(a.avatar, 128)} alt="" width={s} height={s} loading="lazy" /> : <i aria-hidden="true">{a.initials}</i>);
-/* The face of the article's text, and of nothing else on the site. `subsets` is only what gets preloaded: the letters with
-   accents follow when a text has them. Routes that share this one's stylesheets preload it too, so it stays at one file. */
-const rasa = Rasa({ subsets: ["latin"], weight: "variable", variable: "--font-rasa" });
+/* The face of the article's text, and of nothing else on the site. Not preloaded: Next would preload it on every page that shares
+   a stylesheet with this one, and those have no such text. */
+const rasa = Rasa({ subsets: ["latin"], weight: "variable", variable: "--font-rasa", preload: false });
 const rasaItalic = Rasa({ subsets: ["latin"], weight: "variable", style: "italic", variable: "--font-rasa-i", preload: false });
 const Bar = ({ v }: { v: number }) => <span className="sybar" aria-hidden="true"><i style={{ width: `${Math.min(100, v * 10)}%` }} /></span>;
 
@@ -74,7 +74,7 @@ function Facts({ a }: { a: A }) {
   const dev = g.studios.find((x: any) => x.role === "developer") ?? g.studios[0], pub = g.studios.find((x: any) => x !== dev);
   return (
     <section className="sygc syh__card" aria-label={`About ${g.name}`}>
-      <a className="sygc__p" href={`${SITE}/games/${g.slug}`} aria-label={`${g.name} game page`}><img src={g.still ?? g.cover} alt="" loading="lazy" referrerPolicy="no-referrer" /></a>
+      <a className="sygc__p" href={`${SITE}/games/${g.slug}`} aria-label={`${g.name} game page`}><img src={shot(g.still ?? g.cover, 640)} alt="" loading="lazy" referrerPolicy="no-referrer" /></a>
       <div className="sygc__x">
         <div className="sygc__h"><h2><a href={`${SITE}/games/${g.slug}`}>{g.name}</a></h2>
         <dl>

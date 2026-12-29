@@ -9,7 +9,7 @@ export const abs = (s: string) => (s.startsWith("/") ? ORIGIN + s : s);
 export async function gtaMeta(path: string, card: string, d: { title: string; description: string; keywords: string[] }, type: "website" | "article" = "website"): Promise<Metadata> {
   const [m, own] = await Promise.all([generatePageMetadata(path, d), fetchPageSeo(path)]);
   if (own?.og_image) return { ...m, openGraph: { ...m.openGraph, url: ORIGIN + path, type } as Metadata["openGraph"] };
-  const url = `${ORIGIN}/gta6/og-${card}.png`;
+  const url = `${ORIGIN}/gta6/og-${card}.jpg`;
   return { ...m, openGraph: { ...m.openGraph, url: ORIGIN + path, type, images: [{ url, width: 1200, height: 630 }] } as Metadata["openGraph"], twitter: { ...m.twitter, images: [url] } };
 }
 export const crumbs = (...rest: [string, string][]) => ({

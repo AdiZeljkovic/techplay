@@ -1,4 +1,5 @@
 "use client";
+import { shot } from "@/lib/shot";
 import { useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/ui";
 import { Track, useSession } from "@/components/Session";
@@ -42,7 +43,7 @@ export function Releases({ items }: { items: Rel[] }) {
           {shown.map((g) => (
             <li key={g.slug} className={`rj__c${isMine(g) ? " is-mine" : ""}`}>
               <a className="rj__hit" href={g.url}>
-                <img src={g.slice} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: g.slicePos }} />
+                <img src={shot(g.slice, 640)} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: g.slicePos }} />
                 <span className="rp__lf" aria-hidden="true"><i>{g.mon}</i><b>{Number(g.day)}</b></span>
                 <span className="rj__x"><b>{g.name}</b><small>{away(g)}</small></span>
               </a>
