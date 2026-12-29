@@ -96,8 +96,7 @@
 .sty .prose > * { max-width: none; }
 .symp { padding: 0; } .symp > div { min-height: 250px; border-radius: 22px; }
 .syad { margin-top: 48px; padding: 0; }
-/* Both edges straight, as in print. Long words may break, or the gaps between the others grow too wide. Not on a phone: seven
-   words a line leave holes whatever breaks. */
+/* Both edges straight, as in print. Long words may break, or the gaps between the others grow too wide. */
 .sty .prose :is(p, li) { text-align: justify; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }
 .sty .prose :is(td, th, figcaption, .em) :is(p, li) { text-align: left; hyphens: manual; }
 .sty .prose em, .sty .prose i { font-family: var(--font-rasa-i), Georgia, serif; }
@@ -417,7 +416,8 @@
 }
 @media (prefers-reduced-motion: reduce) { .sygc__p img, .syst__d, .syct__h .sybar i, .sty .cp .cmd::after { transition: none; } .sty .cp .cmd:hover::after { transform: none; } .sygc__p:hover img, .syst:hover .syst__d { transform: none; } }
 @media (max-width: 760px) {
-  .sty .prose :is(p, li) { text-align: left; hyphens: manual; }
+  /* a narrow line holds seven words, so shorter ones break too and the even edge leaves fewer holes */
+  .sty .prose :is(p, li) { hyphenate-limit-chars: 5 2 2; }
   .sty .prose h2, .sty .prose:not(:has(> h2)) > h3 { margin-top: 42px; padding-top: 18px; font-size: 25px; line-height: 31px; }
   .sty .prose h3 { margin-top: 32px; font-size: 21px; line-height: 27px; }
   .sty .prose blockquote { padding: 18px 20px 20px; border-radius: 16px; margin-block: 26px; }
