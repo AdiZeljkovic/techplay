@@ -60,7 +60,7 @@ Ono što korisnik dobija, poredano po težini:
 | **Komentari** | 22, prva tri po korisniku idu na odobrenje | živo |
 | **Liste igara** | korisničke liste s rangiranjem | živo, 4 liste |
 | **Discord bot** „Professor Buffy” | most između sajta i servera | živo |
-| **GTA 6 hub** | 121 vozilo, 36 oružja, 12 likova; na grani `redizajn` interaktivna mapa s 11 178 mjesta (uživo je još stara, 1 058) | živo |
+| **GTA 6 hub** | 121 vozilo, 36 oružja, 12 likova; interaktivna mapa s 11 178 mjesta (uživo od 30. 12. 2026.) | živo |
 | **Giveawayi** | 2 | živo |
 | **Help centar** | 46 članaka na zasebnom hostu | živo |
 | **Shop** | 0 proizvoda, PayPal u sandboxu; `/shop` najavljuje merch (`Soon.tsx`) dok se u adminu ne doda prvi aktivan proizvod | **nije pušten** |
@@ -132,14 +132,14 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   `$tp_page` u `nginx-site-techplay.conf` pregledaču šalje `private, max-age=0, stale-while-revalidate=60`, a `$tp_cdn`
   Nextovu izvornu vrijednost u `CDN-Cache-Control`, da Cloudflare i dalje kešira (njemu je taj header ispred
   `Cache-Control`). **Poslije instalacije provjeriti kroz Cloudflare na techplay.gg:** `cache-control` mora stići
-  nepromijenjen, a `cf-cache-status` i dalje doći do `HIT`. Ako ne, izbaciti tri reda iz `location /`. Do sada je
-  provjereno samo na zoni adizeljkovic.com.
-- **Prva objava redizajna ide iz repoa, ne iz `/usr/local/bin`.** Tamo je kopija od 10. 9. koja ne zna nove
+  nepromijenjen, a `cf-cache-status` i dalje doći do `HIT`. Ako ne, izbaciti tri reda iz `location /`. Provjereno na
+  techplay.gg pri objavi 30. 12. 2026: zaglavlje stiže nepromijenjeno, a `cf-cache-status` dolazi do `HIT`.
+- **Prva objava redizajna (30. 12. 2026.) je išla iz repoa, ne iz `/usr/local/bin`.** Tamo je bila kopija od 10. 9. koja ne zna nove
   korake i ne ažurira samu sebe: `cd /var/www/techplay && git pull --ff-only && bash deployment/techplay-deploy.sh --no-pull`.
   Poslije toga se skripta sama drži u koraku. Ista objava briše i sedmični `techplay-index-usage`.
-- **Prije objave redizajna, obavezno i nginx `location /api/v1`.** Živi nginx šalje cijeli `/api` Laravelu, a redizajn
+- **nginx `location /api/v1` je na živom serveru od objave 30. 12. 2026.** Do tada je nginx slao cijeli `/api` Laravelu, a redizajn
   ima svoje adrese pod `/api` (`games`, `search`, `calendar`, `studios`, `feed`…). Bez te izmjene bi pretraga, „Load more"
-  i dani u kalendaru vraćali 404. Popravljeno samo u `deployment/nginx-site-techplay.conf`; na server mora ručno.
+  i dani u kalendaru vraćali 404. Fajl je `deployment/nginx-site-techplay.conf`; deploy ga ne instalira, na server ide ručno.
 - **Uz to i ograničenje za Nextove adrese:** `deployment/nginx-limits.conf` ide u `/etc/nginx/conf.d/techplay-limits.conf`,
   a `location /api/` i `location /og/` su u `nginx-site-techplay.conf`. Deset zahtjeva u sekundi po posjetiocu,
   80 odjednom, dalje 429. Prvo prvi fajl, pa drugi, inače `nginx -t` pada jer zona ne postoji.
@@ -150,8 +150,8 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   ruši potpis (greška 500 na prijavi). Zato admin dobije javno ime kroz `Host`, a mijenja se samo ono što nije potpisano.
 - **`techplay-next` ima `Restart=always`.** Turbopack zna pasti i izaći s kodom 0, što
   `on-failure` ne računa kao pad, pa bi sajt ostao ugašen.
-- **Redizajn** je na grani `redizajn` u `E:\Projekti\TechPlay-redizajn`. `dev.ps1` pokrenut odatle
-  postavi redizajn, a pokrenut iz `E:\Projekti\TechPlay` vrati stari sajt.
+- **Redizajn je objavljen 30. 12. 2026.** i `main` ga sadrži. Radno stablo `E:\Projekti\TechPlay-redizajn`
+  (grana `redizajn`) je ostalo; `dev.ps1` postavlja repo iz kojeg je pokrenut.
 - **Limiti su produkcijski u oba načina:** 128 MB po zahtjevu, 12 MB po fajlu i 16 MB po zahtjevu s fajlovima
   (`deployment/php-techplay.ini`). Do 30. 12. 2026. je važio PHP-ov zadani 2 MB, pa slika veća od toga nije mogla
   u admin iako forma dopušta 10 MB.
@@ -248,12 +248,12 @@ pokreće kao `www-data`. Kao root ostaju `git pull`, `composer install`, build
 admin teme i instalacija sistemskih fajlova (cron skripte, supervisor, logrotate,
 PHP postavke).
 
-### Verzije (živi sajt 7. 9. 2026.; grana `redizajn` 29. 12. 2026.)
+### Verzije (živi sajt 7. 9. 2026.; paketi od objave redizajna 30. 12. 2026.)
 
 PHP 8.4.24 · Laravel 12.62 · Octane 2.17.5 · Filament 5.6.7 · PostgreSQL 16.15 ·
 Redis 7.0.15 · Node 24.20 · Next 16.3.0 · React 19.2.3
 
-Na grani `redizajn` su paketi podignuti zbog sigurnosnih ispravki: Laravel 12.78 · Octane 2.28 ·
+S redizajnom su paketi podignuti zbog sigurnosnih ispravki, i to je sada na živom: Laravel 12.78 · Octane 2.28 ·
 Filament 5.12.7 · Livewire 4.4.14 · Next 16.5.3. `composer audit` je čist; `npm audit` javlja pet
 srednjih, sve u alatu za gradnju (Sentry), nijedna ne ide čitaocu.
 
@@ -1375,10 +1375,9 @@ Od 30. 12. 2026:
   `nginx-site-techplay.conf` traži i `snippets/techplay-consent-js.conf` i mapu u
   `conf.d/zz-techplay-consent.conf` (§19); oba su već na serveru, a u repozitoriju su
   `nginx-consent-js.conf` i `nginx-consent-map.conf`.
-- **Cijela skripta još nije prošla od početka do kraja na živom rasporedu.** Proba objave
-  30. 12. 2026. je prošla njene backend korake jedan po jedan na kopiji žive baze (vidi
-  „Proba objave redizajna"); build fronta, pm2 i provjera zdravlja prvi put idu zajedno
-  na dan objave.
+- **Skripta je na živom serveru prošla sva tri dijela 30. 12. 2026.**, pri objavi redizajna
+  (`backend`, `frontend`, `discord`, svaki uz `--no-pull`). Dva koraka su pri tome pala i
+  ispravljena su; vidi „Objava redizajna".
 
 Frontend polovina ide kroz `deployment/deploy_frontend.sh`, koja nosi arhivu
 chunkova (da otvoreni tabovi ne dobiju `ChunkLoadError`), brisanje `fetch-cache`
@@ -1451,6 +1450,43 @@ Baza dev sajta nije dirana, a produkcija je samo čitana.
 
 **Povratak:** zaustaviti Octane i radnike, vratiti dump, vratiti kod na `3e66430a`, objaviti, vratiti stare
 nginx fajlove. Gubi se sve što je upisano poslije dumpa.
+
+### Objava redizajna (30. 12. 2026.)
+
+Objavljeno oko 11 h po našem vremenu, commit `e290e84b`, redoslijedom iz probe. Od backupa do novog sajta
+12 minuta; sama izmjena baze nekoliko sekundi.
+
+- **Backup prije svega** je u `/var/backups/techplay-golive/` na živom serveru:
+  `techplay-pre-redizajn-2026-12-30.dump` (301 MB, 149 tabela, provjeren čitanjem), stari nginx fajl,
+  `etc-before.tgz` (nginx, supervisor, cron, logrotate, php postavke, stare skripte) i `commit.before`.
+  Povratak ide odatle. Ne brisati dok se ne isproba povrat iz redovnog backupa.
+- **Stanje poslije:** 109 tabela, 0 migracija na čekanju, 872 članka, 341.030 igara, 842 korisnika. Svi
+  sitemapi 200, 50 nasumičnih adresa iz njih 200, bot je registrovao 18 komandi, `techplay-healthcheck` sve OK.
+- **Nekoliko sekundi grešaka** između migracije i restarta Octanea (stari kod traži `threads`). Očekivano.
+
+**Šta je zapelo, a proba nije mogla pokazati**
+
+1. **Composer i git kopija u `vendor`.** `vendor/nette/utils` je na živom bio instaliran iz izvora (git),
+   u vlasništvu `www-data`. Composer ide kao root, git odbije tuđi repozitorij („dubious ownership") i cijela
+   instalacija se vrati. Ispis je bio samo spisak opcija, jer je skripta uzimala `tail -2`. Proba to nije
+   vidjela jer je pravila svjež `vendor`. Kopija je sklonjena u `/root/golive/`, paket je sada iz arhive, a
+   skripta gitu daje dozvolu za taj jedan proces i kod pada ispisuje ono što composer zaista kaže.
+2. **Front i `rm -rf .next/cache/fetch-cache` dok server piše u njega.** Keš aplikacije je bio upravo
+   ispražnjen, stari sajt je sve ponovo dohvatao, i brisanje je palo s „Directory not empty". Drugi pokušaj
+   je prošao. Skripta sada folder prvo preimenuje, pa briše.
+
+U oba slučaja je stari sajt radio dalje.
+
+**Šta je provjera poslije objave našla**
+
+- **CSP je odbijao dio oglasa.** AdSense neke oglase traži kroz `fetch()` i crta ih u SafeFrameu na
+  `<hash>.safeframe.googlesyndication.com`. `connect-src` nije imao `googleads.g.doubleclick.net`, a
+  `frame-src` nije imao taj host, pa su pri jednom otvaranju naslovnice tri banera odbijena, dok su se na
+  sljedećem popunila. Isto je važilo i za stari sajt. Ispravljeno u `next.config.ts`.
+
+**Ostalo poslije objave:** sitemap prijaviti u Search Console i Bing, GA Realtime i popunjenost oglasa
+pogledati u panelima (vlasnik); restart servera zbog zakrpa; čišćenje ostataka (mrtav Redis red
+`moby-enrich`, GlitchTip log, stari fajl s Cloudflare tokenom, `/root/golive`); probni povrat iz backupa.
 
 ## 14. Sigurnost i tajne
 
@@ -1606,6 +1642,13 @@ Turnstile se na devu pali s `TURNSTILE_ENABLED=true` i Cloudflareovim testnim kl
 
 Stvari koje se ne vide iz koda i koje su plaćene greškama. Ovo je najkorisniji
 dio dokumenta.
+
+### Živi `vendor` nije onaj koji proba napravi
+
+Proba objave pravi svjež `vendor`, a živi nosi istoriju. Na objavi redizajna 30. 12. 2026. composer je stao
+na `vendor/nette/utils`, koji je nekad instaliran iz izvora: git kopija u vlasništvu `www-data`, koju git
+odbije kad composer ide kao root. Prije velike nadogradnje paketa pogledaj `find vendor -maxdepth 3 -name .git`
+na živom serveru. Isto važi za sve što proba kopira čisto, a živi server ima od ranije.
 
 ### Adresa slike ne smije zavisiti od toga ko pita
 

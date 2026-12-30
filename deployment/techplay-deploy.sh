@@ -103,7 +103,19 @@ echo "  vraceno"
 if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
     step "backend"
     cd "$ROOT/backend"
-    composer install --no-dev --optimize-autoloader --no-interaction 2>&1 | tail -2
+    # Composer ide kao root, a vendor je www-data. Paket koji je nekad instaliran
+    # iz izvora je git kopija u tudjem vlasnistvu i git je odbije ("dubious
+    # ownership"). Prva objava redizajna 30.12.2026. je tu stala zbog
+    # vendor/nette/utils, a `| tail -2` je od greske ostavio samo spisak opcija.
+    # Dozvola vazi za ovaj jedan proces; kod pada se ispise ono sto composer kaze.
+    CLOG=$(mktemp)
+    if ! GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*' \
+            composer install --no-dev --optimize-autoloader --no-interaction > "$CLOG" 2>&1; then
+        grep -vE '^#[0-9]+ |^Stack trace:|^\{main\}|^\s+- (Installing|Upgrading|Removing|Downloading) ' "$CLOG" | tail -n 40
+        rm -f "$CLOG"
+        false
+    fi
+    tail -2 "$CLOG"; rm -f "$CLOG"
 
     # The admin panel's stylesheet, which nothing else builds.
     #

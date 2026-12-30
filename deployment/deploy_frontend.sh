@@ -47,7 +47,22 @@ fi
 # serving their old values through two deploys on 17 Aug 2026 before anybody
 # worked out why. The static chunk archive above is a different directory and is
 # untouched by this.
-rm -rf .next/cache/fetch-cache
+#
+# The running server writes into this directory. An `rm -rf` that meets a file
+# created mid-walk fails with "Directory not empty" and, under `set -e`, ends
+# the deploy before the build. That is how the first frontend deploy of the
+# redesign stopped on 30 Dec 2026: the backend's cache had just been emptied and
+# the old site was refetching everything. Renaming takes the directory out from
+# under the server in one step; what it writes afterwards is fresh by definition.
+rm -rf .next/cache/fetch-cache.gone.* 2>/dev/null || true
+if [ -d .next/cache/fetch-cache ]; then
+    GONE=".next/cache/fetch-cache.gone.$$"
+    if mv .next/cache/fetch-cache "$GONE" 2>/dev/null; then
+        rm -rf "$GONE" 2>/dev/null || { sleep 2; rm -rf "$GONE" || echo "fetch-cache: leftover in $GONE, removed on the next deploy"; }
+    else
+        rm -rf .next/cache/fetch-cache 2>/dev/null || { sleep 2; rm -rf .next/cache/fetch-cache; }
+    fi
+fi
 
 run_as_owner "npm install --no-audit --no-fund"
 

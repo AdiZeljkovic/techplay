@@ -101,14 +101,21 @@ const nextConfig: NextConfig = {
               "font-src 'self' https://fonts.gstatic.com data:",
               // Permissive img-src to allow all CDNs (avatars, banners, game covers, ads)
               "img-src * data: blob:",
+              // AdSense asks for some ads with fetch() and draws them in a SafeFrame whose
+              // host is a hash under safeframe.googlesyndication.com. Neither was allowed:
+              // on 30 Dec 2026 the homepage's three banners were refused by connect-src
+              // and frame-src while the units on the next page, asked for the older way,
+              // filled. Hence googleads.g.doubleclick.net in connect-src and the
+              // googlesyndication wildcard in both.
+              //
               // api.techplay.gg has never resolved and wss on :8080 stopped being reachable
               // when Reverb moved behind nginx — echo.ts already refuses any port but
               // 443. Both were widening connect-src for destinations that cannot be
               // reached. The loopback and backend.test entries are the dev origins and
               // are gated the same way 'unsafe-eval' is above.
-              `connect-src 'self' blob: https://api-beta.techplay.gg wss://api-beta.techplay.gg${isDev ? " http://backend.test https://backend.test http://127.0.0.1:8001 http://127.0.0.1:8000" : ""}${devHosts.map((host) => ` http://${host}:8000`).join("")} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://www.facebook.com https://connect.facebook.net https://accounts.google.com https://*.adtrafficquality.google https://www.google.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://38wzs9wt1a.execute-api.eu-central-1.amazonaws.com https://glitchtip.techplay.gg https://*.clarity.ms https://c.bing.com ${PAYPAL}`,
+              `connect-src 'self' blob: https://api-beta.techplay.gg wss://api-beta.techplay.gg${isDev ? " http://backend.test https://backend.test http://127.0.0.1:8001 http://127.0.0.1:8000" : ""}${devHosts.map((host) => ` http://${host}:8000`).join("")} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://www.facebook.com https://connect.facebook.net https://accounts.google.com https://*.adtrafficquality.google https://www.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://fundingchoicesmessages.google.com https://38wzs9wt1a.execute-api.eu-central-1.amazonaws.com https://glitchtip.techplay.gg https://*.clarity.ms https://c.bing.com ${PAYPAL}`,
               // iframes: YouTube, Twitter/X, Instagram, Facebook, Google Ads, Google Sign-In
-              `frame-src 'self' ${PAYPAL} https://www.youtube.com https://www.youtube-nocookie.com https://twitter.com https://x.com https://platform.twitter.com https://www.instagram.com https://www.facebook.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com`,
+              `frame-src 'self' ${PAYPAL} https://www.youtube.com https://www.youtube-nocookie.com https://twitter.com https://x.com https://platform.twitter.com https://www.instagram.com https://www.facebook.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com`,
               "media-src 'self' blob: https://api-beta.techplay.gg",
               // The 3D owl's decoder runs as WebAssembly in a worker made from a blob.
               "worker-src 'self' blob:",
