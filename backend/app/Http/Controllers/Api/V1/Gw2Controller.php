@@ -20,6 +20,7 @@ use App\Services\Gw2\Advisor\StoryProgress;
 use App\Services\Gw2\Advisor\TradingPost;
 use App\Services\Gw2\Advisor\WhatsNew;
 use App\Services\Gw2\Gw2Connection;
+use App\Services\SanitizationService;
 use App\Traits\ApiResponse;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -782,7 +783,7 @@ class Gw2Controller extends Controller
         $like = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $items = DB::table('gw2_items')
-            ->where('name', $like, '%'.$term.'%')
+            ->where('name', $like, SanitizationService::like($term))
             ->where(fn ($q) => $q
                 ->whereIn('id', DB::table('gw2_recipes')->select('output_item_id'))
                 ->orWhereIn('id', DB::table('gw2_forge_recipes')

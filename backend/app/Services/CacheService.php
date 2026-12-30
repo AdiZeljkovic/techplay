@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -135,29 +136,53 @@ class CacheService
         return 'studios.show.'.self::STUDIO_VERSION.".{$slug}";
     }
 
-    /**
-     * Listing keys carry a page, a category and an md5 of the search term, so
-     * they cannot be enumerated the way a slug can. Each is recorded here as it
-     * is written, and that record is what invalidation reads.
-     *
-     * Redis would answer this with a prefix scan. The file store cannot, and
-     * `CACHE_STORE=file` is what this site actually runs — the docs said Redis
-     * for months. A register is the portable answer, and it reaches the search-
-     * and category-filtered variants that the old hand-listed `Cache::forget`
-     * calls never touched.
-     */
-    public static function rememberListingKey(string $type, string $key): void
-    {
-        $registry = "listing-keys.{$type}";
-        $keys = Cache::get($registry, []);
+    /** Past this a listing has no next page; see GameController::DEEPEST_PAGE for the measurement. */
+    public const DEEPEST_PAGE = 500;
 
-        if (! in_array($key, $keys, true)) {
-            $keys[] = $key;
-            // A day outlives any listing TTL, so the register never claims less
-            // than the cache holds. Capped, because a crawler walking ?search=
-            // would otherwise grow it without end.
-            Cache::put($registry, array_slice($keys, -500), self::TTL_DAY);
-        }
+    /**
+     * A listing's cache key: its section, that section's generation, and then
+     * whatever tells one variant from another.
+     *
+     * Listings used to be written down in a register as they were cached, and
+     * publishing cleared whatever the register named. It was capped at 500
+     * keys, so that a crawler walking `?search=` could not grow it for ever —
+     * which meant the 501st variant pushed a real one out, and that page then
+     * kept showing the list as it was for the rest of its hour, with the new
+     * article missing from it. Pages times categories gets a section past 500
+     * without any help from a crawler.
+     *
+     * A generation has no list to fall out of. Publishing raises the number,
+     * every key written before stops being asked for, and Redis expires it on
+     * its own. Replaced in the review of 30 Dec 2026.
+     */
+    public static function listingKey(string $type, string $variant): string
+    {
+        return "{$type}.index.g".(int) Cache::get("listing-gen.{$type}", 0).'.'.$variant;
+    }
+
+    /**
+     * What a listing was asked for, cut to size before any of it reaches a key
+     * or a query: the page, one filter, and the search.
+     *
+     * Written back onto the request, because the query below reads it from
+     * there — a key built from one value and a query from another is how a
+     * cache ends up serving the wrong page under the right name.
+     *
+     * @return array{int, string, string}
+     */
+    public static function listingInput(Request $request, string $filter): array
+    {
+        $word = fn (string $key, int $most): string => is_scalar($value = $request->input($key, ''))
+            ? mb_substr(trim((string) $value), 0, $most)
+            : '';
+
+        $page = max(1, min(self::DEEPEST_PAGE, (int) $request->input('page', 1)));
+        $chosen = $word($filter, 80) ?: 'all';
+        $search = $word('search', 100);
+
+        $request->merge(['page' => $page, $filter => $chosen, 'search' => $search]);
+
+        return [$page, $chosen, $search];
     }
 
     /** Drop one article from every section that could be serving it. */
@@ -168,17 +193,11 @@ class CacheService
         }
     }
 
-    /** Drop every listing recorded for a section, or for all of them. */
+    /** Retire every listing of a section, or of all of them: see listingKey(). */
     public static function forgetListings(?string $type = null): void
     {
         foreach ($type ? [$type] : self::LISTING_TYPES as $section) {
-            $registry = "listing-keys.{$section}";
-
-            foreach (Cache::get($registry, []) as $key) {
-                Cache::forget($key);
-            }
-
-            Cache::forget($registry);
+            Cache::increment("listing-gen.{$section}");
         }
     }
 

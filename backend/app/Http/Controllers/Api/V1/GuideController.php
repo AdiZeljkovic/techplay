@@ -7,6 +7,7 @@ use App\Models\Guide;
 use App\Models\GuideVote;
 use App\Services\CacheService;
 use App\Services\ContentGameLinker;
+use App\Services\SanitizationService;
 use App\Support\SectionPage;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
@@ -20,13 +21,8 @@ class GuideController extends Controller
 
     public function index(Request $request)
     {
-        $page = $request->input('page', 1);
-        $difficulty = $request->input('difficulty', 'all');
-        $search = $request->input('search', '');
-        $cacheKey = "guides.index.v6.page_{$page}.diff_{$difficulty}.search_".md5($search);
-        // Recorded so the observer can clear this exact variant; a listing
-        // key carries page, category and search, and cannot be guessed.
-        CacheService::rememberListingKey('guides', $cacheKey);
+        [$page, $difficulty, $search] = CacheService::listingInput($request, 'difficulty');
+        $cacheKey = CacheService::listingKey('guides', "v6.page_{$page}.diff_".md5($difficulty).'.search_'.md5($search));
 
         $resource = Cache::remember($cacheKey, CacheService::TTL_MEDIUM, function () use ($request, $search) {
             // Named columns, not the whole row. The listing was paginating
@@ -49,9 +45,9 @@ class GuideController extends Controller
             // Search support
             if (! empty($search)) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('title', 'ILIKE', "%{$search}%")
-                        ->orWhere('excerpt', 'ILIKE', "%{$search}%")
-                        ->orWhere('content', 'ILIKE', "%{$search}%");
+                    $q->where('title', 'ILIKE', SanitizationService::like($search))
+                        ->orWhere('excerpt', 'ILIKE', SanitizationService::like($search))
+                        ->orWhere('content', 'ILIKE', SanitizationService::like($search));
                 });
             }
 
@@ -137,7 +133,7 @@ class GuideController extends Controller
             'is_helpful' => 'required|boolean',
         ]);
 
-        $guide = Guide::where('slug', $slug)->firstOrFail();
+        $guide = Guide::published()->where('slug', $slug)->firstOrFail();
         $userId = Auth::id();
 
         $existing = GuideVote::where('guide_id', $guide->id)->where('user_id', $userId)->first();
@@ -168,7 +164,7 @@ class GuideController extends Controller
      */
     public function myVote(string $slug)
     {
-        $guide = Guide::where('slug', $slug)->firstOrFail(['id']);
+        $guide = Guide::published()->where('slug', $slug)->firstOrFail(['id']);
         $vote = GuideVote::where('guide_id', $guide->id)->where('user_id', Auth::id())->first();
 
         return $this->success(['user_vote' => $vote ? (bool) $vote->is_helpful : null]);

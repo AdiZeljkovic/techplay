@@ -115,22 +115,10 @@ class ConnectedAccountController extends Controller
      */
     public function steamCallback(Request $request, SteamService $steam): RedirectResponse
     {
-        // Validate the OpenID response
-        if (! $this->verifySteamOpenId($request)) {
-            return redirect(config('app.frontend_url').'/settings?section=connections&steam_error=1');
-        }
-
-        // Extract Steam64 ID from claimed_id URL
-        $claimedId = $request->input('openid_claimed_id', '');
-        preg_match('#/(\d{17})$#', $claimedId, $m);
-        $steamId = $m[1] ?? null;
-
-        if (! $steamId) {
-            return redirect(config('app.frontend_url').'/settings?section=connections&steam_error=1');
-        }
-
-        // Identify the user from the single-use handle. `pull` reads and
-        // removes in one step, so a replayed callback finds nothing.
+        // The handle first. It costs one cache read, where checking the
+        // assertion is a request to Steam — so an address nobody was sent to
+        // makes this server do nothing at all. `pull` reads and removes in one
+        // step, so a replayed callback finds nothing either.
         $state = (string) $request->input('state', '');
         $userId = $state !== ''
             ? Cache::pull('steam:link:'.$state)
@@ -139,6 +127,23 @@ class ConnectedAccountController extends Controller
         $user = $userId ? User::find($userId) : null;
         if (! $user) {
             return redirect(config('app.frontend_url').'/settings?section=connections&steam_error=1');
+        }
+
+        $steamId = $this->verifySteamOpenId($request, $state);
+
+        if (! $steamId) {
+            return redirect(config('app.frontend_url').'/settings?section=connections&steam_error=1');
+        }
+
+        // One Steam account, one member — the rule every other platform here
+        // already had.
+        $taken = ConnectedAccount::where('provider', 'steam')
+            ->where('provider_user_id', $steamId)
+            ->where('user_id', '!=', $user->id)
+            ->exists();
+
+        if ($taken) {
+            return redirect(config('app.frontend_url').'/settings?section=connections&steam_error=taken');
         }
 
         // Get display name from Steam
@@ -653,7 +658,7 @@ class ConnectedAccountController extends Controller
      * `parse_str()` is no escape: it performs the same substitution. The raw
      * query string has to be split by hand.
      */
-    private function verifySteamOpenId(Request $request): bool
+    private function verifySteamOpenId(Request $request, string $state): ?string
     {
         $params = [];
 
@@ -674,7 +679,32 @@ class ConnectedAccountController extends Controller
         if (! isset($params['openid.sig'], $params['openid.signed'])) {
             Log::warning('Steam OpenID callback carried no signature.', ['keys' => array_keys($params)]);
 
-            return false;
+            return null;
+        }
+
+        /*
+         * Whose account this is, read from the part Steam signed.
+         *
+         * It used to be read back out of the request as `openid_claimed_id`,
+         * which is PHP's spelling of the parameter and not Steam's. Sent
+         * alongside a real assertion, a second parameter with that name was
+         * never part of what Steam checked and was the one this method
+         * believed — so anybody could sign in to Steam as themselves and link
+         * somebody else's account. Found in the review of 30 Dec 2026.
+         *
+         * The signature has to cover the id and the address it was issued for,
+         * and that address has to be this callback with this handle: an
+         * assertion made for another site is a real one too.
+         */
+        $signed = explode(',', $params['openid.signed']);
+        $ours = url('/api/v1/connected-accounts/steam/callback').'?state='.$state;
+
+        if (array_diff(['claimed_id', 'identity', 'return_to'], $signed) !== []
+            || ($params['openid.return_to'] ?? '') !== $ours
+            || ! preg_match('#^https://steamcommunity\.com/openid/id/(\d{17})$#', $params['openid.claimed_id'] ?? '', $id)) {
+            Log::warning('Steam OpenID assertion was not made for this callback.', ['signed' => $signed]);
+
+            return null;
         }
 
         $params['openid.mode'] = 'check_authentication';
@@ -686,7 +716,7 @@ class ConnectedAccountController extends Controller
         } catch (\Throwable $e) {
             Log::warning('Steam OpenID verification could not reach Steam.', ['error' => $e->getMessage()]);
 
-            return false;
+            return null;
         }
 
         $valid = str_contains($response->body(), 'is_valid:true');
@@ -700,6 +730,6 @@ class ConnectedAccountController extends Controller
             ]);
         }
 
-        return $valid;
+        return $valid ? $id[1] : null;
     }
 }

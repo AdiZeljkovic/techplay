@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Gta6Weapon;
 use App\Services\CacheService;
 use App\Services\Gta6\LeonidaMap;
+use App\Services\SanitizationService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class Gta6WeaponsController extends Controller
             }
 
             if ($search) {
-                $query->where('name', 'ilike', '%'.$search.'%');
+                $query->where('name', 'ilike', SanitizationService::like($search));
             }
 
             $items = $query

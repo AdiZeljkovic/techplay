@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\DB;
 use Mews\Purifier\Facades\Purifier;
 
 /**
@@ -90,6 +91,25 @@ class SanitizationService
         $query = str_replace("\0", '', $query);
 
         return trim($query);
+    }
+
+    /**
+     * A typed word as a LIKE pattern: found anywhere, and meaning only itself.
+     *
+     * `%` and `_` are wildcards to LIKE, and every search on the site passed
+     * them through as typed. "%" on its own asked for every row there is,
+     * counted and sorted — 258 ms on the games table — and "_" did the same
+     * while looking like a real search. Backslash is the escape character in
+     * PostgreSQL; SQLite, which only the tests use, has none unless one is
+     * declared, so the word goes through there as it came.
+     */
+    public static function like(string $term): string
+    {
+        $literal = DB::getDriverName() === 'sqlite'
+            ? $term
+            : addcslashes($term, '%_\\');
+
+        return '%'.$literal.'%';
     }
 
     /**

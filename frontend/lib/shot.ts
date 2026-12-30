@@ -3,7 +3,7 @@ import { STORAGE } from "./api";
 /* A picture cut to the width it is drawn at: nobody needs a megabyte for a thumbnail.
    Ours (uploads, and files in public/) go through Next's own /_next/image, so only its widths are allowed: 64, 128, 256, 384, 640,
    750, 828, 1080, 1200, 1920. Pictures from the stores never do (see images in next.config.ts); those that offer smaller sizes under
-   their own address are asked for one, the rest stay as they are. */
+   their own address are asked for one, the rest stay as they are. An upload is a file under /storage/: that folder is the one remote place the resizer may read. */
 const OWN = new Set([new URL(STORAGE).host, "api-beta.techplay.gg"]);
 const LOCAL = /^\/(?!\/|_next\/|api\/|og\/|storage\/)[^?#]+\.(?:png|jpe?g|webp)$/i;
 const cut = (src: string, w: number) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
@@ -22,5 +22,5 @@ export function shot(src: string | null | undefined, w: number): string | undefi
 export function shot(src: string | null | undefined, w: number) {
   if (!src) return undefined;
   if (LOCAL.test(src)) return cut(src, w);
-  try { const at = new URL(src); return OWN.has(at.host) ? cut(src, w) : store(at, src, w); } catch { return src; }
+  try { const at = new URL(src); return OWN.has(at.host) && at.pathname.startsWith("/storage/") ? cut(src, w) : store(at, src, w); } catch { return src; }
 }

@@ -3,6 +3,7 @@ import "./bell.css";
 import { useEffect, useRef, useState } from "react";
 import { say, send, useApi, why } from "@/lib/client";
 import { ago } from "@/lib/format";
+import { inside } from "@/lib/inside";
 import { asset } from "@/lib/profile";
 import { rankImg, rankTitle } from "@/lib/ranks";
 import { trophyArt } from "@/lib/trophies";
@@ -83,7 +84,8 @@ export function Bell({ onRank }: { onRank: (rank: string) => void }) {
     if (rank) onRank(rank);
     if (x.is_read) return;
     /* Leaving the page would cut the request off, so the page is left once it is through, or after a second */
-    if (to?.startsWith("/") && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); await Promise.race([mark(x), new Promise((r) => setTimeout(r, 1000))]); location.href = to; }
+    const own = inside(to);
+    if (own && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); await Promise.race([mark(x), new Promise((r) => setTimeout(r, 1000))]); location.href = own; }
     else void mark(x);
   };
 

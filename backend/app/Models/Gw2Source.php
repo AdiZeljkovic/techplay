@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Where a rule's claim comes from.
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $label
  * @property string $url
  * @property string|null $subject
- * @property \Illuminate\Support\Carbon|null $checked_at
+ * @property Carbon|null $checked_at
  */
 class Gw2Source extends Model
 {

@@ -39,6 +39,22 @@ class ResetPasswordNotification extends ResetPassword implements ShouldQueue
     /** @var array<int, int> */
     public array $backoff = [60, 300, 900];
 
+    /**
+     * Somebody is waiting for this one with the page open.
+     *
+     * On `default` it stood behind whatever the catalogue was doing — a library
+     * sync runs for minutes, the price refresh for up to fifteen — and a new
+     * member watched an empty inbox for as long. `urgent` is read by the
+     * worker that carries the broadcasts, where nothing takes more than
+     * seconds (deployment/supervisor-worker.conf).
+     *
+     * @return array<string, string>
+     */
+    public function viaQueues(): array
+    {
+        return ['mail' => 'urgent'];
+    }
+
     public $notifiable = null;
 
     public function toMail($notifiable)

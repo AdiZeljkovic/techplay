@@ -96,8 +96,10 @@ queue worker), `frontend/` and `discord/` are `techplay` (next-server and the
 bot under pm2), the repo root is `root`. A `git pull` as root leaves root-owned
 files in a techplay tree and the next build fails on permissions — silently,
 until the following restart. The script restores ownership before it builds,
-which is the only reason it exists. Nothing runs as root any more except the
-pull itself.
+which is the only reason it exists. No process runs as root. In a deploy, root
+does the pull, `composer install`, the admin theme build and the system files
+(cron scripts, supervisor, logrotate, PHP settings); every `artisan` command
+runs as `www-data` (since 30 Dec 2026).
 
 ---
 
@@ -126,13 +128,13 @@ pull itself.
 - `ImageOptimizer` (GD, writes `_thumb`/`_medium`/`_large`) and `ImageDimensionService` (measures a cover so a share card can declare its size). There is no `ImageService`. A third one, `ImageOptimizationService`, needs `intervention/image`, which is **not in composer.json** — so it reports itself unavailable and every caller no-ops, and the media library ships originals only. Install the package or delete the service; do not add a fourth.
 - `IndexNowService` — pings Bing/Yandex on publish via the `SubmitIndexNow` job
 - `PayPalService` + `PayPalWebhookController` — shop orders (signature-verified webhooks)
-- `CacheService` / `RevalidationService` — response caching with on-demand Next.js revalidation. The store is **Redis** (`CACHE_STORE=redis`, verified at runtime 28 Aug 2026 — this line has claimed `file` and, before that, Redis; it is Redis). Listing keys are still kept in a register as they are written, which is machinery a file store needed and Redis does not; it is harmless and has not been unwound. **Article cache keys are built by `CacheService::articleShowKey()` and cleared by `forgetArticle()` / `forgetListings()` — never write one out by hand, in code or in a test.** They were spelled in three places once, the versions drifted, and edits stopped reaching readers for an hour while a test that hardcoded the stale key reported green (fixed 19 Aug 2026).
+- `CacheService` / `RevalidationService` — response caching with on-demand Next.js revalidation. The store is **Redis** (`CACHE_STORE=redis`, verified at runtime 28 Aug 2026 — this line has claimed `file` and, before that, Redis; it is Redis). Listings carry a generation (`CacheService::listingKey()`): `forgetListings()` raises `listing-gen.{type}` and every older key stops being asked for. The register this replaced was capped at 500 keys, so the 501st variant pushed a real one out and that page showed a stale list for an hour (replaced 30 Dec 2026). **Article cache keys are built by `CacheService::articleShowKey()` and cleared by `forgetArticle()` / `forgetListings()` — never write one out by hand, in code or in a test.** They were spelled in three places once, the versions drifted, and edits stopped reaching readers for an hour while a test that hardcoded the stale key reported green (fixed 19 Aug 2026).
 
 **Real-time:** Laravel Reverb (WebSocket server) + Pusher protocol. Frontend uses `laravel-echo` + `pusher-js`. Events in `app/Events/` broadcast articles, comments and chat.
 
 **Queue jobs:** `FlushViewCounters`, `PollSteamPresence`, `PublishArticleFanout`, `SubmitIndexNow`, `SendGiveawayReminders`, `EnrichSteamBatch`, `Sync{Steam,Xbox,Gog,PlayStation,Epic}Library`. (`FetchOgData`, `MobyEnrichmentJob`, `SendChatReminder` and `PingIndexNow` were listed here and do not exist.)
 
-**Two queues, two workers.** `default` carries the heavy work (enrichment, library syncs, the publish fan-out); `live` carries only broadcasts, and has its own process so a chat message does not wait behind a five-minute sync. Events get there through the `BroadcastsOnTheLiveQueue` trait — add it to any new `ShouldBroadcast` event. Worker config lives in `deployment/supervisor-worker.conf` and the deploy script syncs it to `/etc/supervisor/conf.d/`.
+**Three queues, two workers.** `default` carries the heavy work (enrichment, library syncs, the publish fan-out); `live` carries only broadcasts, and has its own process so a chat message does not wait behind a five-minute sync. Events get there through the `BroadcastsOnTheLiveQueue` trait — add it to any new `ShouldBroadcast` event. The same process reads `urgent`: the two e-mails somebody waits for with the page open, confirming an address and resetting a password. Worker config lives in `deployment/supervisor-worker.conf` and the deploy script syncs it to `/etc/supervisor/conf.d/`.
 
 **The scheduler runs as `www-data`** (its crontab), not root. Anything Laravel writes — compiled views, caches, `public/sitemap*.xml` — belongs to the `www-data` tree, and a root-run task leaves files the application cannot later overwrite. That is not hypothetical: on 29 Aug 2026 every sitemap was `root:root 644`, so `ArticleObserver` could not have rewritten `sitemap-news.xml` on publish.
 

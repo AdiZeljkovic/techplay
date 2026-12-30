@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { api, SITE, STORAGE } from "./api";
+import { api, need, SITE, STORAGE } from "./api";
 import { ground, look, tint, vivid } from "./colour";
 import { clean, dayKey, daysBetween, families, shortDate, word } from "./format";
 import { backdrop } from "./game";
@@ -120,7 +120,9 @@ async function players() {
 
 export async function getPremiere() {
   const today = dayKey(new Date());
-  const [menus, home, soon, guideApi, all, folk, invite] = await Promise.all([getMenus(), api("/home", 600), getReleases(), api("/guides", 600), getReviews(), players(), discord()]);
+  /* The feed is what this page is, so it is asked for with need(): when the API does not answer the page fails, and Next goes on
+     serving the last good copy. Asked with api(), it drew a front page with no stories and kept that one instead. */
+  const [menus, home, soon, guideApi, all, folk, invite] = await Promise.all([getMenus(), need("/home", 600), getReleases(), api("/guides", 600), getReviews(), players(), discord()]);
 
   const wire = arr(home?.data?.latest_global).slice(0, 7).map((a, k) => {
     const score = a.review_score ? Number(a.review_score) : undefined, src = img(a.featured_image_url), [d, time] = at(a.published_at);

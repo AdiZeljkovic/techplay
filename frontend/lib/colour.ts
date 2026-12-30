@@ -10,7 +10,7 @@ import sharp from "sharp";
    fetch is allowed and only the answer is kept, a dozen letters, across restarts. A picture never changes under its address. */
 const MOST = 16e6;
 export const open = async (src: string, ms = 5000) => {
-  if (src.startsWith("/")) return readFile(join(process.cwd(), "public", src));
+  if (src.startsWith("/")) { if (src.includes("..")) throw new Error(`outside public/: ${src}`); return readFile(join(process.cwd(), "public", src)); }
   const r = await fetch(src, { cache: "no-store", signal: AbortSignal.timeout(ms) });
   if (!r.ok || !r.body || Number(r.headers.get("content-length") ?? 0) > MOST) throw new Error(`${r.status} for ${src}`);
   /* a server that does not say how big its file is, or says it wrong, is stopped at the same size */
@@ -21,10 +21,25 @@ export const open = async (src: string, ms = 5000) => {
 /* a small file can unpack to a picture that fills the memory */
 const paint = (data: Buffer) => sharp(data, { limitInputPixels: 7e7 });
 
+/* Six pictures are read at a time, whoever asks. A list of forty covers nobody had seen was forty downloads and forty decodes at
+   once, and a crawler opens many such lists together: the same shape as the resizer that took the site down on 18.08.2026. The
+   rest wait their turn; past four hundred waiting, a reading is refused and tried again in ten minutes (failed, below). What is
+   already known never waits: this stands behind the cache, not in front of it. */
+const ATONCE = 6, WAITING = 400, line: (() => void)[] = [];
+let busy = 0;
+async function turn<T>(run: () => Promise<T>): Promise<T> {
+  if (busy < ATONCE) busy++;
+  else { if (line.length >= WAITING) throw new Error("too many pictures waiting to be read"); await new Promise<void>((go) => line.push(go)); }
+  /* the place is handed to whoever is next in line, so it is never free for a moment for a newcomer to take */
+  try { return await run(); } finally { const next = line.shift(); if (next) next(); else busy--; }
+}
+
 /* Read once: this process keeps the answer, the cache on disk keeps it for the next one. A picture that could not be read gets the
    fallback and is tried again after ten minutes, not by every reader. */
 export function once<T>(name: string, fallback: T, read: (src: string, ...more: number[]) => Promise<T>) {
-  const kept = unstable_cache(read, [name], { revalidate: false }), have = new Map<string, Promise<T>>(), failed = new Map<string, number>();
+  /* The cache names an answer by this function's text, the name and the address. The text is the same for all three readers now,
+     so a reader whose answers should be thrown away needs a new name. */
+  const kept = unstable_cache((src: string, ...more: number[]) => turn(() => read(src, ...more)), [name], { revalidate: false }), have = new Map<string, Promise<T>>(), failed = new Map<string, number>();
   return (src: string, ...more: number[]): Promise<T> => {
     if (!src) return Promise.resolve(fallback);
     const key = [src, ...more].join("|"), hit = have.get(key);

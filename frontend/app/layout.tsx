@@ -47,6 +47,9 @@ const GA = process.env.NEXT_PUBLIC_GA_ID || "G-0J974Y0X23";
    (/consent, synchronous on purpose), the config, and only then the library, relayed through our own domain (app/proxy). */
 /* An address that holds a key (a password link, a sign-in code) is reported without its query, and not
    recorded by Clarity at all. next.config.ts keeps the same addresses out of the referrer. */
+/* Clarity is not told about consent here because it reads Google's Consent Mode signals by itself (analytics_storage, ad_storage):
+   the ones /consent sets by country and Google's own message updates. Without them it sets no cookie in the EEA, the UK or
+   Switzerland. Microsoft: learn.microsoft.com/clarity/setup-and-installation/consent-management, read 30 Dec 2026. */
 const KEYED = "/[?&](token|code|email|signature)=/.test(location.search)";
 const Measure = () => (
   <>

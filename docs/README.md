@@ -142,7 +142,9 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   `on-failure` ne računa kao pad, pa bi sajt ostao ugašen.
 - **Redizajn** je na grani `redizajn` u `E:\Projekti\TechPlay-redizajn`. `dev.ps1` pokrenut odatle
   postavi redizajn, a pokrenut iz `E:\Projekti\TechPlay` vrati stari sajt.
-- **Limiti su produkcijski u oba načina:** 128 MB po zahtjevu i 2 MB po fajlu.
+- **Limiti su produkcijski u oba načina:** 128 MB po zahtjevu, 12 MB po fajlu i 16 MB po zahtjevu s fajlovima
+  (`deployment/php-techplay.ini`). Do 30. 12. 2026. je važio PHP-ov zadani 2 MB, pa slika veća od toga nije mogla
+  u admin iako forma dopušta 10 MB.
 
 ---
 
@@ -192,17 +194,26 @@ Jedna mašina, `46.224.110.57`.
 | nginx | systemd | root → www-data | 80, 443 |
 | Octane (FrankenPHP) | supervisor `techplay-octane` | **www-data** | 8000 |
 | Queue worker `default` | supervisor `techplay-worker` | www-data | — |
-| Queue worker `live` | supervisor `techplay-worker-live` | www-data | — |
+| Queue worker `live` i `urgent` | supervisor `techplay-worker-live` | www-data | — |
 | Reverb (WebSocket) | supervisor `reverb` | www-data | 8080 |
 | Next | pm2 `techplay-frontend` | **techplay** | 3000 |
 | Discord bot | pm2 `techplay-bot` | techplay | — |
 | PostgreSQL | systemd | postgres | 5432, samo lokalno |
 | Redis | systemd | redis | 6379, samo lokalno |
 
-**Dva reda, dva radnika.** `default` nosi težak posao (obogaćivanje, sinkronizacije
+**Tri reda, dva radnika.** `default` nosi težak posao (obogaćivanje, sinkronizacije
 biblioteka, fan-out objave); `live` nosi samo broadcast, i ima svoj proces da
 poruka u chatu ne čeka iza petominutne sinkronizacije. Događaji stižu tamo kroz
 `BroadcastsOnTheLiveQueue` — dodaj ga svakom novom `ShouldBroadcast` eventu.
+Isti proces čita i `urgent` (od 30. 12. 2026.): dva maila na koja neko čeka s
+otvorenom stranicom, potvrdu adrese i novu lozinku. Na `default` su stajali iza
+sinkronizacije biblioteke ili osvježavanja cijena, minutama.
+
+**`stopwaitsecs`** u `deployment/supervisor-worker.conf` je 930 za `default` i 70
+za `live`. Nije bio postavljen, pa je važilo deset sekundi: svaki restart je
+prekidao posao u toku, a taj se vraćao dvadeset minuta kasnije (`retry_after`) s
+jednim pokušajem manje. Deploy ne čeka toliko, nego traži od radnika da stanu
+poslije posla koji drže (`queue:restart`).
 
 ### Vlasništvo — izvor tihih kvarova
 
@@ -220,7 +231,12 @@ Zadatak pokrenut kao root ostavi fajlove koje aplikacija poslije ne može
 prepisati. Nije hipotetski: 29. 8. 2026. su svi sitemapi bili `root:root`, pa
 observer nije mogao prepisati `sitemap-news.xml` pri objavi.
 
-Isto važi i za `bootstrap/cache/config.php` — provjeri vlasništvo nakon deploya.
+Isto važi i za `bootstrap/cache/config.php`. Zato deploy od 30. 12. 2026. svaku
+`artisan` komandu (migracije, `config:cache`, `route:cache`, `view:cache`,
+`filament:cache-components`, `env:validate`, `games:gone-map`, `queue:restart`)
+pokreće kao `www-data`. Kao root ostaju `git pull`, `composer install`, build
+admin teme i instalacija sistemskih fajlova (cron skripte, supervisor, logrotate,
+PHP postavke).
 
 ### Verzije (živi sajt 7. 9. 2026.; grana `redizajn` 29. 12. 2026.)
 
@@ -261,7 +277,7 @@ srednjih, sve u alatu za gradnju (Sentry), nijedna ne ide čitaocu.
 ### …korisnik poveže Steam
 
 1. `POST /connected-accounts/steam/connect` vrati OpenID URL s jednokratnim `state` u kešu
-2. Steam vraća na `/steam/callback`; `Cache::pull` pročita i **obriše** state, pa ponovljeni callback ne nađe ništa
+2. Steam vraća na `/steam/callback`; `Cache::pull` pročita i **obriše** state, pa ponovljeni callback ne nađe ništa. State se gleda **prvi**, pa adresa na koju niko nije poslan ne natjera server da pita Steam. Čiji je nalog čita se samo iz onoga što je Steam potpisao: `claimed_id`, `identity` i `return_to` moraju biti među potpisanim poljima, a `return_to` mora biti naš callback s istim `state`. Do 30. 12. 2026. se ID čitao iz parametra koji Steam nije potpisao, pa je član mogao vezati tuđi Steam nalog. Jedan Steam nalog ide uz jednog člana (`SteamOpenIdCallbackTest`)
 3. `SyncSteamLibrary` ide u red `default`
 4. Igre se upisuju u `user_games`, `sources` dobija `steam`
 5. Sinkronizacija **mijenja statuse**: backlog → playing/played ako je igrano, → completed ako su sva dostignuća
@@ -779,6 +795,8 @@ nisu puštene (`products`, `orders`). Prazni ostaci bez modela (`videos`, `faq_i
 
 - `games.genres` i `games.platforms` su `TEXT[]`, indeksirani GIN-om
   (`games_genres_gin`, `games_platforms_gin`)
+- Lista igara ima četiri indeksa, po jedan za svaki redoslijed. Zadani, „Top rated”, je
+  `games_hub_weighed` (30. 12. 2026.), na izrazu iz `GameController::WEIGHED`. Vidi [Zamke](#16-zamke).
 - `user_games.sources` je `json` — **ne** `text[]`
 - Igre dolaze iz agregatora prodavnica (`Services/Releases/`), IGDB je bio
   jednokratni uvoz 20–21. 8. 2026, ne izvor. Staging tabele (`igdb_raw`, 8,16 M
@@ -827,6 +845,20 @@ Cloudflare  →  nginx (proxy_cache za /games/)  →  Next ISR  →  Redis
 
 **Redis** je aplikacijski keš (`CACHE_STORE=redis`). Ključevi se prave i brišu
 isključivo kroz `CacheService`.
+
+**Liste imaju generaciju, ne registar** (30. 12. 2026.). Ključ liste je
+`{tip}.index.g{N}.{varijanta}` (`CacheService::listingKey()`), a `forgetListings()`
+samo poveća `listing-gen.{tip}`: ključevi stare generacije se više ne traže i
+isteknu sami. Ranije se svaki upisani ključ pamtio u registru ograničenom na 500
+stavki, pa je 501. varijanta izbacila pravu, i ta je stranica do isteka sata
+pokazivala listu bez novog članka. Stranice puta kategorije prelaze 500 i bez
+ikakvog crawlera. Šta smije u ključ i u upit određuje `listingInput()`: stranica
+najviše `DEEPEST_PAGE` (500), filter do 80 znakova, pretraga do 100.
+
+**Next-ov keš podataka** (`.next/cache/fetch-cache`) između dva deploya samo
+raste: 145 245 fajlova i 918 MB šest sedmica nakon deploya (živi sajt, 30. 12.
+2026.). `techplay-image-cache-cap` ga od tada drži ispod 3 GB, najstarije prvo,
+kao i keš slika ispod 2 GB.
 
 **nginx** kešira `/games/*` pod granicom od 4 GB s LRU izbacivanjem. Sigurno je
 dijeliti između posjetilaca jer je autentikacija u `localStorage` — server ne
@@ -897,11 +929,11 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 
 | Kad (UTC) | Šta |
 |---|---|
-| svakih 5 min | `techplay-healthcheck`: procesi, sajt, backup, raspored, pali servisi → Telegram |
+| svakih 5 min | `techplay-healthcheck`: procesi, sajt, backup, raspored, pali servisi, disk preko 85 %, red koji stoji (preko 1000 poslova na `default` ili 200 na `live`) → Telegram. Promjena za koju poruka nije otišla ne pamti se kao javljena, pa se javlja opet za pet minuta |
 | 02:30 | `techplay-backup` (systemd timer) |
-| 04:40 | `techplay-image-cache-cap` |
+| 04:40 | `techplay-image-cache-cap`: keš slika do 2 GB i Next-ov keš podataka do 3 GB |
 | 06:20 | `techplay-googlebot-watch` |
-| ponedjeljak 03:05 | `techplay-cf-ranges` |
+| ponedjeljak 03:05 | `techplay-cf-ranges`: Cloudflare opsezi za nginx i ufw. Red koji nije mreža, ili je mreža šira od /12, odbija cijelu listu |
 
 **Prodavnice (30. 12. 2026.).** Xboxov `sitemap.xml` vraća 403, a njihov
 `robots.txt` i dalje vodi na njega, pa nove Xbox igre ne stižu. PlayStation Store
@@ -1074,6 +1106,12 @@ Uloge su Spatie, ne kolona `users.role` (ona je zaobilazila dozvole i ugašena j
 | Editor | da | da | da |
 | Editor-in-Chief | da | da | da |
 
+> **Kolona „objavljuje” je namjera, ne stanje.** Dozvola `publish articles` i
+> `ArticlePolicy::publish()` postoje, ali ih forma ne pita: polje Status nudi
+> „Published” svakome ko smije uređivati članak, pa Journalist danas može objaviti.
+> Na živom sajtu je 30. 12. 2026. jedan takav nalog, s jednim objavljenim člankom.
+> Čeka vlasnikovu odluku.
+
 Uz njih postoji **Managing Editor** (od 29. 12. 2026): titula bez ijedne dozvole, daje se pored prave uloge. Zbog nje na
 stranicama o nama uz Adija piše „Managing Editor", a „Editor-in-Chief" samo uz Nenada.
 
@@ -1213,10 +1251,33 @@ chown -R techplay:techplay .next
 A ako fali samo `.next/static` (CSS/JS daju 500), dovoljno je:
 `sudo -u techplay cp -rn .static-archive/. .next/static/`.
 
-Skripta radi, redom: `git pull` kao root → **vraćanje vlasništva** → migracije →
-`config:cache`, `route:cache`, `view:cache` → `env:validate` → **mapa obrisanih
-igara** → logrotate → build fronta → restart procesa → čišćenje nginx keša za
-`/games/` → čišćenje Cloudflarea → provjera da stranice vraćaju 200.
+Skripta radi, redom: `git pull` kao root → **sama sebe zamijeni novom verzijom**
+ako se promijenila → **vraćanje vlasništva** → `composer install` i build admin
+teme → migracije, `config:cache`, `route:cache`, `view:cache`, `env:validate` i
+**mapa obrisanih igara**, sve kao `www-data` → logrotate, cron skripte, PHP
+postavke, supervisor → restart Octanea i `queue:restart` → build fronta →
+restart procesa → čišćenje nginx keša za `/games/` → čišćenje Cloudflarea →
+provjera da stranice vraćaju 200.
+
+Od 30. 12. 2026:
+
+- **Jedan deploy u isto vrijeme** (`flock`). Drugi, iz drugog terminala, ne počne.
+- **Nepoznat cilj staje s greškom.** Ranije je `techplay-deploy.sh fronted`
+  značio „ne uradi ništa i javi da je sve zdravo”.
+- **`/var/log/techplay-deploys.log`** ima red po deployu: kad, šta, s kojeg commita
+  na koji, i kako je završio (`OK`, `NEZDRAV`, `PAO-na-redu-N`). Bez toga se
+  poslije lošeg deploya ne zna na šta se vraća.
+- **Build fronta koji se ne digne za 60 sekundi vraća prethodni** iz snimka i kaže
+  da li se vratio. Ranije je sajt ostajao bez builda dok neko ne vidi.
+- **`.env` koji je link zaustavlja deploy.** `chown` i `chmod` idu za linkom, pa
+  bi provaljena aplikacija mogla sebi pokloniti tuđi fajl.
+- **Mapa obrisanih igara i lista Cloudflare opsega se čitaju red po red** prije
+  nego ih nginx pročita kao root (`sync_gone_games.sh`, `cf-ranges.sh`).
+  `nginx -t` provjerava da li se fajl parsira, ne šta radi.
+- **nginx konfiguracije deploy ne instalira.** `deployment/nginx-*.conf` se na
+  server stavljaju ručno, `nginx-limits.conf` prvi, jer ostale traže njegove zone.
+- **Cijela skripta još nije prošla od početka do kraja** s ovim izmjenama; dijelovi
+  jesu, u izolovanom folderu na dev kutiji. Prva prava proba je proba objave redizajna.
 
 Frontend polovina ide kroz `deployment/deploy_frontend.sh`, koja nosi arhivu
 chunkova (da otvoreni tabovi ne dobiju `ChunkLoadError`), brisanje `fetch-cache`
@@ -1256,7 +1317,38 @@ reload curi konekcije na bazu (197 zombija u avgustu 2026).
   uz komentar, ocjenu ni prema botu. Urednici ispod članaka su izuzetak.
 - **Novac se provjerava kod nas:** webhook
   zatvara narudžbu samo kad se iznos i valuta slažu, najviše tri otvorene narudžbe s plaćanjem pouzećem.
-- **Slike:** najviše 8192 px po strani; zamijenjena slika profila ili liste briše se s diska.
+- **Slike:** najviše 8192 px po strani; zamijenjena slika profila ili liste briše se s diska. `ImageOptimizer` ne otvara
+  sliku veću od 12 megapiksela: GD drži oko 4 bajta po pikselu, a radnik ima 128 MB. Takva slika ostaje kakva je
+  stigla, uz red u logu.
+- **Ko je osoblje odlučuje samo admin** (30. 12. 2026.). Polje Roles vidi samo admin, a `UserManagementPolicy` ne da
+  nikome ispod admina da mijenja ili briše adminov nalog. Ranije je Editor-in-Chief (`manage users`) mogao sebi
+  označiti Super Admin ili vlasniku postaviti lozinku. Čuva `StaffAccountsTest`.
+- **Ban iz admina se stvarno upisuje.** Tri kolone bana namjerno nisu `fillable`, a ekran je snimao masovnom
+  dodjelom: prekidač se mogao uključiti i snimiti bez greške, a član je nastavljao. `EditUser` ih piše kroz `forceFill`.
+- **Obrisan nalog ne čuva lozinku.** Red ostaje da tekstovi zadrže autora; hash prave lozinke zamijenjen je
+  nasumičnim, a adresa više nije potvrđena.
+- **`/system/health` svima kaže samo `ok` ili `degraded`.** Dužinu reda, broj neuspjelih poslova i tekst izuzetka
+  vidi samo ko pošalje `X-Internal-Token`.
+- **Adresa za povratak poslije prijave ide kroz `lib/inside.ts`**, kao i link u obavijesti i povratak s Googlea i
+  Discorda. Vidi [Zamke](#16-zamke).
+- **`/_next/image` čita samo `/storage/` s našeg hosta** (`next.config.ts`, `lib/shot.ts`) i samo kvalitet 75.
+  Ranije su na spisku bili i Discordov CDN, Gravatar, `ui-avatars` i svaka putanja na našem hostu, pa se preko nas
+  mogla tražiti obrada slike s bilo kojeg od njih. Tuđe slike idu direktno, s `unoptimized`.
+- **Preusmjerenje je obična adresa ili se ne snima** (`Redirect::plain()`). Next svaki aktivni red ugradi u ruter,
+  koji `:`, `(`, `*`, `+` i `{` čita kao obrazac; jedan koji ne može parsirati ruši cijeli build. `next.config.ts`
+  preskače red koji je stigao drugim putem i to ispiše.
+- **Pretraga je doslovna.** `%` i `_` su u LIKE-u džokeri i svaka pretraga ih je propuštala kako su ukucani: sam `%`
+  je tražio svaki red, 258 ms na tabeli igara. Gasi ih `SanitizationService::like()`, u deset kontrolera.
+- **Tekst koji se ispisuje kao HTML čisti se na ulazu,** kao tijelo članka: opisi koraka vodiča (`GuideObserver`),
+  opis giveawaya i tijelo GW2 vodiča.
+- **Ograničenja brzine:** chat (nova prepiska 20/min, poruka 60/min, reakcija 120/min), potvrda plaćanja 10 u 10
+  minuta, PayPal webhook 120/min. U nginxu `/_next/image` 15/s po adresi (`techplay_img`) i `/proxy/ga` 5/s
+  (`techplay_hits`); zone su u `deployment/nginx-limits.conf` i **na živom serveru još nisu instalirane**.
+- **CI** (`.github/workflows/ci.yml`) uz testove pokreće `pint --test`, `composer audit` i
+  `npm audit --omit=dev --audit-level=high`. Radi na `main`; deploy ga ne čeka.
+- **Otvoreno poslije pregleda 30. 12. 2026:** admin panel nema drugi faktor; dozvola `publish articles` se ne
+  provjerava (vidi [Novi autor](#novi-autor)); backup na Storage Boxu nije šifrovan i povrat nikad nije isproban;
+  CSP dopušta `unsafe-inline`; `/admin` se otvara i preko `techplay.gg`.
 - **Otvoreno:** Xbox gamertag se može upisati i kad nije tvoj (`ConnectedAccountController::xboxConnect`).
 - **Turnstile** štiti registraciju; ako fali `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
   dugme ostaje sivo i korisnik nema kako napraviti nalog. `env:validate` sada
@@ -1288,7 +1380,7 @@ php artisan test --filter TestName
 vendor/bin/pint                         # formatiranje
 ```
 
-**1 139 testova prolazi**, 2 preskočena (29. 12. 2026, grana `redizajn`). PHPUnit, SQLite u memoriji.
+**1 141 test prolazi**, 2 preskočena (30. 12. 2026, grana `redizajn`). PHPUnit, SQLite u memoriji.
 
 Frontend nema test alat — provjera je `npx tsc --noEmit`, `npx eslint` i
 `npm run build`. **`npm run build` lokalno pada** na `ECONNREFUSED` prema
@@ -1323,6 +1415,10 @@ Testovi koji čuvaju skupo naučene stvari:
 | `Gta6ProgressTest` | dva uređaja pune jednu listu; niko ne čita ni ne mijenja tuđu; briše se s nalogom |
 | `PageSeoCountsTheGamesTest` | broj igara u opisima je živ, i nijedan ukucan nije ostao |
 | `Gw2PublicPagesTest` | sitemap navodi tačno ono do čega indeks dolazi; javno ne traži nalog |
+| `SteamOpenIdCallbackTest` | Steam ID se čita samo iz onoga što je Steam potpisao, i samo za naš callback |
+| `StaffAccountsTest` | Editor-in-Chief ne dodjeljuje uloge i ne dira adminov nalog; ban se upiše, vidi i skine |
+| `ClosedDoorsTest` | po jedan test za svaka vrata zatvorena u pregledu 30. 12. 2026: health, obrisan nalog, odgovor na komentar, preusmjerenja, prevelika slika, indeks za „Top rated” |
+| `ArticleCacheInvalidationTest` | izmjena članka briše njegov ključ i povlači sve liste sekcije |
 
 ---
 
@@ -1339,6 +1435,42 @@ naslovnice adrese koje nijedan pregledač ne može otvoriti, i četiri kartice u
 „Latest” su ostale bez slike. Adrese uploada zato pravi `App\Support\UploadUrl`
 iz `APP_URL`, a `PictureAddressTest` to čuva. Na dev kutiji API pitaj preko
 `http://192.168.0.32:8000`.
+
+### „Počinje s `/`” ne znači da ostaje na sajtu
+
+Pregledač `\` čita kao `/`, a tab i novi red u adresi izbaci. Zato su
+`/\evil.example` i `/<tab>/evil.example` za njega `//evil.example`, drugi sajt,
+iako oba počinju jednom kosom crtom. Adresa za povratak se zato provjerava tako
+što je `new URL(adresa, naš host)` ostavi na našem hostu (`lib/inside.ts`),
+nikad regexom.
+
+### supervisor ubija poslije deset sekundi ako mu se ne kaže drugačije
+
+`stopwaitsecs` nije bio postavljen, pa je `supervisorctl restart` svakom radniku
+davao deset sekundi. Posao od pet minuta je prekidan na svakom deployu i vraćao
+se poslije `retry_after` s jednim pokušajem manje. Vrijednost mora biti duža od
+najdužeg posla tog reda.
+
+### `*.log` u logrotateu hvata i Laravelove dnevne fajlove
+
+`laravel-2026-12-30.log` već rotira Laravel. logrotate ga je s `*.log` rotirao
+još jednom, i na živom serveru je ostalo 185 fajlova `…-YYYY-MM-DD.log.1` koje
+niko ne briše. Obrazac je sada `*[a-z].log`: samo fajlovi bez datuma u imenu.
+
+### Indeks na izrazu radi samo ako je izraz isti do razmaka
+
+„Top rated” je zadani redoslijed liste igara i nije imao indeks: paralelni prolaz
+kroz svih 341 000 redova i sortiranje, 310 ms po nekeširanoj stranici. S
+`games_hub_weighed` je 0,4 ms (dev kutija, 30. 12. 2026.). Izraz u indeksu je
+`GameController::WEIGHED`, slovo po slovo, i u upitu ne smije imati vezane
+parametre. `ClosedDoorsTest` poredi dva stringa, jer indeks koji se razlikuje za
+jedan razmak jednostavno nije korišten i ništa to ne javi.
+
+### Cloudflareove liste opsega nemaju zadnji novi red
+
+`ips-v4` i `ips-v6` se ne završavaju novim redom, pa su spojene davale red
+`131.0.72.0/222400:cb00::/32`, koji ufw odbije. `cf-ranges.sh` svakoj dodaje
+novi red, i odbija cijelu listu ako ijedan red nije mreža.
 
 ### `email_verified_at` se ne može postaviti kroz `create()`
 
@@ -1609,7 +1741,6 @@ Mrtvo, prazno ili nedovršeno — da niko ne gradi na tome.
 | `ImageOptimizationService` | traži `intervention/image`, koje **nije u composer.json** — prijavljuje se kao nedostupan i svaki pozivalac tiho ne uradi ništa. Instaliraj paket ili obriši servis; **ne dodaj četvrti**. |
 | `maintenance_mode` postavka | middleware i `/coming-soon` obrisani; postavka je preživjela i **spojena je ni na šta**. Za gašenje sajta koristi `php artisan down` ili nginx. |
 | `products`, `orders` | prazne jer shop **nije pušten**. PayPal je u sandboxu. |
-| Registar listing ključeva | mašinerija koju je trebao file store, a Redis je ne treba. Bezopasna, nije razmotana. |
 | `template/` | Next starter s kojim je sajt počeo. **Obrisan 7. 9. 2026** — niko ga nije referencirao od 20. juna. |
 | `Vehicles/`, `weapons/` u korijenu | izvorne kopije GTA 6 slika. Iste slike su u `frontend/public/gta6/` i baza referencira **njih**. Nisu u gitu; ostavljene namjerno. |
 | `game_tombstones` sa 61 034 reda | nisu smeće — bez njih obrisane igre vraćaju 404 zauvijek. |

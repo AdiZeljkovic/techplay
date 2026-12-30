@@ -15,6 +15,8 @@ const isDev = process.env.NODE_ENV !== 'production';
 const PAYPAL = 'https://www.paypal.com https://www.paypalobjects.com' + (isDev ? ' https://www.sandbox.paypal.com' : '');
 
 const devHosts = (process.env.NEXT_DEV_HOST ?? '').split(',').filter(Boolean);
+// Where uploads are served from: the one remote place the image resizer may read (see images below).
+const storageAt = new URL(process.env.NEXT_PUBLIC_STORAGE_URL || 'https://api-beta.techplay.gg/storage');
 
 const nextConfig: NextConfig = {
     ...(devHosts.length ? { allowedDevOrigins: devHosts } : {}),
@@ -215,76 +217,28 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
 
     // Next.js 16 requires every quality value used by <Image quality={...}> to be declared
-    qualities: [60, 70, 75, 80, 90],
+    // lib/shot.ts asks for 75 and nothing else. Five were declared, and each was one more file per width that
+    // anybody could ask this server to make.
+    qualities: [75],
 
     // Next will not fetch from a private address, which is where the dev API is.
     ...(devHosts.length ? { dangerouslyAllowLocalIP: true } : {}),
 
+    // What may be fetched from elsewhere and resized here. Every host on this list is a host anybody on the internet can
+    // make this server download from and re-encode, so it is exactly what lib/shot.ts sends through /_next/image and no
+    // wider: our own uploads, and on a dev box its own API.
+    //
+    // Steam and MobyGames used to be here, and being here is what let them hurt us. Their images carry `unoptimized` at
+    // the call site, except one gallery, which forgot, and that single omission became 115,436 of the 134,535 requests
+    // the optimiser served: each one a fetch of somebody else's 380 KB JPEG, decoded and re-encoded, on a four-core box.
+    // They queued, never drained, and on 18.08.2026 that took every route on techplay.gg to 502.
+    //
+    // Discord, Gravatar, ui-avatars and ArenaNet's CDN stayed listed until 30.12.2026 for no caller at all: nothing sent
+    // them through the resizer, so they were the same exposure without the use. So were localhost and 127.0.0.1.
     remotePatterns: [
       ...devHosts.map((hostname) => ({ hostname })),
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-      },
-      {
-        protocol: 'http',
-        hostname: 'backend.test',
-      },
-      {
-        protocol: 'https',
-        hostname: 'backend.test',
-      },
-      {
-        protocol: 'http',
-        hostname: '127.0.0.1',
-      },
-      {
-        protocol: 'https',
-        hostname: 'ui-avatars.com',
-      },
-      /*
-       * The hosts production data actually returns, sampled across /home,
-       * /news, /reviews, /guides, /leaderboard, /staff, /shop, /giveaways,
-       * /rewards, /gta6 and /games.
-       *
-       * Steam and MobyGames used to be here, and being here is what let them
-       * hurt us. Their images carry `unoptimized` at the call site — except one
-       * gallery, which forgot, and that single omission became 115,436 of the
-       * 134,535 requests the optimiser served: each one a fetch of somebody
-       * else's 380 KB JPEG, decoded and re-encoded, on a four-core box.
-       *
-       * Arriving at roughly one a second and costing a second of CPU apiece,
-       * they queued rather than completed, and the queue never drained: every
-       * request timed out, the endpoint was marked dead, and on 18.08.2026 that
-       * took every route on techplay.gg to 502.
-       *
-       * Unlisted, a stale request is refused in microseconds instead of held
-       * for a minute. The comment that used to sit here called the list a
-       * safety net — it was, and a net that catches this much is a hammock.
-       */
-      {
-        // Discord avatars arrive as absolute URLs and pass straight through
-        // getAvatarSrc().
-        protocol: 'https',
-        hostname: 'cdn.discordapp.com',
-      },
-      {
-        // ArenaNet's own asset CDN: every Guild Wars 2 item, achievement and
-        // mastery icon. Rendered with `unoptimized` at the call site, like the
-        // other CDNs here — they already serve sized, cached images, and
-        // proxying them through /_next/image would spend our bandwidth to gain
-        // nothing.
-        protocol: 'https',
-        hostname: 'render.guildwars2.com',
-      },
-      {
-        protocol: 'https',
-        hostname: '**.gravatar.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'api-beta.techplay.gg',
-      },
+      { protocol: 'https' as const, hostname: 'api-beta.techplay.gg', pathname: '/storage/**' },
+      ...(storageAt.hostname === 'api-beta.techplay.gg' ? [] : [{ protocol: storageAt.protocol.replace(':', '') as 'http' | 'https', hostname: storageAt.hostname, pathname: `${storageAt.pathname.replace(/\/$/, '')}/**` }]),
     ],
   },
 
@@ -365,6 +319,18 @@ const nextConfig: NextConfig = {
       if (!res.ok) { console.error("[redirects] " + backendBase + "/redirects answered " + res.status + " — no redirects in this build"); return [...helpDuplicates, ...moved]; }
       const rows: Array<{ source_url?: string; target_url?: string; status_code?: number }> = await res.json();
 
+      // The router reads ":", "(", "*", "+" and "{" in either address as a pattern, and one it cannot parse fails the
+      // whole build. A rule that is not plain addresses is therefore left out, and said so, instead of taking a deploy
+      // down with it. The admin form refuses to save one (App\Models\Redirect::plain); this is for a row that got in
+      // some other way.
+      const plain = /^\/[A-Za-z0-9/_.~%-]*$/;
+      const pattern = /[:()*+{}]/;
+      const builds = (source: string, to: string) => {
+        if (!plain.test(source)) return false;
+        if (to.startsWith('/')) return !to.startsWith('//') && plain.test(to.split(/[?#]/)[0]) && !pattern.test(to);
+        try { const at = new URL(to); return at.protocol === 'https:' && plain.test(at.pathname) && !pattern.test(at.search + at.hash); } catch { return false; }
+      };
+
       // Seeded with the two rules above: Next throws on a duplicate source,
       // and an editor is perfectly able to have typed /help into the admin.
       const seen = new Set<string>([...helpDuplicates, ...moved].map((r) => r.source));
@@ -375,6 +341,7 @@ const nextConfig: NextConfig = {
         // Next throws on a duplicate source, and a rule pointing at itself is
         // a redirect loop the moment it is applied.
         if (!source.startsWith('/') || !destination || source === destination) return [];
+        if (!builds(source, destination)) { console.error("[redirects] left out, not a plain address: " + source + " -> " + destination); return []; }
         if (seen.has(source)) return [];
         seen.add(source);
         // The editor picks 301 or 302 in the admin; `permanent: true` would

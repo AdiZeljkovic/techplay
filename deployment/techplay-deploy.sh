@@ -27,6 +27,29 @@ PULL=yes
 [[ "${1:-}" == "--no-pull" || "${2:-}" == "--no-pull" ]] && PULL=no
 [[ "${1:-}" == "--no-pull" ]] && TARGET=all
 
+# Nepoznat cilj je do 30.12.2026. znacio "ne uradi nista i javi da je sve zdravo".
+case "$TARGET" in
+    all|backend|frontend|discord) ;;
+    *) echo "Nepoznat cilj: $TARGET   (all | backend | frontend | discord, uz --no-pull po zelji)"; exit 2 ;;
+esac
+
+# Jedan deploy u isto vrijeme. Dva odjednom (dva terminala, ili ruka i
+# push_and_deploy.ps1) grade u isti .next i migriraju istu bazu.
+exec 9>/run/lock/techplay-deploy.lock
+if ! flock -n 9; then
+    echo "Deploy vec traje u drugom terminalu. Ovaj nije ni poceo."
+    exit 1
+fi
+
+# Jedan red po deployu: kad, sta, s kojeg commita na koji, i kako je zavrsio.
+# Bez toga se poslije loseg deploya ne zna na sta se vraca.
+LOG=/var/log/techplay-deploys.log
+BEFORE="${TP_BEFORE:-$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')}"
+note() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S') $1 cilj=$TARGET prije=$BEFORE sada=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo '?')" >> "$LOG" 2>/dev/null || true
+}
+trap 'note "PAO-na-redu-$LINENO"' ERR
+
 step() { echo; echo "── $* ──"; }
 
 if [[ "$PULL" == "yes" ]]; then
@@ -44,7 +67,7 @@ if [[ -z "${TP_FRESH:-}" && -f "$SRC" ]] && ! cmp -s "$SRC" "$SELF"; then
     step "deploy skripta se promijenila, nastavlja nova"
     bash -n "$SRC"
     install -m 755 "$SRC" "$SELF"
-    TP_FRESH=1 exec "$SELF" "$TARGET" --no-pull
+    TP_FRESH=1 TP_BEFORE="$BEFORE" exec "$SELF" "$TARGET" --no-pull
 fi
 
 # Vlasnistvo se vraca uvijek, i kad se nije povlacilo — jedan rucni `nano` kao
@@ -57,9 +80,24 @@ chown -R www-data:www-data "$ROOT/backend/storage" "$ROOT/backend/bootstrap/cach
 # sitemap*.xml su ostali root:root 644 — pa ih www-data nije mogao prepisati,
 # i objava clanka bi tiho preskocila azuriranje sitemap-news.xml.
 chown -R www-data:www-data "$ROOT/backend/public"
-chown root:www-data "$ROOT/backend/.env" && chmod 640 "$ROOT/backend/.env"
-chown techplay:techplay "$ROOT/frontend/.env" "$ROOT/frontend/.env.local" "$ROOT/discord/.env" 2>/dev/null || true
-chmod 600 "$ROOT/frontend/.env" "$ROOT/frontend/.env.local" "$ROOT/discord/.env" 2>/dev/null || true
+# .env fajlovi, ali samo ako su obicni fajlovi. Direktorij u kojem svaki stoji
+# pripada korisniku pod kojim radi ta aplikacija, pa bi provaljena aplikacija
+# mogla svoj .env zamijeniti linkom na /etc/shadow — a chown i chmod idu za
+# linkom i taj bi joj fajl poklonili. Na linku se staje, i gleda se rucno.
+env_file() {  # vlasnik:grupa  mod  fajl
+    [[ -e "$3" || -L "$3" ]] || return 0
+    if [[ -L "$3" || ! -f "$3" ]]; then
+        echo "  $3 nije obican fajl (link?) — ne diram ga. Pogledaj: ls -la $3"
+        note "STAO-env-nije-fajl"
+        exit 1
+    fi
+    chown -h "$1" "$3"
+    chmod "$2" "$3"
+}
+env_file root:www-data 640 "$ROOT/backend/.env"
+for f in "$ROOT/frontend/.env" "$ROOT/frontend/.env.local" "$ROOT/discord/.env"; do
+    env_file techplay:techplay 600 "$f"
+done
 echo "  vraceno"
 
 if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
@@ -86,10 +124,24 @@ if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
     fi
     npm run build 2>&1 | tail -1
 
-    php artisan migrate --force 2>&1 | tail -3
-    php artisan config:cache >/dev/null
-    php artisan route:cache >/dev/null
-    php artisan view:cache >/dev/null
+    # Odavde aplikaciju dira samo korisnik pod kojim ona radi.
+    #
+    # Do 30.12.2026. su i komande ispod isle kao root, i dvije stvari su bile
+    # pogresne. Prva: sto artisan napise kao root (kes konfiguracije, kompajlirani
+    # pogledi, danasnji log ako ga on prvi otvori) www-data poslije ne moze
+    # prepisati, a to se vidi tek kad zatreba. Druga: bootstrap/cache je
+    # direktorij u koji aplikacija pise, a artisan iz njega ucitava PHP — pa bi
+    # provaljena aplikacija na sljedecem deployu dobila root.
+    #
+    # composer i npm iznad jos idu kao root (njihov kes je rootov), pa se ono sto
+    # su napisali prvo vrati aplikaciji.
+    chown -R www-data:www-data "$ROOT/backend/storage" "$ROOT/backend/bootstrap/cache" "$ROOT/backend/public"
+    app() { sudo -u www-data php artisan "$@"; }
+
+    app migrate --force 2>&1 | tail -3
+    app config:cache >/dev/null
+    app route:cache >/dev/null
+    app view:cache >/dev/null
 
     # Filament keeps its own cache, and nothing here was refreshing it.
     #
@@ -104,7 +156,7 @@ if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
     # Rebuilt rather than deleted: deleting it would leave the panel discovering
     # its components on every request, which is the slow path this cache exists
     # to avoid.
-    php artisan filament:cache-components >/dev/null
+    app filament:cache-components >/dev/null
 
     # Poslije kesiranja, namjerno: od tog trenutka .env vise niko ne cita, pa je
     # jedina istina ono sto je zavrsilo u kesu. Komanda cita config(), ne env(),
@@ -114,7 +166,7 @@ if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
     # Izlaz 1 znaci "sajt ovako ne moze da radi" i `set -e` ce prekinuti deploy.
     # Nedostajuca integracija (Discord prijava, PayPal webhook) je upozorenje i
     # ne prekida nista — jedna ugasena funkcija ne smije blokirati objavu.
-    php artisan env:validate
+    app env:validate
 
     # Mapa obrisanih igara, pa 410 umjesto 404.
     #
@@ -124,8 +176,11 @@ if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
     # jer mapa od 61.000 unosa je jedan lose citiran znak od konfiguracije s
     # kojom se nginx odbija podici.
     step "mapa obrisanih igara"
-    sudo -u www-data php artisan games:gone-map 2>&1 | tail -1
-    "$ROOT/deployment/sync_gone_games.sh"
+    # Ni jedno ni drugo ne prekida deploy: do ovdje je baza vec migrirana, a
+    # Octane jos nije restartovan, i stati tu zbog liste obrisanih igara znacilo
+    # bi ostaviti stari kod nad novom bazom.
+    app games:gone-map 2>&1 | tail -1 || echo "  UPOZORENJE: mapa obrisanih igara nije napisana — deploy se nastavlja"
+    "$ROOT/deployment/sync_gone_games.sh" || echo "  UPOZORENJE: mapa obrisanih igara nije instalirana (vidi gore) — deploy se nastavlja"
     # Logrotate isto zivi u repou. Tri zasebna fajla su bila samo na serveru i
     # dva su se tiho preskakala mjesecima jer im je falila `su` direktiva —
     # logrotate to ne prijavi kao gresku, samo preskoci i izadje s nulom.
@@ -164,6 +219,15 @@ if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
         fi
     done
 
+    # PHP postavke za Octane: FrankenPHP cita /etc/php-zts/conf.d. Fajl je do
+    # 30.12.2026. postojao samo na serveru, s PHP-ovih podrazumijevanih 2 MB za
+    # upload — a forme u adminu primaju do 10 MB, pa je sve izmedju padalo s
+    # porukom koja nije govorila zasto. Octane ga procita pri restartu, nize.
+    if [[ -d /etc/php-zts/conf.d ]] && ! cmp -s "$ROOT/deployment/php-techplay.ini" /etc/php-zts/conf.d/99-techplay.ini; then
+        step "php: postavke su se promijenile"
+        install -m 644 "$ROOT/deployment/php-techplay.ini" /etc/php-zts/conf.d/99-techplay.ini
+    fi
+
     # Konfiguracija workera zivi u repou; ovdje se samo drzi u koraku. Bez ovoga
     # se repo i /etc razilaze tiho, sto je tacno kako je frontend deploy izgubio
     # pet zastita na jedan dan.
@@ -188,13 +252,11 @@ if [[ "$TARGET" == "all" || "$TARGET" == "backend" ]]; then
     # za sobom (197 zombija, 08/2026).
     supervisorctl restart techplay-octane:* 2>&1 | tail -2
 
-    # Samo one koje supervisor stvarno poznaje: skript mora proci i na masini
-    # koja jos nije dobila brzi red.
-    for worker in techplay-worker techplay-worker-live; do
-        if supervisorctl status 2>/dev/null | grep -q "^${worker} "; then
-            supervisorctl restart "$worker" 2>&1 | tail -1
-        fi
-    done
+    # Workeri se ne restartuju: kaze im se da stanu poslije posla koji drze, i
+    # supervisor ih sam digne na novom kodu. `supervisorctl restart` ceka da
+    # posao zavrsi (stopwaitsecs, do petnaest minuta) i toliko bi stajao cijeli
+    # deploy; dok je cekao deset sekundi, posao je ubijao.
+    app queue:restart 2>&1 | tail -1 || echo "  UPOZORENJE: queue:restart nije prosao. Rucno: supervisorctl restart techplay-worker techplay-worker-live"
     echo "  backend gotov"
 fi
 
@@ -248,8 +310,12 @@ done
 if [[ $fail -ne 0 ]]; then
     echo
     echo "  NESTO NE ODGOVARA — ne cisti Cloudflare dok se ovo ne rijesi."
+    echo "  Prije ovog deploya kod je bio na $BEFORE (zapis: $LOG)."
+    note "NEZDRAV"
     exit 1
 fi
+
+note "OK"
 
 echo
 echo "  Origin je zdrav. Sljedece: zagrij stranice koje si mijenjao, pa TEK ONDA"

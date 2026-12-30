@@ -141,7 +141,9 @@ class CalendarController extends Controller
             'genre' => 'nullable|string|max:40',
         ]);
 
-        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+        // Shaped like a date is not the same as being one: 2027-02-31 went on
+        // to the database, which refused it with a 500.
+        if (! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $ymd) || ! checkdate((int) $ymd[2], (int) $ymd[3], (int) $ymd[1])) {
             return $this->error('That is not a date we can read.', 422);
         }
 

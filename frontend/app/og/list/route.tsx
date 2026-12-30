@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
     try {
         const res = await fetch(
             `${API}/users/${encodeURIComponent(username)}/lists/${encodeURIComponent(slug)}`,
-            { next: { revalidate: 300 } },
+            { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) },
         );
 
         // A list that does not exist gets no card, rather than a handsome
@@ -221,6 +221,7 @@ export async function GET(req: NextRequest) {
                 </div>
             </div>
         ),
-        { width: 1200, height: 630 },
+        // A share card is asked for by crawlers, in bursts, and each one is drawn from scratch: let the edge keep it.
+        { width: 1200, height: 630, headers: { "Cache-Control": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400" } },
     );
 }

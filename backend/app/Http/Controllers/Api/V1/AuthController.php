@@ -762,6 +762,12 @@ class AuthController extends Controller
         $user->cover_image = null;
         $user->discord_id = null;
 
+        // The row stays so that what the account wrote keeps an author, and
+        // until 30 Dec 2026 it kept the password too: the hash of a real one,
+        // on a row nobody will sign in to again. Replaced by one nobody knows.
+        $user->password = Str::random(64);
+        $user->email_verified_at = null;
+
         // These all still named the person after "deletion": platform handles
         // on the public profile, hardware, location, the editorial byline.
         /*

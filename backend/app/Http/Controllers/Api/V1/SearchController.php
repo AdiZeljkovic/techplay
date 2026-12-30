@@ -8,6 +8,7 @@ use App\Models\Game;
 use App\Models\HelpArticle;
 use App\Models\User;
 use App\Services\LevelService;
+use App\Services\SanitizationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -142,7 +143,7 @@ class SearchController extends Controller
             $like = DB::getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
 
             $results = Game::query()
-                ->where('name', $like, "%{$query}%")
+                ->where('name', $like, SanitizationService::like($query))
                 ->whereNotNull('description')
                 /*
                  * Where the word lands, before how well the game was reviewed.
@@ -247,8 +248,8 @@ class SearchController extends Controller
                  * name they may never have set.
                  */
                 ->where(function ($q) use ($query, $like) {
-                    $q->where('username', $like, "%{$query}%")
-                        ->orWhere('display_name', $like, "%{$query}%");
+                    $q->where('username', $like, SanitizationService::like($query))
+                        ->orWhere('display_name', $like, SanitizationService::like($query));
                 })
                 // Friends-only profiles aren't browsable. A direct link still
                 // works — it lands on the locked teaser with "Add Friend".

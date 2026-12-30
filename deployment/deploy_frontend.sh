@@ -172,8 +172,33 @@ done
 echo
 
 if [ "$ready" -ne 1 ]; then
-    echo "NEUSPJEH: server se nije digao za 60s."
-    echo "  pm2 logs techplay-frontend --lines 40 --nostream"
+    echo "NEUSPJEH: server se nije digao za 60s. Vracam prethodni build."
+    run_as_owner "pm2 logs techplay-frontend --lines 40 --nostream" 2>&1 | tail -40 || true
+
+    # Do 30.12.2026. je skripta ovdje samo izlazila, a sajt ostajao na buildu
+    # koji se ne dize — dakle ugasen, dok neko rucno ne vrati stari. Snimak od
+    # prije builda je jos tu (korak 2a): vraca se, i server se dize na njemu.
+    #
+    # Ne pomaze kad build nije krivac (zavisnosti koje je npm install upravo
+    # promijenio, .env): tada ne ustaje ni stari, i poruka ispod to kaze.
+    restore_snapshot
+    run_as_owner "pm2 restart techplay-frontend" || true
+
+    back=0
+    for _ in $(seq 1 60); do
+        if curl -fsS -o /dev/null --max-time 3 "$PROBE_BASE/" 2>/dev/null; then
+            back=1
+            break
+        fi
+        sleep 1
+    done
+
+    if [ "$back" -eq 1 ]; then
+        echo "  Sajt opet radi, na PRETHODNOM buildu. Novi nije objavljen."
+    else
+        echo "  NI PRETHODNI BUILD SE NE DIZE — sajt je ugasen."
+        echo "  pm2 logs techplay-frontend --lines 80 --nostream"
+    fi
     exit 1
 fi
 
@@ -204,8 +229,16 @@ if [ -d "$CACHE" ]; then
     # A restart rebuilds the zone from what is actually there. It costs well
     # under a second, and this script has already waited for the new frontend to
     # answer before reaching this line.
-    systemctl restart nginx
-    echo "Ispraznjen nginx kes za /games/ (bilo: ${before:-?}) i nginx restartovan"
+    #
+    # But never onto a configuration nginx would refuse. A reload that fails
+    # leaves the old one running; a restart that fails leaves nothing running.
+    if nginx -t >/dev/null 2>&1; then
+        systemctl restart nginx
+        echo "Ispraznjen nginx kes za /games/ (bilo: ${before:-?}) i nginx restartovan"
+    else
+        echo "UPOZORENJE: nginx -t ne prolazi, pa nginx NIJE restartovan (radi dalje na staroj konfiguraciji)."
+        echo "  Kes je ispraznjen. Pokreni 'nginx -t', popravi sta javi, pa: systemctl restart nginx"
+    fi
 fi
 
 # 5c. And the one in front of that.

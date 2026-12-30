@@ -31,7 +31,6 @@ and the total is arithmetic.
 """
 import os
 import subprocess
-import sys
 
 DIR = "/var/www/techplay/frontend/.next/cache/images"
 # 2 GB, and the number changed meaning on 18.08.2026.
@@ -56,47 +55,71 @@ DIR = "/var/www/techplay/frontend/.next/cache/images"
 # If this ever logs a line, read it as a fault report rather than housekeeping.
 CAP = int(os.environ.get("CAP_MB", "2048")) * 1024 * 1024
 
-if not os.path.isdir(DIR):
-    sys.exit(0)
+# The cache of fetched data, beside it (30.12.2026).
+#
+# Next keeps every answer it fetched from our API in .next/cache/fetch-cache,
+# one file per address asked, and never removes one. The addresses are chosen
+# by whoever is browsing (every search, every filter, every page of a list), so
+# it only grows: 145,245 files and 918 MB six weeks after a deploy. A deploy
+# empties it; between deploys nothing did.
+#
+# The same idea as above: a ceiling well over the working set, oldest first, and
+# a line in syslog on the day it is needed. A file that is gone is a question
+# asked again, nothing more.
+DATA_DIR = "/var/www/techplay/frontend/.next/cache/fetch-cache"
+DATA_CAP = int(os.environ.get("DATA_CAP_MB", "3072")) * 1024 * 1024
 
-files = []
-total = 0
-for root, _dirs, names in os.walk(DIR):
-    for name in names:
-        path = os.path.join(root, name)
+
+def cap(directory, ceiling, tag):
+    if not os.path.isdir(directory):
+        return
+
+    files = []
+    total = 0
+    for root, _dirs, names in os.walk(directory):
+        for name in names:
+            # Which tags were cleared, where a version of Next keeps that on
+            # disk: losing it would bring cleared answers back as fresh.
+            if name.startswith("tags-manifest"):
+                continue
+            path = os.path.join(root, name)
+            try:
+                st = os.stat(path)
+            except OSError:
+                continue
+            files.append((st.st_mtime, st.st_size, path))
+            total += st.st_size
+
+    if total <= ceiling:
+        return
+
+    files.sort()  # oldest first
+    freed = 0
+    removed = 0
+    for _mtime, size, path in files:
+        if total - freed <= ceiling:
+            break
         try:
-            st = os.stat(path)
+            os.unlink(path)
         except OSError:
             continue
-        files.append((st.st_mtime, st.st_size, path))
-        total += st.st_size
+        freed += size
+        removed += 1
 
-if total <= CAP:
-    sys.exit(0)
+    for root, dirs, _names in os.walk(directory, topdown=False):
+        for d in dirs:
+            try:
+                os.rmdir(os.path.join(root, d))
+            except OSError:
+                pass
 
-files.sort()  # oldest first
-freed = 0
-removed = 0
-for _mtime, size, path in files:
-    if total - freed <= CAP:
-        break
-    try:
-        os.unlink(path)
-    except OSError:
-        continue
-    freed += size
-    removed += 1
+    subprocess.run(
+        ["logger", "-t", tag,
+         f"pruned {removed} files, {freed // 1048576}MB; "
+         f"{(total - freed) // 1048576}MB left (cap {ceiling // 1048576}MB)"],
+        check=False,
+    )
 
-for root, dirs, _names in os.walk(DIR, topdown=False):
-    for d in dirs:
-        try:
-            os.rmdir(os.path.join(root, d))
-        except OSError:
-            pass
 
-subprocess.run(
-    ["logger", "-t", "techplay-image-cache",
-     f"pruned {removed} files, {freed // 1048576}MB; "
-     f"{(total - freed) // 1048576}MB left (cap {CAP // 1048576}MB)"],
-    check=False,
-)
+cap(DIR, CAP, "techplay-image-cache")
+cap(DATA_DIR, DATA_CAP, "techplay-data-cache")

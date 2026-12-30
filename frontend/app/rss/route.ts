@@ -22,6 +22,7 @@ export async function GET(_request?: Request) {
         const res = await fetch(`${root}/feed`, {
             headers: serverHeaders({ Accept: "application/rss+xml, application/xml, text/xml" }),
             next: { revalidate: 900 },
+            signal: AbortSignal.timeout(10000),
         });
 
         if (!res.ok) {

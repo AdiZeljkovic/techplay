@@ -59,8 +59,8 @@ fi
 cat > /etc/php-zts/conf.d/99-techplay.ini <<'CONF'
 ; The same limits as /etc/php-zts/conf.d/99-techplay.ini on production.
 memory_limit = 128M
-post_max_size = 8M
-upload_max_filesize = 2M
+post_max_size = 16M
+upload_max_filesize = 12M
 CONF
 # The package brings a web server of its own, on port 80, that nothing here uses.
 systemctl disable -q --now frankenphp 2>/dev/null || true
@@ -166,8 +166,8 @@ pm.min_spare_servers = 1
 pm.max_spare_servers = 3
 ; Production's limits. What needs more should fail here first.
 php_admin_value[memory_limit] = 128M
-php_admin_value[upload_max_filesize] = 2M
-php_admin_value[post_max_size] = 8M
+php_admin_value[upload_max_filesize] = 12M
+php_admin_value[post_max_size] = 16M
 CONF
 
 cat > /etc/nginx/sites-available/techplay-dev <<'CONF'

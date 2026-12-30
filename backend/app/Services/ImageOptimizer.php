@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class ImageOptimizer
@@ -15,6 +16,19 @@ class ImageOptimizer
         'large' => ['width' => 1280, 'height' => 720, 'quality' => 85],
         'original' => ['width' => 1920, 'height' => 1080, 'quality' => 85],
     ];
+
+    /**
+     * The most pixels a picture may have and still be opened here.
+     *
+     * GD holds a picture unpacked, four bytes a pixel whatever the file weighs,
+     * and an Octane worker has 128 MB for everything, of which the admin panel
+     * already takes a good part. Twelve megapixels is 48 MB and covers a 4K
+     * screenshot (8.3). A phone's 48-megapixel photograph is 192 MB and would
+     * end the worker in the middle of the upload. Past this the original is
+     * kept as it came and no smaller copies are made, which is what already
+     * happens to any file GD cannot read.
+     */
+    private const MOST_PIXELS = 12_000_000;
 
     /**
      * Default quality for WebP
@@ -45,6 +59,12 @@ class ImageOptimizer
         $mimeType = $imageInfo['mime'];
         $originalWidth = $imageInfo[0];
         $originalHeight = $imageInfo[1];
+
+        if ($originalWidth * $originalHeight > self::MOST_PIXELS) {
+            Log::warning('ImageOptimizer: picture too large to open, kept as uploaded', ['path' => $path, 'width' => $originalWidth, 'height' => $originalHeight]);
+
+            return $path;
+        }
 
         // Create image resource from original
         $sourceImage = $this->createImageFromFile($fullPath, $mimeType);
@@ -155,6 +175,12 @@ class ImageOptimizer
         $mimeType = $imageInfo['mime'];
         $originalWidth = $imageInfo[0];
         $originalHeight = $imageInfo[1];
+
+        if ($originalWidth * $originalHeight > self::MOST_PIXELS) {
+            Log::warning('ImageOptimizer: picture too large to open, kept as uploaded', ['path' => $path, 'width' => $originalWidth, 'height' => $originalHeight]);
+
+            return false;
+        }
 
         // Create image resource
         $sourceImage = $this->createImageFromFile($fullPath, $mimeType);

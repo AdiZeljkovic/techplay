@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\V1\ArticleResource;
 use App\Models\Article;
 use App\Services\CacheService;
+use App\Services\SanitizationService;
 use App\Support\SectionPage;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
@@ -21,16 +22,12 @@ class NewsController extends Controller
      */
     public function index(Request $request)
     {
-        $page = $request->input('page', 1);
-        $category = $request->input('category', 'all');
-        $search = $request->input('search', '');
-        $cacheKey = "news.index.v5.page_{$page}.cat_{$category}.search_".md5($search);
-        // Recorded so the observer can clear this exact variant; a listing
-        // key carries page, category and search, and cannot be guessed.
-        CacheService::rememberListingKey('news', $cacheKey);
+        [$page, $category, $search] = CacheService::listingInput($request, 'category');
+        $cacheKey = CacheService::listingKey('news', "v5.page_{$page}.cat_".md5($category).'.search_'.md5($search));
 
-        // Note: Caching for 1 hour (production)
-        $resource = Cache::remember($cacheKey, CacheService::TTL_LONG, function () use ($request, $search) {
+        // An hour for the pages everybody reads. A search is one reader's own
+        // question: a minute, so that typing cannot fill the cache.
+        $resource = Cache::remember($cacheKey, $search === '' ? CacheService::TTL_LONG : CacheService::TTL_SHORT, function () use ($request, $search) {
             $query = Article::query()
                 ->where('status', 'published')
                 ->where('published_at', '<=', now())
@@ -49,7 +46,7 @@ class NewsController extends Controller
             }
 
             if (! empty($search)) {
-                $query->where('title', 'ILIKE', "%{$search}%");
+                $query->where('title', 'ILIKE', SanitizationService::like($search));
             }
 
             $paginator = SectionPage::of($query->latest('published_at'));

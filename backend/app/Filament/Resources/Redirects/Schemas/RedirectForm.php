@@ -22,6 +22,11 @@ class RedirectForm
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) {
+                        if (! Redirect::plain((string) $value, '/')) {
+                            $fail('Only letters, numbers and / - _ . ~ % here. Anything else is read as a pattern and stops the site from building.');
+                        }
+                    })
+                    ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) {
                         if (Redirect::addressesInUse(['/'.trim((string) $value, '/')]) !== []) {
                             $fail('A published article is at this address, so this redirect would never be used.');
                         }
@@ -29,7 +34,12 @@ class RedirectForm
                 TextInput::make('target_url')
                     ->label('Target URL')
                     ->placeholder('/new-page or https://...')
-                    ->required(),
+                    ->required()
+                    ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) {
+                        if (! Redirect::plain('/', trim((string) $value))) {
+                            $fail('A page on this site (/new-page) or a full https:// address, with none of : ( ) * + { } in it.');
+                        }
+                    }),
                 Select::make('status_code')
                     ->options([
                         301 => '301 - Permanent Redirect',

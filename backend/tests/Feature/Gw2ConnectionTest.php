@@ -10,6 +10,7 @@ use App\Services\Gw2\Gw2Client;
 use App\Services\Gw2\Gw2Connection;
 use App\Services\Gw2\Gw2RateLimited;
 use App\Services\Gw2\Gw2Unavailable;
+use Illuminate\Contracts\Queue\Job;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -371,7 +372,7 @@ class Gw2ConnectionTest extends TestCase
         $this->api->rateLimitEverything = true;
 
         $job = new SyncGw2Account($connection->id, quick: true);
-        $queued = \Mockery::mock(\Illuminate\Contracts\Queue\Job::class);
+        $queued = \Mockery::mock(Job::class);
         $queued->shouldReceive('attempts')->andReturn($job->tries);
         $queued->shouldNotReceive('release');
         $job->setJob($queued);

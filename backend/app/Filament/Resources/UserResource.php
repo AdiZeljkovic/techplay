@@ -110,7 +110,12 @@ class UserResource extends Resource
                     ->relationship('roles', 'name')
                     ->multiple()
                     ->preload()
-                    ->searchable(),
+                    ->searchable()
+                    // Who is staff is the administrators' decision alone. Shown to
+                    // everybody with `manage users`, this box let an Editor-in-Chief
+                    // tick Super Admin on their own account. A hidden field is
+                    // neither validated nor saved.
+                    ->visible(fn (): bool => (bool) auth()->user()?->isAdmin()),
                 Forms\Components\TextInput::make('display_name')
                     ->label('Display Name')
                     ->helperText('Publicly visible name (shown on articles, author page, profile).')

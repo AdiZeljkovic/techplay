@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Studio;
 use App\Services\CacheService;
+use App\Services\SanitizationService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,7 @@ class StudioController extends Controller
                    LIKE to need it. */
                 $operator = $q->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
-                $q->where('name', $operator, '%'.$term.'%');
+                $q->where('name', $operator, SanitizationService::like($term));
             });
 
         $sort = $request->input('sort', 'games');

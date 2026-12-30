@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\SanitizationService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,6 +19,17 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Gw2Guide extends Model
 {
+    /**
+     * The guide's text is printed as it was written, so it is cleaned on the way in
+     * like an article's body. It was the one rich field here that was not.
+     */
+    public function setBodyAttribute(?string $value): void
+    {
+        $this->attributes['body'] = is_string($value)
+            ? app(SanitizationService::class)->sanitizeStaffContent($value)
+            : $value;
+    }
+
     protected $fillable = [
         'family', 'slug', 'title', 'standfirst', 'body', 'personalise_as', 'next_steps',
         'achievement_ids',

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * A Mystic Forge recipe, with where it came from and when somebody checked it.
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $output_count
  * @property array<int, array{type: string, id: int, count: int}> $ingredients
  * @property string|null $source_url
- * @property \Illuminate\Support\Carbon|null $checked_at
+ * @property Carbon|null $checked_at
  */
 class Gw2ForgeRecipe extends Model
 {

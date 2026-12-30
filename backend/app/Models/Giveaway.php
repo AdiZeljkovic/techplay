@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Notifications\GiveawayWinnerNotification;
+use App\Services\SanitizationService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,17 @@ use Illuminate\Support\Str;
 
 class Giveaway extends Model
 {
+    /**
+     * The description is printed as it was written, so it is cleaned on the way in
+     * like an article's body. It was the one rich field here that was not.
+     */
+    public function setDescriptionAttribute(?string $value): void
+    {
+        $this->attributes['description'] = is_string($value)
+            ? app(SanitizationService::class)->sanitizeStaffContent($value)
+            : $value;
+    }
+
     /**
      * How the four describing columns are said out loud.
      *

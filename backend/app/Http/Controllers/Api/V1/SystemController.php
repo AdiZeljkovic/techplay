@@ -144,11 +144,17 @@ class SystemController extends Controller
 
         $healthy = collect($checks)->every(fn ($c) => $c['ok'] === true);
 
-        return response()->json([
+        // The verdict is public, because a monitor has to be able to read it.
+        // The numbers behind it are not: queue depth, failed jobs and the text
+        // of whatever exception a check met were open to anybody who asked.
+        $secret = (string) config('services.internal.token');
+        $ours = $secret !== '' && hash_equals($secret, (string) request()->header('X-Internal-Token'));
+
+        return response()->json(array_filter([
             'status' => $healthy ? 'ok' : 'degraded',
-            'checks' => $checks,
+            'checks' => $ours ? $checks : null,
             'timestamp' => now()->toIso8601String(),
-        ], $healthy ? 200 : 503);
+        ]), $healthy ? 200 : 503);
     }
 
     /** Runs one check and turns any failure into a reportable result. */

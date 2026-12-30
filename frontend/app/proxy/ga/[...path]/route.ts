@@ -81,6 +81,9 @@ async function proxy(request: NextRequest, path: string[]): Promise<NextResponse
                 method: request.method,
                 headers: upstreamHeaders,
                 body: body ? body : undefined,
+                // These run after the reply, so nobody is waiting for them, and a Google that
+                // answers slowly would otherwise hold a socket open for every page view.
+                signal: AbortSignal.timeout(5000),
             });
         } catch {
             // upstream errors are not the visitor's problem
@@ -105,6 +108,7 @@ async function proxy(request: NextRequest, path: string[]): Promise<NextResponse
             try {
                 await fetch(OURS, {
                     method: "POST",
+                    signal: AbortSignal.timeout(5000),
                     headers: {
                         "Content-Type": "application/json",
                         "X-Analytics-Token": OURS_TOKEN,

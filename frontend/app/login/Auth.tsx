@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSession } from "@/components/Session";
 import { API, ApiError, send, useApi, why } from "@/lib/client";
+import { inside } from "@/lib/inside";
 import { landing } from "@/lib/newcomer";
 import { signinSays } from "@/lib/signin";
 import { CHECKED, Turnstile } from "./Turnstile";
@@ -58,8 +59,8 @@ export function Auth({ mode: start, q, members, wall }: Props) {
 
   const R = mode === "reset" ? RESET : RULES;
   const met = R.filter(([, ok]) => ok(f.password)).length, missing = R.filter(([, ok]) => !ok(f.password)).map(([l]) => l.toLowerCase());
-  /* Only a path of ours: "//evil.example" and "/\evil.example" both leave the site */
-  const back = q.redirect && /^\/(?![/\\])/.test(q.redirect) && !/^\/(login|register|forgot-password|reset-password|verify-email)\b/.test(q.redirect) ? q.redirect : "/";
+  /* Only a path of ours (lib/inside.ts), and never back to one of these forms */
+  const own = inside(q.redirect), back = own && !/^\/(login|register|forgot-password|reset-password|verify-email)\b/.test(own) ? own : "/";
   /* Signed in, now or already: on to the page that asked for it */
   useEffect(() => { if (ready && user === "member" && (mode === "login" || mode === "register")) void landing(back).then((to) => location.replace(to)); }, [ready, user, mode, back]);
 

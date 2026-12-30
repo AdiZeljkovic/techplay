@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Gta6Character;
 use App\Services\CacheService;
+use App\Services\SanitizationService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,8 +34,8 @@ class Gta6CharactersController extends Controller
 
             if ($search) {
                 $query->where(function ($q) use ($search) {
-                    $q->where('name', 'ilike', '%'.$search.'%')
-                        ->orWhere('alias', 'ilike', '%'.$search.'%');
+                    $q->where('name', 'ilike', SanitizationService::like($search))
+                        ->orWhere('alias', 'ilike', SanitizationService::like($search));
                 });
             }
 

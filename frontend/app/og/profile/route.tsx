@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
     let covers: string[] = [];
 
     try {
-        const res = await fetch(`${API}/users/${encodeURIComponent(username)}`, { next: { revalidate: 300 } });
+        const res = await fetch(`${API}/users/${encodeURIComponent(username)}`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
 
         // No such account, no card. This route used to paint a full 1200×630
         // for any string handed to it, so a crawler could mint an image per

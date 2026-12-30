@@ -45,7 +45,7 @@ class HelpController extends Controller
      */
     public function index()
     {
-        $key = 'help.index.v1';
+        $key = CacheService::listingKey('help', 'index.v1');
 
         $payload = Cache::remember($key, CacheService::TTL_LONG, function () {
             $topics = HelpCategory::published()
@@ -71,15 +71,13 @@ class HelpController extends Controller
             ];
         });
 
-        CacheService::rememberListingKey('help', $key);
-
         return $this->success($payload);
     }
 
     /** One topic and the answers filed under it. */
     public function topic(string $slug)
     {
-        $key = "help.topic.v1.{$slug}";
+        $key = CacheService::listingKey('help', "topic.v1.{$slug}");
         $payload = Cache::get($key);
 
         if ($payload === null) {
@@ -113,11 +111,8 @@ class HelpController extends Controller
 
             $payload = $this->topicPayload($topic, $topic->articles);
 
+            // Kept only on a hit: an invented slug is not worth an hour of memory.
             Cache::put($key, $payload, CacheService::TTL_LONG);
-            // Registered only on a hit. The register is capped at 500 entries,
-            // and a crawler walking invented slugs would otherwise fill it with
-            // keys for pages that do not exist and push the real ones out.
-            CacheService::rememberListingKey('help', $key);
         }
 
         return $this->success($payload);
@@ -186,15 +181,13 @@ class HelpController extends Controller
         $request->validate(['q' => 'required|string|min:2|max:100']);
 
         $term = trim((string) $request->input('q'));
-        $key = 'help.search.v1.'.md5(mb_strtolower($term));
+        $key = CacheService::listingKey('help', 'search.v1.'.md5(mb_strtolower($term)));
 
         $results = Cache::remember(
             $key,
             CacheService::TTL_MEDIUM,
             fn () => $this->look($term, all: true) ?: $this->look($term, all: false),
         );
-
-        CacheService::rememberListingKey('help', $key);
 
         return $this->success([
             'query' => $term,

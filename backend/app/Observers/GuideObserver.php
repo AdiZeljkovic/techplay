@@ -31,6 +31,19 @@ class GuideObserver
                 ->sanitizeStaffContent($guide->content);
         }
 
+        // Each step is a rich editor of its own and is printed the same way.
+        if ($guide->isDirty('steps') && is_array($guide->steps)) {
+            $clean = app(SanitizationService::class);
+
+            $guide->steps = array_map(function ($step) use ($clean) {
+                if (is_array($step) && is_string($step['description'] ?? null)) {
+                    $step['description'] = $clean->sanitizeStaffContent($step['description']);
+                }
+
+                return $step;
+            }, $guide->steps);
+        }
+
         // Same spine as articles: a guide about a game belongs to it.
         if ($guide->game_id === null && filled($guide->title)) {
             $guide->game_id = app(ContentGameLinker::class)->match(

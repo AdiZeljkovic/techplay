@@ -266,14 +266,14 @@ Route::prefix('v1')->group(function () {
         // Social Hub — one chat system for direct and group conversations
         Route::get('/social', [ChatController::class, 'hub']);
         Route::get('/conversations', [ChatController::class, 'index']);
-        Route::post('/conversations', [ChatController::class, 'store']);
+        Route::post('/conversations', [ChatController::class, 'store'])->middleware('throttle:20,1,chat-new');
         Route::get('/conversations/{conversation}/messages', [ChatController::class, 'messages']);
-        Route::post('/conversations/{conversation}/messages', [ChatController::class, 'send']);
+        Route::post('/conversations/{conversation}/messages', [ChatController::class, 'send'])->middleware('throttle:60,1,chat-send');
         Route::post('/conversations/{conversation}/read', [ChatController::class, 'markRead']);
         Route::delete('/conversations/{conversation}/messages/{message}', [ChatController::class, 'destroyMessage']);
-        Route::post('/conversations/{conversation}/participants', [ChatController::class, 'addParticipants']);
+        Route::post('/conversations/{conversation}/participants', [ChatController::class, 'addParticipants'])->middleware('throttle:20,1,chat-add');
         Route::delete('/conversations/{conversation}/leave', [ChatController::class, 'leave']);
-        Route::post('/messages/{message}/react', [ChatController::class, 'react']);
+        Route::post('/messages/{message}/react', [ChatController::class, 'react'])->middleware('throttle:120,1,chat-react');
 
         // The legacy mail system is gone: conversations replaced it, no screen
         // reads it, and its index() matched on sender_id — which also matched
@@ -287,7 +287,7 @@ Route::prefix('v1')->group(function () {
 
         // Shop & PayPal
         Route::post('/shop/orders', [PayPalController::class, 'createOrder'])->middleware('throttle:10,10,orders');
-        Route::post('/shop/orders/capture', [PayPalController::class, 'captureOrder']);
+        Route::post('/shop/orders/capture', [PayPalController::class, 'captureOrder'])->middleware('throttle:10,10,capture');
         Route::post('/shop/orders/cod', [ShopController::class, 'storeOrder'])->middleware('throttle:10,10,orders');
 
         // Game Ratings (Auth)
@@ -594,6 +594,6 @@ Route::prefix('v1')->group(function () {
     // ═══════════════════════════════════════════════════════════════════════
 
     // PayPal Webhooks (Signature Verified Internally)
-    Route::post('/webhooks/paypal', [PayPalWebhookController::class, 'handleWebhook']);
+    Route::post('/webhooks/paypal', [PayPalWebhookController::class, 'handleWebhook'])->middleware('throttle:120,1,paypal-hook');
 
 });

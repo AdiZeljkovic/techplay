@@ -32,6 +32,7 @@ the notification path must not cost you the check itself.
 import json
 import os
 import re
+import shutil
 import ssl
 import socket
 import subprocess
@@ -46,6 +47,8 @@ SECRETS = Path("/root/.telegram_alerts")
 BACKUP_DIR = Path("/var/backups/techplay")
 BACKUP_MAX_AGE_H = 26  # nightly at 03:15, so 26 hours is one missed run
 CERT_WARN_DAYS = 14
+DISK_WARN_PCT = 85
+QUEUE_WARN = {"default": 1000, "live": 200}  # poslova na cekanju; preko toga worker ne stize ili stoji
 
 
 def sh(cmd, timeout=20):
@@ -188,17 +191,50 @@ def check_certificate():
         return False, f"certifikat se ne može pročitati: {e}"
 
 
+_JOBS = None
+
+
+def jobs():
+    """(neuspjelih, ceka na default, ceka na live), ili () kad se ne moze
+    procitati. Jedno dizanje frameworka odgovara na sve tri provjere ispod, pa
+    skripta po pokretanju kosta jedno, kao i prije."""
+    global _JOBS
+    if _JOBS is None:
+        ok, out = sh(
+            "cd /var/www/techplay/backend && sudo -u www-data php artisan tinker "
+            "--execute='echo \"q=\".\\Illuminate\\Support\\Facades\\DB::table(\"failed_jobs\")->count()"
+            ".\",\".\\Illuminate\\Support\\Facades\\Queue::size(\"default\")"
+            ".\",\".\\Illuminate\\Support\\Facades\\Queue::size(\"live\");' 2>/dev/null | tail -1",
+            timeout=60,
+        )
+        m = re.search(r"q=(\d+),(\d+),(\d+)", out or "")
+        _JOBS = tuple(int(x) for x in m.groups()) if m else ()
+    return _JOBS
+
+
 def check_failed_jobs():
-    ok, out = sh(
-        "cd /var/www/techplay/backend && sudo -u www-data php artisan tinker "
-        "--execute='echo \\Illuminate\\Support\\Facades\\DB::table(\"failed_jobs\")->count();' 2>/dev/null | tail -1",
-        timeout=60,
-    )
-    m = re.search(r"\d+", out or "")
-    if not m:
+    if not jobs():
         return True, ""  # could not read; not worth an alert of its own
-    n = int(m.group())
+    n = jobs()[0]
     return n < 20, f"{n} neuspjelih poslova u redu"
+
+
+def check_queues():
+    """Stoji li red. Worker koji visi ne pada: supervisor ga vodi kao RUNNING,
+    neuspjelih poslova nema, a poslovi se samo gomilaju — objava ne stigne na
+    Discord, mail za potvrdu adrese ne krene. Jedini trag je duzina reda."""
+    if not jobs():
+        return True, ""
+    waiting = {"default": jobs()[1], "live": jobs()[2]}
+    long = [f"{name}: {n}" for name, n in waiting.items() if n > QUEUE_WARN[name]]
+    return (not long), "poslovi cekaju (" + ", ".join(long) + ") — supervisorctl status; tail storage/logs/worker.log"
+
+
+def check_disk():
+    """Pun disk ne javlja nista dok baza ne stane. Na 85 % ostaju dani, ne sati."""
+    disk = shutil.disk_usage("/")
+    pct = round(disk.used * 100 / disk.total)
+    return pct < DISK_WARN_PCT, f"disk je {pct} % pun — du -xh / --max-depth=2 | sort -h | tail"
 
 
 def check_scheduler():
@@ -260,6 +296,8 @@ CHECKS = [
     ("backup", check_backup),
     ("certifikat", check_certificate),
     ("redovi", check_failed_jobs),
+    ("red-ceka", check_queues),
+    ("disk", check_disk),
     ("raspored", check_scheduler),
     ("servisi", check_units),
     ("glitchtip", check_glitchtip),
@@ -312,11 +350,19 @@ def main():
         # yet, and a wall of messages on install is how a channel gets muted.
         print(f"{'OK  ' if ok else 'FAIL'}  {name}{'' if ok else '  — ' + detail}")
 
-    if broke or fixed:
-        telegram("<b>TechPlay</b>\n" + "\n".join(broke + fixed))
+    saved = dict(current)
+    if (broke or fixed) and not telegram("<b>TechPlay</b>\n" + "\n".join(broke + fixed)):
+        # Poruka nije otisla (Telegram ne odgovara, mreza je pala). Promjena se
+        # onda ne pamti kao javljena: sto se promijenilo ostaje u zapisu po
+        # starom, pa sljedece pokretanje, za pet minuta, proba opet. Ranije se
+        # stanje upisivalo svakako, i kvar za koji poruka nije prosla nije
+        # javljen nikad.
+        for name, ok in current.items():
+            if previous.get(name) in (True, False) and previous[name] != ok:
+                saved[name] = previous[name]
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps(current), encoding="utf-8")
+    STATE.write_text(json.dumps(saved), encoding="utf-8")
     sys.exit(1 if any(not v for v in current.values()) else 0)
 
 

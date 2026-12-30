@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\SteamAchievement;
 use App\Models\User;
+use App\Services\SanitizationService;
 use App\Traits\ApiResponse;
 use App\Traits\ProfilePrivacy;
 use Illuminate\Http\Request;
@@ -52,8 +53,8 @@ class SteamAchievementController extends Controller
                 $op = $q->getConnection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
                 $q->where(function ($w) use ($search, $op) {
-                    $w->where('display_name', $op, "%{$search}%")
-                        ->orWhere('description', $op, "%{$search}%");
+                    $w->where('display_name', $op, SanitizationService::like($search))
+                        ->orWhere('description', $op, SanitizationService::like($search));
                 });
             })
             ->with('game:id,name,slug,cover_url')

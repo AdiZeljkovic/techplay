@@ -133,20 +133,69 @@ class GameController extends Controller
 
     private const AVERAGE = 6.9;
 
+    /** Every ordering the list answers. Anything else is the default, under the default's cache key. */
+    private const ORDERINGS = ['rating', '-rating', '-released', 'released', 'name', '-name', '-views', '-added', '-popularity'];
+
+    /**
+     * How deep the list goes by page number.
+     *
+     * A page is an OFFSET, and Postgres walks every row before it: page 2,000
+     * of the popularity list took 1.05 s on the test box (30 Dec 2026). Nobody
+     * browses there — a genre, a platform or a search reaches those games in
+     * one step — but a crawler following "load more" will, a page at a time,
+     * for as long as there is a next link.
+     */
+    private const DEEPEST_PAGE = 500;
+
+    /**
+     * The weighed rating with its numbers written in: TRUST × AVERAGE = 172.5.
+     *
+     * Bound as parameters, as it was, this ORDER BY could not use an index —
+     * an index matches an expression by what it says, and `?` says nothing.
+     * "Top rated" read all 332,000 rows and sorted them, 310 ms a time.
+     * `games_hub_weighed` is built on exactly this string, and a test keeps
+     * it, the migration and the two constants above in step.
+     */
+    public const WEIGHED = '((ratings_count * NULLIF(rating, 0) + 172.5) / (ratings_count + 25))';
+
+    /**
+     * A page of this list, by address — carrying only what the list reads.
+     *
+     * The links used to be the whole request with the page number changed,
+     * and they are cached with the list: whatever else the first visitor had
+     * in their address was handed to everybody after them for five minutes.
+     */
+    private function pageUrl(Request $request, int $page): string
+    {
+        $kept = array_filter(
+            $request->only(['search', 'genres', 'platforms', 'tags', 'ordering', 'year_from', 'year_to', 'min_rating', 'status', 'series', 'page_size']),
+            fn ($value) => is_scalar($value) && $value !== '',
+        );
+
+        return $request->url().'?'.http_build_query($kept + ['page' => $page]);
+    }
+
     public function index(Request $request)
     {
-        $search = $request->input('search', '');
-        $genre = $request->input('genres', '');       // text name e.g. "Action"
-        $platform = $request->input('platforms', '');    // text name e.g. "PC"
-        $tag = $request->input('tags', '');           // text name e.g. "Open World"
-        $ordering = $request->input('ordering', '-rating');
+        // Cut to size before any of it reaches a query or a cache key: an
+        // array where a word was expected was a 500, and a made-up ordering
+        // was one more cached copy of the default list.
+        $word = fn (string $key, int $most): string => is_scalar($value = $request->input($key, ''))
+            ? mb_substr(trim((string) $value), 0, $most)
+            : '';
+
+        $search = $word('search', 100);
+        $genre = $word('genres', 60);       // text name e.g. "Action"
+        $platform = $word('platforms', 60);    // text name e.g. "PC"
+        $tag = $word('tags', 60);           // text name e.g. "Open World"
+        $ordering = in_array($request->input('ordering'), self::ORDERINGS, true) ? $request->input('ordering') : '-rating';
         $yearFrom = (int) $request->input('year_from', 0);
         $yearTo = (int) $request->input('year_to', 0);
         $minRating = (float) $request->input('min_rating', 0);
         // released | upcoming | undated — the hub's rail offers these with
         // counts, so the list has to be able to answer them.
-        $status = $request->input('status', 'all');
-        $page = max(1, (int) $request->input('page', 1));
+        $status = in_array($request->input('status'), ['released', 'upcoming', 'undated'], true) ? $request->input('status') : 'all';
+        $page = max(1, min(self::DEEPEST_PAGE, (int) $request->input('page', 1)));
         $pageSize = min(40, max(10, (int) $request->input('page_size', 20)));
 
         /*
@@ -158,7 +207,7 @@ class GameController extends Controller
          * applied; the route above it answers 404 before that can happen, and a
          * stray ?series=nonsense on /games should not empty the catalogue.
          */
-        $seriesSlug = (string) $request->input('series', '');
+        $seriesSlug = $word('series', 120);
         $seriesKey = $seriesSlug !== ''
             ? GameSeries::where('slug', $seriesSlug)->value('series_key')
             : null;
@@ -170,7 +219,7 @@ class GameController extends Controller
         $payload = Cache::remember($cacheKey, 300, function () use ($search, $genre, $platform, $tag, $ordering, $yearFrom, $yearTo, $minRating, $status, $page, $pageSize, $seriesKey, $request) {
             $today = now()->toDateString();
             $q = Game::query()
-                ->when($search, fn ($q) => $q->where('name', 'ilike', "%{$search}%"))
+                ->when($search, fn ($q) => $q->where('name', 'ilike', SanitizationService::like($search)))
                 ->when($genre, fn ($q) => $q->whereRaw('genres @> ARRAY[?]::text[]', [$genre]))
                 ->when($platform, fn ($q) => $q->whereRaw('platforms @> ARRAY[?]::text[]', [$platform]))
                 ->when($tag, fn ($q) => $q->whereRaw('tags @> ARRAY[?]::text[]', [$tag]))
@@ -218,18 +267,16 @@ class GameController extends Controller
                 // gave 9.99. Every game starts as if TRUST people had given it
                 // the catalogue's own average, and real votes pull it away.
                 // The unrated follow, the ones people look up first.
-                default => $q->orderByRaw(
-                    '(ratings_count * NULLIF(rating, 0) + ?) / (ratings_count + ?) DESC NULLS LAST',
-                    [self::TRUST * self::AVERAGE, self::TRUST]
-                )->orderByRaw('popularity DESC NULLS LAST')->orderBy('id'),
+                default => $q->orderByRaw(self::WEIGHED.' DESC NULLS LAST')
+                    ->orderByRaw('popularity DESC NULLS LAST')->orderBy('id'),
             };
 
             $games = $q->paginate($pageSize, ['*'], 'page', $page);
 
             return [
                 'count' => $games->total(),
-                'next' => $games->hasMorePages() ? $request->fullUrlWithQuery(['page' => $page + 1]) : null,
-                'previous' => $page > 1 ? $request->fullUrlWithQuery(['page' => $page - 1]) : null,
+                'next' => $games->hasMorePages() && $page < self::DEEPEST_PAGE ? $this->pageUrl($request, $page + 1) : null,
+                'previous' => $page > 1 ? $this->pageUrl($request, $page - 1) : null,
                 'results' => $games->items(),
                 /*
                  * `pagination`, beside the count-and-next convention this one

@@ -95,6 +95,37 @@ class Redirect extends Model
         return null;
     }
 
+    /**
+     * Whether the site can build this rule in.
+     *
+     * Next compiles every active row into its router, and the router reads
+     * ":", "(", "*", "+" and "{" in either address as a pattern. One it cannot
+     * parse fails the whole build, so a single typed character in this table
+     * could stop a deploy. A rule is plain addresses or it is not saved;
+     * next.config.ts leaves out whatever got here some other way.
+     */
+    public static function plain(string $source, string $target): bool
+    {
+        $path = '#^/[A-Za-z0-9/_.~%-]*$#';
+        $pattern = '/[:()*+{}]/';
+
+        if (preg_match($path, '/'.ltrim($source, '/')) !== 1) {
+            return false;
+        }
+
+        if (! Str::startsWith($target, 'http')) {
+            $target = '/'.ltrim($target, '/');
+
+            return preg_match($path, (string) strtok($target, '?#')) === 1 && preg_match($pattern, $target) !== 1;
+        }
+
+        $at = parse_url($target);
+
+        return is_array($at) && ($at['scheme'] ?? '') === 'https' && isset($at['host'])
+            && preg_match('#^(/[A-Za-z0-9/_.~%-]*)?$#', $at['path'] ?? '') === 1
+            && preg_match($pattern, ($at['query'] ?? '').($at['fragment'] ?? '')) !== 1;
+    }
+
     /** An article moved. What pointed away from its new address goes. */
     public static function moved(string $from, string $to): void
     {

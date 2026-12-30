@@ -201,6 +201,14 @@ class CommentController extends Controller
         // to a fourth-level comment used to be saved and then vanish. Refuse
         // it instead, and say why.
         if ($request->parent_id) {
+            // `exists:comments,id` says the parent is a comment, not that it is
+            // on this page: a reply could be hung under a thread somewhere else.
+            $parent = Comment::find($request->parent_id);
+
+            if (! $parent || $parent->commentable_type !== $modelClass || (int) $parent->commentable_id !== (int) $request->commentable_id) {
+                return response()->json(['message' => 'That comment is on a different page.'], 422);
+            }
+
             $depth = 0;
             $cursor = Comment::find($request->parent_id);
             while ($cursor && $cursor->parent_id && $depth < 10) {

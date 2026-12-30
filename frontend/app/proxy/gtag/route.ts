@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     try {
         const upstream = await fetch(
             `https://www.googletagmanager.com/gtag/js?id=${id}`,
-            { next: { revalidate: 3600 } }
+            { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) }
         );
 
         if (!upstream.ok) {

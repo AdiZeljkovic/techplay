@@ -21,12 +21,8 @@ class ReviewController extends Controller
      */
     public function index(Request $request)
     {
-        $page = $request->input('page', 1);
-        $category = $request->input('category', 'all');
-        $cacheKey = "reviews.index.v5.page_{$page}.cat_{$category}";
-        // Recorded so the observer can clear this exact variant; a listing
-        // key carries page, category and search, and cannot be guessed.
-        CacheService::rememberListingKey('reviews', $cacheKey);
+        [$page, $category] = CacheService::listingInput($request, 'category');
+        $cacheKey = CacheService::listingKey('reviews', "v5.page_{$page}.cat_".md5($category));
 
         $resource = Cache::remember($cacheKey, CacheService::TTL_LONG, function () use ($request) {
             $query = Article::query()

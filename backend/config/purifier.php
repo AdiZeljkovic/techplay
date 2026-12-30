@@ -57,7 +57,7 @@ return [
         'staff_content' => [
             'HTML.SafeIframe' => true,
             'URI.SafeIframeRegexp' => '%^(https?:)?//(www\.youtube(?:-nocookie)?\.com/embed/|player\.vimeo\.com/video/|player\.twitch\.tv/|open\.spotify\.com/embed/)%',
-            'HTML.Allowed' => 'h2,h3,h4,h5,h6,p[style],br,hr,strong,b,em,i,u,s,a[href|title|target|rel],ul,ol,li,blockquote,code,pre,img[src|alt|title|width|height],table,thead,tbody,tr,th[colspan|rowspan],td[colspan|rowspan],figure,figcaption,iframe[src|width|height|frameborder|allowfullscreen],span[style],div[style]',
+            'HTML.Allowed' => 'h2,h3,h4,h5,h6,p[style],br,hr,strong,b,em,i,u,s,a[href|title|target|rel],ul,ol,li,blockquote,footer,code,pre,img[src|alt|title|width|height],table,thead,tbody,tr,th[colspan|rowspan],td[colspan|rowspan],figure,figcaption,iframe[src|width|height|frameborder|allowfullscreen],span[style],div[style]',
             'CSS.AllowedProperties' => 'font-weight,font-style,text-decoration,text-align,color,background-color,padding-left',
             'AutoFormat.RemoveEmpty' => false,
             'Attr.AllowedFrameTargets' => ['_blank'],

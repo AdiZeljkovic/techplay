@@ -7,6 +7,7 @@ use App\Models\Gw2Guide;
 use App\Models\Gw2Rule;
 use App\Models\User;
 use App\Services\Gw2\Advisor\Advisor;
+use App\Services\Gw2\Advisor\ContentProgress;
 use App\Services\Gw2\Advisor\Dashboard;
 use App\Services\Gw2\Advisor\Facts;
 use App\Services\Gw2\Advisor\Intent;
@@ -15,7 +16,10 @@ use App\Services\Gw2\Advisor\Producers\GearGaps;
 use App\Services\Gw2\Advisor\Producers\NearlyDoneAchievements;
 use App\Services\Gw2\Advisor\Producers\UnspentMasteryPoints;
 use App\Services\Gw2\Advisor\Producers\VaultObjectives;
+use App\Services\Gw2\Advisor\SessionPlan;
 use App\Services\Gw2\Advisor\SnapshotReader;
+use App\Services\Gw2\Wiki;
+use App\Services\Gw2\WikiPages;
 use Database\Seeders\Gw2RuleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -373,13 +377,13 @@ class Gw2AdvisorTest extends TestCase
         // The three exotic trinkets are the slots below ascended on the fixture.
         $gear = $cards->firstWhere('key', 'gear-thing');
         $this->assertContains($gear['details']['wiki']['chat_link'], [
-            \App\Services\Gw2\Wiki::itemCode(80251),
-            \App\Services\Gw2\Wiki::itemCode(80252),
-            \App\Services\Gw2\Wiki::itemCode(80253),
+            Wiki::itemCode(80251),
+            Wiki::itemCode(80252),
+            Wiki::itemCode(80253),
         ]);
 
         // The evening plan keeps the link, though it drops the rest of the details.
-        $plan = app(\App\Services\Gw2\Advisor\SessionPlan::class)->build($cards->all(), null);
+        $plan = app(SessionPlan::class)->build($cards->all(), null);
         $this->assertSame(
             $achievement['details']['wiki'],
             collect($plan['steps'])->firstWhere('key', 'one-step')['wiki']
@@ -502,11 +506,11 @@ class Gw2AdvisorTest extends TestCase
         ]);
 
         // The rows exist, suggested from the slug and unchecked.
-        $this->assertSame(2, app(\App\Services\Gw2\WikiPages::class)->ensure());
-        $this->assertSame(0, app(\App\Services\Gw2\WikiPages::class)->ensure(), 'a second run adds nothing');
+        $this->assertSame(2, app(WikiPages::class)->ensure());
+        $this->assertSame(0, app(WikiPages::class)->ensure(), 'a second run adds nothing');
         $this->assertDatabaseMissing('gw2_sources', ['subject' => 'raid_encounter:spirit_woods']);
 
-        $content = fn () => app(\App\Services\Gw2\Advisor\ContentProgress::class)
+        $content = fn () => app(ContentProgress::class)
             ->for(app(SnapshotReader::class)->for($this->accountId))['raids']['wings'][0];
 
         // A slug-made title is a guess, so a reader sees nothing yet.

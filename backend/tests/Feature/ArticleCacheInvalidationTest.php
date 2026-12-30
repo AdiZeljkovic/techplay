@@ -132,45 +132,62 @@ class ArticleCacheInvalidationTest extends TestCase
     }
 
     /**
-     * A listing filtered by a search term is a different key, and the old
-     * invalidation could not reach it: the key carries an md5 of the term, so
-     * it cannot be guessed — it has to have been recorded.
+     * A listing filtered by a search term is a different key from the plain
+     * one, and it has to go at the same moment. Every listing key carries its
+     * section's generation, so publishing retires all of them at once without
+     * needing to know what they were.
      *
-     * Driven through the observer rather than through `?search=`, because the
-     * search itself is `ILIKE`, which PostgreSQL answers and the SQLite used by
-     * these tests does not. Pinning the invalidation does not require pinning
-     * the query.
+     * Asked for through CacheService rather than spelled out here: a key
+     * written by hand in a test is how a stale one once reported green.
      */
-    public function test_saving_an_article_clears_a_search_filtered_listing(): void
+    public function test_publishing_retires_every_listing_of_the_section(): void
     {
-        $searchKey = 'news.index.'.CacheService::ARTICLE_VERSION.'.page_1.cat_all.search_'.md5('quakecon');
+        $plain = fn () => CacheService::listingKey('news', 'v5.page_1.cat_'.md5('all').'.search_'.md5(''));
+        $searched = fn () => CacheService::listingKey('news', 'v5.page_1.cat_'.md5('all').'.search_'.md5('quakecon'));
+        $elsewhere = CacheService::listingKey('tech', 'v5.page_1.cat_'.md5('all'));
 
-        CacheService::rememberListingKey('news', $searchKey);
-        Cache::put($searchKey, 'the listing as it was', 3600);
+        [$before, $beforeSearch] = [$plain(), $searched()];
 
         $this->publishedArticle('news', ['title' => 'Quakecon closing night']);
 
-        $this->assertFalse(
-            Cache::has($searchKey),
-            'a search-filtered listing survived an article being published',
-        );
+        $this->assertNotSame($before, $plain(), 'the news listing kept its key through a publish');
+        $this->assertNotSame($beforeSearch, $searched(), 'a search-filtered listing kept its key through a publish');
+        $this->assertSame($elsewhere, CacheService::listingKey('tech', 'v5.page_1.cat_'.md5('all')), 'publishing news retired the tech listings too');
     }
 
     /**
-     * The register must not become a leak. A crawler walking `?search=` would
-     * otherwise add a key per request and never remove one.
+     * There is no list for a key to fall out of. The register this replaced
+     * kept the last 500 and forgot the rest, so the 501st variant left a real
+     * page serving its old contents for an hour after a publish.
      */
-    public function test_the_key_register_is_bounded_and_clears_itself(): void
+    public function test_no_number_of_variants_outlives_a_publish(): void
     {
-        for ($i = 0; $i < 520; $i++) {
-            CacheService::rememberListingKey('news', "news.index.v3.page_1.cat_all.search_{$i}");
-        }
+        $old = [];
 
-        $this->assertLessThanOrEqual(500, count(Cache::get('listing-keys.news', [])));
+        for ($i = 1; $i <= 600; $i++) {
+            $old[$i] = CacheService::listingKey('news', "v5.page_{$i}");
+            Cache::put($old[$i], 'the list as it was', 3600);
+        }
 
         CacheService::forgetListings('news');
 
-        $this->assertSame([], Cache::get('listing-keys.news', []));
+        foreach ($old as $i => $key) {
+            $this->assertNotSame($key, CacheService::listingKey('news', "v5.page_{$i}"));
+        }
+    }
+
+    /**
+     * The page number and the filter are cut to size before they reach a key,
+     * and the query reads the same values the key was built from.
+     */
+    public function test_a_listing_is_asked_for_in_bounded_terms(): void
+    {
+        $this->publishedArticle('news', ['title' => 'Only story']);
+
+        $this->getJson('/api/v1/news?page=abc')->assertOk()->assertSee('Only story');
+        $this->getJson('/api/v1/news?page=-4')->assertOk()->assertSee('Only story');
+        $this->getJson('/api/v1/news?category[]=x&search[]=y')->assertOk();
+        $this->getJson('/api/v1/news?page=999999')->assertOk()->assertJsonPath('meta.current_page', CacheService::DEEPEST_PAGE);
     }
 
     /**
