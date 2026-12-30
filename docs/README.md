@@ -995,8 +995,8 @@ izmjena modela → Observer → RevalidationService::revalidate*()
 ## 10. Raspored poslova
 
 Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
-`onFailure` koji u log upiše `Scheduled task failed: <ime>`. To je sve: do 30. 12. 2026.
-je isti red išao i na Telegram, kojeg više nema (§14, „Log kanali").
+`onFailure` koji u log upiše `Scheduled task failed: <ime>`, a odatle red ide i u GlitchTip
+(§14, „Log kanali"). Do 30. 12. 2026. je išao na Telegram, kojeg više nema.
 
 | Kad | Šta |
 |---|---|
@@ -1497,6 +1497,7 @@ Objavljeno oko 11 h po našem vremenu, commit `e290e84b`, redoslijedom iz probe.
   isti dan odlučio da se Telegram više ne koristi, i **uklonjen je iz koda**: log kanal `telegram` i njegove
   dvije klase, `services.telegram`, provjera u `env:validate`, te slanje iz `healthcheck.sh`,
   `googlebot-watch.py` i `backup.sh`. Šta je ostalo umjesto njega piše u §14, „Log kanali".
+  Isti dan je backend povezan s GlitchTipom, koji do tada od njega nije primio ništa.
   **Na serveru još treba skloniti** (ručno, nije u deployu): `LOG_STACK=daily,telegram` → `daily` i
   `TELEGRAM_ALERT_*` u `backend/.env`, fajl `/root/.telegram_alerts`, `TELEGRAM_*` u
   `/etc/techplay-backup.conf`, `SEND_TELEGRAM` u `/etc/netdata/health_alarm_notify.conf` i
@@ -1622,17 +1623,26 @@ postoji kanal **`connections`** (dnevni, `debug`, 14 dana) za dijagnostiku
 povezivanja platformi — globalni nivo ga ne može ugasiti. Bez njega su dvije
 istrage PlayStation kvara otvorile prazan fajl.
 
-**Greške ne idu nikome, samo u fajl** (30. 12. 2026.). Kanal `telegram` je uklonjen s botom, a
-`LOG_STACK` treba biti `daily`. Šta gdje ostaje:
+**Greške idu u fajl i u GlitchTip, i nikome na telefon** (30. 12. 2026.). Kanal `telegram` je uklonjen
+s botom, a `LOG_STACK` treba biti `daily`. Šta gdje ostaje:
 
-- **Greške backenda:** samo `storage/logs/laravel-<datum>.log`. GlitchTip ih **ne prima**: mjereno
-  30. 12. 2026, njegov projekat „Backend" nema nijedan zapis, iako su Sentry SDK i `SENTRY_LARAVEL_DSN` tu.
-  U `bootstrap/app.php` ništa ne predaje izuzetke SDK-u.
-- **Greške frontenda:** GlitchTip, projekat „Frontend" (2.826 zapisa, zadnji isti dan).
+- **Greške backenda:** `storage/logs/laravel-<datum>.log` i **GlitchTip, projekat „Backend"**. Kanal `stack`
+  piše i u kanal `sentry` (Sentry SDK, nivo `error`) svuda gdje postoji `SENTRY_LARAVEL_DSN`; to odlučuje
+  `App\Support\LogStack`, ne `.env`. Tako stižu neuhvaćeni izuzeci (Laravelov handler ih upiše u log s
+  izuzetkom u kontekstu), uhvaćeni koje neko upiše s `'exception' => $e`, i obični `Log::error()` redovi
+  (pali zakazani posao, giveaway koji nije izvučen). **`bootstrap/app.php` namjerno ne zove
+  `Integration::handles()`**: zajedno s kanalom bi svaki neuhvaćeni izuzetak stigao dvaput. Čuva
+  `tests/Feature/ErrorsReachTheTrackerTest.php`.
+- **Do tog dana GlitchTip od backenda nije primio ništa**, iako su SDK i DSN bili tu i komentar u
+  `LoggingService` tvrdio da stiže: projekat „Backend" je imao 0 zapisa, „Frontend" 2.826. Ništa SDK-u nije
+  predavalo greške, a niko nije primijetio jer se vjerovalo Telegramu, koji je odbijao token.
+- **Ako GlitchTip ne odgovara,** upis u log se vrati bez izuzetka (odbijena veza: 12 ms na dev serveru).
+  Događaj se šalje u istom zahtjevu, pa navala grešaka znači i navalu zahtjeva prema GlitchTipu na istoj mašini.
+- **Greške frontenda:** GlitchTip, projekat „Frontend".
 - **Kvar servisa, backupa, rasporeda, diska:** `/var/log/techplay-health.log` (§10), godinu unazad.
-- **Giveaway koji je istekao a nije izvučen:** red u logu jednom dnevno i značka u admin meniju.
+- **Giveaway koji je istekao a nije izvučen:** red u logu jednom dnevno (pa i u GlitchTipu) i značka u admin meniju.
 
-Ništa od toga nikoga ne budi. To može samo nadzor izvana.
+Ništa od toga nikoga ne budi. To može samo nadzor izvana, ili obavijesti koje se podese u samom GlitchTipu.
 
 ---
 

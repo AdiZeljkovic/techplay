@@ -10,13 +10,16 @@ use Throwable;
  *
  * MONITORING: All errors logged with context for debugging
  *
- * What is logged here ends in storage/logs/laravel-<date>.log and nowhere
- * else. This comment used to say the errors also reach GlitchTip through the
- * Sentry Laravel SDK; measured on 30 Dec 2026, GlitchTip's Backend project
- * held no issue and no event at all, while the Frontend project held 2,826
- * issues. The SDK is installed and has a DSN, but nothing in
- * bootstrap/app.php hands it an exception. The `telegram` log channel, the
- * other way an error left this machine, was removed the same day.
+ * What is logged here ends in storage/logs/laravel-<date>.log, and anything
+ * at `error` or above also in GlitchTip (self-hosted, glitchtip.techplay.gg),
+ * because the `stack` log channel writes to the Sentry SDK's channel wherever
+ * a DSN is set (App\Support\LogStack, config/logging.php).
+ *
+ * That is true since 30 Dec 2026. Before it this comment claimed the same and
+ * it was false: the SDK was installed and had its DSN, and GlitchTip's Backend
+ * project held no event at all, because nothing handed the SDK anything.
+ * tests/Feature/ErrorsReachTheTrackerTest.php holds it now. The `telegram` log
+ * channel, the other way an error left this machine, was removed that day.
  */
 class LoggingService
 {

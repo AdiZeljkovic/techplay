@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\LogStack;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -94,22 +95,37 @@ return [
         ],
 
         /*
-         * `telegram` is taken out by name, wherever it still stands.
-         *
-         * The channel was removed on 30 Dec 2026, and production's `.env` said
-         * LOG_STACK=daily,telegram. A stack that names a channel which no
-         * longer exists throws "Log [telegram] is not defined" on every write,
-         * and from inside a request that is a 500 — the same failure the note
-         * on `deprecations` above describes. An `.env` nobody remembered to
-         * edit must not be able to do that.
+         * What LOG_STACK names, minus the removed `telegram` channel, plus the
+         * error tracker wherever it has an address. Both rules, and why, are
+         * in App\Support\LogStack.
          */
         'stack' => [
             'driver' => 'stack',
-            'channels' => array_values(array_diff(
-                array_filter(array_map('trim', explode(',', (string) env('LOG_STACK', 'single')))),
-                ['telegram'],
-            )) ?: ['single'],
+            'channels' => LogStack::channels(
+                (string) env('LOG_STACK', 'single'),
+                (bool) env('SENTRY_LARAVEL_DSN', env('SENTRY_DSN')),
+            ),
             'ignore_exceptions' => false,
+        ],
+
+        /*
+         * GlitchTip, through the Sentry SDK (config/sentry.php).
+         *
+         * This channel is the only thing that hands the tracker anything, and
+         * it is enough: an uncaught exception is logged by Laravel's handler
+         * with the exception in its context, a caught one by whoever caught
+         * it, and a plain `Log::error()` line arrives as a message. That is
+         * why bootstrap/app.php does NOT also call Integration::handles() —
+         * the two together report every uncaught exception twice.
+         *
+         * `error` and not LOG_LEVEL: a box that logs at `debug` and happens to
+         * have a DSN must not pour its debug lines into the tracker.
+         */
+        'sentry' => [
+            'driver' => 'sentry',
+            'level' => 'error',
+            'bubble' => true,
+            'report_exceptions' => true,
         ],
 
         'single' => [
