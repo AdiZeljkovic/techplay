@@ -6,7 +6,7 @@ import { useState } from "react";
    card (or reaching it with Tab) shows that review in the large card; a click opens it. On a phone the large card stays on the
    best review and the cards are plain links.
    The five reviews, their scores and every word are the portal's own, best score first. */
-export type Rv = { title: string; game: string; url: string; art: { src: string }; score: number; word: string; tone: string; excerpt: string; author: string; avatar?: string; label: string; thumb: string };
+export type Rv = { title: string; game: string; url: string; art: { src: string }; score: number; word: string; excerpt: string; author: string; avatar?: string; label: string; thumb: string };
 
 export function Reviews({ items }: { items: Rv[] }) {
   const [at, setAt] = useState(0);
@@ -18,7 +18,7 @@ export function Reviews({ items }: { items: Rv[] }) {
       <div className="rvf__big">
         <div className="rvf__art">
           <a className="rvf__pic" href={r.url} tabIndex={-1} aria-hidden="true"><img key={r.url} src={r.art.src} alt="" loading="lazy" /></a>
-          <span className={`rvf__badge sc ${r.tone}`} key={`b${r.url}`} aria-hidden="true"><b>{r.score.toFixed(1)}</b></span>
+          <span className="rvf__badge sc" key={`b${r.url}`} aria-hidden="true"><b>{r.score.toFixed(1)}</b></span>
         </div>
         <div className="rvf__say" key={r.url}>
           <p className="rvf__word">{r.word}<span className="sr">, {r.score.toFixed(1)} out of 10</span></p>
@@ -35,7 +35,7 @@ export function Reviews({ items }: { items: Rv[] }) {
           <li key={x.url} className={x === r ? "is-on" : undefined}>
             <a href={x.url} aria-current={x === r ? "true" : undefined} onMouseEnter={() => show(k)} onFocus={() => show(k)}>
               <span className="rvf__p"><img src={x.thumb} alt="" loading="lazy" /></span>
-              <span className="rvf__x"><i className={`sc ${x.tone}`}><b>{x.score.toFixed(1)}</b></i><span><b>{x.game}</b><small>{x.word}</small></span></span>
+              <span className="rvf__x"><i className="sc"><b>{x.score.toFixed(1)}</b></i><span><b>{x.game}</b><small>{x.word}</small></span></span>
             </a>
           </li>
         ))}

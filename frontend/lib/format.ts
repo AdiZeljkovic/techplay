@@ -15,10 +15,6 @@ export const longDate = (s: string) => part(new Date(s), { day: "numeric", month
 /* The words of the published scale (/rating-system), decided here and nowhere else. A score belongs to the band of its whole
    number: 9.6 is "Amazing", and only a 10 is a "Masterpiece". */
 export const word = (v: number) => (v >= 10 ? "Masterpiece" : v >= 9 ? "Amazing" : v >= 8 ? "Great" : v >= 7 ? "Good" : v >= 5 ? "Average" : "Poor");
-export const band = (v: number) => ({
-  word: word(v),
-  tone: v >= 8 ? "high" : v >= 6 ? "mid" : "low",
-});
 
 export function families(platforms: string[] = []) {
   const s = platforms.join(" ").toLowerCase();

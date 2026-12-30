@@ -58,7 +58,7 @@ function Poster({ slides }: { slides: PSlide[] }) {
               <img src={x.art} alt="" style={{ objectPosition: x.tall ?? x.pos }} {...(k === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })} />
             </a>
             <div className={x.score != null ? "mha__x has-sc" : "mha__x"}>
-              {x.score != null && <span className={`mha__sc sc ${x.tone}`}><b>{x.score.toFixed(1)}</b></span>}
+              {x.score != null && <span className="mha__sc sc"><b>{x.score.toFixed(1)}</b></span>}
               {x.score != null && x.word && <span className="mha__w">{x.word}<span className="sr"> out of 10</span></span>}
               <h2 className={size(x.title)}><a href={x.href}>{x.title}</a></h2>
               <a className="pill mh__go" href={x.href}>{x.cta}<span className="disc" aria-hidden="true" /></a>

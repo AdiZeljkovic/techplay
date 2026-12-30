@@ -33,7 +33,7 @@ export function HeroFrame({ slides }: { slides: PSlide[] }) {
           {slides.map((x, k) => (
             <button key={x.id} id={`tab-${x.id}`} ref={(el) => { tabs.current[k] = el; }} role="tab" type="button" className="hxa__row" aria-selected={k === i} aria-controls="hero-panel" tabIndex={k === i ? 0 : -1} onClick={() => setI(k)} onKeyDown={keys(k)}>
               <img src={x.thumb} alt="" loading="lazy" style={{ objectPosition: x.pos }} />
-              <span><small>{x.type}{x.score != null && <i className={`sc sc--xs ${x.tone}`}>{x.score.toFixed(1)}</i>}</small><b>{x.short}</b></span>
+              <span><small>{x.type}{x.score != null && <i className="sc sc--xs">{x.score.toFixed(1)}</i>}</small><b>{x.short}</b></span>
               {/* The timer is a CSS animation, so reduced motion stops the stories turning by themselves */}
               {k === i && <span className="hxa__bar" aria-hidden="true"><i key={x.id} style={{ animationPlayState: running ? "running" : "paused" }} onAnimationEnd={() => setI((k + 1) % n)} /></span>}
             </button>
@@ -43,7 +43,7 @@ export function HeroFrame({ slides }: { slides: PSlide[] }) {
           <h2 className={s.title.length > 52 ? "long" : s.title.length <= 24 ? "short" : undefined}><a href={s.href}>{s.title}</a></h2>
           <div className="hero__act">
             <a className="pill" href={s.href}>{s.cta}<span className="disc" aria-hidden="true" /></a>
-            {s.score != null && <span className={`sc sc--lg ${s.tone}`}><b>{s.score.toFixed(1)}</b><small>{s.word}</small></span>}
+            {s.score != null && <span className="sc sc--lg"><b>{s.score.toFixed(1)}</b><small>{s.word}</small></span>}
           </div>
         </div>
       </div>

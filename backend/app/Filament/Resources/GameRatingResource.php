@@ -94,12 +94,7 @@ class GameRatingResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('user.username')->label('User')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('game_slug')->label('Game')->searchable()->limit(40),
-                Tables\Columns\TextColumn::make('rating')->badge()->sortable()
-                    ->color(fn (int $state): string => match (true) {
-                        $state >= 8 => 'success',
-                        $state >= 5 => 'warning',
-                        default => 'danger',
-                    }),
+                Tables\Columns\TextColumn::make('rating')->badge()->sortable(),
                 Tables\Columns\TextColumn::make('review')->limit(60)->searchable()->wrap(),
                 Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
             ])

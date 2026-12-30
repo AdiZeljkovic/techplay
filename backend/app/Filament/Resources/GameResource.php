@@ -368,11 +368,6 @@ class GameResource extends Resource
                 TextColumn::make('rating')
                     ->sortable()
                     ->badge()
-                    ->color(fn ($state) => match (true) {
-                        $state >= 4.0 => 'success',
-                        $state >= 2.5 => 'warning',
-                        default => 'danger',
-                    })
                     ->formatStateUsing(fn ($state) => $state ? number_format($state, 2) : '—'),
 
                 TextColumn::make('released')

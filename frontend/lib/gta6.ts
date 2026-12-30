@@ -1,5 +1,5 @@
 import { api, need, SITE, STORAGE } from "./api";
-import { band, clean } from "./format";
+import { clean, word } from "./format";
 
 export const TRAILERS = [
   { id: "oFwB6gZLRmc", title: "Launch Trailer", date: "October 2026" },
@@ -77,7 +77,7 @@ export async function getReview(): Promise<Review | null> {
   const score = Number(a?.review_score ?? hit.review_score);
   if (!a || !Number.isFinite(score)) return null;
   return {
-    title: clean(a.title ?? hit.title), href: `${SITE}/reviews/${hit.slug}`, art: a.featured_image_url ?? hit.image ?? "/gta6/hero.jpg", score, word: band(score).word,
+    title: clean(a.title ?? hit.title), href: `${SITE}/reviews/${hit.slug}`, art: a.featured_image_url ?? hit.image ?? "/gta6/hero.jpg", score, word: word(score),
     conclusion: clean(d.conclusion ?? a.excerpt ?? ""), cta: d.cta ? String(d.cta).replace(/_/g, " ") : null,
     ratings: Object.entries(d.ratings ?? {}).map(([k, v]) => [k, Number(v)] as [string, number]).filter(([, v]) => Number.isFinite(v)),
     pros: ((d.pros ?? []) as string[]).filter(Boolean).map(clean), cons: ((d.cons ?? []) as string[]).filter(Boolean).map(clean),

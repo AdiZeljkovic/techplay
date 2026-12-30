@@ -597,9 +597,9 @@ PayPal webhooka i dva trofeja su obrisani; nijedan član nikad nije platio. Pomo
 - **Starije recenzije ostaju kakve su bile**: pet starih kategorija (gameplay, visuals, audio, narrative, replayability) i
   objavljena ocjena. Prepoznaju se po starim ključevima (`ReviewScore::isOld`). U adminu ih „Score this review again
   with the new model" prebaci na novi.
-- **Ocjena nema boju po visini** (vlasnik, 30. 12. 2026.): na sajtu je uvijek na crvenom disku (`.sc`). `tone()`
-  i dalje računa `hi`/`mid`/`lo` i ispisuje ih kao klasu, ali ih nijedan stil ne čita; to je ostatak prvog
-  dizajna. Boju po ocjeni ima samo spisak recenzija u adminu, kao pomoć redakciji.
+- **Ocjena nema boju po visini** (vlasnik, 30. 12. 2026.): na sajtu je uvijek na crvenom disku (`.sc`), a u adminu
+  na znački u boji panela. Oznaka `hi`/`mid`/`lo`, koju nijedan stil nije čitao, i boje po ocjeni u tri admin spiska
+  (recenzije, ocjene članova, igre) uklonjene su istog dana.
 
 ### Route handleri
 

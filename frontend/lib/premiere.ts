@@ -9,11 +9,10 @@ import { S } from "./v5";
 
 /* What the front page draws, and the smaller part every other page needs: the menus under the header.
    Nothing here is typed in. The one hand-made part is which picture stands for a genre and for a game's guides (v5-seed.json). */
-export type PSlide = { id: string; type: string; title: string; short: string; art: string; thumb: string; pos: string; tall?: string; color: string; field?: string; href: string; cta: string; score?: number; word?: string; tone?: string };
+export type PSlide = { id: string; type: string; title: string; short: string; art: string; thumb: string; pos: string; tall?: string; color: string; field?: string; href: string; cta: string; score?: number; word?: string };
 
 const arr = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 const img = (s?: string | null) => (!s ? "" : /^https?:|^\//.test(s) ? s : STORAGE + s);
-const tone = (v: number) => (v >= 8 ? "hi" : v >= 6 ? "mid" : "lo");
 const plat = (p: string[] = []) => {
   const s = p.join(" ");
   return families(p).map((f) => ({ pc: "PC", playstation: "PS", xbox: "Xbox", nintendo: /Switch 2/.test(s) ? "Switch 2" : "Switch" }[f])).join(" · ") || "TBC";
@@ -60,7 +59,7 @@ export const getReleases = cache(() => coming(10));
 /* The portal's latest reviews, the best of them first */
 export const getReviews = cache(async () => arr((await api("/home", 600))?.data?.reviews).filter((a) => a.review_score && a.featured_image_url).map((a) => {
   const score = Number(a.review_score);
-  return { title: clean(a.title), game: gameOf(a.title), url: link(a), art: { src: a.featured_image_url as string }, score, word: word(score), tone: tone(score), excerpt: clean(a.excerpt ?? ""), author: clean(a.author?.display_name ?? ""), avatar: (a.author?.avatar_url ?? undefined) as string | undefined, label: (a.published_at_human ?? "") as string };
+  return { title: clean(a.title), game: gameOf(a.title), url: link(a), art: { src: a.featured_image_url as string }, score, word: word(score), excerpt: clean(a.excerpt ?? ""), author: clean(a.author?.display_name ?? ""), avatar: (a.author?.avatar_url ?? undefined) as string | undefined, label: (a.published_at_human ?? "") as string };
 }).sort((a, b) => b.score - a.score));
 
 /* The hub and the tools the front page points at. Each has the owner's drawing, /tools/<key>.svg,
@@ -126,19 +125,19 @@ export async function getPremiere() {
 
   const wire = arr(home?.data?.latest_global).slice(0, 7).map((a, k) => {
     const score = a.review_score ? Number(a.review_score) : undefined, src = img(a.featured_image_url), [d, time] = at(a.published_at);
-    return { title: clean(a.title), url: link(a), img: shot(src, k < 3 ? 828 : 640), src, label: clean(a.category?.name ?? ""), author: clean(a.author?.display_name ?? ""), avatar: shot(a.author?.avatar_url, 64), score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}` };
+    return { title: clean(a.title), url: link(a), img: shot(src, k < 3 ? 828 : 640), src, label: clean(a.category?.name ?? ""), author: clean(a.author?.display_name ?? ""), avatar: shot(a.author?.avatar_url, 64), score, stamp: `${day(d, today)}, ${time}` };
   });
 
   /* The hero is the portal's own: the stories editors flag for it, in their order. field: the story's own colour, for type on a flat
      ground; tall: where to look when a phone cuts the wide picture to a poster (HeroPhone). */
   const slides = await Promise.all(arr(home?.data?.hero).filter((a) => a.featured_image_url).slice(0, 5).map(async (a, k): Promise<PSlide> => {
     const src = img(a.featured_image_url), score = a.review_score ? Number(a.review_score) : undefined, title = score != null ? gameOf(a.title) : clean(a.title), [field, tall] = await Promise.all([vivid(src), look(src, 180, 220)]);
-    return { id: `a${a.id}`, type: score != null ? "Review" : clean(a.category?.name ?? "Story"), title, short: title, art: shot(src, k ? 1080 : 1200), thumb: shot(src, 384), pos: "50% 30%", tall, color: "#1A1420", field, href: link(a), cta: score != null ? "Read the review" : "Read the story", ...(score != null ? { score, word: word(score), tone: tone(score) } : {}) };
+    return { id: `a${a.id}`, type: score != null ? "Review" : clean(a.category?.name ?? "Story"), title, short: title, art: shot(src, k ? 1080 : 1200), thumb: shot(src, 384), pos: "50% 30%", tall, color: "#1A1420", field, href: link(a), cta: score != null ? "Read the review" : "Read the story", ...(score != null ? { score, word: word(score) } : {}) };
   }));
 
   const hardware = arr(home?.data?.tech).filter((a) => a.featured_image_url).slice(0, 4).map((a) => {
     const score = a.review_score ? Number(a.review_score) : undefined, src = img(a.featured_image_url), [d, time] = at(a.published_at);
-    return { title: clean(a.title), url: link(a), img: shot(src, 640), label: clean(a.category?.name ?? ""), author: "", avatar: undefined, score, tone: score == null ? undefined : tone(score), stamp: `${day(d, today)}, ${time}` };
+    return { title: clean(a.title), url: link(a), img: shot(src, 640), label: clean(a.category?.name ?? ""), author: "", avatar: undefined, score, stamp: `${day(d, today)}, ${time}` };
   });
 
   /* The guides, in a folder for each game they belong to */

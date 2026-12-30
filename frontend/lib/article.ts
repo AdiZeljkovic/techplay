@@ -5,7 +5,6 @@ import { noteOf } from "./notes";
 
 export const pretty = (d?: string | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Sarajevo" }).format(new Date(d)) : "");
 export { word };
-export const tone = (s: number) => (s >= 8 ? "hi" : s >= 6 ? "mid" : "lo");
 const PATH: Record<string, string> = { news: "news", reviews: "reviews", tech: "hardware", guides: "guides" };
 const SECTION: Record<string, string> = { news: "News", reviews: "Reviews", tech: "Hardware", guides: "Guides" };
 const LEVEL: Record<string, number> = { beginner: 1, intermediate: 2, advanced: 3 };
@@ -162,7 +161,7 @@ export async function getArticle(slug: string, k?: string) {
   const genres = (g.genres?.length ? g.genres : r.genres ?? []).slice(0, 2).map((x: string) => x.replace(/\s*\(RPG\)/, "").replace(/\/.*/, ""));
   const name = clean(a.author?.display_name ?? a.author?.name ?? "TechPlay");
   return {
-    id: Number(a.id), ld: facts(a, s.kind, slug, a.art), slug, form, html, toc, score, word: score != null ? word(score) : undefined, tone: score != null ? tone(score) : undefined,
+    id: Number(a.id), ld: facts(a, s.kind, slug, a.art), slug, form, html, toc, score, word: score != null ? word(score) : undefined,
     title: clean(a.title).replace(/\s*[-–]\s*review$/i, "").replace(/\s*\(FULL GUIDE\)/i, ""), dek: tidy(clean(a.excerpt ?? "")), art: a.art, artAlt: clean(a.featured_image_alt ?? ""), artW: a.art_w, artH: a.art_h, tint: a.tint,
     date: pretty(a.published_at), iso: a.published_at, read: a.reading_time ?? `${Math.ceil(words / 200)} min read`, words,
     section: SECTION[s.kind], sectionHref: `/${PATH[s.kind]}`, category: s.kind === "guides" ? clean(g.name ?? "") : clean(a.category?.name ?? ""), url: `${ORIGIN}/${PATH[s.kind]}/${slug}`, kind: s.kind, hw, difficulty: a.difficulty as string | undefined, level: LEVEL[a.difficulty] ?? 0, steps: (a.steps ?? []).filter((x: any) => x?.title || x?.description).map((x: any) => ({ ...x, image: abs(x.image) })) as any[],

@@ -451,12 +451,9 @@ class ReviewResource extends Resource
                 TextColumn::make('review_score')
                     ->label('Score')
                     ->sortable()
+                    // The panel's own colour for every score, as on the site: a score
+                    // has no colour of its height (the owner, 30 Dec 2026).
                     ->badge()
-                    ->color(fn ($state) => match (true) {
-                        $state >= 8 => 'success',
-                        $state >= 6 => 'warning',
-                        default => 'danger',
-                    })
                     ->formatStateUsing(fn ($state) => filled($state) ? number_format((float) $state, 1) : '—'),
             ],
         );

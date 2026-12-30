@@ -31,7 +31,7 @@ export const revalidate = 300;
 
 /* Latest ("U boji", chosen 2026-12-22): seven stories, each a closed card on the colour of its own picture, the picture framed inside it.
    Three large and four smaller; the newest is first. Hardware further down is the same card, four in one row. */
-const LtShot = ({ a, w }: { a: any; w: number }) => <span className="lte__p"><img src={a.img} alt="" width={w} height={Math.round((w * 9) / 16)} loading="lazy" />{a.score != null && <i className={`sc ${a.tone}`}><b>{a.score.toFixed(1)}</b></i>}</span>;
+const LtShot = ({ a, w }: { a: any; w: number }) => <span className="lte__p"><img src={a.img} alt="" width={w} height={Math.round((w * 9) / 16)} loading="lazy" />{a.score != null && <i className="sc"><b>{a.score.toFixed(1)}</b></i>}</span>;
 const Latest = ({ items, row }: { items: any[]; row?: boolean }) => (
   <div className={row ? "lte lte--row" : "lte"}>
     {items.slice(0, row ? 4 : 7).map((a, i) => (
