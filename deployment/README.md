@@ -148,15 +148,15 @@ Run this from the project root:
 
 ---
 
-## 💾 Database Migration
+## 💾 Database
 
-If you have a local database dump you want to import:
-1.  Upload the dump to `/var/www/techplay/deployment/database_backup.sql`.
-2.  Run the import script:
-    ```bash
-    bash /var/www/techplay/deployment/server_import_db.sh
-    ```
-    *(Note: This creates a fresh DB named `techplay`)*
+There is no import script. `server_import_db.sh`, which dropped the production
+database and loaded a laptop dump over it behind a single keypress, was removed
+on 30 Dec 2026.
+
+The nightly backup (`backup.sh`) writes a custom-format dump, so a restore is
+`pg_restore`. It has not been rehearsed yet; that is planned for after the
+redesign is live.
 
 ---
 

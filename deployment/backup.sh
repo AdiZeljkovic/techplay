@@ -2,8 +2,8 @@
 # TechPlay — nightly backup.
 #
 # The platform had none. The only database script in this folder went the other
-# way: server_import_db.sh DROPs the production database and restores a laptop
-# dump over it. That made a disk failure the end of the platform rather than an
+# way: server_import_db.sh dropped the production database and restored a laptop
+# dump over it (removed 30 Dec 2026). That made a disk failure the end of the platform rather than an
 # outage.
 #
 # What this does: a compressed custom-format dump of Postgres, a copy of the

@@ -1098,25 +1098,24 @@ Pri 77 stranica dnevno jedan prolaz kroz katalog traje deset godina.
 ### Novi autor
 
 Uloge su Spatie, ne kolona `users.role` (ona je zaobilazila dozvole i ugašena je
-28.08.2026). Pet uloga, i razlika koja se najčešće previdi:
+28.08.2026). Pet uloga; tri pišu:
 
-| Uloga | admin panel | piše | **objavljuje** |
+| Uloga | admin panel | piše | objavljuje |
 |---|---|---|---|
-| Journalist | da | da | **ne** |
+| Journalist | da | da | da |
 | Editor | da | da | da |
 | Editor-in-Chief | da | da | da |
 
-> **Kolona „objavljuje” je namjera, ne stanje.** Dozvola `publish articles` i
-> `ArticlePolicy::publish()` postoje, ali ih forma ne pita: polje Status nudi
-> „Published” svakome ko smije uređivati članak, pa Journalist danas može objaviti.
-> Na živom sajtu je 30. 12. 2026. jedan takav nalog, s jednim objavljenim člankom.
-> Čeka vlasnikovu odluku.
+> **Journalist objavljuje sam** (vlasnikova odluka, 30. 12. 2026.). Dozvola
+> `publish articles` i `ArticlePolicy::publish()` postoje, ali ih forma ne pita:
+> polje Status nudi „Published” svakome ko smije uređivati članak. Tako je
+> namjerno; ko to promijeni, mijenja kako redakcija radi.
 
 Uz njih postoji **Managing Editor** (od 29. 12. 2026): titula bez ijedne dozvole, daje se pored prave uloge. Zbog nje na
 stranicama o nama uz Adija piše „Managing Editor", a „Editor-in-Chief" samo uz Nenada.
 
-**Počni od Journalista.** Podizanje na Editora je jedna linija; skidanje nakon
-što je neko objavio nije.
+**Počni od Journalista.** Od Editora ga dijeli samo dozvola koju forma ne pita;
+Editor-in-Chief uz to nosi `delete articles` i `manage users`.
 
 Tri polja se lako pomiješaju:
 
@@ -1346,9 +1345,12 @@ reload curi konekcije na bazu (197 zombija u avgustu 2026).
   (`techplay_hits`); zone su u `deployment/nginx-limits.conf` i **na živom serveru još nisu instalirane**.
 - **CI** (`.github/workflows/ci.yml`) uz testove pokreće `pint --test`, `composer audit` i
   `npm audit --omit=dev --audit-level=high`. Radi na `main`; deploy ga ne čeka.
-- **Otvoreno poslije pregleda 30. 12. 2026:** admin panel nema drugi faktor; dozvola `publish articles` se ne
-  provjerava (vidi [Novi autor](#novi-autor)); backup na Storage Boxu nije šifrovan i povrat nikad nije isproban;
-  CSP dopušta `unsafe-inline`; `/admin` se otvara i preko `techplay.gg`.
+- **Vlasnikove odluke poslije pregleda 30. 12. 2026:** admin panel za sada ostaje bez drugog faktora; Journalist smije
+  objaviti (vidi [Novi autor](#novi-autor)); povrat iz backupa se isprobava kad redizajn bude na produkciji; vanjski
+  nadzor dostupnosti uvodi vlasnik. `deployment/server_import_db.sh`, koji je iza jednog pritiska tipke brisao živu
+  bazu i preko nje učitavao dump s laptopa, obrisan je.
+- **Još otvoreno:** backup na Storage Boxu nije šifrovan; CSP dopušta `unsafe-inline`; `/admin` se otvara i preko
+  `techplay.gg`.
 - **Otvoreno:** Xbox gamertag se može upisati i kad nije tvoj (`ConnectedAccountController::xboxConnect`).
 - **Turnstile** štiti registraciju; ako fali `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
   dugme ostaje sivo i korisnik nema kako napraviti nalog. `env:validate` sada

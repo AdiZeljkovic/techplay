@@ -70,7 +70,7 @@ A new table arrives empty until it is added to the allowlist in
 ### Deployment
 
 ```powershell
-./deployment/push_and_deploy.ps1   # Windows: export DB, git push, SSH deploy
+./deployment/push_and_deploy.ps1   # Windows: git push, SSH deploy (from main only)
 ```
 
 On the server, deploy through the script — ownership is split and doing it by
