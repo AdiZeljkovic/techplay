@@ -1466,6 +1466,16 @@ Objavljeno oko 11 h po našem vremenu, commit `e290e84b`, redoslijedom iz probe.
 - **Server je restartovan isti dan** zbog zakrpa koje su čekale (kernel 6.8.0-147 → 155, `libc6`, `dbus`).
   Vratio se za 41 sekundu i svi servisi su se sami podigli: nginx, PostgreSQL, Redis, supervisor (Octane,
   Reverb, dva radnika), pm2 (`pm2-techplay`, front i bot) i GlitchTip u Dockeru. Prethodni restart je bio 25. 10.
+- **Poslije restarta je nadzor javljao da backup „još nijednom nije završio".** systemd poslije restarta
+  više ne zna kad je `techplay-backup.service` zadnji put završio (`ExecMainExitTimestamp` je prazan do
+  sljedećeg noćnog pokretanja), a provjera je čitala samo to. Backup od te noći je uredno otišao na Storage
+  Box u 02:36 UTC. Provjera u tom slučaju sada pita journal, koji preživi restart
+  (`last_job_in_journal()` u `deployment/healthcheck.sh`).
+- **Telegram odbija token za obavijesti** (`401 Unauthorized` na `getMe`, provjereno 30. 12. 2026.). Isti
+  token je u `/root/.telegram_alerts` (nadzor i `techplay-googlebot-watch`) i u `backend/.env`
+  (`TELEGRAM_ALERT_TOKEN`), pa na telefon ne stiže ništa: ni kvar iz nadzora, ni greške aplikacije. Nadzor
+  i dalje radi i svakih pet minuta pokušava poslati poruku, ali je niko ne dobija dok se kod BotFathera ne
+  napravi novi token i ne upiše na oba mjesta. Od kada ne radi, ne zna se.
 
 **Šta je zapelo, a proba nije mogla pokazati**
 
@@ -1489,8 +1499,14 @@ U oba slučaja je stari sajt radio dalje.
   (`4e0c7acc`); u tri svježa otvaranja naslovnice poslije toga nema odbijenih zahtjeva.
 
 **Ostalo poslije objave:** sitemap prijaviti u Search Console i Bing, GA Realtime i popunjenost oglasa
-pogledati u panelima (vlasnik); čišćenje ostataka (mrtav Redis red
-`moby-enrich`, GlitchTip log, stari fajl s Cloudflare tokenom, `/root/golive`); probni povrat iz backupa.
+pogledati u panelima (vlasnik); novi Telegram token (vlasnik); probni povrat iz backupa, pa tek onda
+brisanje `/root/golive` i `/var/backups/techplay-golive`.
+
+**Očišćeno 30. 12.:** mrtav Redis red `moby-enrich` (183.254 posla; Redis 174 MB → 63 MB), log GlitchTip
+radnika u Dockeru (4,4 GB; Docker logovi nemaju ograničenje veličine, pa će opet rasti) i dva stara fajla
+u `frontend/` koja nisu u repozitoriju: prazan `children` i `ecosystem.config.js` iz aprila. Taj drugi je
+bio čitljiv svim lokalnim korisnicima i u njemu su stajali stari Cloudflare token (nije onaj koji se danas
+koristi) i `REVALIDATE` tajna koja jeste današnja.
 
 ## 14. Sigurnost i tajne
 
@@ -1566,7 +1582,8 @@ postoji kanal **`connections`** (dnevni, `debug`, 14 dana) za dijagnostiku
 povezivanja platformi — globalni nivo ga ne može ugasiti. Bez njega su dvije
 istrage PlayStation kvara otvorile prazan fajl.
 
-Greške i gore idu i na **Telegram**, deduplikovano.
+Greške i gore idu i na **Telegram**, deduplikovano. Od 30. 12. 2026. se zna da Telegram odbija taj token
+(vidi „Objava redizajna"), pa do novog tokena ne stiže ništa.
 
 ---
 

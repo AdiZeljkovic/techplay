@@ -149,6 +149,25 @@ def check_websocket():
     return out == "101", f"websocket vraća {out or '—'} umjesto 101"
 
 
+def last_job_in_journal(unit):
+    """Kad je systemd zadnji put zavrsio pokretanje jedinice i kako: (vrijeme, ishod).
+
+    Ishod je systemd-ov JOB_RESULT: 'done' kad je jedinica zavrsila uredno,
+    'failed' i ostalo kad nije. Poruka "Starting ..." nosi isti JOB_TYPE, ali
+    nema ishoda, pa se preskace: dok jedinica radi, vazi pokretanje prije njega.
+    """
+    _, out = sh(f"journalctl --no-pager -q -o json -n 6 UNIT={unit} JOB_TYPE=start")
+    for line in reversed(out.splitlines()):
+        try:
+            entry = json.loads(line)
+            if entry.get("JOB_RESULT"):
+                when = datetime.fromtimestamp(int(entry["__REALTIME_TIMESTAMP"]) / 1e6)
+                return when, entry["JOB_RESULT"]
+        except Exception:
+            continue
+    return None, ""
+
+
 def check_backup():
     """Da li je kopija napravljena i, vaznije, da li je otisla s masine.
 
@@ -171,20 +190,31 @@ def check_backup():
     stamp = lines[1] if len(lines) > 1 else ""
     status = lines[2] if len(lines) > 2 else ""
 
-    if not stamp:
-        return False, "backup jos nijednom nije zavrsio"
+    if stamp:
+        try:
+            # systemd daje npr. "Fri 2026-08-29 02:31:44 UTC"
+            when = datetime.strptime(" ".join(stamp.split()[1:3]), "%Y-%m-%d %H:%M:%S")
+            age_h = (datetime.now() - when).total_seconds() / 3600
+        except Exception:
+            return False, f"ne razumijem vrijeme zadnjeg backupa: {stamp}"
 
-    try:
-        # systemd daje npr. "Fri 2026-08-29 02:31:44 UTC"
-        when = datetime.strptime(" ".join(stamp.split()[1:3]), "%Y-%m-%d %H:%M:%S")
+        if result != "success" or status not in ("0", ""):
+            # Izlaz 2 je skriptova rijec za "nije otislo s masine".
+            why = "nije prenesen na Storage Box" if status == "2" else f"zavrsio s {result}/{status}"
+            return False, f"zadnji backup ({age_h:.0f} h) {why}"
+    else:
+        # Poslije restarta masine systemd vise ne zna kad je jedinica zadnji put
+        # zavrsila: polje je prazno do sljedeceg nocnog pokretanja. Tako je
+        # 30.12.2026, poslije restarta zbog zakrpa, ovdje pisalo da backup "jos
+        # nijednom nije zavrsio", osam sati nakon sto je uredno otisao na Storage
+        # Box. Journal prezivi restart, pa se tada pita on.
+        when, how = last_job_in_journal("techplay-backup.service")
+        if when is None:
+            return False, "backup jos nijednom nije zavrsio"
         age_h = (datetime.now() - when).total_seconds() / 3600
-    except Exception:
-        return False, f"ne razumijem vrijeme zadnjeg backupa: {stamp}"
-
-    if result != "success" or status not in ("0", ""):
-        # Izlaz 2 je skriptova rijec za "nije otislo s masine".
-        why = "nije prenesen na Storage Box" if status == "2" else f"zavrsio s {result}/{status}"
-        return False, f"zadnji backup ({age_h:.0f} h) {why}"
+        if how != "done":
+            return False, (f"zadnji backup ({age_h:.0f} h) nije uspio ({how}) "
+                           "— journalctl -u techplay-backup -n 40")
 
     if age_h >= BACKUP_MAX_AGE_H:
         return False, f"zadnji uspjesan backup star {age_h:.0f} h"
