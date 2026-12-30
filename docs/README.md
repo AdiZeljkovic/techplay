@@ -107,7 +107,7 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   provjeri kopiju i odbaci je ako nađe mail, token ili narudžbu, ili ako je
   prekinuta na pola.
 - **Ništa ne ide van.** Mail ide u log, poslovi se izvrše u zahtjevu, scheduler ne
-  postoji, a ključevi za Discord bota, IndexNow, Telegram, Cloudflare i GA su prazni.
+  postoji, a ključevi za Discord bota, IndexNow, Cloudflare i GA su prazni.
   PayPal je u sandboxu.
 - **Tri ključa s produkcije su na kontejneru od 30. 12. 2026.** (vlasnikovo odobrenje; samo u `backend/.env`,
   ne u gitu ni u `setup.sh`, pa ih nov kontejner nema): OpenXBL, Steam i Discordova prijava (`DISCORD_CLIENT_ID`,
@@ -923,7 +923,7 @@ nisu puštene (`products`, `orders`). Prazni ostaci bez modela (`videos`, `faq_i
 Četiri sloja, i svaki može zadržati ustajali odgovor:
 
 ```
-Cloudflare  →  nginx (proxy_cache za /games/)  →  Next ISR  →  Redis
+Cloudflare  →  nginx (proxy_cache za /games, /games/, /studios/, /calendar)  →  Next ISR  →  Redis
 ```
 
 **Redis** je aplikacijski keš (`CACHE_STORE=redis`). Ključevi se prave i brišu
@@ -948,6 +948,25 @@ dijeliti između posjetilaca jer je autentikacija u `localStorage` — server ne
 zna ko pita, pa je svaki odgovor ionako anoniman. `proxy_cache_lock` sabija
 navalu na isti URL u jedan render.
 
+**Stranice koje Next pravi na svaki zahtjev drži nginx** (30. 12. 2026.). `/games` (hub i
+svi filteri) i `/calendar` (i mjeseci) čitaju `searchParams`, pa ih Next pravi svaki put i
+šalje `private, no-cache, no-store`. Cloudflare to posluša (`BYPASS`), i svaki klik je išao
+do servera i čekao render: mjereno na živom sajtu u pregledaču, `/games` 150–240 ms, a
+`/calendar` 390–440 ms do prvog bajta, prema 5–40 ms za stranicu koja je negdje sačuvana.
+To su dva od četiri dugmeta donjeg menija na telefonu (treće, `/login`, se isto pravi svaki
+put i nije dirano). Nijedna od tih stranica ne čita kolačiće ni zaglavlja, pa je HTML isti
+za svakog čitaoca. Od tada:
+
+| Adresa | nginx drži | Pregledaču | Cloudflareu (`CDN-Cache-Control`) |
+|---|---|---|---|
+| `/games` s filterima, `/calendar…` | 5 min, pa osvježava u pozadini | `private, max-age=0, stale-while-revalidate=60` | `s-maxage=120, stale-while-revalidate=600` |
+| `/games/…`, `/studios/…` | 1 h, kao i prije | isto (prije: `no-store`) | isto (prije: ništa) |
+
+Par zaglavlja ide samo uz 200 (`$tp_made_page` i `$tp_made_cdn` u `nginx-site-techplay.conf`);
+404, 410 i preusmjerenja prolaze kako ih Next pošalje. Zahtjev s `Authorization` zaobilazi
+keš. `/login`, `/register` i `/settings` nisu dirani. Lista igara i kalendar zato mogu kasniti
+do pet minuta za bazom. Deploy fronta i dalje prazni cijeli nginx keš.
+
 **Next ISR** drži stranice prema `revalidate`; čisti se **po tagu** iz backenda.
 `revalidatePath()` na dinamičkoj ruti **ne radi ništa** — to je bio tihi kvar
 mjesecima.
@@ -955,7 +974,9 @@ mjesecima.
 **Cloudflare** ima pravilo koje kešira `/games/*` i **gazi zaglavlja s origina**:
 mjereno 7. 9. 2026. servirao je 404 sa `cf-cache-status: HIT` i `Age: 265`
 iako origin šalje `Cache-Control: no-store`. Znači svaka izmjena stranice igre
-čeka istek edge keša ili ručno čišćenje.
+čeka istek edge keša ili ručno čišćenje. Pravilo i dalje postoji (30. 12. 2026:
+`/games/<igra>` dolazi kao `HIT`/`EXPIRED`/`MISS` uz `no-store`), ali ne hvata `/games`
+bez kose crte, `/calendar` ni `/studios/*`: oni su bili `BYPASS`.
 
 **Redoslijed pri deployu je obavezan:** prvo zagrij stranice koje si mijenjao,
 pa **tek onda** očisti Cloudflare. Obrnuto zakešira ustajali ISR odgovor.
@@ -974,7 +995,8 @@ izmjena modela → Observer → RevalidationService::revalidate*()
 ## 10. Raspored poslova
 
 Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
-`onFailure` koji javlja na Telegram.
+`onFailure` koji u log upiše `Scheduled task failed: <ime>`. To je sve: do 30. 12. 2026.
+je isti red išao i na Telegram, kojeg više nema (§14, „Log kanali").
 
 | Kad | Šta |
 |---|---|
@@ -1012,10 +1034,10 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 
 | Kad (UTC) | Šta |
 |---|---|
-| svakih 5 min | `techplay-healthcheck`: procesi, sajt, backup, raspored, pali servisi, pristanak (`/consent` mora reći `denied` čitaocu iz Njemačke i `granted` čitaocu iz Bosne), disk preko 85 %, red koji stoji (preko 1000 poslova na `default` ili 200 na `live`) → Telegram. Promjena za koju poruka nije otišla ne pamti se kao javljena, pa se javlja opet za pet minuta |
+| svakih 5 min | `techplay-healthcheck`: procesi, sajt, backup, raspored, pali servisi, pristanak (`/consent` mora reći `denied` čitaocu iz Njemačke i `granted` čitaocu iz Bosne), disk preko 85 %, red koji stoji (preko 1000 poslova na `default` ili 200 na `live`). **Ne javlja nikome** (od 30. 12. 2026.): kad provjera padne ili se vrati, upiše red s vremenom u `/var/log/techplay-health.log` (`PAO    sajt — …`, `RADI   sajt — opet radi`) i izađe s 1 dok išta ne radi. Promjena koju nije uspio zapisati ne pamti se kao zapisana, pa je proba zapisati opet za pet minuta. Stanje sada: pokrenuti ga ručno |
 | 02:30 | `techplay-backup` (systemd timer) |
 | 04:40 | `techplay-image-cache-cap`: keš slika do 2 GB i Next-ov keš podataka do 3 GB |
-| 06:20 | `techplay-googlebot-watch` |
+| 06:20 | `techplay-googlebot-watch`: dva dana zaredom ispod 40 stranica upiše u isti `/var/log/techplay-health.log` |
 | ponedjeljak 03:05 | `techplay-cf-ranges`: Cloudflare opsezi za nginx i ufw. Red koji nije mreža, ili je mreža šira od /12, odbija cijelu listu |
 
 **Prodavnice (30. 12. 2026.).** Xboxov `sitemap.xml` vraća 403, a njihov
@@ -1052,7 +1074,6 @@ zadržava svoj datum, a PS5 verzija je zaseban unos.
 | **OpenCritic** | ocjene igara | `OPENCRITIC_KEY` |
 | **YouTube** | trejleri | `YOUTUBE_KEY` |
 | **IndexNow** | javljanje Bingu/Yandexu | **admin → SEO → IndexNow key**, ne `INDEXNOW_KEY` |
-| **Telegram** | greške na telefon | `TELEGRAM_*` |
 | **Resend / Postmark / SES** | mail | `RESEND_KEY` … |
 | **Slack** | obavijesti | `SLACK_*` |
 
@@ -1471,11 +1492,16 @@ Objavljeno oko 11 h po našem vremenu, commit `e290e84b`, redoslijedom iz probe.
   sljedećeg noćnog pokretanja), a provjera je čitala samo to. Backup od te noći je uredno otišao na Storage
   Box u 02:36 UTC. Provjera u tom slučaju sada pita journal, koji preživi restart
   (`last_job_in_journal()` u `deployment/healthcheck.sh`).
-- **Telegram odbija token za obavijesti** (`401 Unauthorized` na `getMe`, provjereno 30. 12. 2026.). Isti
-  token je u `/root/.telegram_alerts` (nadzor i `techplay-googlebot-watch`) i u `backend/.env`
-  (`TELEGRAM_ALERT_TOKEN`), pa na telefon ne stiže ništa: ni kvar iz nadzora, ni greške aplikacije. Nadzor
-  i dalje radi i svakih pet minuta pokušava poslati poruku, ali je niko ne dobija dok se kod BotFathera ne
-  napravi novi token i ne upiše na oba mjesta. Od kada ne radi, ne zna se.
+- **Telegram je odbijao token za obavijesti** (`401 Unauthorized` na `getMe`, provjereno 30. 12. 2026.), pa
+  na telefon nije stizalo ništa: ni kvar iz nadzora, ni greške aplikacije. Od kada, ne zna se. Vlasnik je
+  isti dan odlučio da se Telegram više ne koristi, i **uklonjen je iz koda**: log kanal `telegram` i njegove
+  dvije klase, `services.telegram`, provjera u `env:validate`, te slanje iz `healthcheck.sh`,
+  `googlebot-watch.py` i `backup.sh`. Šta je ostalo umjesto njega piše u §14, „Log kanali".
+  **Na serveru još treba skloniti** (ručno, nije u deployu): `LOG_STACK=daily,telegram` → `daily` i
+  `TELEGRAM_ALERT_*` u `backend/.env`, fajl `/root/.telegram_alerts`, `TELEGRAM_*` u
+  `/etc/techplay-backup.conf`, `SEND_TELEGRAM` u `/etc/netdata/health_alarm_notify.conf` i
+  `storage/logs/telegram-dedup.log`. `config/logging.php` ime `telegram` izbacuje iz `LOG_STACK` i kad ga
+  `.env` još navodi, jer bi inače svaki upis u log pao s „Log [telegram] is not defined".
 
 **Šta je zapelo, a proba nije mogla pokazati**
 
@@ -1499,8 +1525,22 @@ U oba slučaja je stari sajt radio dalje.
   (`4e0c7acc`); u tri svježa otvaranja naslovnice poslije toga nema odbijenih zahtjeva.
 
 **Ostalo poslije objave:** sitemap prijaviti u Search Console i Bing, GA Realtime i popunjenost oglasa
-pogledati u panelima (vlasnik); novi Telegram token (vlasnik); probni povrat iz backupa, pa tek onda
-brisanje `/root/golive` i `/var/backups/techplay-golive`.
+pogledati u panelima (vlasnik); nadzor izvana, koji jedini može nekoga probuditi (vlasnik); probni povrat
+iz backupa, pa tek onda brisanje `/root/golive` i `/var/backups/techplay-golive`.
+
+**Brzina klika (30. 12. 2026.).** Vlasnik je poslije objave primijetio da klik na vijest ili na donji meni
+„malo zastane". Mjereno na živom sajtu, origin je brz (ISR stranica 5–25 ms), a čekalo se na dva mjesta:
+
+1. **`/consent` na svakoj stranici.** To je sinhrona skripta u `<head>`, išla je s `private, no-store`, pa je
+   svaki prikaz stranice čekao put do servera i nazad prije prvog crtanja: 60–150 ms. Na stranici koju
+   pregledač već ima (dokument 5–6 ms) to su bile dvije trećine čekanja. Sada je `private, max-age=1800`:
+   pregledač je pita jednom u pola sata, a Cloudflare je i dalje ne čuva (§19).
+2. **`/games` i `/calendar` su se pravili na svaki zahtjev** i zaobilazili Cloudflare (§9).
+
+U probi na dev serveru (drugi nginx sa živim stablom i ova dva fajla): `/consent` i dalje odgovara po
+državi, a devet adresa je prvi put `MISS` (32–258 ms), drugi put `HIT` (3–5 ms). **Oba fajla se
+instaliraju ručno** (`nginx-site-techplay.conf` i `nginx-consent-js.conf`), a učinak kroz Cloudflare se
+može vidjeti tek na techplay.gg: `cf-cache-status` na `/games` i `/calendar` treba doći do `HIT`.
 
 **Očišćeno 30. 12.:** mrtav Redis red `moby-enrich` (183.254 posla; Redis 174 MB → 63 MB), log GlitchTip
 radnika u Dockeru (4,4 GB; Docker logovi nemaju ograničenje veličine, pa će opet rasti) i dva stara fajla
@@ -1582,8 +1622,17 @@ postoji kanal **`connections`** (dnevni, `debug`, 14 dana) za dijagnostiku
 povezivanja platformi — globalni nivo ga ne može ugasiti. Bez njega su dvije
 istrage PlayStation kvara otvorile prazan fajl.
 
-Greške i gore idu i na **Telegram**, deduplikovano. Od 30. 12. 2026. se zna da Telegram odbija taj token
-(vidi „Objava redizajna"), pa do novog tokena ne stiže ništa.
+**Greške ne idu nikome, samo u fajl** (30. 12. 2026.). Kanal `telegram` je uklonjen s botom, a
+`LOG_STACK` treba biti `daily`. Šta gdje ostaje:
+
+- **Greške backenda:** samo `storage/logs/laravel-<datum>.log`. GlitchTip ih **ne prima**: mjereno
+  30. 12. 2026, njegov projekat „Backend" nema nijedan zapis, iako su Sentry SDK i `SENTRY_LARAVEL_DSN` tu.
+  U `bootstrap/app.php` ništa ne predaje izuzetke SDK-u.
+- **Greške frontenda:** GlitchTip, projekat „Frontend" (2.826 zapisa, zadnji isti dan).
+- **Kvar servisa, backupa, rasporeda, diska:** `/var/log/techplay-health.log` (§10), godinu unazad.
+- **Giveaway koji je istekao a nije izvučen:** red u logu jednom dnevno i značka u admin meniju.
+
+Ništa od toga nikoga ne budi. To može samo nadzor izvana.
 
 ---
 
@@ -2099,6 +2148,12 @@ Dvije zamke u toj konfiguraciji, obje plaćene:
 - **Putanja je `/consent`, bez `.js`.** Cloudflare po zadanom keširа po
   ekstenziji, a jedna keširana kopija servirala bi odgovor jedne zemlje cijelom
   svijetu — tj. tačno ovaj kvar, samo nevidljiv.
+- **`private` mora ostati u `Cache-Control`.** Od 30. 12. 2026. odgovor je
+  `private, max-age=1800` umjesto `private, no-store`: čuva ga samo pregledač
+  onoga ko je pitao, pola sata, jer je skripta sinhrona i svaki prikaz stranice
+  je čekao 60–150 ms na nju. Bez `private` bi ga smio sačuvati i zajednički
+  keš. Cijena: ko u tih pola sata promijeni državu (VPN), nosi staro zadano
+  stanje dok kopija ne istekne.
 
 Provjera da radi (poslije svake izmjene liste):
 

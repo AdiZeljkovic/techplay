@@ -1,6 +1,5 @@
 <?php
 
-use App\Logging\TelegramChannel;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -72,24 +71,6 @@ return [
 
     'channels' => [
         /*
-         * Errors and worse, sent to Telegram as they happen.
-         *
-         * The log file waits to be read. This does not: an exception arrives on
-         * a phone within seconds, deduplicated so a burst of the same fault is
-         * one message rather than the twenty-six that broadcasting produced.
-         *
-         * Netdata covers the machine and the databases; nothing there can see
-         * an exception, which is the whole reason this channel exists. See
-         * app/Logging/TelegramChannel.php.
-         */
-        'telegram' => [
-            'driver' => 'custom',
-            'via' => TelegramChannel::class,
-            'level' => env('LOG_TELEGRAM_LEVEL', 'error'),
-            'dedup_seconds' => env('LOG_TELEGRAM_DEDUP', 600),
-        ],
-
-        /*
          * Linking a store account, at a level the production LOG_LEVEL cannot
          * discard.
          *
@@ -112,9 +93,22 @@ return [
             'replace_placeholders' => true,
         ],
 
+        /*
+         * `telegram` is taken out by name, wherever it still stands.
+         *
+         * The channel was removed on 30 Dec 2026, and production's `.env` said
+         * LOG_STACK=daily,telegram. A stack that names a channel which no
+         * longer exists throws "Log [telegram] is not defined" on every write,
+         * and from inside a request that is a 500 — the same failure the note
+         * on `deprecations` above describes. An `.env` nobody remembered to
+         * edit must not be able to do that.
+         */
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
+            'channels' => array_values(array_diff(
+                array_filter(array_map('trim', explode(',', (string) env('LOG_STACK', 'single')))),
+                ['telegram'],
+            )) ?: ['single'],
             'ignore_exceptions' => false,
         ],
 

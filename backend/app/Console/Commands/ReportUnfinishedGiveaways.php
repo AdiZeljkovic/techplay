@@ -61,12 +61,12 @@ class ReportUnfinishedGiveaways extends Command
         }
 
         /*
-         * Sent as an error so it reaches Telegram: that channel's level is
-         * `error`, which is the whole reason anything gets through it. The
-         * channel also de-duplicates for ten minutes, which is right — this
-         * runs once a day and should repeat daily, not be silenced.
+         * Written as an error so production's LOG_LEVEL=error keeps it. Until
+         * 30 Dec 2026 this went to Telegram, which was the "place messages
+         * arrive" the note above means; the bot is gone, so what is left is
+         * this line in the log, once a day, and the badge in the admin menu.
          */
-        Log::channel('telegram')->error(
+        Log::error(
             "🎁 A giveaway has ended and nobody has drawn it.\n\n"
             .$lines->implode("\n")
             ."\n\nDraw it in the admin: Giveaways → Pick winner."

@@ -6,7 +6,7 @@
 #
 # Nothing here can reach production or a reader. Mail goes to a log, jobs run in
 # the request, there is no scheduler, and every outside key is left empty: PayPal
-# falls back to the sandbox, and Discord, IndexNow, Telegram, Cloudflare and
+# falls back to the sandbox, and Discord, IndexNow, Cloudflare and
 # error reporting do nothing without theirs. PayPal is written
 # out as empty rather than left out: their services take a string, not null.
 set -euo pipefail

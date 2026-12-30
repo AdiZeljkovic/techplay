@@ -43,7 +43,6 @@ class ValidateEnv extends Command
 
         $this->checkFoundations();
         $this->checkIntegrations();
-        $this->checkAlerting();
 
         $this->table(['', 'Area', 'Detail'], $this->rows);
 
@@ -176,16 +175,6 @@ class ValidateEnv extends Command
 
         $this->require('shop', 'PAYPAL_CLIENT_ID + PAYPAL_SECRET (live mode)', $credentials);
         $this->require('shop', 'PAYPAL_WEBHOOK_ID (live mode — paid orders stay unpaid without it)', $webhook);
-    }
-
-    /**
-     * If something breaks at four in the morning, this decides whether anyone
-     * finds out.
-     */
-    private function checkAlerting(): void
-    {
-        $this->flagFeature('alerts', 'TELEGRAM_ALERT_TOKEN + chat id',
-            filled(config('services.telegram.token')) && filled(config('services.telegram.chat_id')));
     }
 
     /**

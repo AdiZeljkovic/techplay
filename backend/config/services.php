@@ -3,15 +3,6 @@
 return [
 
     /*
-    |--------------------------------------------------------------------------
-    | Telegram alerts
-    |--------------------------------------------------------------------------
-    | One bot carries both halves of the monitoring: Netdata's alarms about the
-    | machine, and this application's exceptions through the `telegram` log
-    | channel. Same chat, so there is one place to look.
-    */
-
-    /*
      * The site's own analytics, fed by the frontend's GA relay.
      *
      * The token is what stops anyone else posting readers into our numbers.
@@ -20,11 +11,6 @@ return [
      */
     'analytics' => [
         'ingest_token' => env('ANALYTICS_INGEST_TOKEN'),
-    ],
-
-    'telegram' => [
-        'token' => env('TELEGRAM_ALERT_TOKEN'),
-        'chat_id' => env('TELEGRAM_ALERT_CHAT_ID'),
     ],
 
     /*

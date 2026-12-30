@@ -9,9 +9,14 @@ use Throwable;
  * Centralized logging service for consistent error tracking
  *
  * MONITORING: All errors logged with context for debugging
- * Errors logged here also reach GlitchTip (self-hosted, glitchtip.techplay.gg)
- * through the Sentry Laravel SDK, and Telegram through the `telegram` log
- * channel. Neither needs calling from here — both hook the logger itself.
+ *
+ * What is logged here ends in storage/logs/laravel-<date>.log and nowhere
+ * else. This comment used to say the errors also reach GlitchTip through the
+ * Sentry Laravel SDK; measured on 30 Dec 2026, GlitchTip's Backend project
+ * held no issue and no event at all, while the Frontend project held 2,826
+ * issues. The SDK is installed and has a DSN, but nothing in
+ * bootstrap/app.php hands it an exception. The `telegram` log channel, the
+ * other way an error left this machine, was removed the same day.
  */
 class LoggingService
 {

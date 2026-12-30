@@ -18,9 +18,9 @@ Googlebot. That check belongs to a blocklist, not to an alarm — here a spoofed
 user-agent would only ever hide a problem by inflating the count, and the
 alarm is for the count falling.
 
-Read from /root/.telegram_alerts, which is chmod 600 and outside the repo. If
-that file is missing the script still runs and prints its finding: losing the
-notification path must not cost the check itself.
+It tells nobody. Until 30 Dec 2026 the alarm went to Telegram; that bot is
+gone, so a run of quiet days is written to /var/log/techplay-health.log, next
+to what techplay-healthcheck writes, and the script exits 1.
 """
 import glob
 import gzip
@@ -28,12 +28,10 @@ import json
 import os
 import re
 import sys
-import urllib.parse
-import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-SECRETS = Path("/root/.telegram_alerts")
+ALARMS = Path("/var/log/techplay-health.log")
 STATE = Path("/var/lib/techplay/googlebot-crawl.json")
 
 # Measured over 2-8 Sep 2026, the week before the swarm was blocked: 45, 447,
@@ -92,32 +90,15 @@ def remember(day, hits):
     return history
 
 
-def telegram(text):
-    if not SECRETS.exists():
-        return False
-
-    conf = {}
-    for line in SECRETS.read_text().splitlines():
-        if "=" in line and not line.strip().startswith("#"):
-            k, v = line.split("=", 1)
-            conf[k.strip()] = v.strip()
-
-    token = conf.get("TELEGRAM_BOT_TOKEN")
-    chat = conf.get("TELEGRAM_CHAT_ID")
-
-    if not token or not chat:
-        return False
-
-    data = urllib.parse.urlencode(
-        {"chat_id": chat, "text": text, "parse_mode": "HTML"}
-    ).encode()
-
+def record(text):
+    """One dated line in the shared alarm log. A log that cannot be written
+    must not cost the check its exit code, so a failure here is only printed."""
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     try:
-        url = f"https://api.telegram.org/bot{token}/sendMessage"
-        with urllib.request.urlopen(url, data=data, timeout=20) as r:
-            return json.loads(r.read()).get("ok", False)
-    except Exception:
-        return False
+        with ALARMS.open("a", encoding="utf-8") as fh:
+            fh.write(f"{stamp}  {text}\n")
+    except OSError as e:
+        print(f"cannot write to {ALARMS}: {e}", file=sys.stderr)
 
 
 def main():
@@ -133,15 +114,17 @@ def main():
     print(f"  last days — {recent}")
 
     if run:
-        telegram(
-            "<b>Googlebot has gone quiet</b>\n\n"
-            f"{len(low)} days under {FLOOR} pages a day: "
+        # First place to look is /etc/nginx/conf.d/blocklist.conf: a network
+        # added there is the one change that can do this silently (backups of
+        # it are in /root/blocklist.conf.bak-*). Then Search Console →
+        # Settings → Crawl stats.
+        alarm = (
+            f"PAO    googlebot — {len(low)} days under {FLOOR} pages a day: "
             + ", ".join(f"{d} = {history[d]}" for d in low)
-            + "\n\nFirst place to look is /etc/nginx/conf.d/blocklist.conf — "
-            "a network added there is the one change that can do this silently. "
-            "Backups of it are in /root/blocklist.conf.bak-*.\n\n"
-            "Then Search Console → Settings → Crawl stats."
+            + " — look at /etc/nginx/conf.d/blocklist.conf, then Search Console crawl stats"
         )
+        print("  " + alarm)
+        record(alarm)
         return 1
 
     if hits < FLOOR:

@@ -42,39 +42,20 @@
 # the machine.
 set -euo pipefail
 
-# ── telling somebody ──
+# ── saying where it stopped ──
 #
-# Everything below used to print to stdout and rely on cron mailing it, on a
-# box whose outbound mail does not work. A backup that fails quietly is worse
-# than no backup: it is a backup you believe in.
+# Any exit that is not a clean one names the step it died in, including the
+# `set -e` ones that would otherwise leave no trace at all. It goes to stderr,
+# which the unit sends to the journal.
 #
-# Telegram directly, not through Laravel. Laravel's telegram channel goes
-# through a DeduplicationHandler that buffers until the process ends and is
-# wrapped in a WhatFailureGroupHandler that swallows its own failures —
-# measured on 28 Aug 2026, an error reached the log file and never reached
-# Telegram. A job that guards the data cannot depend on a channel that goes
-# quiet when it breaks.
-TELEGRAM_TOKEN="${TELEGRAM_TOKEN:-}"
-TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID:-}"
-
-telegram() {
-    [ -z "$TELEGRAM_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ] && return 0
-    curl -sS --max-time 20 \
-        -d "chat_id=${TELEGRAM_CHAT_ID}" \
-        --data-urlencode "text=$1" \
-        "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" > /dev/null 2>&1 || true
-    return 0
-}
-
-# Any exit that is not a clean one gets reported, including the `set -e` ones
-# that would otherwise leave no trace at all.
+# Until 30 Dec 2026 this sent a Telegram message. The bot is gone, so the
+# script itself tells nobody: a failed night is seen by techplay-healthcheck,
+# which reads how this unit last ended (exit 2 = made, but never left the
+# machine) and writes it to /var/log/techplay-health.log.
 on_exit() {
     code=$?
     [ "$code" -eq 0 ] && return 0
-    telegram "🔴 TechPlay backup PAO (izlaz ${code}) — $(date -Is)
-
-Zadnji korak: ${STEP:-nepoznat}
-Provjeri: journalctl -u techplay-backup -n 50"
+    echo "[$(date -Is)] BACKUP FAILED (exit ${code}) at step: ${STEP:-unknown}" >&2
 }
 trap on_exit EXIT
 
@@ -287,13 +268,4 @@ rm -rf "${BACKUP_DIR:?}"/20*/ 2>/dev/null || true
 echo "  local staging cleared — the archive is on ${SSH_REMOTE:-${REMOTE}}"
 
 STEP="gotovo"
-echo "[$(date -Is)] done"
-
-# Weekly, not nightly. A success message every morning is a message that gets
-# learned into the background, and then the failure gets learned with it.
-if [ "$(date +%u)" = "1" ]; then
-    telegram "🟢 TechPlay backup — sedmica cista
-
-${TABLES} tabela, $((DUMP_BYTES / 1048576)) MB
-Poslano na: ${SSH_REMOTE:-${REMOTE:-nigdje}}"
-fi
+echo "[$(date -Is)] done — ${TABLES} tables, $((DUMP_BYTES / 1048576)) MB, sent to ${SSH_REMOTE:-${REMOTE:-nowhere}}"

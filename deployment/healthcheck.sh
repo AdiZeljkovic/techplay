@@ -14,20 +14,22 @@ So this covers exactly that gap, and nothing Netdata already has.
       install -m 0755 deployment/healthcheck.sh /usr/local/bin/techplay-healthcheck
       echo '*/5 * * * * root /usr/local/bin/techplay-healthcheck' > /etc/cron.d/techplay-healthcheck
 
-## Why it only speaks on a change
+## Why it only writes on a change
 
 A check that reports every five minutes trains you to ignore it, and then it is
 worth less than nothing — it is noise that looks like diligence. This keeps the
-last result on disk and sends a message only when a check crosses from passing
-to failing or back. A quiet channel means everything is fine; a message means
-something changed. Recovery is announced too, because "is it still broken?" is
-the next question and nobody should have to go and look.
+last result on disk and writes a line only when a check crosses from passing to
+failing or back. Recovery is written too, because "is it still broken?" is the
+next question.
 
-## Credentials
+## It tells nobody
 
-Read from /root/.telegram_alerts, which is chmod 600 and outside the repo. If
-that file is missing, the script still runs and prints its findings — losing
-the notification path must not cost you the check itself.
+Until 30 Dec 2026 those lines went to Telegram. That bot is gone (its token had
+been refused for an unknown time before anyone noticed), so this script no
+longer reaches a person: it writes to /var/log/techplay-health.log and exits 1
+while anything is failing. Run it by hand to see the state now; read the log to
+see when something broke and when it came back. Whatever is to wake somebody
+up has to watch from outside the machine.
 """
 import json
 import os
@@ -37,13 +39,12 @@ import ssl
 import socket
 import subprocess
 import sys
-import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 STATE = Path("/var/lib/techplay-health/state.json")
-SECRETS = Path("/root/.telegram_alerts")
+LOG = Path("/var/log/techplay-health.log")
 BACKUP_DIR = Path("/var/backups/techplay")
 BACKUP_MAX_AGE_H = 26  # nightly at 03:15, so 26 hours is one missed run
 CERT_WARN_DAYS = 14
@@ -355,24 +356,20 @@ CHECKS = [
 ]
 
 
-def telegram(text):
-    if not SECRETS.exists():
-        return False
-    conf = dict(
-        line.split("=", 1)
-        for line in SECRETS.read_text(encoding="utf-8").splitlines()
-        if "=" in line and not line.strip().startswith("#")
-    )
-    token, chat = conf.get("TELEGRAM_BOT_TOKEN", "").strip(), conf.get("TELEGRAM_CHAT_ID", "").strip()
-    if not token or not chat:
-        return False
-    data = urllib.parse.urlencode({"chat_id": chat, "text": text, "parse_mode": "HTML"}).encode()
+def record(lines):
+    """Promjene idu u zapis, s vremenom: sta je palo i kad, sta se vratilo i kad.
+
+    Vraca False ako se u fajl ne moze pisati. Tada se promjena ne pamti kao
+    zapisana, pa je sljedece pokretanje, za pet minuta, proba zapisati opet.
+    """
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     try:
-        with urllib.request.urlopen(
-            f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=20
-        ) as r:
-            return json.loads(r.read()).get("ok", False)
-    except Exception:
+        with LOG.open("a", encoding="utf-8") as fh:
+            for line in lines:
+                fh.write(f"{stamp}  {line}\n")
+        return True
+    except OSError as e:
+        print(f"ne mogu pisati u {LOG}: {e}", file=sys.stderr)
         return False
 
 
@@ -394,20 +391,15 @@ def main():
         current[name] = ok
         was = previous.get(name)
         if was is True and not ok:
-            broke.append(f"❌ <b>{name}</b> — {detail}")
+            broke.append(f"PAO    {name} — {detail}")
         elif was is False and ok:
-            fixed.append(f"✅ <b>{name}</b> — opet radi")
-        # First run records state without announcing it: there is no transition
-        # yet, and a wall of messages on install is how a channel gets muted.
+            fixed.append(f"RADI   {name} — opet radi")
+        # First run records state without writing it down: there is no
+        # transition yet, only what was already so when the script arrived.
         print(f"{'OK  ' if ok else 'FAIL'}  {name}{'' if ok else '  — ' + detail}")
 
     saved = dict(current)
-    if (broke or fixed) and not telegram("<b>TechPlay</b>\n" + "\n".join(broke + fixed)):
-        # Poruka nije otisla (Telegram ne odgovara, mreza je pala). Promjena se
-        # onda ne pamti kao javljena: sto se promijenilo ostaje u zapisu po
-        # starom, pa sljedece pokretanje, za pet minuta, proba opet. Ranije se
-        # stanje upisivalo svakako, i kvar za koji poruka nije prosla nije
-        # javljen nikad.
+    if (broke or fixed) and not record(broke + fixed):
         for name, ok in current.items():
             if previous.get(name) in (True, False) and previous[name] != ok:
                 saved[name] = previous[name]

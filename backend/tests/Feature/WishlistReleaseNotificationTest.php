@@ -27,9 +27,9 @@ use Tests\TestCase;
  * production failed every morning. They guard the shape of the command, not the
  * bug that was here.
  *
- * The thing that actually found it was reading the log. The thing that will
- * catch the next one is Telegram, which now carries every ERROR the moment it
- * happens rather than waiting to be read.
+ * The thing that actually found it was reading the log. The Telegram channel
+ * that was then added to carry every ERROR as it happened is gone again
+ * (30 Dec 2026); what watches for the next one is GlitchTip.
  */
 class WishlistReleaseNotificationTest extends TestCase
 {
