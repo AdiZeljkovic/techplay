@@ -1463,6 +1463,9 @@ Objavljeno oko 11 h po našem vremenu, commit `e290e84b`, redoslijedom iz probe.
 - **Stanje poslije:** 109 tabela, 0 migracija na čekanju, 872 članka, 341.030 igara, 842 korisnika. Svi
   sitemapi 200, 50 nasumičnih adresa iz njih 200, bot je registrovao 18 komandi, `techplay-healthcheck` sve OK.
 - **Nekoliko sekundi grešaka** između migracije i restarta Octanea (stari kod traži `threads`). Očekivano.
+- **Server je restartovan isti dan** zbog zakrpa koje su čekale (kernel 6.8.0-147 → 155, `libc6`, `dbus`).
+  Vratio se za 41 sekundu i svi servisi su se sami podigli: nginx, PostgreSQL, Redis, supervisor (Octane,
+  Reverb, dva radnika), pm2 (`pm2-techplay`, front i bot) i GlitchTip u Dockeru. Prethodni restart je bio 25. 10.
 
 **Šta je zapelo, a proba nije mogla pokazati**
 
@@ -1482,10 +1485,11 @@ U oba slučaja je stari sajt radio dalje.
 - **CSP je odbijao dio oglasa.** AdSense neke oglase traži kroz `fetch()` i crta ih u SafeFrameu na
   `<hash>.safeframe.googlesyndication.com`. `connect-src` nije imao `googleads.g.doubleclick.net`, a
   `frame-src` nije imao taj host, pa su pri jednom otvaranju naslovnice tri banera odbijena, dok su se na
-  sljedećem popunila. Isto je važilo i za stari sajt. Ispravljeno u `next.config.ts`.
+  sljedećem popunila. Isto je važilo i za stari sajt. Ispravljeno u `next.config.ts` i objavljeno isti dan
+  (`4e0c7acc`); u tri svježa otvaranja naslovnice poslije toga nema odbijenih zahtjeva.
 
 **Ostalo poslije objave:** sitemap prijaviti u Search Console i Bing, GA Realtime i popunjenost oglasa
-pogledati u panelima (vlasnik); restart servera zbog zakrpa; čišćenje ostataka (mrtav Redis red
+pogledati u panelima (vlasnik); čišćenje ostataka (mrtav Redis red
 `moby-enrich`, GlitchTip log, stari fajl s Cloudflare tokenom, `/root/golive`); probni povrat iz backupa.
 
 ## 14. Sigurnost i tajne
