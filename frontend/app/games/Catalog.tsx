@@ -2,7 +2,7 @@
 import { useNear } from "@/lib/near";
 import { shot } from "@/lib/shot";
 import { DisplayAd } from "@/components/ads/AdSense";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Ic } from "@/components/Ic";
 import { Icon } from "@/components/ui";
 import { Track } from "@/components/Session";
@@ -240,6 +240,10 @@ export function Catalog(p: Props) {
   /* what the page is held to has no control of its own: the page's name says it */
   const groups = every.filter(([n]) => !((n === "Platform" && fixed.platforms) || (n === "Genre" && fixed.genres) || (n === "Era" && fixed.year_from)));
   const orders: Opt[] = SHOW.map(([value, label]) => ({ value, label }));
+  /* A page is 24 games and "More games" adds another. Every second page starts a list of its own with a strip above it: 48 fills
+     every row at every width, and each list counts its own rows (gdb.css picks the first disc of a row by its place). */
+  const PART = 48, parts: GameCard[][] = [];
+  for (let k = 0; k < items.length; k += PART) parts.push(items.slice(k, k + PART));
 
   return (
     <PeekCtx.Provider value={open}>
@@ -270,7 +274,12 @@ export function Catalog(p: Props) {
           <h2 className="sr" id="h-res" aria-live="polite">{phrase}{stale || !ok ? "" : `, ${fmt(count)}`}</h2>
           {!ok ? <p className="em">The games did not load. <button type="button" onClick={() => setF({ ...f })}>Try again</button></p>
             : items.length === 0 ? <div className="em"><b>Nothing matches that</b><p>Try fewer filters, or a different spelling.</p></div>
-            : <ol className={`gdk${busy ? " is-busy" : ""}`} aria-labelledby="h-res">{items.map((g, k) => <Disc key={g.slug} g={g} list={list} mark={mark} z={items.length - k} />)}</ol>}
+            : parts.map((part, n) => (
+              <Fragment key={part[0].slug}>
+                {n > 0 && <aside className="ad gq__mid" aria-label="Advertisement"><DisplayAd slim /></aside>}
+                <ol className={`gdk${busy ? " is-busy" : ""}`} aria-labelledby="h-res">{part.map((g, k) => <Disc key={g.slug} g={g} list={list} mark={mark} z={items.length - n * PART - k} />)}</ol>
+              </Fragment>
+            ))}
           {more && ok && <div className="gq__more"><a className="btn" href={toPage(page + 1)} data-stay="" aria-disabled={busy || undefined} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); if (!busy) load(); }}>{busy ? "Loading" : stop ? "Try again" : "Load more games"}</a></div>}
           <aside className="ad gq__ad" aria-label="Advertisement"><DisplayAd /></aside>
         </div>

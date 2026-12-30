@@ -37,6 +37,7 @@ import { PeekHost, Story } from "../../games/Game";
 import { Showcase, type Shown } from "../Showcase";
 import { ratio } from "@/lib/shape";
 import { Family as Kinfolk } from "../Family";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 /* A studio's own page: the game page in "Izlog" (GameFile.tsx, gamepage.css), piece for piece (asked 2026-12-24: "dizajnirati
    kao stranicu jedne igre i obrisati versus"). Everything is read as before (lib/studios.ts: the record, the games it
@@ -82,6 +83,8 @@ export default async function StudioPage({ params }: P) {
   const { slug } = await params;
   const s = await getStudio(slug);
   if (!s) notFound();
+  /* an ad stands only on a studio's page that is worth indexing: the same answer the page's robots line gives */
+  const worth = !!(await studioRecord(slug))?.indexable;
 
   const d = await getMenus();
   /* The games that stand with the frame: the one the house list names, when it has a picture, then the studio's own best
@@ -222,6 +225,7 @@ export default async function StudioPage({ params }: P) {
                 </div>
               </section>
             )}
+            {worth && <aside className="wrap ad gmf__ad adb--end" aria-label="Advertisement"><DisplayAd /></aside>}
           </main>
         </PeekHost>
         <Foot wide />

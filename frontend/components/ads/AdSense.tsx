@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { AD_CLIENT, adsAllowedHere } from "./config";
+import { AD_CLIENT, adPreviewHere, adsAllowedHere } from "./config";
+import "./ads.css";
 
 /**
  * The three AdSense units, and the rules that come with them.
@@ -54,13 +55,18 @@ interface SlotProps {
 }
 
 function AdSlot({
-    slot, format, layout, layoutKey, minHeight = 120, className = "", label = true,
+    slot, format, layout, layoutKey, minHeight = 120, className = "", label = true, fixed, name,
 }: SlotProps & {
     slot: string;
-    format: string;
+    /** Left out for a unit of fixed size, whose class says how large it is. */
+    format?: string;
     layout?: string;
     layoutKey?: string;
     label?: boolean;
+    /** The class that gives a unit a fixed size (ads.css). Google reads the size off the element. */
+    fixed?: string;
+    /** What the preview calls this position. */
+    name: string;
 }) {
     const pathname = usePathname();
     const host = useRef<HTMLDivElement>(null);
@@ -95,6 +101,11 @@ function AdSlot({
      */
     const [blocked, setBlocked] = useState(false);
     useEffect(() => { setBlocked(!adsAllowedHere()); }, []);
+
+    // Off the real site the positions can be drawn instead (./config), so a
+    // layout can be judged before it has earned anything.
+    const [preview, setPreview] = useState(false);
+    useEffect(() => { setPreview(adPreviewHere()); }, []);
 
     useEffect(() => {
         pushed.current = false;
@@ -158,7 +169,7 @@ function AdSlot({
     useEffect(() => { setFilled(false); }, [pathname]);
 
     return (
-        <div ref={host} className={className} key={pathname} style={{ minHeight: blocked ? 0 : minHeight }}>
+        <div ref={host} className={className} key={pathname} style={fixed ? undefined : { minHeight: blocked && !preview ? 0 : minHeight }}>
             {/* The label appears only once an ad actually arrives. AdSense
                 leaves the slot empty when it has nothing to serve, and a word
                 reading "Advertisement" over 250px of nothing is worse than no
@@ -171,15 +182,21 @@ function AdSlot({
             )}
             {mounted && !blocked && <ins
                 key={pathname}
-                className="adsbygoogle"
-                style={{ display: "block", minHeight, ...(layout === "in-article" ? { textAlign: "center" } : null) }}
+                className={fixed ? `adsbygoogle ${fixed}` : "adsbygoogle"}
+                style={fixed ? { display: "inline-block" } : { display: "block", minHeight, ...(layout === "in-article" ? { textAlign: "center" } : null) }}
                 data-ad-client={CLIENT}
                 data-ad-slot={slot}
-                data-ad-format={format}
+                {...(format ? { "data-ad-format": format } : {})}
                 {...(layout ? { "data-ad-layout": layout } : {})}
                 {...(layoutKey ? { "data-ad-layout-key": layoutKey } : {})}
-                {...(format === "auto" ? { "data-full-width-responsive": "true" } : {})}
+                {...(format === "auto" || format === "horizontal" ? { "data-full-width-responsive": "true" } : {})}
             />}
+            {mounted && blocked && preview && (
+                <div className={fixed ? `adpv ${fixed}` : "adpv"} style={fixed ? undefined : { minHeight }}>
+                    <b>Ad position</b>
+                    <span>{name}</span>
+                </div>
+            )}
         </div>
     );
 }
@@ -199,6 +216,7 @@ export function InArticleAd({ className = "" }: SlotProps) {
             layout="in-article"
             minHeight={250}
             className={className}
+            name="In the article, between two paragraphs"
         />
     );
 }
@@ -219,18 +237,54 @@ export function InFeedAd({ className = "" }: SlotProps) {
             layoutKey="-fb+5w+4e-db+86"
             minHeight={200}
             className={className}
+            name="In a list, between two cards"
         />
     );
 }
 
-/** The general responsive banner: rails, and the gap between two sections. */
-export function DisplayAd({ className = "", minHeight = 250 }: SlotProps) {
+/**
+ * The general responsive banner: the gap between two sections.
+ *
+ * `slim` asks for a strip instead of whatever fits. `data-ad-format` may be
+ * set to a shape, which is one of the changes to the code Google lists as
+ * allowed, and it is honoured on a computer only: a phone gets a rectangle
+ * either way, so the room kept for it there is a rectangle's (ads.css, .adh).
+ * A strip is for a position inside a page, between two rows of the same list
+ * or two parts of the same record, where 250 pixels of banner would cut the
+ * page in two.
+ */
+export function DisplayAd({ className = "", minHeight, slim = false }: SlotProps & { slim?: boolean }) {
     return (
         <AdSlot
             slot={SLOTS.display}
-            format="auto"
-            minHeight={minHeight}
-            className={className}
+            format={slim ? "horizontal" : "auto"}
+            minHeight={minHeight ?? (slim ? 90 : 250)}
+            className={slim ? `adh ${className}`.trim() : className}
+            name={slim ? "Banner strip: 90 high on a computer, a rectangle on a phone" : "Banner: up to 970 \u00D7 250"}
+        />
+    );
+}
+
+/**
+ * Beside an article, in the column that follows the reader down the page.
+ *
+ * It is the one position on the site that is sticky, and AdSense has rules for
+ * that which the responsive unit broke without anybody noticing: a sticky unit
+ * may be 300 wide at most (300x250 and 300x600 are named, 336x280 is not), it
+ * may move on the vertical axis only, one may be in view at a time, and never
+ * on a phone or a tablet. The column is 360 to 440 wide, so the responsive
+ * unit was free to bring a 336. This one has its size written out, which is
+ * the other change to the code Google allows: the size comes from CSS and the
+ * format attributes are left off.
+ *
+ * `tall` is for an article with no list of contents above it in the column.
+ */
+export function SideAd({ tall = false }: { tall?: boolean }) {
+    return (
+        <AdSlot
+            slot={SLOTS.display}
+            fixed={tall ? "adfx adfx--tall" : "adfx"}
+            name={tall ? "Beside the article, follows the reader: 300 \u00D7 600 (300 \u00D7 250 in a low window)" : "Beside the article, follows the reader: 300 \u00D7 250"}
         />
     );
 }

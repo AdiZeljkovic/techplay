@@ -8,6 +8,7 @@ import { KINDS } from "@/lib/gtaKinds";
 import { GOT, useDone } from "./Done";
 import { KindIcon } from "./KindIcon";
 import { DOORS, Doors } from "./Parts";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 /* The hub of a game people are playing: the map and what is left to find, then everything else.
    The four cards below the map are the way to the other pages.
@@ -122,9 +123,13 @@ export function HubView({ counts, total, cast, things, news, review }: Props) {
 
       <Doors items={doors} />
 
+      <aside className="wrap ad adb" aria-label="Advertisement"><DisplayAd slim /></aside>
+
       {review && <Verdict r={review} />}
 
       {news.length > 0 && <section className="ghc wrap"><header className="gh__h"><h2>Latest GTA 6 news</h2><a className="vc__ln" href="/games/grand-theft-auto-vi">The game&apos;s page</a></header><Cards items={news} /></section>}
+
+      {(review || news.length > 0) && <aside className="wrap ad adb" aria-label="Advertisement"><DisplayAd /></aside>}
 
       <section className="ghw wrap">
         <Watch />

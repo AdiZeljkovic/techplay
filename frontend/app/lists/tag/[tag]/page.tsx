@@ -16,6 +16,7 @@ import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
 import { getMade, ldLists } from "../../data";
 import { Made } from "../../Made";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 type P = { params: Promise<{ tag: string }> };
 const raw = (t: string) => { try { return decodeURIComponent(t); } catch { return t; } };
@@ -45,6 +46,7 @@ export default async function Tag({ params }: P) {
           <div className="mk mk--tag">
             <div className="fbar fbar--top"><div className="wrap fbar__in"><h1>Game Lists</h1><a className="btn mk__back" href="/lists">Make a list</a></div></div>
             <Made lists={made} title={`Tagged ${t}`} />
+            <aside className="wrap ad adb adb--end" aria-label="Advertisement"><DisplayAd /></aside>
           </div>
         </main>
         <Foot wide />

@@ -113,6 +113,13 @@
 
 /* ---------- under the body: the site's stories, similar games ---------- */
 .gmf__ad { margin-top: 64px; }
+/* the strip between what a game is and how it plays: only where both stand, so it is never the first thing under the header */
+.gmf__mid { margin-top: 40px; padding: 0; }
+/* On a phone the strip and the banner are both a full rectangle with only the play card between them, so there the banner
+   comes after the stories instead (--b), and a page with no stories keeps the strip alone. A unit that is not shown is never
+   asked for: AdSense.tsx fills a place when it comes into view. */
+@media (max-width: 700px) { main:has(.gmf__mid) .gmf__ad--a { display: none; } .gmf__ad--b { margin-bottom: 8px; } }
+@media (min-width: 701px) { .gmf__ad--b { display: none; } }
 .gmf__sec { margin-top: 64px; }
 .gmf__sec > h2 { margin-bottom: 18px; }
 .gmf .gmf__news.n3 .lte__c { grid-column: span 4; }

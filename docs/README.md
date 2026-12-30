@@ -739,6 +739,76 @@ više ne poziva. Najveći višak bile su slike od 1920 px za kartice od 160 do 5
 | Kalendar | 1,6 MB | 0,6 MB |
 
 129.908 naslovnica se još učitava s `cdn.mobygames.com`; mijenjaju se uz čišćenje baze u januaru 2027.
+
+### Oglasi (30. 12. 2026.)
+
+Vlasnikov nalog: oglas na svakoj stranici koja ga smije nositi, uz najveću zaradu koja ne zatrpava stranicu. Auto ads su
+isključene. Svako mjesto je postavljeno ručno, komponentama iz `components/ads/AdSense.tsx`:
+
+| Komponenta | Šta je | Gdje smije |
+|---|---|---|
+| `InArticleAd` | in-article jedinica | samo između dva bloka teksta u članku |
+| `DisplayAd` | responzivni baner, do 970 × 250 | između dvije sekcije |
+| `DisplayAd slim` | traka: 90 px na računaru (`data-ad-format="horizontal"`), pravougaonik na telefonu | unutar stranice, između dva reda iste liste ili dva dijela istog zapisa |
+| `SideAd` | 300 × 250 ili 300 × 600, veličina iz CSS-a | desna kolona članka; jedino ljepljivo mjesto na sajtu |
+| `InFeedAd` | in-feed jedinica | u redizajnu se ne koristi |
+
+Stilovi su u `components/ads/ads.css`. Okvir bez jedinice, ili s jedinicom koju Google nije popunio, ne zauzima mjesto.
+
+**Pravila koja dolaze od Googlea, ne od ukusa:**
+
+- **Ljepljiva jedinica smije biti široka najviše 300 px**, kretati se samo gore-dolje, jedna u vidnom polju, i samo na
+  računaru. Zato `SideAd` ima ispisanu veličinu i nema `data-ad-format`: responzivna jedinica je u koloni od 360 do 440 px
+  smjela donijeti 336 × 280. Na telefonu je kolona ispod teksta i jedinica se ne prikazuje.
+- **Ekran ne smije imati više oglasa nego sadržaja**, i oglas ne stoji uz video, dugmad ni navigaciju.
+- **Jedinica koja se ne vidi se i ne traži.** `AdSlot` puni mjesto tek kad uđe u vidno polje, pa `display: none` na
+  omotaču znači da zahtjev nikad ne ode. Na tome počiva svako „na telefonu ovdje nema".
+- **Oglasi se učitavaju samo na techplay.gg** (`adsAllowedHere()`). Na dev domeni se nijedan zahtjev ne šalje.
+
+**Pregled mjesta bez oglasa:** `?ads=1` na bilo kojoj adresi dev sajta crta isprekidan okvir s imenom na svakom mjestu
+(`adPreviewHere()`, pamti se u `localStorage` pod `tp_ads_preview`); `?ads=0` ga gasi. Na techplay.gg ne radi ništa.
+
+| Stranica | Mjesta |
+|---|---|
+| Naslovnica | traka prije Releases, pa tri banera između sekcija |
+| News, Reviews, Hardware, Guides i njihove kategorije | traka poslije prvog reda kartica (kad iza nje ostaju bar tri), baner na dnu |
+| Članak, recenzija, vodič | u tekstu po pravilu ispod; baner ispod autorove kartice; `SideAd` u desnoj koloni |
+| Igra (samo `adWorthy`) | traka između About/Details i kartice Play; baner iza |
+| Games i liste po žanru, platformi, godini | traka između svakih 48 igara; baner na dnu |
+| Kalendar | baner na dnu; mjesec ima i traku prije tekstualnog spiska |
+| Studios | traka prije direktorija, baner na dnu; studio ima baner samo kad je `indexable` |
+| Lists | baner; lista ima traku prije komentara kad ima bar pet igara; oznaka ima baner |
+| GTA 6 | hub i „Everything we know" po dvije; vozila, oružja, likovi i lik po jednu; mapa nijednu |
+| Autor, Reader reviews, Backlog Advisor | baner |
+| Profil | baner, samo posjetiocu, ne vlasniku profila |
+| Recenzija čitaoca | traka prije odgovora, kad recenzija ima tekst |
+| Giveaways | baner samo dok neki giveaway traje |
+| GW2 | vidi §21, „Oglasi u GW2 alatu" |
+
+**Bez oglasa**, jer na njima nema sadržaja izdavača ili je čitalac usred radnje: prijava, registracija i lozinka, `/welcome`,
+postavke, poruke, prijatelji, shop, korpa i plaćanje, 404 i greške, GW2 indeksi, GTA mapa, pojedinačni giveaway, te Help,
+About, Contact, pravne stranice, Rating System i Advertise.
+
+**U tekstu članka** mjesta bira `slots()` u `lib/article.ts`, a puni ih `InText` (`app/_story/Bits.tsx`):
+
+- Mjesto je samo kraj pasusa na najvišem nivou, ili kraj liste, tabele ili citata koji stoje sami. `</p>` unutar tabele
+  nije mjesto.
+- **Prva jedinica stoji poslije uvoda:** najranije mjesto iznad kojeg su dva bloka i 400 znakova. Tu je najviše čitalaca.
+- **Priča ispod 700 znakova nema nijednu.** Poslije toga ide jedna na svakih 2.000 znakova teksta, najviše osam,
+  ravnomjerno kroz ostatak.
+- Između dvije jedinice je bar 1.800 znakova, a prije kraja teksta 600.
+- **Nikad uz video ni ugrađenu objavu** (prst koji promaši plejer završi na oglasu). Uz sliku samo kad u blizini nema
+  drugog mjesta.
+- Baner poslije članka stoji **ispod autorove kartice**, ne odmah ispod teksta, da ne bude susjed zadnjoj jedinici u tekstu.
+
+Izmjereno na dev sajtu, 2550 i 390 px, s `?ads=1`: nijedna stranica nema vodoravni pomak ni prazan okvir, a dvije
+jedinice u toku stranice su svuda bar 600 px razmaknute. Izuzetak je stranica igre na računaru, gdje je traka od 90 px
+oko 350 do 400 px iznad banera, s karticom Play između. **Na telefonu su obje pravougaonik**, pa tamo baner dolazi tek
+poslije „On TechPlay" (`.gmf__ad--b`), a igra bez tih priča ostaje samo s trakom.
+
+**Nije provjereno i ne može se prije objave:** kako se jedinice stvarno popunjavaju. Na dev domeni nema nijednog zahtjeva
+prema AdSenseu, pa se prva prava provjera radi na techplay.gg, u AdSense panelu i u pregledaču.
+
 ### Sesija
 
 `components/Session.tsx`: token je i dalje u `localStorage`, pa prijava sa starog sajta važi i
@@ -936,7 +1006,7 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 
 | Kad (UTC) | Šta |
 |---|---|
-| svakih 5 min | `techplay-healthcheck`: procesi, sajt, backup, raspored, pali servisi, disk preko 85 %, red koji stoji (preko 1000 poslova na `default` ili 200 na `live`) → Telegram. Promjena za koju poruka nije otišla ne pamti se kao javljena, pa se javlja opet za pet minuta |
+| svakih 5 min | `techplay-healthcheck`: procesi, sajt, backup, raspored, pali servisi, pristanak (`/consent` mora reći `denied` čitaocu iz Njemačke i `granted` čitaocu iz Bosne), disk preko 85 %, red koji stoji (preko 1000 poslova na `default` ili 200 na `live`) → Telegram. Promjena za koju poruka nije otišla ne pamti se kao javljena, pa se javlja opet za pet minuta |
 | 02:30 | `techplay-backup` (systemd timer) |
 | 04:40 | `techplay-image-cache-cap`: keš slika do 2 GB i Next-ov keš podataka do 3 GB |
 | 06:20 | `techplay-googlebot-watch` |
@@ -1085,9 +1155,19 @@ Prvostrani relej: biblioteka se servira sa `/proxy/gtag`, a mjerenja idu na
 `after()`. Bez toga svaki ozbiljni blocker odbija beacon. `_uip`/`_uipv6` se
 dodaju serverski, inače bi cijeli svijet pao pod jedan datacentar u Njemačkoj.
 
-**Consent Mode v2**: `analytics_storage` je `denied` po defaultu i mijenja ga
-samo banner. To znači da GA broji **samo one koji su pristali** — 7. 9. 2026. je
-to bilo 25 od 2 137 mjerenja.
+**Consent Mode v2**: zadano stanje servira nginx na `/consent`, po zemlji čitaoca, a mijenja ga Googleov CMP (§19).
+Rečenica koja je ovdje stajala, da GA broji samo one koji su kliknuli na naš banner, važila je do 20. 9. 2026.
+
+**Redizajn mjeri isto što i stari sajt** (upoređeno 30. 12. 2026, `main` prema `redizajn`): isto mjerenje
+(`G-0J974Y0X23`), isti redoslijed u `<head>` (`consentBootstrapScript()`, `/consent`, `gtag('config')` s
+`transport_url`, `/proxy/gtag`, Clarity samo na techplay.gg) i istih 16 hostova u CSP-u. Dvije stvari su falile i vraćene su:
+
+- **Događaji prvih koraka idu i u GA**, kategorija `activation_funnel` (`mark()` u `lib/newcomer.ts`), ne samo u naš
+  brojač.
+- **`d1_return`** se šalje jednom, kad se član vrati dan ili dva poslije registracije (`cameBack()`, zove ga
+  `components/Session.tsx`).
+
+Dva događaja starog čarobnjaka, `wizard_xbox_submitted` i `wizard_pick_started`, nemaju više korak koji bi ih poslao.
 
 ### Stanje u pretrazi (7. 9. 2026.)
 
@@ -1286,6 +1366,9 @@ Od 30. 12. 2026:
   `nginx -t` provjerava da li se fajl parsira, ne šta radi.
 - **nginx konfiguracije deploy ne instalira.** `deployment/nginx-*.conf` se na
   server stavljaju ručno, `nginx-limits.conf` prvi, jer ostale traže njegove zone.
+  `nginx-site-techplay.conf` traži i `snippets/techplay-consent-js.conf` i mapu u
+  `conf.d/zz-techplay-consent.conf` (§19); oba su već na serveru, a u repozitoriju su
+  `nginx-consent-js.conf` i `nginx-consent-map.conf`.
 - **Cijela skripta još nije prošla od početka do kraja** s ovim izmjenama; dijelovi
   jesu, u izolovanom folderu na dev kutiji. Prva prava proba je proba objave redizajna.
 
@@ -1870,8 +1953,13 @@ map $http_cf_ipcountry $tp_consent_state   conf.d/zz-techplay-consent.conf
 location = /consent                        snippets/techplay-consent-js.conf
 ```
 
-**Lista zaštićenih zemalja živi u nginxu, ne u repozitoriju** — dodavanje
-zemlje je `nginx -s reload`, ne deploy. `XX` i `T1` (Cloudflareovo „ne znam" i
+**Lista zaštićenih zemalja živi u nginxu** — dodavanje zemlje je `nginx -s reload`, ne deploy. **Od 30. 12. 2026. oba
+fajla su i u repozitoriju**, kao prepis onoga što je na serveru: `deployment/nginx-consent-map.conf` (ide u
+`conf.d/zz-techplay-consent.conf`) i `deployment/nginx-consent-js.conf` (ide u `snippets/techplay-consent-js.conf`), a
+`nginx-site-techplay.conf` uključuje drugi. Do tada ih u repozitoriju nije bilo, pa bi instaliranje konfiguracije sajta
+iz repozitorija na dan objave redizajna tiho ugasilo `/consent`: zahtjev bi otišao Nextu, koji vraća 404, stranica bi
+radila dalje, a Njemačka bi se mjerila kao Bosna. Zato health check sada pita `/consent` kao čitalac iz Njemačke i iz
+Bosne (`check_consent`, stavka „pristanak") i javlja kad odgovor nije `denied` i `granted`. `XX` i `T1` (Cloudflareovo „ne znam" i
 Tor) idu u odbijeno; prazna vrijednost znači da zahtjev nije ni prošao kroz
 Cloudflare — naši health checkovi — i ostaje odobreno.
 
@@ -3148,6 +3236,10 @@ ravna, bez sjaja i bez slogana „Tyria awaits"). `DOMAIN_TONE` ostaje, ali samo
 za trake i grafikone.
 
 #### Oglasi u GW2 alatu (19. 11. 2026, vlasnikova odluka)
+
+U redizajnu se komponente zovu `TopAd` i `RailAd` (`app/gw2/Ads.tsx`); ispod stoje stara imena, `Gw2TopAd` i
+`Gw2RailAd`. Pravilo vodiča, `splitForAd`, je u `app/gw2/prose.ts` i nije isto što i pravilo članaka (`slots()` u
+`lib/article.ts`, vidi „Oglasi" u §6).
 
 AdSense je u alatu od 19. 11, na javnim stranicama i na stranicama naloga. Po
 stranici idu **najviše dvije jedinice**: `Gw2TopAd`, široki baner preko obje

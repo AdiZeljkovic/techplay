@@ -87,6 +87,7 @@ html[data-motion="off"] .gdk__d { transition: none; }
 .gq__more .btn[aria-disabled] { opacity: .6; }
 .gq__body { padding-bottom: 8px; }
 .gq__ad { margin-top: 64px; padding: 0; }
+.gq__mid { margin-block: 36px 22px; padding: 0; }
 
 /* ---------- the bar: one row. The page's name, the search, then what is shown: four filters and the order. ---------- */
 .gq__bar { flex-wrap: nowrap; }

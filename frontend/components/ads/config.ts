@@ -32,3 +32,28 @@ export const AD_CLIENT = "ca-pub-7427807317921666";
 export function adsAllowedHere(): boolean {
     return isProductionHost();
 }
+
+/**
+ * A drawing of every ad position, for the hosts that get no ads.
+ *
+ * Nothing loads from Google off techplay.gg, which also meant nobody could see
+ * where the units stand before a release. `?ads=1` on any other host draws a
+ * labelled box in each position, with the room the unit keeps; `?ads=0` takes
+ * them away again. The choice is kept in this browser. On the real site this
+ * is always false: the real units are there, and a reader who types the
+ * parameter changes nothing.
+ */
+const PREVIEW = "tp_ads_preview";
+
+export function adPreviewHere(): boolean {
+    if (typeof window === "undefined" || isProductionHost()) return false;
+
+    try {
+        const asked = new URLSearchParams(window.location.search).get("ads");
+        if (asked === "1" || asked === "0") window.localStorage.setItem(PREVIEW, asked);
+
+        return window.localStorage.getItem(PREVIEW) === "1";
+    } catch {
+        return false;
+    }
+}

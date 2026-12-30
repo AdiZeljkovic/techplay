@@ -269,11 +269,6 @@ html[data-motion="off"] .rt { transition: none !important; }
 /* Reviews */
 .band--rv .hd h2 { flex: 1; }
 
-.ad { padding-block: 0; }
-.ad > div { max-width: 970px; margin-inline: auto; }
-.ad:not(:has(ins)) { display: none !important; }
-.adl { margin: 0 0 6px; color: var(--low); font-size: 12px; line-height: 16px; }
-
 /* Browse */
 .band--mix .hd h2 { flex: none; }
 .find { flex: 1; display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 400px; height: 44px; margin-left: auto; padding: 0 16px; border-radius: 22px; background: rgb(var(--x-w) / .08); color: var(--mid); font: 400 15px/20px var(--body); white-space: nowrap; transition: background var(--t1), color var(--t1); }

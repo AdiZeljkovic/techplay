@@ -6,6 +6,7 @@ import type { Art } from "./art";
 import { LiveCtx, useOwner } from "./Frame";
 import { Game } from "./Game";
 import { Locked } from "./Locked";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 /* What the server read for everyone. Empty for a friends-only profile: a stranger is not told. */
 export type Seed = { first?: Shelf; recent?: Shelf; top?: Shelf; goals?: any[]; journal?: any; ratings?: any; ach?: any; steam?: any };
@@ -18,5 +19,5 @@ export function Profile(x: Props) {
   const { pub } = x, { user, ready } = useSession(), own = useOwner(pub.user.username);
   const mine = useApi<any>(ready && user === "member" ? profilePath(pub.user.username) : null), p = mine.data?.user ? mine.data : pub;
   if (p.can_view === false) return <Locked p={p} wait={!ready || mine.loading} />;
-  return <LiveCtx.Provider value={own || pub.can_view === false}><Game {...x} p={p} /></LiveCtx.Provider>;
+  return <LiveCtx.Provider value={own || pub.can_view === false}><Game {...x} p={p} />{!own && <aside className="wrap ad adb adb--end" aria-label="Advertisement"><DisplayAd /></aside>}</LiveCtx.Provider>;
 }

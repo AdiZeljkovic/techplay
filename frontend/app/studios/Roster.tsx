@@ -197,6 +197,8 @@ export function Roster(p: Props) {
           <ol className="ctg stc">{rest.map((h) => <Cart key={h.slug} h={h} />)}</ol>
         </section>}
 
+        <aside className="ad stu__ad" aria-label="Advertisement"><DisplayAd slim /></aside>
+
         <section className="stu__sec stu__dir" aria-labelledby="h-all" ref={dir}>
           <div className="stu__sh">
             <h2 id="h-all" aria-live="polite">{title}</h2>

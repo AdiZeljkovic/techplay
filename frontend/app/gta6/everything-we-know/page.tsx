@@ -4,6 +4,7 @@ import { BUY, getMapCounts, getReview } from "@/lib/gta6";
 import { Shell } from "../../studios/Shell";
 import { crumbs, gtaMeta } from "../meta";
 import { Head, More } from "../Parts";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 export const revalidate = 3600;
 export const generateMetadata = () => gtaMeta("/gta6/everything-we-know", "everything-we-know", {
@@ -112,10 +113,12 @@ export default async function Know() {
           <div className="gtf__c"><Facts title="The game" of={GAME} /><Facts title="How it runs" of={RUNS} /></div>
           <div className="gtf__c"><Facts title="What comes next" of={NEXT} /><Facts title="Buying it" of={BUYING} /></div>
         </section>
+        <aside className="wrap ad adb" aria-label="Advertisement"><DisplayAd slim /></aside>
         <section className="gts wrap">
           <h2>The story so far</h2>
           <div className="gtf"><Road title="Before launch" of={BEFORE} /><Road title="Since launch" of={SINCE} /></div>
         </section>
+        <aside className="wrap ad adb" aria-label="Advertisement"><DisplayAd /></aside>
         <section className="gts wrap">
           <h2>Questions people ask</h2>
           {/* two columns that open on their own, so an answer never leaves a hole beside it */}

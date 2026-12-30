@@ -248,12 +248,13 @@ export async function GameFile({ slug }: { slug: string }) {
 
             <div className="wrap gya__body">
               <div className={`gya__two${Details ? "" : " is-solo"}`}>{About}{Details}</div>
+              {g.adWorthy && Play && <aside className="ad gmf__mid" aria-label="Advertisement"><DisplayAd slim /></aside>}
               {Play}
             </div>
 
             {g.media.length > 0 && <section id="media" aria-label="Pictures and trailers"><Media items={g.media} name={g.name} strip={false} /></section>}
 
-            {g.adWorthy && <aside className="wrap ad gmf__ad" aria-label="Advertisement"><DisplayAd /></aside>}
+            {g.adWorthy && <aside className="wrap ad gmf__ad gmf__ad--a" aria-label="Advertisement"><DisplayAd /></aside>}
 
             {news.length > 0 && (
               <section className="wrap gmf__sec" id="news" aria-labelledby="gmf-n">
@@ -268,6 +269,8 @@ export async function GameFile({ slug }: { slug: string }) {
                 </div>
               </section>
             )}
+            {/* on a phone the banner above would stand one card below the strip, so there it comes after the stories instead (gamefile.css) */}
+            {g.adWorthy && news.length > 0 && <aside className="wrap ad gmf__ad gmf__ad--b" aria-label="Advertisement"><DisplayAd /></aside>}
           </main>
         </PeekHost>
         <Foot wide />

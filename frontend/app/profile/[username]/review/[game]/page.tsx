@@ -13,6 +13,7 @@ import { ROBOTS_INDEX, ROBOTS_NOINDEX } from "@/lib/seo";
 import { Thread, type On } from "@/components/Thread";
 import { Shell } from "../../../../studios/Shell";
 import { Write } from "./Write";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 type Props = { params: Promise<{ username: string; game: string }> };
 const SAY = ["", "Terrible", "Bad", "OK", "Good", "Excellent"];
@@ -64,6 +65,7 @@ export default async function ReviewPage(props: Props) {
               <a className="lnk" href={`/reader-reviews?game=${g.slug}`}>All reader reviews of {name}</a>
             </p>
           </article>
+          {text && <aside className="ad adb" aria-label="Advertisement"><DisplayAd slim /></aside>}
           <div className="sty rvp__cm">
             <Thread id="rvp-cm" title="Replies" from="review" items={((said?.data ?? []) as any[]).map(noteOf)} on={{ type: "rating", id: r.id } as unknown as On} empty={`No replies yet. Agree, push back, or ask ${first} something.`} />
           </div>

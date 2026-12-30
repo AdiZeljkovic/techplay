@@ -5,6 +5,7 @@ import { useApi } from "@/lib/client";
 import { FACETS, LABEL, money, type Gv, type Hub as H } from "@/lib/giveaways";
 import { Crate } from "./Crate";
 import { Card, Clock, Disc, Face, HoldBtn, nf, useHold } from "./parts";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 type Tab = "active" | "all" | "ended";
 const field = (g: Gv, k: string) => (k === "prize_type" ? g.prizeType : k === "entry_type" ? g.entryType : k === "platform" ? g.platform : g.region);
@@ -113,6 +114,7 @@ export function Hub({ hub, list }: { hub: H; list: Gv[] }) {
           </section>
         </aside>
       </div>
+      {top && <aside className="wrap ad adb adb--end" aria-label="Advertisement"><DisplayAd /></aside>}
     </main>
   );
 }

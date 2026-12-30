@@ -8,6 +8,7 @@ import { ReaderCard } from "@/components/ReaderCard";
 import { Ld, trail } from "@/components/Ld";
 import { ORIGIN } from "@/lib/api";
 import { Shell } from "../studios/Shell";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 const ask = async ({ searchParams }: Props) => { const sp = await searchParams, one = (k: string) => [sp[k]].flat()[0]?.trim() ?? ""; return { slug: one("game"), page: Math.max(1, Math.min(500, parseInt(one("page"), 10) || 1)) }; };
@@ -45,7 +46,7 @@ export default async function ReaderReviews(props: Props) {
           {items.length === 0 && page === 1 && <div className="rcs__cta"><div><h3>{g ? <>Be the first to review {name}</> : "No reader reviews yet"}</h3><p>{g ? "Score it and say why in a few words. Your review gets its own page, and other players can reply to it." : "Find a game you finished, score it and say why. The newest reviews from every game land here."}</p></div><a className="pill" href={g ? `/games/${g.slug}#rate` : "/games"}>{g ? "Write a review" : "Find a game"}<span className="disc" aria-hidden="true" /></a></div>}
         </div>
         {(page > 1 || page < r.last) && <nav className="rdp__pg" aria-label="Pages">{page > 1 && <a className="btn" href={to(page - 1)}>Newer reviews</a>}{page < r.last && <a className="btn" href={to(page + 1)}>Older reviews</a>}</nav>}
-      </div></main>
+      </div><aside className="wrap ad adb adb--end" aria-label="Advertisement"><DisplayAd /></aside></main>
     </Shell>
   );
 }

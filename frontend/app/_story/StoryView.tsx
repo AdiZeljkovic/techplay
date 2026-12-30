@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { DisplayAd } from "@/components/ads/AdSense";
+import { DisplayAd, SideAd } from "@/components/ads/AdSense";
 import { Rasa } from "next/font/google";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import "../premiere/premiere.css";
@@ -257,17 +257,17 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
                   <Steps a={a} />
                   <Verdict a={a} />
                   {a.form === "guide" && <Helpful slug={a.slug} />}
-                  <aside className="ad syad" aria-label="Advertisement, after the article"><DisplayAd /></aside>
                 </div>
                 <aside className="syg__s" aria-label="About this article">
                   {!g && a.hw && <Topic a={a} />}
                   <div className="syg__k">
                     {contents && <Contents items={a.toc} slug={a.slug} check={a.form === "guide"} />}
-                    <div className="ad symp"><DisplayAd /></div>
+                    <div className="ad symp"><SideAd tall={!contents} /></div>
                   </div>
                 </aside>
                 <div className="syg__e">
                   <Author a={a} />
+                  <aside className="ad syad" aria-label="Advertisement, after the article"><DisplayAd /></aside>
                   <Thread id="h-cm" from="article" on={{ type: a.kind === "guides" ? "guide" : a.kind === "reviews" ? "review" : "article", id: a.id }} empty="No comments yet. Be the first to say what you think." items={a.comments} />
                 </div>
               </div>

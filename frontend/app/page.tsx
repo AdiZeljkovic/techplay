@@ -69,6 +69,8 @@ export default async function Premiere() {
             </div>
           </section>
 
+          <aside className="wrap ad adb" aria-label="Advertisement, top"><DisplayAd slim /></aside>
+
           {d.releases.length > 0 && <Releases items={d.releases} />}
 
           <section className="lib lib--tiles" id="library" aria-labelledby="h-lib">
@@ -120,6 +122,8 @@ export default async function Premiere() {
             </div>
             <Community players={d.players} discord={d.discord} />
           </div></section>
+
+          <aside className="wrap ad" aria-label="Advertisement, middle"><DisplayAd /></aside>
 
           {d.hardware.length > 0 && <section className="band band--hw" id="hardware" aria-labelledby="h-hw"><div className="wrap">
             <div className="hd"><h2 id="h-hw">Hardware</h2></div>

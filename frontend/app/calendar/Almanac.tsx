@@ -270,6 +270,7 @@ export function Almanac(p: Props) {
             </section>
           )}
         </div>
+        {p.own && anything && <aside className="ad ck__ad" aria-label="Advertisement"><DisplayAd slim /></aside>}
         {/* a month's own page also says the month in words: every day that has a release, its first games, and the rest of the day one button away */}
         {p.own && anything && (
           <section className={busy ? "ckl is-busy" : "ckl"} aria-labelledby="ckl-h">

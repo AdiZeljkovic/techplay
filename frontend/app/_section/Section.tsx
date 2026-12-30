@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { DisplayAd } from "@/components/ads/AdSense";
 import type { Item } from "@/lib/section";
 import type { PSlide } from "@/lib/premiere";
@@ -87,6 +87,10 @@ export function SectionPage({ d, children, after }: { d: SectionData; children?:
   const rest = all.filter((x) => !pick.includes(x));
   const slides: PSlide[] = pick.map((x, k) => ({ id: x.slug, type: x.score != null ? "Review" : x.label || KIND[d.kind], title: x.title, short: x.title, dek: x.dek, art: shot(x.img as string, k ? 1080 : 1200), thumb: shot(x.img as string, 384), pos: "50% 30%", tall: x.tall, color: "#1A1420", field: x.amb, href: x.href, cta: d.cta, ...(x.score != null ? { score: x.score, word: x.word } : {}) }));
   const sp = spans(rest.length);
+  /* a strip after the first row of cards, when at least one more row follows it */
+  let row = 0;
+  for (let w = 0; row < sp.length && w < 12; row++) w += sp[row];
+  const mid = rest.length - row >= 3 ? row : -1;
   const none = all.length === 0;
   return (
     <>
@@ -102,7 +106,7 @@ export function SectionPage({ d, children, after }: { d: SectionData; children?:
         <h2 className="sr">{d.kind === "guides" ? "Guides by game" : "Latest"}</h2>
         {none
           ? <p className="hbn__0">{d.kind === "guides" ? "No guides at this level yet." : "Nothing published here yet."}{d.up && <> <a href={d.up.href}>See everything in {d.up.label}</a></>}</p>
-          : children ?? (rest.length > 0 && <div className={`fdg fdg--a${rest.length % 2 ? " fdg--odd" : ""}`}>{rest.map((a, i) => <Story key={a.slug} a={a} span={sp[i]} first={i === 0} kind={d.kind} />)}</div>)}
+          : children ?? (rest.length > 0 && <div className={`fdg fdg--a${rest.length % 2 ? " fdg--odd" : ""}`}>{rest.map((a, i) => <Fragment key={a.slug}>{i === mid && <aside className="ad fdg__ad" aria-label="Advertisement"><DisplayAd slim /></aside>}<Story a={a} span={sp[i]} first={i === 0} kind={d.kind} /></Fragment>)}</div>)}
         <Pager d={d} />
         {after}
         <aside className="ad hbn__ad" aria-label="Advertisement"><DisplayAd /></aside>

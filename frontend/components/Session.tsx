@@ -5,6 +5,7 @@ import { Icon } from "./ui";
 import { Say } from "./Say";
 import { forget, refresh, say, send, store, why } from "@/lib/client";
 import { meFrom, type Me } from "@/lib/me";
+import { cameBack } from "@/lib/newcomer";
 
 type User = "guest" | "member";
 /* GET /auth/me: the account itself, private fields included */
@@ -60,7 +61,7 @@ export function Session({ children }: { children: ReactNode }) {
     try {
       const r = await send("/auth/me", { quiet: true }), a = (r?.data ?? r) as Account;
       if (!a?.username) return;
-      setAccount(a); store.set("user", JSON.stringify(a));
+      setAccount(a); store.set("user", JSON.stringify(a)); cameBack(a);
       const m = meFrom(await send(`/users/${encodeURIComponent(a.username)}`, { quiet: true }));
       if (m) { setMe(m); store.set("tp_me", JSON.stringify(m)); }
     } catch { /* a 401 has already ended the session; anything else keeps what we have */ }

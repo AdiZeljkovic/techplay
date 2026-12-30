@@ -114,6 +114,26 @@ def check_api():
     return code == 200, f"API vraća {code}"
 
 
+def check_consent():
+    """Pristanak za Analytics i AdSense odlucuje nginx po drzavi citaoca, na
+    /consent, iz dva fajla koja aplikacija ne vidi (deployment/nginx-consent-*).
+    Kad se konfiguracija sajta zamijeni bez njih, nista ne pukne: /consent ode
+    Nextu, on vrati 404, stranica radi dalje, a Njemacka se mjeri kao Bosna.
+    Zato se pita ono sto pita citalac."""
+    got = {}
+    for country in ("DE", "BA"):
+        ok, out = sh(
+            "curl -sk --max-time 6 -H 'Host: techplay.gg' "
+            f"-H 'CF-IPCountry: {country}' https://127.0.0.1/consent"
+        )
+        found = re.search(r'analytics_storage:"([a-z]+)"', out or "")
+        got[country] = found.group(1) if found else "bez odgovora"
+    return got == {"DE": "denied", "BA": "granted"}, (
+        f"/consent kaže DE={got['DE']}, BA={got['BA']}, a treba denied i granted; "
+        "vidi deployment/nginx-consent-js.conf i nginx-consent-map.conf"
+    )
+
+
 def check_websocket():
     """Reverb answered 404 for months without anybody noticing, because nothing
     ever asked it anything."""
@@ -293,6 +313,7 @@ CHECKS = [
     ("sajt", check_site),
     ("api", check_api),
     ("websocket", check_websocket),
+    ("pristanak", check_consent),
     ("backup", check_backup),
     ("certifikat", check_certificate),
     ("redovi", check_failed_jobs),

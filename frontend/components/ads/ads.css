@@ -1,0 +1,28 @@
+/* Every ad position on the site; components/ads/AdSense.tsx draws what stands in one. A position takes no room until a unit is in
+   it, and gives the room back when AdSense answers that it has nothing to show (data-ad-status is the attribute Google documents
+   for exactly that). */
+.ad { padding-block: 0; }
+.ad > div { max-width: 970px; margin-inline: auto; }
+.ad:not(:has(ins, .adpv)), .ad:has(ins[data-ad-status="unfilled"]) { display: none !important; }
+.adl { margin: 0 0 6px; color: var(--low); font-size: 12px; line-height: 16px; }
+
+/* a break between two sections, and the last thing on a page */
+.adb { margin-top: 56px; }
+.adb--end { margin-bottom: 72px; }
+
+/* a strip. Google keeps to the shape on a computer only, so a phone is given a rectangle's room and nothing jumps when it comes */
+@media (max-width: 700px) {
+  .adb { margin-top: 40px; }
+  .adb--end { margin-bottom: 48px; }
+  .adh, .adh > ins, .adh > .adpv { min-height: 250px !important; }
+}
+
+/* the unit beside an article is the only one that follows the reader. AdSense allows that at 300 wide and no wider, on a computer
+   only, one in view at a time; story.css hides the column below 1100. The tall one needs a window that can hold it. */
+.adfx { width: 300px; height: 250px; }
+@media (min-height: 860px) { .adfx--tall { height: 600px; } }
+
+/* ?ads=1 anywhere but the real site (config.ts): the position and the room it keeps, in the page's own ink */
+.adpv { display: grid; place-content: center; gap: 2px; box-sizing: border-box; padding: 10px 14px; border: 1px dashed color-mix(in srgb, currentColor 45%, transparent); border-radius: 10px; background: color-mix(in srgb, currentColor 6%, transparent); font: 400 13px/18px system-ui, sans-serif; text-align: center; }
+.adpv b { font-weight: 600; }
+.adpv span { opacity: .72; }

@@ -8,6 +8,7 @@ import { Shell } from "../../../studios/Shell";
 import { abs, crumbs } from "../../meta";
 import { Back } from "../../Parts";
 import { Faces } from "../Cast";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 type Q = { params: Promise<{ slug: string }> };
 export const revalidate = 3600;
@@ -48,6 +49,7 @@ export default async function Character({ params }: Q) {
             </div>
           </div>
         </article>
+        {c.paras.length > 0 && <aside className="wrap ad adb" aria-label="Advertisement"><DisplayAd /></aside>}
         {rest.length > 0 && <section className="gts wrap"><h2>More of the cast</h2><Faces people={rest} /></section>}
       </main>
     </Shell>

@@ -19,6 +19,7 @@ import { TabBar } from "@/components/Chrome";
 import { crumbs, Ld } from "../games/Ld";
 import { Deal } from "./Deal";
 import { Pitch, type Shown } from "./Pitch";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 export const generateMetadata = () => generatePageMetadata("/backlog-advisor", { title: "Backlog Advisor", description: "Personalised game recommendations scored against your own collection — the genres you finish, the players who share your shelf, and how good the game actually is." });
 
@@ -44,7 +45,7 @@ export default async function Backlog() {
       <div className="P feed">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />
-        <main id="main"><Pitch hand={hand} weights={deck?.data?.weights ?? {}} games={d.count} /><Deal /></main>
+        <main id="main"><Pitch hand={hand} weights={deck?.data?.weights ?? {}} games={d.count} /><Deal /><aside className="wrap ad adb adb--end" aria-label="Advertisement"><DisplayAd /></aside></main>
         <Foot wide />
         <TabBar on="none" />
         <SearchDialog />

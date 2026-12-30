@@ -81,14 +81,45 @@ function embed(url: string): string | null {
   return null;
 }
 
-/* AdSense's in-article unit may only stand between paragraphs of running text. A </p> inside a table, a list or a quote is not that,
-   so only the top-level ones count: none under six of them, one half-way, two from twelve on. Bits.InText fills the places. */
-const EDGE = /<(\/?)(?:table|thead|tbody|tfoot|tr|td|th|ul|ol|li|dl|blockquote|figure|pre|aside|details)\b[^>]*>|<\/p\s*>/gi;
+/* AdSense's in-article unit may only stand between two blocks of running text. A </p> inside a table, a list or a quote is not
+   that, so only the top level counts: the end of a paragraph, and the end of a list, a table or a quote that stands on its own
+   (a story that is mostly lists would otherwise have no place at all).
+   The first stands after the opening, where most readers still are: the earliest place with two blocks and 400 characters above
+   it. A story under 700 characters has none. After that there is one for every 2,000 characters to read, eight at the most,
+   spread evenly over the rest of the text. A place is only a place with room around it: 1,800 characters from the unit before
+   and 600 before the end (the unit after the article stands below the author's box, so the two are never neighbours). Never
+   against a video or an embedded post, where a finger that misses the player lands on the ad; beside a picture only when nothing
+   else is near, since an ad under a picture reads as its caption. Bits.InText fills the places. */
+const EDGE = /<(\/?)(table|thead|tbody|tfoot|tr|td|th|ul|ol|li|dl|blockquote|figure|pre|aside|details)\b[^>]*>|<\/p\s*>/gi;
+const WHOLE = /^(?:table|ul|ol|dl|blockquote|pre)$/i;
+const PLAYER_NEXT = /^\s*(?:<p[^>]*>\s*)?(?:<(?:iframe|video)\b|<[a-z]+[^>]*class="[^"]*\b(?:yt|em)\b)/i;
+const PLAYER_BEFORE = /(?:<\/(?:iframe|video)>|<i aria-hidden="true"><\/i><\/a>)\s*(?:<\/[a-z]+>\s*)*<\/p>\s*$/i;
+const PICTURE_NEXT = /^\s*(?:<figure\b|(?:<[a-z]+[^>]*>\s*)*<img)/i, PICTURE_BEFORE = /(?:<img[^>]*>\s*(?:<\/[a-z]+>\s*)*<\/p>|<\/figure>)\s*$/i;
 function slots(html: string) {
   const ends: number[] = [];
   let depth = 0;
-  for (const m of html.matchAll(EDGE)) { if (m[1] === undefined) { if (depth === 0) ends.push(m.index + m[0].length); } else depth = m[1] ? Math.max(0, depth - 1) : depth + 1; }
-  const n = ends.length, at = n < 6 ? [] : n < 12 ? [ends[Math.max(2, Math.floor(n / 2) - 1)]] : [ends[Math.max(2, Math.floor(n / 3) - 1)], ends[Math.max(4, Math.floor((n * 2) / 3) - 1)]];
+  for (const m of html.matchAll(EDGE)) {
+    const end = m.index + m[0].length;
+    if (m[1] === undefined) { if (depth === 0) ends.push(end); }
+    else if (!m[1]) depth++;
+    else { depth = Math.max(0, depth - 1); if (depth === 0 && WHOLE.test(m[2])) ends.push(end); }
+  }
+  const n = ends.length, all = html.length, text = html.replace(/<[^>]+>/g, "").length;
+  const c = text < 700 ? 0 : Math.min(8, Math.max(1, Math.floor(text / 2000)));
+  const after = (e: number) => html.slice(e, e + 240), before = (e: number) => html.slice(Math.max(0, e - 600), e);
+  const open = (i: number, last: number) => i >= 1 && ends[i] >= 400 && ends[i] - last >= 1800 && all - ends[i] >= 600 && !PLAYER_NEXT.test(after(ends[i])) && !PLAYER_BEFORE.test(before(ends[i]));
+  const cost = (e: number, want: number) => Math.abs(e - want) + (PICTURE_NEXT.test(after(e)) || PICTURE_BEFORE.test(before(e)) ? 1500 : 0);
+  const at: number[] = [];
+  for (let k = 1, from = 1, last = -1800, first = 0; k <= c; k++) {
+    const want = k === 1 ? 0 : first + ((all - first) * (k - 1)) / c;
+    let best = -1;
+    for (let i = from; i < n; i++) if (open(i, last) && (best < 0 || cost(ends[i], want) < cost(ends[best], want))) best = i;
+    if (best < 0) break;
+    at.push(ends[best]);
+    if (k === 1) first = ends[best];
+    last = ends[best];
+    from = best + 1;
+  }
   return at.reverse().reduce((h, i) => `${h.slice(0, i)}<aside class="ad" data-ad aria-label="Advertisement"></aside>${h.slice(i)}`, html);
 }
 

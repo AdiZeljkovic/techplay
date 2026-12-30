@@ -14,6 +14,7 @@ import { SearchDialog } from "@/components/SearchDialog";
 import { TabBar } from "@/components/Chrome";
 import { getMade, ldLists } from "./data";
 import { Maker } from "./Maker";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 const TITLE = "Game Lists", ABOUT = "Rankings made by the community: Top 10s, Top 100s and genre lists, with the games in the order somebody put them.";
 export const generateMetadata = () => generatePageMetadata("/lists", { title: TITLE, description: ABOUT });
@@ -29,7 +30,7 @@ export default async function Lists() {
         <Ld of={ldLists(TITLE, "/lists", ABOUT, made)} />
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />
-        <main id="main"><Maker made={made} /></main>
+        <main id="main"><Maker made={made} /><aside className="wrap ad adb adb--end" aria-label="Advertisement"><DisplayAd /></aside></main>
         <Foot wide />
         <TabBar on="none" />
         <SearchDialog />

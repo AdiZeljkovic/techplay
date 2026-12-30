@@ -16,7 +16,9 @@
 .fbody { padding-bottom: 8px; }
 
 /* ---------- the story: the front page's Latest card, with what a mixed stream needs ---------- */
-.feed .fdg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.feed .fdg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; grid-auto-flow: dense; }
+/* the strip between two rows takes a row of its own; where the row above it is not full, the next card moves up into it */
+.feed .fdg > .fdg__ad { grid-column: 1 / -1; padding: 0; margin-block: 12px; }
 /* the section first, its category after a small dot */
 .feed .lte__k strong i { position: relative; margin-left: 8px; padding-left: 10px; color: rgb(var(--x-w) / .8); font-style: normal; font-weight: 400; }
 .feed .lte__k strong i::before { content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 3px; margin-top: -1px; border-radius: 50%; background: rgb(var(--x-w) / .6); }

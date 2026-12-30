@@ -14,6 +14,7 @@ import { KIND } from "../../data";
 import { tagPath } from "../../Made";
 import { Social } from "./Social";
 import { Talk } from "./Talk";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 const TIER: Record<string, [string, string]> = { S: ["#DC143C", "#fff"], A: ["#F26B2B", "#16100C"], B: ["#F2BC2E", "#16120A"], C: ["#4CC38A", "#0C1510"], D: ["#5B8DEF", "#0C1018"], F: ["#716E82", "#fff"] };
 
@@ -84,6 +85,7 @@ export default async function ListPage({ params }: P) {
               {rest.length > 0 && <section aria-labelledby="lvw-un"><h2 id="lvw-un" className="lvw__un">Not placed yet</h2><ol className="lvw__l">{rest.map((x) => row(x))}</ol></section>}
             </div>
           ) : <ol className={`lvw__l${l.list_type === "genre" ? "" : " lvw__l--rank"}`}>{items.map((x, i) => row(x, l.list_type === "genre" ? undefined : i + 1))}</ol>}
+          {items.length >= 5 && <aside className="ad adb" aria-label="Advertisement"><DisplayAd slim /></aside>}
           <div className="lvw__cm"><Talk id={l.id} first={cm?.data ?? []} author={u} off={l.allow_comments === false ? "The author turned comments off for this list." : undefined} empty="No comments yet. Say what this list got right, or what is missing." /></div>
         </div>
       </main>

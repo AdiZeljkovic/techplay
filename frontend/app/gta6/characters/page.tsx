@@ -5,6 +5,7 @@ import { Shell } from "../../studios/Shell";
 import { More } from "../Parts";
 import { crumbs, game, gtaMeta, listOf } from "../meta";
 import { Cast } from "./Cast";
+import { DisplayAd } from "@/components/ads/AdSense";
 
 export const revalidate = 3600;
 export const generateMetadata = () => gtaMeta("/gta6/characters", "characters", {
@@ -15,5 +16,5 @@ export const generateMetadata = () => gtaMeta("/gta6/characters", "characters", 
 
 export default async function Characters() {
   const cast = await getCast();
-  return <Shell><Ld of={[crumbs(["Characters", "/gta6/characters"]), game(), ...(cast.length ? [listOf("GTA 6 Characters", cast, "/gta6/characters")] : [])]} /><main id="main" className="vc vc--sub"><Cast cast={cast} /><More at="/gta6/characters" /></main></Shell>;
+  return <Shell><Ld of={[crumbs(["Characters", "/gta6/characters"]), game(), ...(cast.length ? [listOf("GTA 6 Characters", cast, "/gta6/characters")] : [])]} /><main id="main" className="vc vc--sub"><Cast cast={cast} /><aside className="wrap ad adb" aria-label="Advertisement"><DisplayAd /></aside><More at="/gta6/characters" /></main></Shell>;
 }

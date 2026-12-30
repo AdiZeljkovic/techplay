@@ -94,8 +94,10 @@
 .sty .prose :is(strong, b) { font-family: inherit; }
 .sty .prose :is(table, figcaption, .em, .ad) { font-family: var(--body); }
 .sty .prose > * { max-width: none; }
-.symp { padding: 0; } .symp > div { min-height: 250px; border-radius: 22px; }
+.symp { padding: 0; } .symp > div { display: grid; justify-items: center; }
 .syad { margin-top: 48px; padding: 0; }
+/* It stands between the author's box and the comments, with the same air on both sides, and only while there is a unit in it */
+.syg__e > .syad:is(:has(.adpv), :has(ins:not([data-ad-status="unfilled"]))) + * { margin-top: 48px; }
 /* Both edges straight, as in print. Long words may break, or the gaps between the others grow too wide. */
 .sty .prose :is(p, li) { text-align: justify; hyphens: auto; hyphenate-limit-chars: 7 3 3; overflow-wrap: break-word; }
 .sty .prose :is(td, th, figcaption, .em) :is(p, li) { text-align: left; hyphens: manual; }
@@ -328,6 +330,8 @@
   .syg__e { grid-column: 1; grid-row: 2; }
   .syg__s { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
   .syg__k { position: sticky; top: 96px; display: grid; gap: 20px; }
+  /* with a unit under it, a long list of contents scrolls in its own box: the column is as tall as the window and no taller */
+  .syg__k:has(.symp :is(ins, .adpv)) .syct { max-height: calc(100vh - 430px); overflow-y: auto; scrollbar-width: thin; }
   /* the text runs the picture's full width, so it is set a size larger */
   .sty .prose { font-size: 22px; line-height: 33px; }
   .sty .prose > p:first-child { font-size: 25px; line-height: 36px; }

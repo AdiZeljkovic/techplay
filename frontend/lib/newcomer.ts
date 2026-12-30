@@ -25,9 +25,27 @@ export async function landing(back: string): Promise<string> {
   } catch { return back; }
 }
 
-/* The daily counts behind `analytics:funnel`: a number per day on the server, nothing about who */
-export type Mark = "wizard_shown" | "wizard_steam_click" | "wizard_pick_done" | "wizard_skipped" | "checklist_steam_click";
-export const mark = (event: Mark) => void send("/track/event", { method: "POST", body: { event }, quiet: true }).catch(() => {});
+/* The daily counts behind `analytics:funnel`: a number per day on the server, nothing about who. The same name goes to Analytics as
+   an event, as the old site sent it (category activation_funnel), so the reports built on those names keep their history. */
+export type Mark = "wizard_shown" | "wizard_steam_click" | "wizard_pick_done" | "wizard_skipped" | "checklist_steam_click" | "d1_return";
+export const mark = (event: Mark) => {
+  void send("/track/event", { method: "POST", body: { event }, quiet: true }).catch(() => {});
+  try {
+    const gtag = (window as { gtag?: (...a: unknown[]) => void }).gtag;
+    if (typeof gtag === "function") gtag("event", event, { event_category: "activation_funnel" });
+  } catch { /* Analytics is blocked or not here: the count on the server is the one that matters */ }
+};
+
+/* Back the day after: an account between one and two days old that opens the site again, counted once in this browser. Older than
+   that it can never count, so the question is not asked again. */
+const BACK = "tp_d1_tracked", DAY = 864e5;
+export function cameBack(a: Who) {
+  if (!a?.created_at || store.get(BACK) === "1") return;
+  const age = Date.now() - Date.parse(a.created_at);
+  if (!(age >= DAY)) return;
+  store.set(BACK, "1");
+  if (age < 2 * DAY) mark("d1_return");
+}
 
 /* Steam always returns to the settings, which pass a member on to where they started */
 export const STEAM_BACK = "tp_steam_back";
