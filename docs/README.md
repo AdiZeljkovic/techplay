@@ -127,10 +127,13 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   `next dev`. Izmjena se na domeni vidi tek poslije gradnje. **Brzinu mjeriti samo na domeni:**
   `next dev` na svaki klik ponovo šalje oko 1,6 MB koda, pa je stranica čekala 1–2 s umjesto 0,1 s
   (mjereno 29. 12. 2026).
-- **Prije objave redizajna:** Next uz stranicu šalje `stale-while-revalidate` od godinu dana. To slušaju
-  i pregledači, pa bi povratnik prvo vidio staru naslovnicu. Na devu to ispravlja `$tp_page` u nginxu;
-  na produkciji isto treba u `nginx-site-techplay.conf`, uz `CDN-Cache-Control` s izvornom vrijednošću
-  da Cloudflare i dalje kešira.
+- **Keš pregledača je ograničen i u produkcijskom fajlu (30. 12. 2026).** Next uz stranicu šalje
+  `stale-while-revalidate` od godinu dana. To slušaju i pregledači, pa bi povratnik prvo vidio staru naslovnicu.
+  `$tp_page` u `nginx-site-techplay.conf` pregledaču šalje `private, max-age=0, stale-while-revalidate=60`, a `$tp_cdn`
+  Nextovu izvornu vrijednost u `CDN-Cache-Control`, da Cloudflare i dalje kešira (njemu je taj header ispred
+  `Cache-Control`). **Poslije instalacije provjeriti kroz Cloudflare na techplay.gg:** `cache-control` mora stići
+  nepromijenjen, a `cf-cache-status` i dalje doći do `HIT`. Ako ne, izbaciti tri reda iz `location /`. Do sada je
+  provjereno samo na zoni adizeljkovic.com.
 - **Prva objava redizajna ide iz repoa, ne iz `/usr/local/bin`.** Tamo je kopija od 10. 9. koja ne zna nove
   korake i ne ažurira samu sebe: `cd /var/www/techplay && git pull --ff-only && bash deployment/techplay-deploy.sh --no-pull`.
   Poslije toga se skripta sama drži u koraku. Ista objava briše i sedmični `techplay-index-usage`.
@@ -140,6 +143,9 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
 - **Uz to i ograničenje za Nextove adrese:** `deployment/nginx-limits.conf` ide u `/etc/nginx/conf.d/techplay-limits.conf`,
   a `location /api/` i `location /og/` su u `nginx-site-techplay.conf`. Deset zahtjeva u sekundi po posjetiocu,
   80 odjednom, dalje 429. Prvo prvi fajl, pa drugi, inače `nginx -t` pada jer zona ne postoji.
+- **`proxy_buffer_size 16k` u istom fajlu nije ukras.** Stranica igre u redizajnu šalje 4.285 bajta zaglavlja (CSP oko
+  2 KB, `Link` 1,6 KB), a nginx podrazumijeva 4 KB. Iza živih postavki je svaka stranica igre vraćala 502
+  („upstream sent too big header"). Dev to nije pokazao jer tamo stoji 64k. Našla proba objave 30. 12. 2026.
 - **Admin na domeni ima svoj blok u nginxu.** Livewire potpiše podatke koje šalje, a zamjena adrese unutar njih
   ruši potpis (greška 500 na prijavi). Zato admin dobije javno ime kroz `Host`, a mijenja se samo ono što nije potpisano.
 - **`techplay-next` ima `Restart=always`.** Turbopack zna pasti i izaći s kodom 0, što
@@ -1369,8 +1375,10 @@ Od 30. 12. 2026:
   `nginx-site-techplay.conf` traži i `snippets/techplay-consent-js.conf` i mapu u
   `conf.d/zz-techplay-consent.conf` (§19); oba su već na serveru, a u repozitoriju su
   `nginx-consent-js.conf` i `nginx-consent-map.conf`.
-- **Cijela skripta još nije prošla od početka do kraja** s ovim izmjenama; dijelovi
-  jesu, u izolovanom folderu na dev kutiji. Prva prava proba je proba objave redizajna.
+- **Cijela skripta još nije prošla od početka do kraja na živom rasporedu.** Proba objave
+  30. 12. 2026. je prošla njene backend korake jedan po jedan na kopiji žive baze (vidi
+  „Proba objave redizajna"); build fronta, pm2 i provjera zdravlja prvi put idu zajedno
+  na dan objave.
 
 Frontend polovina ide kroz `deployment/deploy_frontend.sh`, koja nosi arhivu
 chunkova (da otvoreni tabovi ne dobiju `ChunkLoadError`), brisanje `fetch-cache`
@@ -1388,6 +1396,61 @@ Livewire ruta ovisi o `APP_DEBUG`.
 reload curi konekcije na bazu (197 zombija u avgustu 2026).
 
 ---
+
+### Proba objave redizajna (30. 12. 2026.)
+
+Rađena na dev kutiji, s kopijom žive baze bez ličnih podataka u zasebnoj bazi (`techplay_proba`).
+Baza dev sajta nije dirana, a produkcija je samo čitana.
+
+**Šta je prošlo**
+
+- **Migracije:** 21 na čekanju, sve prošle za 3 s (najduža 1 s). 149 tabela → 109: 43 obrisane,
+  3 nove (`gta6_marks`, `gta_map_spots`, `reward_marks`).
+- **Ono što mora ostati je ostalo isto**, po otisku prije i poslije: 872 članka (tekst, adrese,
+  status, autori, vrijeme objave), 42 ocjene recenzija, 341.030 igara, vodiči, 57.630 studija,
+  korisnici, biblioteke, liste, mediji.
+- **Promijenjeno namjerno:** ocjene članova ×2 (skala do 10), značke 67 → 45, kategorije 31 → 20
+  (forum), preusmjerenja 22 → 20 (dva koja su skrivala članke), postavke 44 → 25.
+- **Uslovi koji postoje samo na živoj bazi**, provjereni brojanjem: čuvari migracije
+  `2026_12_30_100000` su svi 0, nijedan strani ključ ne odbija brisanje, `reward_marks` dobija 441 red.
+- **Paketi:** `composer.lock` mijenja 101 verziju (Laravel 12.62 → 12.78, Filament 5.6 → 5.12,
+  Octane 2.17 → 2.28). Ne traži se nova PHP ekstenzija, a PHP na živom (8.4.27) je dovoljan.
+- **Okruženje:** redizajn ne čita nijedno ime iz `.env` koje sadašnji sajt već ne čita.
+  Sva obavezna imena su na živom popunjena.
+- **API iz migrirane kopije:** 83 od 83 javne GET rute zdrave pod Octaneom 2.28 na FrankenPHP 1.13.3
+  (isti kao živi), 400 zahtjeva po 20 odjednom bez greške.
+- **nginx:** živo stablo s dva fajla iz repoa prolazi `nginx -t` (isti nginx 1.24.0) i radi ispred
+  redizajna: `/api/v1` → Laravel, ostali `/api` → Next, `/consent` po državi, obrisana igra 410,
+  ograničenje vraća 429.
+
+**Šta je proba našla.** Oboje je ispravljeno u `nginx-site-techplay.conf`: 502 na svakoj stranici igre
+(premali bafer za zaglavlja) i ograničenje keša pregledača, koje nije bilo u produkcijskom fajlu.
+
+**Šta proba ne pokriva**
+
+- `techplay-deploy.sh` od početka do kraja na živom rasporedu (vlasništvo, pm2, supervisor).
+- Redove članova: kopija je bez ličnih podataka, pa su te staze provjerene brojanjem i pravilima
+  stranih ključeva, ne izvršavanjem.
+- Build fronta na živoj mašini (gradi se na devu, ista glavna verzija Nodea).
+- Cloudflare na zoni techplay.gg i nova zaglavlja.
+- Bota prema pravom Discordu.
+
+**Redoslijed na dan objave**
+
+1. `pg_dump -Fc` žive baze. Obrisane tabele se drugačije ne vraćaju. Sačuvati i dva stara nginx fajla.
+2. nginx, dok je još stari sajt: `nginx-limits.conf` → `/etc/nginx/conf.d/techplay-limits.conf`, pa
+   `nginx-site-techplay.conf` → `/etc/nginx/sites-available/techplay`, `nginx -t`, reload. Stari sajt pod
+   `/api` koristi samo `/api/v1` i `/api/revalidate`, pa mu izmjena ne smeta. Provjeriti `/consent` i
+   zaglavlja kroz Cloudflare.
+3. `main` na `redizajn` (fast-forward), push, na serveru `git pull --ff-only`.
+4. `bash deployment/techplay-deploy.sh backend --no-pull`, zatim `sudo -u www-data php artisan cache:clear`,
+   zatim `frontend --no-pull`, zatim `discord --no-pull`. `cache:clear` prazni samo Redis bazu 1 (keš
+   aplikacije); sesije i redovi poslova su u bazi 0. Dok se front gradi, nekoliko minuta stari front radi
+   na novom backendu.
+5. Poslije: `gw2:catalogue --force`, sitemap u Search Console i Bing, GA Realtime, popunjenost oglasa.
+
+**Povratak:** zaustaviti Octane i radnike, vratiti dump, vratiti kod na `3e66430a`, objaviti, vratiti stare
+nginx fajlove. Gubi se sve što je upisano poslije dumpa.
 
 ## 14. Sigurnost i tajne
 
