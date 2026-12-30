@@ -1498,11 +1498,14 @@ Objavljeno oko 11 h po našem vremenu, commit `e290e84b`, redoslijedom iz probe.
   dvije klase, `services.telegram`, provjera u `env:validate`, te slanje iz `healthcheck.sh`,
   `googlebot-watch.py` i `backup.sh`. Šta je ostalo umjesto njega piše u §14, „Log kanali".
   Isti dan je backend povezan s GlitchTipom, koji do tada od njega nije primio ništa.
-  **Na serveru još treba skloniti** (ručno, nije u deployu): `LOG_STACK=daily,telegram` → `daily` i
-  `TELEGRAM_ALERT_*` u `backend/.env`, fajl `/root/.telegram_alerts`, `TELEGRAM_*` u
-  `/etc/techplay-backup.conf`, `SEND_TELEGRAM` u `/etc/netdata/health_alarm_notify.conf` i
-  `storage/logs/telegram-dedup.log`. `config/logging.php` ime `telegram` izbacuje iz `LOG_STACK` i kad ga
-  `.env` još navodi, jer bi inače svaki upis u log pao s „Log [telegram] is not defined".
+  **Na serveru je isti dan sklonjeno** (ručno, nije u deployu; objava `3a60ffe0`): `LOG_STACK=daily,telegram`
+  → `daily` i `TELEGRAM_ALERT_*` iz `backend/.env`, fajl `/root/.telegram_alerts`, `TELEGRAM_*` iz
+  `/etc/techplay-backup.conf`, `storage/logs/telegram-dedup.log`, a u
+  `/etc/netdata/health_alarm_notify.conf` je `SEND_TELEGRAM="NO"` i token prazan. Netdata time ne javlja
+  nikuda: `SEND_DISCORD` je `YES`, ali ni webhook ni primalac nisu upisani. Stari fajlovi su u
+  `/root/2026-12-30-telegram-speed/` na serveru. `App\Support\LogStack` ime `telegram` izbacuje iz
+  `LOG_STACK` i kad ga `.env` još navodi, jer bi inače svaki upis u log pao s „Log [telegram] is not
+  defined". Samog bota kod Telegrama može obrisati samo vlasnik (BotFather).
 
 **Šta je zapelo, a proba nije mogla pokazati**
 
@@ -1540,8 +1543,26 @@ iz backupa, pa tek onda brisanje `/root/golive` i `/var/backups/techplay-golive`
 
 U probi na dev serveru (drugi nginx sa živim stablom i ova dva fajla): `/consent` i dalje odgovara po
 državi, a devet adresa je prvi put `MISS` (32–258 ms), drugi put `HIT` (3–5 ms). **Oba fajla se
-instaliraju ručno** (`nginx-site-techplay.conf` i `nginx-consent-js.conf`), a učinak kroz Cloudflare se
-može vidjeti tek na techplay.gg: `cf-cache-status` na `/games` i `/calendar` treba doći do `HIT`.
+instaliraju ručno** (`nginx-site-techplay.conf` i `nginx-consent-js.conf`).
+
+**Instalirano na živom serveru isti dan (14:00 UTC), mjereno poslije na techplay.gg** u istom pregledaču
+(Firefox bez prozora, 390×844, brza veza):
+
+| | Prije | Poslije |
+|---|---|---|
+| `/games`, prvi put: do prvog bajta / do prvog crtanja | 150–237 ms / 267–523 ms | 34 ms / 147 ms |
+| `/calendar`, prvi put: do prvog bajta / do prvog crtanja | 386–443 ms / 510–633 ms | 30 ms / 128 ms |
+| Stranica koju pregledač već ima: do prvog crtanja | 108–143 ms | 73–91 ms |
+| Članak koji Cloudflare nema: do prvog bajta / do prvog crtanja | 108–122 ms / 221–260 ms | 181–195 ms / 284–295 ms |
+
+Zadnji red nije diran i razlika je put od Cloudflarea do servera tog trenutka: članak je na Cloudflareu 300 s
+(Nextov `revalidate`), pa prvi klik poslije toga ide do servera. To je ono što je od čekanja ostalo. Duže
+čuvanje na Cloudflareu traži da se adresa članka tamo čisti pri izmjeni, što danas radi samo deploy.
+
+Kroz Cloudflare: `/consent` je `BYPASS` s `private, max-age=1800`; `/games`, `/calendar` i `/studios/…`
+dolaze do `HIT`. `/games/<igra>` je još neko vrijeme stizala sa starim `no-store`, jer Cloudflareovo pravilo
+za `/games/*` drži svoju kopiju (viđena starost 19 min). Stari nginx fajlovi su u
+`/root/2026-12-30-telegram-speed/`; povratak je kopiranje ta dva fajla nazad i `systemctl reload nginx`.
 
 **Očišćeno 30. 12.:** mrtav Redis red `moby-enrich` (183.254 posla; Redis 174 MB → 63 MB), log GlitchTip
 radnika u Dockeru (4,4 GB; Docker logovi nemaju ograničenje veličine, pa će opet rasti) i dva stara fajla
