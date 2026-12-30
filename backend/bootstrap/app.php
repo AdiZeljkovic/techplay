@@ -11,6 +11,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -104,6 +105,19 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json([
                     'message' => 'Unauthenticated.',
                 ], 401);
+            }
+        });
+
+        /*
+         * The one API address a person opens by hand: the link in the
+         * confirmation mail. When it has expired, or lost a character on the
+         * way, the rule above answered a line of JSON on a blank page. A
+         * browser goes to the sign-in page, which says what to do next; a
+         * caller that asked for JSON still gets its 403.
+         */
+        $exceptions->render(function (InvalidSignatureException $e, $request) {
+            if ($request->routeIs('verification.verify') && ! $request->expectsJson()) {
+                return redirect()->away(config('app.site_url').'/login?error=verify_link');
             }
         });
     })->create();

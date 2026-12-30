@@ -244,6 +244,13 @@ class Gw2Connection
             throw ValidationException::withMessages([
                 'api_key' => ['ArenaNet refused that key. Check it was copied whole, and that it has not been deleted.'],
             ]);
+        } catch (Gw2KeyUnknown) {
+            // Before the catch below, which would also take it: a wrong key
+            // is not an outage, and "try again in a minute" alone sends the
+            // player away to wait for nothing.
+            throw ValidationException::withMessages([
+                'api_key' => ['ArenaNet does not recognise that key. Check that the whole line was copied. If it was, try again in a minute: ArenaNet sometimes refuses a good key for a moment.'],
+            ]);
         } catch (Gw2Unavailable) {
             throw ValidationException::withMessages([
                 'api_key' => ['ArenaNet is not answering right now. Nothing was saved — try again in a minute.'],

@@ -151,6 +151,15 @@ class Gw2Client
          * happened.
          */
         if (! $response->successful()) {
+            /*
+             * The 400 that says so is named, because the connect screen has to
+             * tell a mistyped key from ArenaNet being away. To everything else
+             * it is what it always was: Gw2KeyUnknown is a Gw2Unavailable.
+             */
+            if ($key !== null && $response->status() === 400 && preg_match('/invalid (key|access token)/i', $response->body())) {
+                throw new Gw2KeyUnknown("/{$path} answered that the key is invalid.");
+            }
+
             throw new Gw2Unavailable("/{$path} answered {$response->status()}.");
         }
 

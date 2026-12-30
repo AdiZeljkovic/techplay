@@ -107,8 +107,12 @@ slanje prepiše. `setup.sh` od praznog Ubuntua pravi isti kontejner.
   provjeri kopiju i odbaci je ako nađe mail, token ili narudžbu, ili ako je
   prekinuta na pola.
 - **Ništa ne ide van.** Mail ide u log, poslovi se izvrše u zahtjevu, scheduler ne
-  postoji, a ključevi za Discord, IndexNow, Telegram, Cloudflare i GA su prazni.
+  postoji, a ključevi za Discord bota, IndexNow, Telegram, Cloudflare i GA su prazni.
   PayPal je u sandboxu.
+- **Tri ključa s produkcije su na kontejneru od 30. 12. 2026.** (vlasnikovo odobrenje; samo u `backend/.env`,
+  ne u gitu ni u `setup.sh`, pa ih nov kontejner nema): OpenXBL, Steam i Discordova prijava (`DISCORD_CLIENT_ID`,
+  `DISCORD_CLIENT_SECRET`, uz `DISCORD_REDIRECT_URI` na dev domenu). Uvoz biblioteke zato na devu zove pravi Xbox
+  i Steam. **Token bota nije prenesen i ne smije biti:** drugi bot s istim tokenom izbacuje živog.
 - **Slike** kojih nema lokalno preusmjeravaju se na živi sajt; tvoje nove ostaju u devu.
 - **PHP-FPM ili Octane.** Obično radi PHP-FPM, jer izmjenu koda vidi odmah.
   `dev.ps1 -Octane` prebaci API na Octane, s istim verzijama FrankenPHP-a i PHP-a
@@ -976,6 +980,10 @@ zadržava svoj datum, a PS5 verzija je zaseban unos.
 | **Resend / Postmark / SES** | mail | `RESEND_KEY` … |
 | **Slack** | obavijesti | `SLACK_*` |
 
+**PayPal ključevi u živom `.env` više ne vrijede** (30. 12. 2026: i sandbox i živi PayPal na njih odgovaraju
+`invalid_client`). Prije otvaranja shopa trebaju novi iz PayPal developer naloga, i `NEXT_PUBLIC_PAYPAL_CLIENT_ID`
+na frontendu, kojeg nema: bez njega sajt PayPal nigdje ne nudi.
+
 Jedan ključ nije vanjski servis nego dogovor između naša dva procesa:
 `ANALYTICS_INGEST_TOKEN` mora biti **isti** u `backend/.env` i
 `frontend/.env.local`. Frontendov GA relej njime potpisuje kopiju svakog
@@ -1354,7 +1362,6 @@ reload curi konekcije na bazu (197 zombija u avgustu 2026).
   bazu i preko nje učitavao dump s laptopa, obrisan je.
 - **Još otvoreno:** backup na Storage Boxu nije šifrovan; CSP dopušta `unsafe-inline`; `/admin` se otvara i preko
   `techplay.gg`.
-- **Otvoreno:** Xbox gamertag se može upisati i kad nije tvoj (`ConnectedAccountController::xboxConnect`).
 - **Turnstile** štiti registraciju; ako fali `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
   dugme ostaje sivo i korisnik nema kako napraviti nalog. `env:validate` sada
   poredi obje polovine ključa.
@@ -1385,7 +1392,7 @@ php artisan test --filter TestName
 vendor/bin/pint                         # formatiranje
 ```
 
-**1 141 test prolazi**, 2 preskočena (30. 12. 2026, grana `redizajn`). PHPUnit, SQLite u memoriji.
+**1 144 testa prolaze**, 2 preskočena (30. 12. 2026, grana `redizajn`). PHPUnit, SQLite u memoriji.
 
 Frontend nema test alat — provjera je `npx tsc --noEmit`, `npx eslint` i
 `npm run build`. **`npm run build` lokalno pada** na `ECONNREFUSED` prema
@@ -1406,7 +1413,7 @@ Testovi koji čuvaju skupo naučene stvari:
 | `DeletedGamesAnswerGoneTest` | nadgrobne ploče i nginx mapa |
 | `CollectionCountsPayloadTest` | svaki izračunat broj stvarno stigne do klijenta |
 | `AboutPageTellsTheTruthTest` | brojke na /about se broje, ne pamte |
-| `Gw2ConnectionTest` | GW2 ključ ne izađe u odgovoru; brzi prolaz ne prebriše puni |
+| `Gw2ConnectionTest` | GW2 ključ ne izađe u odgovoru; brzi prolaz ne prebriše puni; nepoznat ključ nije „ArenaNet ne odgovara" |
 | `Gw2AdvisorTest` | `access` nije istina o ekspanzijama; alati za branje nisu ascended slotovi |
 | `UserDataExportTest` | nijedan kredencijal ne izađe u preuzetoj datoteci |
 | `Gw2MasteryArithmeticTest` | potrošene mastery tačke se slažu sa onim što nalog prijavljuje |
@@ -1424,7 +1431,29 @@ Testovi koji čuvaju skupo naučene stvari:
 | `StaffAccountsTest` | Editor-in-Chief ne dodjeljuje uloge i ne dira adminov nalog; ban se upiše, vidi i skine |
 | `ClosedDoorsTest` | po jedan test za svaka vrata zatvorena u pregledu 30. 12. 2026: health, obrisan nalog, odgovor na komentar, preusmjerenja, prevelika slika, indeks za „Top rated” |
 | `ArticleCacheInvalidationTest` | izmjena članka briše njegov ključ i povlači sve liste sekcije |
+| `AuthorizationHolesTest` | nepotpisan ili istekao link ne potvrđuje adresu; u pregledaču on i link otvoren dvaput vode na stranicu, ne na JSON |
 
+### Probe s pravim nalozima (30. 12. 2026.)
+
+Rađene na devu, vlasnikovim nalozima i bez vlasnika. Živi sajt je samo čitan.
+
+| Šta | Kako | Ishod |
+|---|---|---|
+| **GW2 ključ** | kroz pravu formu, pa puno čitanje i svih 19 stranica alata | prolazi; nađena poruka za nepoznat ključ (§21, Nalog) |
+| **Xbox** | nepoznat gamertag, izdavanje koda, potvrda dok koda nema u biografiji | prolazi do koraka koji traži vlasnika (upis koda u Xbox bio); prije dokaza se ništa ne veže |
+| **Uvoz Xbox i Steam biblioteke** | u prazan nalog i preko postojećeg | 110 igara s Xboxa kao na živom, 193 sa Steama (živi 194); ponovljen uvoz ništa ne duplira |
+| **Discord prijava** | pravi ključevi i pravi profil kroz naš callback, u transakciji koja se poništi | prvi dolazak, povratak, zauzet nalog, veza iz postavki, odustajanje i skidanje veze prolaze |
+| **Turnstile** | Cloudflareovi testni ključevi, prijava i registracija kroz widget | prolazi; s ključem koji uvijek odbija forma to kaže i crta novu provjeru |
+| **Mail za potvrdu** | red `urgent`; link otvoren ispravan, dvaput, istekao i oštećen | prolazi; nađen JSON na drugom otvaranju (§20) |
+
+**Nije isprobano, jer traži vlasnika:** Discord, Google i Steam prijava u pravom pregledaču (njihova lozinka; za
+Discord i povratna adresa dev domene u Discordovom portalu), Xbox kod u biografiji, ponovno vezivanje PlayStationa,
+GOG-a i Epica (proba bi mogla potrošiti žive tokene) i PayPal (ključevi ne vrijede, §11).
+
+Turnstile se na devu pali s `TURNSTILE_ENABLED=true` i Cloudflareovim testnim ključevima u `backend/.env`
+(`1x00000000000000000000AA` za stranicu; tajni `1x0000000000000000000000000000000AA` uvijek prolazi, a
+`2x0000000000000000000000000000000AA` uvijek odbija), te `NEXT_PUBLIC_TURNSTILE_ENABLED=true` i
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` u `frontend/.env.local`, pa `techplay-build`. Poslije probe se vraća na `false`.
 ---
 
 ## 16. Zamke
@@ -1956,6 +1985,12 @@ Ostale klase u `app/Notifications/` **nikad ne izlaze iz sajta** — kanal im je
 `['database']`, dakle stoje samo u zvoncu, i `WeeklyDigestNotification`. To čuva
 `OnlyThreeKindsOfEmailTest`.
 
+**Link za potvrdu adrese otvara čovjek u pregledaču, pa odgovor mora biti stranica.** Skeneri pošte ga često
+otvore prije njega, i drugo otvaranje je do 30. 12. 2026. pokazivalo goli JSON `{"message":"Email already verified"}`,
+a istekao link JSON 403. Sada već potvrđen nalog ide na `/verify-email?verified=1`, a istekao, oštećen ili
+nepotpisan link na `/login?error=verify_link` (rečenica je u `frontend/lib/signin.ts`). Ko traži JSON i dalje ga
+dobije. Potpis i dalje provjerava `signed` middleware; njegovo odbijanje se u stranicu pretvara u `bootstrap/app.php`.
+
 Riječi dva mail-a za nalog su u `mail_templates` (admin → **Email wording**).
 Šabloni **nisu HTML**: urednik mijenja naslov, naslovnu liniju, pasuse i tekst na
 dugmetu, a link i token crta kod. Šablon koji bi mogao obrisati dugme zaključao bi
@@ -2163,6 +2198,11 @@ veza u koju igrač vjeruje i sinhronizacija koja pada svaku noć. Dozvole koje
 fale se **imenuju** (`missing_features`), da UI može reći koja funkcija je
 ugašena i zašto.
 
+**Ključ koji ArenaNet ne poznaje dobije 400 „invalid key", ne 401.** Ključ pogrešnog oblika dobije 401
+(`Gw2KeyRejected`), a ključ ispravnog oblika koji ne postoji 400, što je do 30. 12. 2026. završavalo kao „ArenaNet is
+not answering right now". Sada je to `Gw2KeyUnknown`. **I dalje je `Gw2Unavailable`**, jer isti odgovor zna na
+trenutak stići i za ispravan ključ: sinhronizacija ga hvata kao i prije i pokuša ponovo, i nijedna veza se zbog njega
+ne označi pokvarenom. Razlikuje ga samo ekran za povezivanje (`Gw2Connection::inspect()`).
 **Puno čitanje je 19 zahtjeva plus jedan po liku** — osamnaest `account/*` endpointa i jedan
 `characters?ids=all`. To zadnje je iznenađenje: u jednom odgovoru vrati nošenu
 opremu, torbe, specijalizacije, vještine, recepte i craft, pa `equipment_tabs` i

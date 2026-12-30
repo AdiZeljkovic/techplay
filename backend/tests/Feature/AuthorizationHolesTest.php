@@ -28,7 +28,11 @@ class AuthorizationHolesTest extends TestCase
         $hash = sha1($user->getEmailForVerification());
 
         // The sha1 of an email address used to be the entire secret.
-        $this->get("/api/v1/email/verify/{$user->id}/{$hash}")->assertStatus(403);
+        $this->getJson("/api/v1/email/verify/{$user->id}/{$hash}")->assertStatus(403);
+
+        // In a browser, where a mailed link is opened, the refusal is a page
+        // with a way on rather than a line of JSON. It is a refusal all the same.
+        $this->get("/api/v1/email/verify/{$user->id}/{$hash}")->assertRedirectContains('/login?error=verify_link');
         $this->assertNull($user->fresh()->email_verified_at);
 
         // The link Laravel actually mails still works.
@@ -39,6 +43,29 @@ class AuthorizationHolesTest extends TestCase
 
         $this->get($signed)->assertRedirect();
         $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_a_verification_link_that_expired_or_was_opened_twice_answers_with_a_page(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => null]);
+        $link = fn ($until) => URL::temporarySignedRoute('verification.verify', $until, [
+            'id' => $user->id,
+            'hash' => sha1($user->getEmailForVerification()),
+        ]);
+
+        // Expired: signed by us, and still no good.
+        $this->get($link(now()->subMinute()))->assertRedirectContains('/login?error=verify_link');
+        $this->assertNull($user->fresh()->email_verified_at);
+
+        $signed = $link(now()->addHour());
+
+        $this->get($signed)->assertRedirectContains('/verify-email?verified=1');
+        $this->assertNotNull($user->fresh()->email_verified_at);
+
+        // A mail scanner often opens the link first, so the second opening is
+        // the one the member sees. It used to be {"message":"Email already verified"}.
+        $this->get($signed)->assertRedirectContains('/verify-email?verified=1');
+        $this->getJson($signed)->assertOk()->assertJsonPath('message', 'Email already verified');
     }
 
     public function test_registration_does_not_hand_out_a_token_before_verification(): void

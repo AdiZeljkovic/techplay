@@ -8,12 +8,15 @@ use App\Models\User;
 use App\Services\Gw2\AccountSync;
 use App\Services\Gw2\Gw2Client;
 use App\Services\Gw2\Gw2Connection;
+use App\Services\Gw2\Gw2KeyUnknown;
 use App\Services\Gw2\Gw2RateLimited;
 use App\Services\Gw2\Gw2Unavailable;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Redis;
 use Tests\TestCase;
 
 /**
@@ -350,6 +353,56 @@ class Gw2ConnectionTest extends TestCase
     }
 
     /**
+     * A key ArenaNet does not know is called that.
+     *
+     * It answers 400 "invalid key", which is neither of the refusals the
+     * client names, so it fell through to "ArenaNet is not answering right
+     * now" and a player with one character wrong was told to wait.
+     */
+    public function test_a_key_arena_net_does_not_know_is_not_reported_as_an_outage(): void
+    {
+        $user = User::factory()->create();
+        $this->api->unknownKey = true;
+
+        $response = $this->actingAs($user)
+            ->postJson('/api/v1/gw2/connect', ['api_key' => Gw2Stub::KEY])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('api_key');
+
+        $this->assertStringContainsString('does not recognise that key', $response->json('errors.api_key.0'));
+        $this->assertDatabaseCount('connected_accounts', 0);
+    }
+
+    public function test_the_client_names_an_invalid_key_and_a_sync_still_sees_an_outage(): void
+    {
+        // The real client this once, with its two outside doors closed.
+        Redis::shouldReceive('incr')->andReturn(1);
+        Redis::shouldReceive('expire');
+        Http::fake(['api.guildwars2.com/*' => Http::sequence()
+            ->push(['text' => 'invalid key'], 400)
+            ->push(['text' => 'no such id'], 400)]);
+
+        $client = new Gw2Client('gw2:test');
+
+        try {
+            $client->tokenInfo(Gw2Stub::KEY);
+            $this->fail('A refused key came back as an answer.');
+        } catch (Gw2KeyUnknown $e) {
+            // Every sync catches Gw2Unavailable and comes back later. The same
+            // words arrive for a good key now and then, so that must not change.
+            $this->assertInstanceOf(Gw2Unavailable::class, $e);
+        }
+
+        // Any other 400 is what it was.
+        try {
+            $client->tokenInfo(Gw2Stub::KEY);
+            $this->fail('A 400 came back as an answer.');
+        } catch (Gw2Unavailable $e) {
+            $this->assertNotInstanceOf(Gw2KeyUnknown::class, $e);
+        }
+    }
+
+    /**
      * A sync that runs out of attempts has to say so.
      *
      * Before failed() existed, a job that exhausted its retries left the row
@@ -429,6 +482,9 @@ class Gw2Stub extends Gw2Client
     /** One account path that answers as if ArenaNet were down. */
     public ?string $failOn = null;
 
+    /** The key check answers 400 "invalid key". */
+    public bool $unknownKey = false;
+
     public function __construct()
     {
         parent::__construct('gw2:test');
@@ -436,6 +492,10 @@ class Gw2Stub extends Gw2Client
 
     public function tokenInfo(string $key): array
     {
+        if ($this->unknownKey) {
+            throw new Gw2KeyUnknown('Stub: /tokeninfo answered that the key is invalid.');
+        }
+
         return ['id' => 'key-1', 'name' => 'Crafting', 'permissions' => $this->permissions];
     }
 

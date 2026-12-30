@@ -60,18 +60,31 @@ class VerificationController extends Controller
         // the signature, so the sha1 of an email address was the entire secret.
         // Anyone could register an address they do not own and then verify it,
         // permanently locking out the real owner.
+        //
+        // The route's `signed` middleware refuses first, and its refusal is
+        // turned into a page in bootstrap/app.php. This check stays so that the
+        // method is safe on its own if the route ever loses the middleware.
         if (! $request->hasValidSignature()) {
-            return response()->json(['message' => 'This verification link is invalid or has expired.'], 403);
+            return $this->refused($request, 'This verification link is invalid or has expired.');
         }
 
         $user = User::find($id);
 
         if (! $user || ! hash_equals((string) $hash, sha1($user->getEmailForVerification()))) {
-            return response()->json(['message' => 'Invalid verification link'], 403);
+            return $this->refused($request, 'Invalid verification link');
         }
 
+        /*
+         * Opened a second time. Mail scanners and link previews often open a
+         * link before its reader does, so for many people the second opening
+         * is the first one they see, and it showed them a line of JSON on a
+         * blank page (seen 30 December 2026). They get the same page as the
+         * first opening; the address is confirmed either way.
+         */
         if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Email already verified'], 200);
+            return $request->expectsJson()
+                ? response()->json(['message' => 'Email already verified'], 200)
+                : redirect()->away(config('app.site_url').'/verify-email?verified=1');
         }
 
         if ($user->markEmailAsVerified()) {
@@ -90,6 +103,20 @@ class VerificationController extends Controller
         $frontendUrl = config('app.site_url');
 
         return redirect()->away($frontendUrl.'/verify-email?verified=1');
+    }
+
+    /**
+     * A link that cannot be honoured.
+     *
+     * It is opened from a mail, in a browser, so the answer is the sign-in
+     * page with a sentence about what to do next (frontend/lib/signin.ts).
+     * Only a caller that asked for JSON gets the 403 as JSON.
+     */
+    private function refused(Request $request, string $why)
+    {
+        return $request->expectsJson()
+            ? response()->json(['message' => $why], 403)
+            : redirect()->away(config('app.site_url').'/login?error=verify_link');
     }
 
     /**
