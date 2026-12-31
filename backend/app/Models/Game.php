@@ -195,14 +195,34 @@ class Game extends Model
     }
 
     /**
-     * The game pages Google may index: config('seo.google_games') says which.
+     * Not a second page for a game that already has one: `games:mark-copies`
+     * writes `copy_of`, and says there how it tells.
+     */
+    public function scopeOriginals(Builder $query): Builder
+    {
+        return $query->whereNull($query->qualifyColumn('copy_of'));
+    }
+
+    /**
+     * What config('seo.google_games') lets Google index, before the copies are
+     * taken out. `games:mark-copies` chooses among these, so the page it leaves
+     * standing is always one of them.
+     */
+    public function scopeGoogleCandidates(Builder $query): Builder
+    {
+        return config('seo.google_games') === 'all' ? $query->indexable() : $query->sought();
+    }
+
+    /**
+     * The game pages Google may index: config('seo.google_games') says which,
+     * and of two pages that repeat each other only one is among them.
      *
-     * The page asks `isForGoogle()` and the sitemap asks this, so a page that
-     * turns Google away is never one the sitemap sent it to.
+     * The page asks `isForGoogle()` and the sitemap asks the same two rules, so
+     * a page that turns Google away is never one the sitemap sent it to.
      */
     public function scopeForGoogle(Builder $query): Builder
     {
-        return config('seo.google_games') === 'all' ? $query->indexable() : $query->sought();
+        return $query->googleCandidates()->originals();
     }
 
     public function isForGoogle(): bool

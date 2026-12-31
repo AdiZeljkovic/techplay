@@ -343,7 +343,7 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 | servisi | 43 + `Chronicle/`, `Gw2/`, `Releases/`, `Socialite/` |
 | poslovi (jobs) | 19 |
 | observeri | 20 |
-| artisan naredbe | 67 |
+| artisan naredbe | 68 |
 | Filament resursi | 42 |
 
 ### Servisi koje treba znati
@@ -880,6 +880,8 @@ nisu puštene (`products`, `orders`). Prazni ostaci bez modela (`videos`, `faq_i
   (`games_genres_gin`, `games_platforms_gin`)
 - Lista igara ima četiri indeksa, po jedan za svaki redoslijed. Zadani, „Top rated”, je
   `games_hub_weighed` (30. 12. 2026.), na izrazu iz `GameController::WEIGHED`. Vidi [Zamke](#16-zamke).
+- `games.copy_of` (31. 12. 2026.) je id igre čiju stranicu ova ponavlja, ili prazno. Upisuje ga samo
+  `games:mark-copies`, svake noći ispočetka. Vidi [SEO](#12-seo).
 - `user_games.sources` je `json` — **ne** `text[]`
 - Igre dolaze iz agregatora prodavnica (`Services/Releases/`), IGDB je bio
   jednokratni uvoz 20–21. 8. 2026, ne izvor. Staging tabele (`igdb_raw`, 8,16 M
@@ -1012,6 +1014,7 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 | 02:10–02:40 | čišćenje: `model:prune`, `sanctum:prune-expired`, `queue:prune-failed`, `prune:derived-history` |
 | 03:10 | `gw2:catalogue` |
 | 03:20–03:28 | `users:prune-unverified`, `gw2:prices`, `gw2:curate-achievements`, `gw2:pick-indexable` |
+| 03:25 | `games:mark-copies` (koja stranica igre ponavlja drugu) |
 | 03:30 | `sitemap:generate` (puni), `gw2:sync-accounts` |
 | 03:40 | `analytics:prune` |
 | 04:15 | `achievements:sync` |
@@ -1130,6 +1133,8 @@ kanonska joj je nova. Imena mjeseci su u `lib/months.ts`; ne uvoziti ih iz `lib/
 - **`<lastmod>` samo kad je tačan.** Stranica bez pravog datuma izmjene ga nema. Google prestane vjerovati cijeloj mapi čiji su
   datumi uvijek „danas".
 - **Nema `noindex` adresa u mapi.** Liste žanrova u `SitemapController::GENRES` i `facets.ts` mijenjaju se zajedno.
+- **Lista obrisanog naloga** ostaje čitljiva, ali je `noindex` i nije u mapi.
+- **Slovo van ASCII-ja u adresi igre se kodira** (`metal-gear-solid-%CE%B4-snake-eater`), u mapi i u canonicalu. Ima ih 225.
 - **Testovi na devu prepišu `public/sitemap*.xml` probnim podacima.** Poslije njih pokreni `php artisan sitemap:generate`.
 
 `games:announce` svako jutro u 07:30 javi Bingu i ostalima (IndexNow) nove i najavljene igre, jednim zahtjevom.
@@ -1146,6 +1151,15 @@ igara koje imaju malo više od preuzetog opisa. Zato od 29. 12. 2026. Google smi
   najavljene) s popunjenim podacima: opis od 200 znakova, naslovnica, slike, studio i platforma.
 - **Ostale nose `<meta name="googlebot" content="noindex, follow">`.** Opšti `robots` je i dalje `index`, pa Bing zadržava sve.
   API to kaže poljem `for_google`; mapa i stranica pitaju isto pravilo.
+- **Od dvije stranice iste igre Google dobije jednu** (31. 12. 2026.). Ista igra je u bazi dva puta kad je donesu i avgustovski
+  uvoz i prodavnica (`caaahr` i `caaahr-2`), a `releases:merge` takve parove ne vidi. `games:mark-copies` upiše u `copy_of` koja
+  stranica ostaje; druga izlazi iz mape i dobija `noindex` za Google. Ništa se ne spaja i ne briše.
+  - Kopija je kad je **opis isti i jedno ime počinje drugim**, ili kad su **ime i studio isti**, dani unutar godine, a bar jednu je
+    donijela prodavnica. Sam opis nije dovoljan (Pokémon Winds i Waves ga dijele), a ni samo ime (dvije igre se zovu Rogue Reels).
+  - Ostaje ona o kojoj smo pisali, pa ona s kraćim imenom (igra prije prologa), pa uvezena, pa popularnija.
+  - U fajlovima svih igara (`sitemap-all.xml`) kopije preskače PHP, ne upit: uslov kojeg nema u `games_indexable_slug_idx`
+    digne svaku hiljadu redova s 0,6 na 900 ms.
+  - Ako bi ispalo više od desetine stranica, naredba ne upiše ništa i javi grešku. `--dry-run` samo ispiše parove.
 - **`popularity` ide od 0 do 10 000** (stoti dio procenta), ne od 0 do 100.
 - **Posjete s Googlea brojati u Search Consoleu, ne po refereru u nginxu**: tamo su i prijave preko Googlea i skeneri koji se lažno
   predstavljaju kao google.com.
@@ -1780,6 +1794,12 @@ najdužeg posla tog reda.
 `laravel-2026-12-30.log` već rotira Laravel. logrotate ga je s `*.log` rotirao
 još jednom, i na živom serveru je ostalo 185 fajlova `…-YYYY-MM-DD.log.1` koje
 niko ne briše. Obrazac je sada `*[a-z].log`: samo fajlovi bez datuma u imenu.
+
+### Next predaje slug onako kako ga adresa piše
+
+`params` nosi slug **već kodiran**. `encodeURIComponent(slug)` ga je kodirao drugi put, API je dobio ime koje ne postoji, i 225
+igara sa slovom van ASCII-ja („Metal Gear Solid Δ", „Wer weiß denn sowas") je vraćalo 404, iako su neke bile i u sitemapu.
+Popravljeno 31. 12. 2026. u `record()` (`lib/game.ts`): prvo dekodiraj, pa kodiraj. Isto rade `/lists` i `_section`.
 
 ### Indeks na izrazu radi samo ako je izraz isti do razmaka
 

@@ -6,11 +6,13 @@ use App\Jobs\SubmitIndexNow;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Game;
+use App\Models\GameList;
 use App\Models\Guide;
 use App\Models\SiteSetting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -276,6 +278,101 @@ class SitemapAndRobotsTest extends TestCase
         $this->assertStringContainsString('sitemap-games-1.xml', $this->get('/sitemap.xml')->assertOk()->getContent());
         $this->getJson('/api/v1/games/old-and-quiet')->assertOk()->assertJsonPath('for_google', true);
         $this->getJson('/api/v1/games/nobody-described-it')->assertOk()->assertJsonPath('for_google', false);
+    }
+
+    /** Two pages that say the same thing are one page to Google, and it is told which. */
+    public function test_a_page_that_repeats_another_is_not_offered(): void
+    {
+        $this->sixGames();
+        $text = str_repeat('A tower defence with gems in it. ', 8);
+        $full = ['description' => $text, 'cover_url' => 'https://example.com/c.jpg', 'screenshots' => ['https://example.com/s.jpg'], 'developers' => ['Somebody'], 'platforms' => ['PC'], 'released' => now()->subWeek()];
+
+        // The imported record stays and the one a store brought gives way, though it came first.
+        Game::create(['slug' => 'gem-tower-2', 'name' => 'Gem Tower (PC)', 'match_key' => 'gem tower'] + $full);
+        Game::create(['slug' => 'gem-tower', 'name' => 'Gem Tower'] + $full);
+
+        $this->artisan('games:mark-copies')->assertSuccessful();
+
+        $body = $this->get('/sitemap-games-sought.xml')->assertOk()->getContent();
+        $this->assertStringContainsString('/games/gem-tower<', $body);
+        $this->assertStringNotContainsString('/games/gem-tower-2<', $body);
+        $this->getJson('/api/v1/games/gem-tower')->assertOk()->assertJsonPath('for_google', true);
+        $this->getJson('/api/v1/games/gem-tower-2')->assertOk()->assertJsonPath('for_google', false);
+        $this->assertStringNotContainsString('/games/gem-tower-2<', $this->get('/sitemap-games-1.xml')->assertOk()->getContent());
+
+        // Another studio's game with its own words: its own page again, with nobody asked.
+        DB::table('games')->where('slug', 'gem-tower-2')->update(['description' => str_repeat('Six games in one box, with a map. ', 8)]);
+        $this->artisan('games:mark-copies')->assertSuccessful();
+        $this->getJson('/api/v1/games/gem-tower-2')->assertOk()->assertJsonPath('for_google', true);
+    }
+
+    /** The text alone does not make a copy, nor does the name alone. */
+    public function test_two_different_games_are_never_taken_for_one(): void
+    {
+        $game = fn (string $slug, string $name, string $studio, string $day, array $more = []) => Game::forceCreate($more + [
+            'slug' => $slug, 'name' => $name, 'developers' => [$studio], 'released' => $day, 'popularity' => 9999, 'description' => str_repeat("What {$slug} is about. ", 6),
+        ]);
+        $store = ['match_key' => 'x'];
+
+        // The import knew only the year, the store knows the day. The trademark is not part of the name.
+        $game('racer', 'Galactic Racer', 'Fuse Games', '2026-12-31', ['release_precision' => 'year']);
+        $game('racer-2', 'Galactic Racer™', 'FUSE GAMES', '2026-10-06', $store);
+        // Two people, one name, the same day.
+        $game('reels', 'Rogue Reels', 'Delias Games', '2026-11-01', $store);
+        $game('reels-2', 'Rogue Reels', 'Boril Todorov', '2026-11-01', $store);
+        // The PlayStation game and the Game Boy one, both imported.
+        $game('wizard', 'Wizard', 'KnowWonder', '2001-11-16');
+        $game('wizard-2', 'Wizard', 'KnowWonder', '2001-11-16');
+        // The remake.
+        $game('village', 'Village', 'Capcom', '2005-01-11');
+        $game('village-2', 'Village', 'Capcom', '2023-03-24', $store);
+        // Twins with one text, and a prologue that borrowed the game's.
+        $both = ['description' => str_repeat('A new region to walk through. ', 6)];
+        $game('winds', 'Pocket Winds', 'Game Freak', '2027-11-01', $both);
+        $game('waves', 'Pocket Waves', 'Game Freak', '2027-11-01', $both);
+        $bus = ['description' => str_repeat('Run a bus terminal. ', 6)];
+        $game('terminal-prologue', 'Terminal Prologue', 'Somebody', '2026-10-01', $bus);
+        $game('terminal', 'Terminal', 'Somebody', '2026-12-01', $bus);
+
+        $this->artisan('games:mark-copies')->assertSuccessful();
+
+        $marked = Game::whereNotNull('copy_of')->orderBy('id')->get()->mapWithKeys(fn (Game $g) => [$g->slug => Game::whereKey($g->copy_of)->value('slug')])->all();
+        $this->assertSame(['racer-2' => 'racer', 'terminal-prologue' => 'terminal'], $marked);
+    }
+
+    /** A rule that would close a tenth of the pages is a fault in the rule. */
+    public function test_a_run_that_would_turn_away_too_many_writes_nothing(): void
+    {
+        foreach (range(1, 60) as $n) {
+            Game::forceCreate(['slug' => "same-{$n}", 'name' => 'Same', 'released' => '2013-12-11', 'popularity' => 9999, 'description' => str_repeat('Coming soon to a store near you. ', 4)]);
+        }
+
+        $this->artisan('games:mark-copies')->assertFailed();
+
+        $this->assertSame(0, Game::whereNotNull('copy_of')->count());
+    }
+
+    public function test_an_address_with_a_letter_outside_ascii_is_escaped(): void
+    {
+        Game::forceCreate(['slug' => 'metal-gear-solid-δ', 'name' => 'Metal Gear Solid Δ', 'released' => '2025-08-28', 'popularity' => 9999, 'description' => str_repeat('A snake in the grass. ', 4)]);
+
+        $this->assertStringContainsString('/games/metal-gear-solid-%CE%B4<', $this->get('/sitemap-games-sought.xml')->assertOk()->getContent());
+    }
+
+    /** A removed account's list stays readable, but no search engine is sent to it. */
+    public function test_the_list_of_a_removed_account_is_not_submitted(): void
+    {
+        $game = Game::create(['slug' => 'a-game', 'name' => 'A game']);
+
+        foreach (['stays@example.com' => 'the-one-who-stayed', 'deleted_7@deleted.techplay.gg' => 'deleted_user_7'] as $email => $username) {
+            $list = GameList::create(['user_id' => User::factory()->create(['email' => $email, 'username' => $username])->id, 'name' => 'Comfort games', 'slug' => 'comfort-games', 'is_public' => true, 'is_draft' => false]);
+            $list->items()->create(['game_id' => $game->id, 'position' => 1]);
+        }
+
+        $body = $this->get('/sitemap-lists.xml')->assertOk()->getContent();
+
+        $this->assertStringContainsString('/lists/the-one-who-stayed/comfort-games<', $body);
+        $this->assertStringNotContainsString('deleted_user_7', $body);
     }
 
     public function test_new_games_are_announced_in_one_request(): void

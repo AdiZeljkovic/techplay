@@ -31,11 +31,11 @@ const byOf = (l: any, user: string) => { const u = String(l.user?.username ?? ra
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { user, slug } = await params, l = await getList(user, slug);
   if (!l) return { title: "Game list", robots: ROBOTS_NOINDEX };
-  const { u, by } = byOf(l, user), name = clean(l.name), about = clean(l.description) || `${l.items_count} ${l.items_count === 1 ? "game" : "games"} picked by ${by} on TechPlay.`;
+  const { u, gone, by } = byOf(l, user), name = clean(l.name), about = clean(l.description) || `${l.items_count} ${l.items_count === 1 ? "game" : "games"} picked by ${by} on TechPlay.`;
   /* a card that draws the arrangement and signs it */
   const url = `${ORIGIN}/lists/${encodeURIComponent(u)}/${l.slug}`, card = `${ORIGIN}/og/list?username=${encodeURIComponent(u)}&slug=${encodeURIComponent(l.slug)}`, title = `${name}, a game list by ${by}`;
   return {
-    title, description: about, alternates: { canonical: url },
+    title, description: about, alternates: { canonical: url }, ...(gone ? { robots: ROBOTS_NOINDEX } : {}),
     openGraph: { title, description: about, url, images: [{ url: card, width: 1200, height: 630, alt: title }] },
     twitter: { card: "summary_large_image", title, description: about, images: [card] },
   };

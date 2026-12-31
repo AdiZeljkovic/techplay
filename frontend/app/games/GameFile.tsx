@@ -69,7 +69,7 @@ type Fact = { k: string; x: ReactNode; wide?: boolean };
    own page here where it has one. */
 const firm = (f: Firm) => ({ "@type": "Organization", ...(f.href ? { "@id": `${ORIGIN}${f.href}#organization`, url: ORIGIN + f.href } : {}), name: f.name });
 const facts = (g: Game) => ({
-  "@context": "https://schema.org", "@type": "VideoGame", name: g.name, url: `${ORIGIN}/games/${g.slug}`, applicationCategory: "Game",
+  "@context": "https://schema.org", "@type": "VideoGame", name: g.name, url: `${ORIGIN}/games/${encodeURIComponent(g.slug)}`, applicationCategory: "Game",
   ...(g.facts.plain ? { description: g.facts.plain.slice(0, 500) } : {}), ...(g.cover ? { image: g.cover } : {}), ...(g.day ? { datePublished: g.exact ? g.day : g.year } : {}), ...(g.age ? { contentRating: g.age } : {}),
   ...(g.facts.votes > 0 && Number(g.rating) > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: g.rating, ratingCount: g.facts.votes, bestRating: "10", worstRating: "1" } } : {}),
   ...(g.facts.shots.length ? { screenshot: g.facts.shots } : {}), ...(g.facts.alt.length ? { alternateName: g.facts.alt } : {}),
@@ -223,7 +223,7 @@ export async function GameFile({ slug }: { slug: string }) {
 
   return (
     <Session>
-      <Ld d={facts(g)} /><Ld d={crumbs(ORIGIN, [["Home", "/"], ["Games", "/games"], [g.name, `/games/${g.slug}`]])} />
+      <Ld d={facts(g)} /><Ld d={crumbs(ORIGIN, [["Home", "/"], ["Games", "/games"], [g.name, `/games/${encodeURIComponent(g.slug)}`]])} />
       <div className="P sty gmf gy gy--a">
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />

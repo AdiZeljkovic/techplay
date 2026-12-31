@@ -206,6 +206,12 @@ Schedule::command('sitemap:generate --content')
     ->withoutOverlapping(10)
     ->onFailure($reportFailure('sitemap:generate --content'));
 
+// Before the full sitemap, which leaves out what this marks.
+Schedule::command('games:mark-copies')
+    ->dailyAt('03:25')
+    ->withoutOverlapping(30)
+    ->onFailure($reportFailure('games:mark-copies'));
+
 Schedule::command('sitemap:generate')
     ->dailyAt('03:30')
     ->withoutOverlapping(90)

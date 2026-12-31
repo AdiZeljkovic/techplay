@@ -25,7 +25,10 @@ export function backdrop(slug: string, art: any[], shots: any[]) {
 
 /* The game's whole record in one answer, asked for once a render: the page and its metadata share it. Never kept on disk: the
    catalogue has some 330,000 games and a crawler walks them all, a file each. null only when there is no such game. */
-export const record = cache(async (slug: string) => { const b = await need(`/games/${encodeURIComponent(slug)}/bundle`, 0); return b?.game?.slug ? b : null; });
+/* A route hands the slug over the way the address spells it, so a letter outside ASCII is already escaped: escaped a second time it
+   named no game, and 225 pages ("metal-gear-solid-δ-snake-eater") answered 404 until 31 Dec 2026. */
+const raw = (t: string) => { try { return decodeURIComponent(t); } catch { return t; } };
+export const record = cache(async (slug: string) => { const b = await need(`/games/${encodeURIComponent(raw(slug))}/bundle`, 0); return b?.game?.slug ? b : null; });
 
 /* The day, or only what is really known of it: the catalogue files "2027" and "Q1 2027" on the last day of their time */
 export function known(day: string, precision: unknown) {

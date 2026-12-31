@@ -119,7 +119,7 @@ class GenerateSitemap extends Command
             }
 
             // Same question index() asks, so the two agree on whether it exists.
-            if (Game::sought()->exists()) {
+            if (Game::sought()->originals()->exists()) {
                 $sitemaps['sitemap-games-sought.xml'] = fn () => $sitemap->soughtGames();
             }
 

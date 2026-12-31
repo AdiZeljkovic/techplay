@@ -74,7 +74,7 @@ async function aboutGame(slug: string): Promise<Metadata> {
   const title = soon ? fit(name, " ", [!!day && "Release Date", films && "Trailer", places !== "" && "Platforms", shots && "Screenshots"])
     : fit(year ? `${name} (${year})` : name, name.includes(":") ? " - " : ": ", [long && "Time to Beat", needs && "System Requirements", "Release Date", shots && "Screenshots"]);
   return {
-    title, ...share(`${ORIGIN}/games/${g.slug}`, title, description, g.cover_url ? { url: g.cover_url, alt: `${name} cover` } : undefined),
+    title, ...share(`${ORIGIN}/games/${encodeURIComponent(g.slug)}`, title, description, g.cover_url ? { url: g.cover_url, alt: `${name} cover` } : undefined),
     keywords: [...(g.genres ?? []), ...(g.platforms ?? []).slice(0, 4), ...(g.tags ?? []).slice(0, 5), name, year, dev, "game", "review", "rating"].filter(Boolean),
     robots: !told ? { index: false, follow: false } : g.for_google === false ? ROBOTS_NOT_GOOGLE : ROBOTS_INDEX,
   };

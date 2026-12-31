@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Services\Gw2\Advisor\MasteryInsights;
 use App\Services\Releases\CalendarVisibility;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -115,7 +116,7 @@ class SitemapController extends Controller
         if (GameSeries::indexable()->exists()) {
             $sitemaps[] = 'sitemap-series.xml';
         }
-        if (Game::sought()->exists()) {
+        if (Game::sought()->originals()->exists()) {
             $sitemaps[] = 'sitemap-games-sought.xml';
         }
         if (Article::where('status', 'published')->whereBetween('published_at', [now()->subHours(48), now()])->exists()) {
@@ -143,7 +144,7 @@ class SitemapController extends Controller
                 'sitemap-guides.xml' => Guide::where('status', 'published')->max('updated_at'),
                 'sitemap-products.xml' => Product::where('is_active', true)->max('updated_at'),
                 'sitemap-series.xml' => GameSeries::indexable()->max('updated_at'),
-                'sitemap-games-sought.xml' => Game::sought()->max('updated_at'),
+                'sitemap-games-sought.xml' => Game::sought()->originals()->max('updated_at'),
             ]));
         });
         // Game sitemaps — paginated, 50,000 URLs per file (Google limit).
@@ -715,7 +716,9 @@ class SitemapController extends Controller
     {
         $xml = $this->xmlHeader();
 
+        // Without the pages that repeat another: Game::scopeOriginals().
         Game::sought()
+            ->originals()
             ->select('id', 'slug', 'updated_at')
             ->orderByDesc('released')
             ->orderBy('id')
@@ -723,7 +726,7 @@ class SitemapController extends Controller
             ->get()
             ->filter(fn (Game $game) => preg_match('/[a-z0-9]/i', (string) $game->slug))
             ->each(function (Game $game) use (&$xml) {
-                $xml .= $this->urlEntry("{$this->frontendUrl}/games/{$game->slug}", $game->updated_at?->toIso8601String(), 'weekly', '0.9');
+                $xml .= $this->urlEntry($this->gameUrl($game->slug), $game->updated_at?->toIso8601String(), 'weekly', '0.9');
             });
 
         $xml .= '</urlset>';
@@ -777,6 +780,13 @@ class SitemapController extends Controller
             ? Game::indexable()->orderBy('slug')->offset(($page - 1) * $perPage - 1)->limit(1)->value('slug')
             : null;
 
+        /*
+         * The pages that repeat another are stepped over here, not in the
+         * query: the walk is answered from the index alone, and one condition
+         * the index does not hold took each batch from 0.6 to 900 ms.
+         */
+        $copies = Game::whereNotNull('copy_of')->pluck('slug')->flip();
+
         $remaining = $perPage;
 
         while ($remaining > 0) {
@@ -793,11 +803,11 @@ class SitemapController extends Controller
 
             foreach ($batch as $game) {
                 // Skip junk slugs like "-", "_", "_____" that survived import
-                if (! preg_match('/[a-z0-9]/i', (string) $game->slug)) {
+                if (! preg_match('/[a-z0-9]/i', (string) $game->slug) || isset($copies[$game->slug])) {
                     continue;
                 }
                 $xml .= $this->urlEntry(
-                    "{$this->frontendUrl}/games/{$game->slug}",
+                    $this->gameUrl($game->slug),
                     $game->updated_at?->toIso8601String(),
                     'monthly',
                     '0.8'
@@ -970,10 +980,23 @@ class SitemapController extends Controller
      */
     public static function hasPublishedLists(): bool
     {
-        return GameList::where('is_public', true)
+        return self::publishedLists()->exists();
+    }
+
+    /**
+     * The lists a stranger can open and a search engine should be sent to.
+     *
+     * A removed account keeps its list, but the page signs it "a removed
+     * account" and asks not to be indexed, so it is not named here either:
+     * /lists/deleted_user_95/comfort-games was in the sitemap on 31 Dec 2026.
+     */
+    private static function publishedLists(): Builder
+    {
+        return GameList::query()
+            ->where('is_public', true)
             ->where('is_draft', false)
             ->whereHas('items')
-            ->exists();
+            ->whereHas('user', fn (Builder $user) => $user->where('email', 'not like', '%@deleted.techplay.gg'));
     }
 
     /**
@@ -990,10 +1013,7 @@ class SitemapController extends Controller
     {
         $xml = $this->xmlHeader();
 
-        GameList::query()
-            ->where('is_public', true)
-            ->where('is_draft', false)
-            ->whereHas('items')
+        self::publishedLists()
             ->with('user:id,username')
             ->select('id', 'user_id', 'slug', 'updated_at')
             ->orderByDesc('updated_at')
@@ -1117,6 +1137,16 @@ class SitemapController extends Controller
     {
         return '<?xml version="1.0" encoding="UTF-8"?>'."\n".
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+    }
+
+    /**
+     * A game's address, escaped. 225 slugs carry a letter outside ASCII
+     * ("metal-gear-solid-δ-snake-eater"), and a sitemap is to give those the
+     * way a browser sends them.
+     */
+    private function gameUrl(string $slug): string
+    {
+        return "{$this->frontendUrl}/games/".rawurlencode($slug);
     }
 
     private function urlEntry(string $loc, ?string $lastmod = null, string $changefreq = 'weekly', string $priority = '0.5'): string

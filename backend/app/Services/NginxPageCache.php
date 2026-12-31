@@ -34,7 +34,7 @@ class NginxPageCache
 {
     public function forgetGame(string $slug): void
     {
-        $this->forgetPath("/games/{$slug}");
+        $this->forgetPath('/games/'.rawurlencode($slug));
     }
 
     public function forgetPath(string $path): void
