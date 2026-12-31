@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from "next/server";
+import { claimsDesktopChrome } from "@/lib/robot";
 
 const GA_UPSTREAM = "https://www.google-analytics.com";
 
@@ -72,10 +73,13 @@ async function proxy(request: NextRequest, path: string[]): Promise<NextResponse
             ? await request.arrayBuffer()
             : undefined;
 
+    // A robot's visit is counted by us, as a robot, and not reported to Google as a reader (lib/robot.ts).
+    const robot = claimsDesktopChrome(userAgent) && !searchParams.get("uap");
+
     // Genuinely fire-and-forget. Awaiting Google before answering the browser
     // meant every page_view held the event loop and a socket open — on a
     // single Node process, that is the first thing to saturate under a spike.
-    after(async () => {
+    if (!robot) after(async () => {
         try {
             await fetch(upstreamUrl, {
                 method: request.method,

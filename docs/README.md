@@ -770,6 +770,9 @@ Stilovi su u `components/ads/ads.css`. Okvir bez jedinice, ili s jedinicom koju 
 - **Jedinica koja se ne vidi se i ne traži.** `AdSlot` puni mjesto tek kad uđe u vidno polje, pa `display: none` na
   omotaču znači da zahtjev nikad ne ode. Na tome počiva svako „na telefonu ovdje nema".
 - **Oglasi se učitavaju samo na techplay.gg** (`adsAllowedHere()`). Na dev domeni se nijedan zahtjev ne šalje.
+- **Pregledaču iza kojeg nema nikoga oglas se ne traži** (31. 12. 2026, `lib/robot.ts`): `navigator.webdriver`, ili desktop
+  Chrome koji ne kaže na kojem je sistemu. Tog dana je 39 000 takvih za 12 sati otvorilo po jednu stranicu iz baze igara i
+  tražilo oglase, a to je za AdSense nevažeći saobraćaj.
 
 **Pregled mjesta bez oglasa:** `?ads=1` na bilo kojoj adresi dev sajta crta isprekidan okvir s imenom na svakom mjestu
 (`adPreviewHere()`, pamti se u `localStorage` pod `tp_ads_preview`); `?ads=0` ga gasi. Na techplay.gg ne radi ništa.
@@ -2275,6 +2278,9 @@ Svaki pravi Chrome i Edge ga šalje od 2021. **Isto to pravilo je namjerno
 odbijeno za blokiranje na nginxu** — Googlebotov agent također sadrži
 `Chrome/`, a firewall ne smije biti u krivu oko Googlebota. Ovdje biti u pravu
 o Googlebotu je poenta: on nije čitalac.
+
+Od 31. 12. 2026. i treće: desktop Chrome bez `uap` (sistem) u pogotku je
+`chrome-without-platform`. Relej takav pogodak šalje samo nama, ne i Googleu.
 
 ### Tabele i poslovi
 

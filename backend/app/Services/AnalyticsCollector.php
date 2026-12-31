@@ -102,7 +102,7 @@ class AnalyticsCollector
         }
 
         $when = $occurredAt ?? now();
-        $reason = $this->botReason($userAgent, $hasClientHints);
+        $reason = $this->botReason($userAgent, $hasClientHints, $params['uap'] ?? '');
 
         return AnalyticsEvent::create([
             'visitor' => substr(hash('sha256', $this->salt($when).$ip.$userAgent), 0, 32),
@@ -279,8 +279,14 @@ class AnalyticsCollector
      * because Googlebot's user agent also contains "Chrome/" and a firewall
      * must never be wrong about Googlebot. Here being right about Googlebot is
      * the point: it is not a reader and should not be counted as one.
+     *
+     * A third since 31 Dec 2026: a desktop Chrome that sends the hints header
+     * but does not say what system it runs on. That is a driven browser whose
+     * user agent was overwritten. 39,000 of them came in one day, and of the
+     * 3,367 in the fortnight before, 3,362 had one screen and one language.
+     * The page asks the same question before it shows an ad (lib/robot.ts).
      */
-    private function botReason(string $ua, bool $hasClientHints): ?string
+    private function botReason(string $ua, bool $hasClientHints, string $platform): ?string
     {
         $lower = strtolower($ua);
 
@@ -296,6 +302,10 @@ class AnalyticsCollector
 
         if (str_contains($ua, 'Chrome/') && ! $hasClientHints) {
             return 'chrome-without-hints';
+        }
+
+        if ($platform === '' && str_contains($ua, 'Chrome/') && ! preg_match('/Android|Mobile/', $ua)) {
+            return 'chrome-without-platform';
         }
 
         return null;

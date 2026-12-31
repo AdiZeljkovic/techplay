@@ -30,7 +30,7 @@ class CountingOurOwnReadersTest extends TestCase
     private function hit(array $params = [], string $ip = '1.2.3.4', string $ua = self::CHROME, bool $hints = true, ?string $country = null): ?AnalyticsEvent
     {
         return app(AnalyticsCollector::class)->record(
-            array_merge(['dl' => 'https://techplay.gg/news/a-piece', 'en' => 'page_view'], $params),
+            array_merge(['dl' => 'https://techplay.gg/news/a-piece', 'en' => 'page_view', 'uap' => 'Windows'], $params),
             $ip,
             $ua,
             $hints,
@@ -129,6 +129,19 @@ class CountingOurOwnReadersTest extends TestCase
 
         $this->assertTrue($event->is_bot);
         $this->assertSame('chrome-without-hints', $event->bot_reason);
+    }
+
+    public function test_a_desktop_chrome_that_names_no_system_is_a_bot(): void
+    {
+        // 31 Dec 2026: 39,000 of these in a day, each opening one page.
+        $event = $this->hit(['uap' => ''], '203.0.113.5');
+
+        $this->assertTrue($event->is_bot);
+        $this->assertSame('chrome-without-platform', $event->bot_reason);
+
+        // An older phone may leave it out, and Firefox has nothing to say.
+        $this->assertFalse($this->hit(['uap' => ''], '203.0.113.6', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36')->is_bot);
+        $this->assertFalse($this->hit(['uap' => ''], '203.0.113.7', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0', hints: false)->is_bot);
     }
 
     public function test_safari_without_client_hints_is_a_reader(): void

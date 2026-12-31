@@ -1,4 +1,5 @@
 import { isProductionHost } from "@/lib/host";
+import { nobodyThere } from "@/lib/robot";
 
 /**
  * Where advertising is allowed to exist, and under whose account.
@@ -28,9 +29,11 @@ export const AD_CLIENT = "ca-pub-7427807317921666";
  *
  * The host list moved to `lib/host.ts` when session recording needed the same
  * answer. Same fact, one copy.
+ *
+ * And false for a browser nobody is sitting at (lib/robot.ts).
  */
 export function adsAllowedHere(): boolean {
-    return isProductionHost();
+    return isProductionHost() && !nobodyThere();
 }
 
 /**
