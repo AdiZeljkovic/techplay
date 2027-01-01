@@ -22,7 +22,7 @@
      *   Media       upload from the camera roll — the one admin job a phone
      *               does better than a desk
      *
-     * "More" opens Filament's own drawer. There are thirty-seven items in that
+     * "More" opens Filament's own drawer. The rest of the panel is in that
      * sidebar and exactly one place they should be listed.
      */
     $pending = Cache::remember(

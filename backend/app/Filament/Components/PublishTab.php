@@ -62,7 +62,6 @@ class PublishTab
         array $extra = [],
         bool $withScheduling = true,
         bool $withTags = true,
-        bool $withAuthor = true,
     ): Tab {
         return Tab::make('Publish')
             ->icon('heroicon-o-paper-airplane')
@@ -124,17 +123,7 @@ class PublishTab
                     ->getOptionLabelUsing(fn ($value) => Game::find($value)?->name)
                     ->helperText('Auto-detected from the title on save; set it here to override.'),
 
-                /*
-                 * Off where nothing is listening.
-                 *
-                 * The same argument as $withScheduling above: a control is only
-                 * offered where something reads it. help_articles has no
-                 * author_id — help copy is institutional, and a byline invites
-                 * "ask Adi", which is the support burden it exists to remove —
-                 * so an author picked here would be required, discarded on save,
-                 * and never explained.
-                 */
-                ! $withAuthor ? null : Select::make('author_id')
+                Select::make('author_id')
                     ->label('Author')
                     ->options(fn () => CacheService::getAuthors())
                     ->searchable()

@@ -122,7 +122,7 @@ class CurateGw2Achievements extends Command
          * The residue is the point of the whole exercise. It is what a person
          * should look at, and it should be small enough that they will.
          */
-        $this->line("<fg=gray>Those {$unreviewed} carry no flag that decides them. They are the ones worth a person's time — /admin/gw2-achievements, filter by unreviewed.</>");
+        $this->line("<fg=gray>Those {$unreviewed} carry no flag that decides them. They are the ones worth a person's time — settle them with gw2:confirm achievement.</>");
 
         return self::SUCCESS;
     }

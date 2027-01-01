@@ -78,8 +78,23 @@ class PanelToolingTest extends TestCase
     }
 
     /**
-     * The Jobs Monitor arrived with the plugin and was the last model in the
-     * panel with no policy. Filament allows everything for an unmapped model,
+     * What is edited in code has no screen here. The owner asked for the help
+     * centre, the GTA 6 hub, the Guild Wars 2 tool and the traffic page to go.
+     */
+    public function test_the_panel_does_not_carry_what_is_edited_in_code(): void
+    {
+        $panel = Filament::getPanel('admin');
+
+        $back = array_filter(
+            [...$panel->getResources(), ...$panel->getPages()],
+            fn (string $entry) => preg_match('/^(Gta6|Gw2|Help|Analytics)/', class_basename($entry)) === 1,
+        );
+
+        $this->assertSame([], array_values($back));
+    }
+
+    /**
+     * The Jobs Monitor arrived with the plugin and was the last model in the     * panel with no policy. Filament allows everything for an unmapped model,
      * and that list carries two bulk actions over the only record of what
      * failed and why.
      */

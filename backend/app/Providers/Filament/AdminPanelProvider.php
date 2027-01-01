@@ -306,26 +306,26 @@ HTML)
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([])
             // Undeclared groups still render, but they queue up after every
-            // declared one — so 'GTA 6' was landing below System, at the very
-            // bottom, no matter what navigationSort its resources carried.
+            // declared one, no matter what navigationSort their resources carry.
             /*
-             * Nine groups, and the order is the day: what you publish, what
-             * the catalogue holds, the two games with a section of their own,
-             * who is here, what they earn, what it makes,
+             * Seven groups, and the order is the day: what you publish, what
+             * the catalogue holds, who is here, what they earn, what it makes,
              * how it is found, how it is configured.
+             *
+             * The GTA 6 hub, the GW2 tool and the help centre have no screens
+             * here (owner, 1 January 2027): their rows are edited in code or
+             * with artisan, never by hand, and the menu was paying for them.
              *
              * A group not listed here lands at the bottom, as Jobs did under a
              * 'Settings' of its own; PanelToolingTest catches the next one.
              *
              * The three that are opened every day stand open. The rest are
-             * folded to their names: thirty-seven entries in a row is a list to
-             * search, nine names is a menu.
+             * folded to their names: a row of every entry is a list to search,
+             * seven names is a menu.
              */
             ->navigationGroups([
                 NavigationGroup::make('Content Studio'),
                 NavigationGroup::make('Game Database'),
-                NavigationGroup::make('GTA 6')->collapsed(),
-                NavigationGroup::make('Guild Wars 2')->collapsed(),
                 NavigationGroup::make('Community'),
                 NavigationGroup::make('Gamification')->collapsed(),
                 NavigationGroup::make('Shop & Monetization')->collapsed(),

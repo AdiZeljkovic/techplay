@@ -53,7 +53,9 @@ class AuthServiceProvider extends ServiceProvider
      *
      * Every model behind a Filament resource is listed. Filament treats an
      * unmapped model as "allowed", so an omission here is not a missing
-     * feature — it is an open door for anyone who can open the panel.
+     * feature — it is an open door for anyone who can open the panel. The GTA 6,
+     * Guild Wars 2 and help models have no screen since January 2027 and stay
+     * listed, so that one coming back does not arrive unguarded.
      *
      * @var array<class-string, class-string>
      */

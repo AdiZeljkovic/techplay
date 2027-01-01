@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Gw2Event;
 use App\Models\Gw2Guide;
 use App\Models\Gw2Source;
 use App\Services\Gw2\Wiki;
@@ -157,6 +158,53 @@ class Gw2WikiLinksTest extends TestCase
         // Search and index.php are disallowed to robots; they are never fetched.
         $this->assertFalse($pages->title(Wiki::item(19721)['url'])['ok']);
         Http::assertSentCount(2);
+    }
+
+    /**
+     * The admin screen that confirmed pages is gone; its two promises are not.
+     * Nothing is written until it is asked for twice, and a page that does not
+     * name itself is never confirmed.
+     */
+    public function test_a_source_is_confirmed_only_when_told_to_and_only_if_the_page_is_real(): void
+    {
+        Http::fake([
+            'wiki.guildwars2.com/wiki/Vale_Guardian' => Http::response('<title>Vale Guardian - Guild Wars 2 Wiki (GW2W)</title>'),
+            'wiki.guildwars2.com/wiki/Gorseval' => Http::response('<title>Guild Wars 2 Wiki</title>'),
+        ]);
+
+        $real = Gw2Source::create(['label' => 'Vale Guardian', 'url' => 'https://wiki.guildwars2.com/wiki/Vale_Guardian', 'kind' => 'wiki']);
+        $down = Gw2Source::create(['label' => 'Gorseval', 'url' => 'https://wiki.guildwars2.com/wiki/Gorseval', 'kind' => 'wiki']);
+
+        $this->artisan('gw2:confirm', ['what' => 'source', 'ids' => [$real->id]])->assertSuccessful();
+        $this->assertNull($real->fresh()->checked_at);
+
+        $this->artisan('gw2:confirm', ['what' => 'source', 'ids' => [$real->id, $down->id], '--yes' => true])->assertFailed();
+        $this->assertNotNull($real->fresh()->checked_at);
+        $this->assertNull($down->fresh()->checked_at);
+    }
+
+    public function test_a_guide_is_reviewed_under_a_name_and_an_unknown_row_changes_nothing(): void
+    {
+        $this->guide('masteries', 'how-mastery-points-work');
+        $guide = Gw2Guide::firstOrFail();
+
+        $this->artisan('gw2:confirm', ['what' => 'guide', 'ids' => [$guide->id, 999], '--yes' => true])->assertFailed();
+        $this->assertNull($guide->fresh()->reviewed_at);
+
+        $this->artisan('gw2:confirm', ['what' => 'guide', 'ids' => [$guide->id], '--by' => 'Nenad', '--yes' => true])->assertSuccessful();
+        $this->assertNotNull($guide->fresh()->reviewed_at);
+        $this->assertSame('Nenad', $guide->fresh()->owner);
+    }
+
+    public function test_an_event_reaches_readers_only_with_the_place_it_was_checked(): void
+    {
+        $event = Gw2Event::create(['name' => 'Tequatl the Sunless', 'slug' => 'tequatl', 'kind' => 'world_boss', 'daily_times_utc' => ['00:00'], 'is_published' => false]);
+
+        $this->artisan('gw2:confirm', ['what' => 'event', 'ids' => [$event->id], '--yes' => true])->assertFailed();
+        $this->assertSame(0, Gw2Event::usable()->count());
+
+        $this->artisan('gw2:confirm', ['what' => 'event', 'ids' => [$event->id], '--where' => 'In game, 2027-01-04', '--yes' => true])->assertSuccessful();
+        $this->assertSame(1, Gw2Event::usable()->count());
     }
 
     private function guide(string $family, string $slug): void

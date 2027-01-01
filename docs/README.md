@@ -343,8 +343,8 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 | servisi | 43 + `Chronicle/`, `Gw2/`, `Releases/`, `Socialite/` |
 | poslovi (jobs) | 19 |
 | observeri | 20 |
-| artisan naredbe | 68 |
-| Filament resursi | 37 |
+| artisan naredbe | 69 |
+| Filament resursi | 24 |
 
 ### Servisi koje treba znati
 
@@ -449,8 +449,8 @@ Bot je tanak: čita i piše isključivo kroz `/api/v1/discord/*` (tajna `DISCORD
   recenzija, vijesti, trejleri i kupovina. Trake s linkovima nema nigdje: na hubu su put do ostalih stranica kartice ispod
   mape, a na njima link „GTA 6 Hub” iznad naslova i iste kartice na dnu (`Parts.tsx`; ne zvati ga `Page.tsx`, na Windowsu je to
   isti fajl kao `page.tsx`).
-- **Vozila i oružja** su lista s vrstama, pretragom i kvačicom (`Show.tsx`). Vrsta je `vehicle_class` / `weapon_type` iz admina;
-  grupe na stranici su u `GROUPS`, pa nova vrsta u adminu traži i red tamo. „26 on the map” broji `LeonidaMap::tally()`: cijela
+- **Vozila i oružja** su lista s vrstama, pretragom i kvačicom (`Show.tsx`). Vrsta je `vehicle_class` / `weapon_type` iz baze;
+  grupe na stranici su u `GROUPS`, pa nova vrsta traži i red tamo. „26 on the map” broji `LeonidaMap::tally()`: cijela
   riječ u imenu pina. Link `?show=vehicle&q="Jugular"` na mapi traži isto, pa broj i ono što se otvori moraju ostati jednaki.
 - **`/gta6/everything-we-know` se piše rukom**, nema tabele ni admina: brojke, spisak zakrpa, PC i Online stoje u samom
   `page.tsx`. Kad se nešto promijeni, mijenja se tamo, zajedno s `CHECKED`. Što nije potvrđeno nosi oznaku (Reported, Not
@@ -834,7 +834,7 @@ pojavi. 3D sova traži `'wasm-unsafe-eval'` i `blob:`.
 
 ## 7. Admin panel
 
-Filament 5.6.7 (na grani `redizajn` 5.12.7) na `api-beta.techplay.gg/admin`, **37 resursa**, grupisani u
+Filament 5.6.7 (na grani `redizajn` 5.12.7) na `api-beta.techplay.gg/admin`, **24 resursa**, grupisani u
 Content Studio i ostalo.
 
 - **Nema theme paketa.** `viteTheme('resources/css/filament/admin/theme.css')`
@@ -863,6 +863,9 @@ Content Studio i ostalo.
 - **Broj uz „Filters” je na `$livewire->getTable()`**, ne na stranici. Filament uvijek ispiše i nulu; `theme.css` sakrije sivu značku.
 - **Grupe u meniju** su zatvorene osim Content Studio, Game Database i Community. Izbor pamti pregledač.
 - Tema je u `localStorage` pod `filament:theme:mode`. Čuva `AdminHomeTest`.
+- **GTA 6, Guild Wars 2, pomoć i Analytics nemaju ekran** (vlasnik, 1. 1. 2027.). Stranice, API, tabele i politike su ostale, a sadržaj
+  se mijenja iz koda: kroz model (`HelpArticle`, `Gta6Vehicle`, `Gw2Guide` …), nikad query builderom, jer observeri osvježe sajt.
+  Redovi se ne upisuju rukom na serveru bez traga: ili migracija ili `gw2:confirm`.
 
 ---
 
@@ -2337,7 +2340,8 @@ na nulu ili poraste, prvo pogledati da li je talas promijenio zaglavlje
 | `analytics:prune` | 03:40, briše sirove redove starije od 90 dana |
 | `ANALYTICS_INGEST_TOKEN` | mora biti isti u `backend/.env` i `frontend/.env.local`; ako nije postavljen, prijem je ugašen a ne otvoren |
 
-Izvještaj je u Filamentu: **System → Analytics**.
+Izvještaj u panelu je uklonjen 1. 1. 2027. (vlasnik: dovoljan je Google Analytics). **Brojanje je ostalo**: odvaja robote od ljudi i
+jedini je broj koji ne zavisi od pristanka. Čita se iz `analytics_daily`, `analytics_daily_breakdowns` i `analytics_events`.
 
 ---
 
@@ -2959,7 +2963,7 @@ izlazi. **Rasporeda nema nigdje u API-ju.** Vremena jesu stvarna, fiksna i
 objavljena — ali su **vanjsko znanje**, a tabela prepisana po sjećanju je tačno
 ono što je ovaj alat svuda drugdje odbio.
 
-Zato: tabela `gw2_events` i Filament ekran postoje, a **tabela ide prazna**. Red
+Zato: tabela `gw2_events` postoji, a **tabela ide prazna**. Red
 stiže do čitaoca samo ako je **i objavljen i provjeren** (`verified_at` +
 `verified_source` — gdje je provjereno, da sljedeći ko posumnja ne kreće ispočetka).
 Dok redova nema, panel se **uopšte ne crta**.
@@ -3695,12 +3699,12 @@ vidi nikakav link. Redove pravi migracija `2026_10_29_090000` i noćni
 prepisuje. Checkpointi (`spirit_woods`, `escort`) nemaju red — nisu kill i
 stranica za „Escort" je stranica za riječ.
 
-Potvrđuje se u adminu (*GW2 Rule Sources* → **Check page**): akcija dohvati tu
+Potvrđuje se s `gw2:confirm source <id>` (pa isto s `--yes`): komanda dohvati tu
 jednu stranicu i pokaže **naslov**, ne status — dok wiki ne radi, svaki URL
 vraća 200 sa obavještenjem o održavanju, pa bi provjera statusa potvrdila stotinu
 stranica koje ne postoje. Članak se prepoznaje po sufiksu „ - Guild Wars 2 Wiki
 (GW2W)"; sve drugo se odbija. Dohvata se samo `/wiki/…` (robots.txt zabranjuje
-`index.php` i `Special:`), i samo kad urednik klikne — nikad automatski.
+`index.php` i `Special:`), i samo kad neko pokrene komandu — nikad automatski.
 
 Vodič za mount nosi ime koje igra daje mountu iz `gw2_reference`
 (`mounts_types`: naš URL kaže `turtle`, wiki „Siege Turtle"). Vodič o cijelom
@@ -3775,8 +3779,8 @@ u zbiru, osim coina. JSON-LD: `BreadcrumbList` na svim javnim GW2 stranicama,
 `Article` na vodičima, `WebApplication` na `/gw2/database` (sam `/gw2` je
 noindex). Namjerno **nije `Product`** — nema cijene u novcu ni prodavca.
 
-**6 — pregled vodiča i pravila**: akcija **Mark reviewed** u adminu (vodiči i
-pravila) upiše `reviewed_at`, `game_build` i `owner`, a potvrda nabroji
+**6 — pregled vodiča i pravila**: `gw2:confirm guide|rule <id> --by=ime --yes` (vodiči i
+pravila) upiše `reviewed_at`, `game_build` i `owner`, a ispis nabroji
 neprovjerene izvore. **Sam pregled je vlasnikov posao** — 17 vodiča i 12 pravila
 i dalje nisu pregledani.
 
@@ -3785,8 +3789,7 @@ neprovjereno**. Vremena se slažu u svakom izvoru; za 13 osnovnih bossova i sa
 ArenaNetovom UTC tabelom iz 2014. Drakkar i Of Mists and Monsters imaju samo
 community izvore. Waypointi i chat kodovi su iz `/v2/continents`. Trajanje je
 prazno — nijedan izvor ga ne daje, samo prozore tajmera koji se ne slažu. Red ide
-čitaocu tek kad ga neko provjeri u igri (admin → GW2 Events → bulk **Checked in
-game — publish**). Na `/gw2/tonight` tada piše „Not killed today" iz
+čitaocu tek kad ga neko provjeri u igri (`gw2:confirm event <id> --where="In game, datum" --yes`). Na `/gw2/tonight` tada piše „Not killed today" iz
 `account/worldbosses` — jedino što tajmeri bez ključa ne mogu.
 
 **8 — G8 i dnevna lista**: `gw2:sync-accounts --quick --force` u **23:30 UTC**
