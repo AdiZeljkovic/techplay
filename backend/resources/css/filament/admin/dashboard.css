@@ -111,7 +111,7 @@ h3.tp-eyebrow {
 }
 
 /* In one column: what was read first, and only then the long list. */
-@media (max-width: 68rem) {
+@media (max-width: 86rem) {
     .tp-first {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -137,8 +137,9 @@ h3.tp-eyebrow {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.625rem;
+    gap: 1rem;
     min-width: 0;
+    position: relative;
 }
 
 .tp-front__art {
@@ -166,20 +167,64 @@ a:hover > .tp-front__title {
     text-underline-offset: 0.2em;
 }
 
-.tp-front__foot {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.625rem;
+/* Two figures under a hairline, a label over each. The same on every plate. */
+.tp-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(max-content, 1fr));
+    gap: 1rem;
+    border-top: 1px solid var(--tp-line);
+    padding-top: 0.875rem;
+}
+
+.tp-facts dt {
     font-size: 0.8125rem;
+    line-height: 1.4;
     color: var(--tp-group-ink);
 }
 
-.tp-front__foot b {
+.tp-facts dd {
+    margin-top: 0.125rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
     font-weight: 600;
     color: var(--tp-lead-ink);
 }
 
+.tp-facts dd.tp-tone-warn {
+    color: var(--warning-600);
+}
+
+.dark .tp-facts dd.tp-tone-warn {
+    color: var(--warning-400);
+}
+
+/* Five to a row leave little room beside "2 weeks ago". */
+.tp-front__item .tp-facts {
+    gap: 0.625rem;
+}
+
+/* Takes the story down. In the corner of its picture, where a cross is looked for. */
+.tp-off {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.625rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background-color: #17151f;
+    color: #fff;
+}
+
+.tp-off svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.tp-off:hover {
+    background-color: var(--tp-plate);
+}
 /* A small action that must not compete with the work it sits beside. */
 .tp-quiet {
     display: inline-flex;
@@ -200,7 +245,7 @@ a:hover > .tp-front__title {
 }
 
 /* Narrower, the five become a list: five thumbnails in a row say nothing. */
-@media (max-width: 68rem) {
+@media (max-width: 86rem) {
     .tp-front {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -216,10 +261,53 @@ a:hover > .tp-front__title {
         margin: 0;
     }
 
-    .tp-front__foot {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
+    /* Beside a thumbnail the cross goes to the end of the title. */
+    .tp-front__item > a {
+        padding-inline-end: 3.25rem;
+    }
+
+    .tp-off {
+        top: 0;
+        right: 0;
+        width: 2.75rem;
+        height: 2.75rem;
+        background-color: var(--tp-fill);
+        color: var(--tp-label-ink);
+    }
+
+    .tp-off:hover {
+        color: #fff;
+    }
+
+    /* The line stands between two stories, and the figures under the title. */
+    .tp-front__item {
+        gap: 0.75rem;
+    }
+
+    .tp-front__item .tp-facts {
+        grid-template-columns: 3.75rem minmax(0, 1fr);
+        margin-inline-start: 7.875rem;
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    .tp-front__item + .tp-front__item {
+        border-top: 1px solid var(--tp-line);
+        padding-top: 1.25rem;
+    }
+
+    .tp-front__item + .tp-front__item .tp-off {
+        top: 1.25rem;
+    }
+}
+
+@media (max-width: 24rem) {
+    .tp-front__item .tp-facts {
+        grid-template-columns: 3.25rem minmax(0, 1fr);
+    }
+
+    .tp-front__item .tp-facts dd {
+        font-size: 1rem;
     }
 }
 
@@ -240,17 +328,8 @@ a:hover > .tp-front__title {
     font-size: 2.25rem;
 }
 
-.tp-desk__facts {
-    margin-top: 1rem;
-    padding-top: 0.875rem;
-    border-top: 1px solid var(--tp-line);
-    font-size: 0.875rem;
-    color: var(--tp-group-ink);
-}
-
-.tp-desk__facts b {
-    font-weight: 600;
-    color: var(--tp-lead-ink);
+.tp-desk .tp-facts {
+    margin-top: 1.125rem;
 }
 
 @media (max-width: 82rem) {

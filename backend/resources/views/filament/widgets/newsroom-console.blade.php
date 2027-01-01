@@ -22,17 +22,17 @@
                             @endif
                             <span class="tp-front__title">{{ $piece['title'] }}</span>
                         </a>
-                        <div class="tp-front__foot">
-                            <span>
-                                <b>{{ number_format($piece['readers']) }}</b> {{ $piece['readers'] === 1 ? 'reader' : 'readers' }},
-                                <span @class(['tp-tone-warn' => $piece['old']])>{{ $piece['since'] }}</span>
-                            </span>
-                            @if ($piece['mine'])
-                                <button type="button" class="tp-quiet" wire:click="unpin({{ $piece['id'] }})"
-                                        wire:confirm="Take this story off the homepage? It stays published." wire:loading.attr="disabled"
-                                        aria-label="Take {{ $piece['title'] }} off the homepage">Take off</button>
-                            @endif
-                        </div>
+                        <dl class="tp-facts">
+                            <div><dt>Readers</dt><dd>{{ number_format($piece['readers']) }}</dd></div>
+                            <div><dt>Published</dt><dd @class(['tp-tone-warn' => $piece['old']])>{{ $piece['since'] }}</dd></div>
+                        </dl>
+                        @if ($piece['mine'])
+                            <button type="button" class="tp-off" wire:click="unpin({{ $piece['id'] }})"
+                                    wire:confirm="Take this story off the homepage? It stays published." wire:loading.attr="disabled"
+                                    title="Take off the homepage" aria-label="Take {{ $piece['title'] }} off the homepage">
+                                <x-filament::icon icon="heroicon-m-x-mark" />
+                            </button>
+                        @endif
                     </li>
                 @endforeach
             </ol>
@@ -53,9 +53,10 @@
                     {{ $desk['lead']['value'] }}@if ($desk['lead']['unit'])<span class="tp-huge__unit">{{ $desk['lead']['unit'] }} quiet</span>@endif
                 </strong>
                 <span class="tp-sub">{{ $desk['note'] ?? 'No fixed rhythm yet.' }}</span>
-                <p class="tp-desk__facts">
-                    <b>{{ $desk['out'] }}</b> published, <b>{{ number_format($desk['reads']) }}</b> {{ $desk['reads'] === 1 ? 'read' : 'reads' }} in 30 days
-                </p>
+                <dl class="tp-facts">
+                    <div><dt>30-day stories</dt><dd>{{ $desk['out'] }}</dd></div>
+                    <div><dt>30-day reads</dt><dd>{{ number_format($desk['reads']) }}</dd></div>
+                </dl>
             </section>
         @endforeach
     </div>

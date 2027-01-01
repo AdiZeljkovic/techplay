@@ -849,7 +849,7 @@ Content Studio i ostalo.
 „ovdje si”, brisanje i jednu ploču na početnoj. Boje su na vrhu `theme.css`; `dashboard.css`, `articles.css`, `calendar.css` i
 `mobile.css` drže samo ono što je njihovo.
 
-- **Početna** (`NewsroomConsole`): pet članaka koji su na vrhu naslovne, s dugmetom „Take off”; News, Reviews, Hardware i Guides s danom
+- **Početna** (`NewsroomConsole`): pet članaka koji su na vrhu naslovne, s križićem u uglu slike koji ih skida; News, Reviews, Hardware i Guides s danom
   zadnje objave i čitaocima u 30 dana; „Recently published”, odakle se članak stavlja na naslovnu; „Most read” u 30 dana. Vlasnik je
   uklonio zbirne brojke, „On the desk”, „Coming out”, komentare i „To fix”: **na početnoj stoji samo ono po čemu redakcija nešto uradi.**
   Prijave na čekanju su broj u meniju, uz Reports.
