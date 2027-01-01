@@ -2,6 +2,8 @@
 
 namespace App\Filament\Components;
 
+use App\Models\Game;
+use App\Models\Guide;
 use App\Models\Media;
 use App\Services\ImageDimensionService;
 use App\Services\OwnLinks;
@@ -9,15 +11,17 @@ use App\Services\SeoCheck;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\View;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 
 /**
@@ -40,7 +44,7 @@ class SeoFields
      */
     public static function section(string $path, string $titleField = 'meta_title', string $descriptionField = 'meta_description'): Section
     {
-        $state = fn ($get, ?Model $record): array => static::state($get, $record, $titleField, $descriptionField);
+        $state = fn ($get, ?Model $record): array => static::state($get, $record, $titleField, $descriptionField, $path);
 
         return Section::make('SEO')
             ->id('seo')
@@ -59,6 +63,14 @@ class SeoFields
                         ->placeholder('gta 6 release date')
                         ->helperText('What somebody types into Google to find this. Two to four words work better than one.')
                         ->live(onBlur: true),
+
+                    TagsInput::make('related_phrases')
+                        ->label('Also searched as')
+                        ->placeholder('Type one and press Enter')
+                        ->helperText('Two to five other searches this piece answers. Google does not read this list: it reads the text, and the check says which of them the text still misses.')
+                        ->suggestions(fn ($get): array => static::suggestions($get, $path))
+                        ->rule('max:5')
+                        ->live(),
 
                     TextInput::make($titleField)
                         ->label('SEO title')
@@ -110,6 +122,16 @@ class SeoFields
                         ->key('own_links')
                         ->label('Link to our own pages')
                         ->extraAttributes(['class' => 'tp-links']),
+
+                    Text::make(fn (?Model $record): string => static::leadHere($record))
+                        ->visible(fn (?Model $record): bool => $record?->getOriginal('status') === 'published')
+                        ->extraAttributes(['class' => 'tp-links__count']),
+
+                    Actions::make(fn (?Model $record): array => static::incoming($record))
+                        ->key('incoming_links')
+                        ->label('Add a link to this page in')
+                        ->visible(fn (?Model $record): bool => $record?->getOriginal('status') === 'published')
+                        ->extraAttributes(['class' => 'tp-links']),
                 ])->columnSpan(['default' => 1, 'xl' => 2]),
             ]);
     }
@@ -120,11 +142,12 @@ class SeoFields
      *
      * @return array<string, mixed>
      */
-    public static function state(callable $get, ?Model $record = null, string $titleField = 'meta_title', string $descriptionField = 'meta_description'): array
+    public static function state(callable $get, ?Model $record = null, string $titleField = 'meta_title', string $descriptionField = 'meta_description', string $kind = 'news'): array
     {
         $cover = $get('featured_image_url');
 
         return [
+            'kind' => $kind,
             'title' => $get('title'),
             'slug' => $get('slug'),
             'excerpt' => $get('excerpt'),
@@ -132,6 +155,7 @@ class SeoFields
             'meta_title' => $get($titleField),
             'meta_description' => $get($descriptionField),
             'focus_keyword' => $get('focus_keyword'),
+            'related_phrases' => $get('related_phrases'),
             'featured_image_url' => $cover,
             'featured_image_alt' => $get('featured_image_alt'),
             // `guides` keeps no alt text, so nobody there can add one.
@@ -139,7 +163,7 @@ class SeoFields
             'is_noindex' => (bool) $get('is_noindex'),
             'is_live' => $record?->getOriginal('status') === 'published',
             'cover_width' => static::coverWidth($cover),
-            'rivals' => static::rivals((string) $get('focus_keyword'), $record),
+            ...OwnLinks::rivals((string) $get('focus_keyword'), (string) $get('content'), $record),
         ];
     }
 
@@ -155,16 +179,62 @@ class SeoFields
             ?? ($images->measure($cover)[0] ?? null);
     }
 
-    /** How many published pieces already go after the same phrase. */
-    private static function rivals(string $phrase, ?Model $record): int
+    /**
+     * The shapes people's searches take, on this piece's own game or phrase.
+     * A start for the list, not a count of anything: we have no search volumes.
+     *
+     * @return array<int, string>
+     */
+    private static function suggestions(callable $get, string $kind): array
     {
-        $phrase = mb_strtolower(trim($phrase));
+        $about = $get('game_id') ? Game::query()->whereKey((int) $get('game_id'))->value('name') : null;
+        $about = mb_strtolower(trim((string) ($about ?? $get('focus_keyword'))));
 
-        return $phrase === '' ? 0 : DB::table($record?->getTable() ?? 'articles')
-            ->where('status', 'published')
-            ->whereRaw('lower(trim(focus_keyword)) = ?', [$phrase])
-            ->when($record, fn ($query) => $query->where('id', '!=', $record->getKey()))
-            ->count();
+        return $about === '' ? [] : array_map(fn (string $shape): string => str_replace('*', $about, $shape), match ($kind) {
+            'reviews' => ['is * worth it', '* review', '* length', '* performance', '* platforms'],
+            'guides' => ['how to play *', '* tips', '* walkthrough', '* best build', '* beginner guide'],
+            'hardware' => ['* price', '* specs', '* release date', '* vs', 'is * worth it'],
+            default => ['* release date', '* price', '* platforms', '* trailer', '* gameplay'],
+        });
+    }
+
+    private static function leadHere(?Model $record): string
+    {
+        $count = $record === null ? 0 : OwnLinks::incoming($record)['count'];
+
+        return match ($count) {
+            0 => 'None of our pieces lead here yet.',
+            1 => 'One of our pieces leads here.',
+            default => "{$count} of our pieces lead here.",
+        };
+    }
+
+    /**
+     * Older pieces that could lead to this one. Pressing one changes a piece
+     * that is already on the site, so it asks first.
+     *
+     * @return array<Action>
+     */
+    private static function incoming(?Model $record): array
+    {
+        if ($record === null) {
+            return [];
+        }
+
+        return OwnLinks::incoming($record)['offers']->map(fn (Model $other): Action => Action::make('from-'.($other instanceof Guide ? 'guide-' : 'article-').$other->getKey())
+            ->label(new HtmlString('<span class="tp-links__page">'.e($other->title).'<small>'.e(Desk::of($other)['name'] ?? '').', '.e((string) $other->published_at?->format('j M Y')).'</small></span>'))
+            ->icon('heroicon-m-plus')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading('Add a link in that piece?')
+            ->modalDescription("“{$other->title}” is already on the site. It gets a link to this piece, and nothing else in it changes.")
+            ->modalSubmitActionLabel('Add the link')
+            ->visible(fn (): bool => auth()->user()?->can('update', $other) ?? false)
+            ->action(function () use ($other, $record): void {
+                OwnLinks::leadFrom($other->fresh(), $record);
+
+                Notification::make()->success()->title('Linked')->body("“{$other->title}” now leads here.")->send();
+            }))->all();
     }
 
     /** @return array<Action> */

@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\Schema;
 
 class SitemapController extends Controller
 {
+    /** When there was last something new to read, not when the row last moved. */
+    private const TEXT_DATE = 'coalesce(content_updated_at, published_at, created_at)';
+
     private string $frontendUrl;
 
     private string $apiUrl;
@@ -134,14 +137,14 @@ class SitemapController extends Controller
          * nothing, and it then ignores the true ones beside it.
          */
         $lastmod = Cache::remember('sitemap.index.lastmod.v2', 300, function () {
-            $article = Article::where('status', 'published')->max('updated_at');
+            $article = Article::where('status', 'published')->max(DB::raw(self::TEXT_DATE));
 
             return array_map(fn ($at) => Carbon::parse($at)->toIso8601String(), array_filter([
                 'sitemap-articles.xml' => $article,
                 'sitemap-categories.xml' => $article,
                 'sitemap-news.xml' => $article,
                 'sitemap-images.xml' => $article,
-                'sitemap-guides.xml' => Guide::where('status', 'published')->max('updated_at'),
+                'sitemap-guides.xml' => Guide::where('status', 'published')->max(DB::raw(self::TEXT_DATE)),
                 'sitemap-products.xml' => Product::where('is_active', true)->max('updated_at'),
                 'sitemap-series.xml' => GameSeries::indexable()->max('updated_at'),
                 'sitemap-games-sought.xml' => Game::sought()->originals()->max('updated_at'),
@@ -259,10 +262,10 @@ class SitemapController extends Controller
         $stories = Article::query()
             ->where('status', 'published')
             ->join('categories', 'categories.id', '=', 'articles.category_id')
-            ->selectRaw('categories.type as type, max(articles.updated_at) as at')
+            ->selectRaw('categories.type as type, max(coalesce(articles.content_updated_at, articles.published_at, articles.created_at)) as at')
             ->groupBy('categories.type')
             ->pluck('at', 'type');
-        $guides = Guide::where('status', 'published')->max('updated_at');
+        $guides = Guide::where('status', 'published')->max(DB::raw(self::TEXT_DATE));
         $changed = array_filter([
             '/' => $stories->max(),
             '/news' => $stories['news'] ?? null,
@@ -327,9 +330,11 @@ class SitemapController extends Controller
         $xml = $this->xmlHeader();
 
         $articles = Article::where('status', 'published')
+            ->where(fn ($query) => $query->whereNull('is_noindex')->orWhere('is_noindex', false))
             ->with('category:id,type')
-            ->select('slug', 'category_id', 'updated_at')
-            ->orderBy('updated_at', 'desc')
+            ->select('slug', 'category_id')
+            ->selectRaw(self::TEXT_DATE.' as changed_at')
+            ->orderByDesc('changed_at')
             ->limit(10000)
             ->get();
 
@@ -338,7 +343,7 @@ class SitemapController extends Controller
             $type = self::getArticleTypePath($categoryType);
             $xml .= $this->urlEntry(
                 "{$this->frontendUrl}/{$type}/{$article->slug}",
-                $article->updated_at->toIso8601String(),
+                $article->changed_at ? Carbon::parse($article->changed_at)->toIso8601String() : null,
                 'weekly',
                 '0.7'
             );
@@ -372,7 +377,7 @@ class SitemapController extends Controller
         $rows = Article::query()
             ->where('status', 'published')
             ->join('categories', 'categories.id', '=', 'articles.category_id')
-            ->selectRaw('categories.slug as slug, count(*) as total, max(articles.updated_at) as changed')
+            ->selectRaw('categories.slug as slug, count(*) as total, max(coalesce(articles.content_updated_at, articles.published_at, articles.created_at)) as changed')
             ->groupBy('categories.slug')
             ->get();
         $changed = $rows->pluck('changed', 'slug')->map(fn ($at) => Carbon::parse($at)->toIso8601String());
@@ -427,7 +432,7 @@ class SitemapController extends Controller
         $levels = Guide::query()
             ->where('status', 'published')
             ->whereIn('difficulty', ['beginner', 'intermediate', 'advanced'])
-            ->selectRaw('difficulty, max(updated_at) as changed')
+            ->selectRaw('difficulty, max('.self::TEXT_DATE.') as changed')
             ->groupBy('difficulty')
             ->toBase()
             ->pluck('changed', 'difficulty');
@@ -449,8 +454,9 @@ class SitemapController extends Controller
 
         $guides = Guide::where('status', 'published')
             ->where('is_noindex', false)
-            ->select('slug', 'updated_at')
-            ->orderBy('updated_at', 'desc')
+            ->select('slug')
+            ->selectRaw(self::TEXT_DATE.' as changed_at')
+            ->orderByDesc('changed_at')
             ->limit(5000)
             ->get();
 
@@ -461,7 +467,7 @@ class SitemapController extends Controller
         foreach ($guides as $guide) {
             $xml .= $this->urlEntry(
                 "{$this->frontendUrl}/guides/{$guide->slug}",
-                $guide->updated_at->toIso8601String(),
+                $guide->changed_at ? Carbon::parse($guide->changed_at)->toIso8601String() : null,
                 'monthly',
                 '0.6'
             );
@@ -521,6 +527,7 @@ class SitemapController extends Controller
         // onward as the sole entry, and Google News rejects a future
         // publication date outright, so the feed was rejected with it.
         $articles = Article::where('status', 'published')
+            ->where(fn ($query) => $query->whereNull('is_noindex')->orWhere('is_noindex', false))
             ->whereBetween('published_at', [now()->subHours(48), now()])
             ->with('category:id,type')
             ->select('slug', 'category_id', 'title', 'published_at')
@@ -565,6 +572,7 @@ class SitemapController extends Controller
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'."\n";
 
         $articles = Article::where('status', 'published')
+            ->where(fn ($query) => $query->whereNull('is_noindex')->orWhere('is_noindex', false))
             ->whereNotNull('featured_image_url')
             ->with('category:id,type')
             ->select('slug', 'category_id', 'title', 'featured_image_url', 'updated_at')

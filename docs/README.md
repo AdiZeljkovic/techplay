@@ -879,7 +879,21 @@ Content Studio i ostalo.
 - **Granice dužine su savjet, nikad `maxLength()`.** Taj atribut pregledač sprovodi ćutke: 14 naslova je odsječeno na stotom znaku a da niko
   nije znao. Brojač mijenja boju, a tvrda granica je `rule('max:N')`, koja se žali naglas.
 - **SEO ocjenu računa samo `Services/SeoCheck`**: dugme „SEO 82” pored objave i spisak u odjeljku čitaju isto, pa se ne mogu razići. Ocjena je
-  zbir težina do 100. Google prikaz (`search-preview.blade.php`) čita formu u pregledaču i ne zove server.
+  udio osvojenih od mogućih težina; provjera koja se na tekst ne odnosi (izvor kod recenzije, slika u kratkoj vijesti) ne ulazi u račun.
+  Ponavljanje fraze nosi malo, a naslov, veze i naslovna slika mnogo. Google prikaz (`search-preview.blade.php`) čita formu u pregledaču i ne zove server.
+- **Jedna glavna fraza i do pet „Also searched as”** (`related_phrases`). Google spisak ključnih riječi ne čita; polje postoji da provjera kaže
+  na koju od tih pretraga tekst još ne odgovara. Odgovor znači da su sve njene riječi u istom pasusu ili podnaslovu.
+- **Glavni tekst za frazu** je onaj koji je najviše čitan (`OwnLinks::rivals()`, isto pravilo u `SeoAudit`). Ostali dobiju pune bodove kad
+  vode na njega.
+- **Stranica SEO** (`/admin/seo`, `Services/SeoAudit`) provuče sve objave kroz isti `SeoCheck` i doda ono što jedan tekst o sebi ne zna: ko
+  vodi na njega i ko dijeli frazu. Redoslijed je (koliko fali do 100) × korijen čitalaca u 90 dana. Računa se cijelo za ispod sekunde i čuva
+  deset minuta u kešu, bez kolona u bazi. Recenzija i vodič stariji od godine dolaze pod „Due for a look”; „Still right” upiše
+  `seo_checked_at` i ne dira datum koji čitalac vidi.
+- **„Add a link to this page in”** mijenja drugi, već objavljen tekst, pa traži potvrdu i pravo na njega. Veza ide na frazu, a na golo ime
+  igre nikad: to mjesto pripada stranici igre.
+- **Datum izmjene je `content_updated_at`, a ne `updated_at`.** Upisuje ga `Support/TextDate` kad se u objavljenom tekstu promijeni bar osam
+  riječi ili ocjena. Slika, veza, istaknuto mjesto i sitna ispravka ga ne diraju. Čitaju ga `dateModified`, „Updated” uz datum i `<lastmod>`.
+  Do januara 2027. je 628 članaka tvrdilo da je mijenjano 28. 8. 2026., jer je tog dana prošla skripta. Čuva `SeoDeskTest`.
 - **SEO naslov koji je samo početak naslova ne važi.** Dugmad „Fill from the headline” su ga sjekla na 60 znakova, pa je 178 od 875 objava
   Googleu slalo „…returning as Jack Sparrow in”. Isto pravilo stoji na tri mjesta i mijenja se zajedno: `SeoCheck::title()`,
   `frontend/lib/searchCopy.ts` i prikaz u panelu. Zato je popravilo stare objave bez diranja baze. Opis radi isto.
@@ -942,6 +956,8 @@ nisu puštene (`products`, `orders`). Prazni ostaci bez modela (`videos`, `faq_i
   `games_hub_weighed` (30. 12. 2026.), na izrazu iz `GameController::WEIGHED`. Vidi [Zamke](#16-zamke).
 - `games.copy_of` (31. 12. 2026.) je id igre čiju stranicu ova ponavlja, ili prazno. Upisuje ga samo
   `games:mark-copies`, svake noći ispočetka. Vidi [SEO](#12-seo).
+- `articles` i `guides` imaju `related_phrases` (json), `content_updated_at` i `seo_checked_at` (migracija
+  `2027_01_02_090000`). Datum teksta je za stare članke uzet iz `content_versions`, gdje ga ima. Vidi §7.
 - `user_games.sources` je `json` — **ne** `text[]`
 - Igre dolaze iz agregatora prodavnica (`Services/Releases/`), IGDB je bio
   jednokratni uvoz 20–21. 8. 2026, ne izvor. Staging tabele (`igdb_raw`, 8,16 M

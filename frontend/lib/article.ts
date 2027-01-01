@@ -160,6 +160,12 @@ function gameLink(html: string, name: string, slug: string) {
   }).join("");
 }
 
+/* Said beside the date only when the text changed on a later day; a correction an hour after publishing is the same story. */
+function revised(a: any) {
+  const { published, modified } = articleDates(a);
+  return modified && pretty(modified) !== pretty(published) ? { updated: pretty(modified), updatedIso: modified } : { updated: undefined, updatedIso: undefined };
+}
+
 /* A story about the Demon Slayer film carries the game of the same name, and the film is what its text means. */
 const onScreen = (a: any) => /movies/i.test(a.category?.name ?? "");
 
@@ -213,7 +219,7 @@ export async function getArticle(slug: string, k?: string) {
   return {
     id: Number(a.id), ld: facts(a, s.kind, slug, a.art), slug, form, html: a.game?.slug && !onScreen(a) ? gameLink(html, clean(a.game.name), a.game.slug) : html, toc, score, word: score != null ? word(score) : undefined,
     title: clean(a.title).replace(/\s*[-–]\s*review$/i, "").replace(/\s*\(FULL GUIDE\)/i, ""), dek: tidy(clean(a.excerpt ?? "")), art: a.art, artAlt: clean(a.featured_image_alt ?? ""), artW: a.art_w, artH: a.art_h, tint: a.tint,
-    date: pretty(a.published_at), iso: a.published_at, read: a.reading_time ?? `${Math.ceil(words / 200)} min read`, words,
+    date: pretty(a.published_at), iso: a.published_at, ...revised(a), read: a.reading_time ?? `${Math.ceil(words / 200)} min read`, words,
     section: SECTION[s.kind], sectionHref: `/${PATH[s.kind]}`, category: s.kind === "guides" ? clean(g.name ?? "") : clean(a.category?.name ?? ""), url: `${ORIGIN}/${PATH[s.kind]}/${slug}`, kind: s.kind, hw, difficulty: a.difficulty as string | undefined, level: LEVEL[a.difficulty] ?? 0, steps: (a.steps ?? []).filter((x: any) => x?.title || x?.description).map((x: any) => ({ ...x, image: abs(x.image) })) as any[],
     author: { name, avatar: a.author?.avatar_url, bio: clean(a.author?.bio ?? ""), href: `/author/${a.author?.author_slug || a.author?.username}`, initials: name.split(" ").map((w: string) => w[0]).join("").slice(0, 2) },
     game: g.slug ? { slug: g.slug, name: clean(g.name), cover: g.cover_url, released: pretty(released), upcoming: left != null && left > 0, plats, genres, world: w, media, still: w.screens[0]?.thumb, studios: w.studios, hours: w.hours, oc: g.critic_scores?.opencritic?.score ? { score: g.critic_scores.opencritic.score, tier: g.critic_scores.opencritic.tier } : null } : null,

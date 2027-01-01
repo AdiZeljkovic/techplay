@@ -51,6 +51,7 @@ const By = ({ a }: { a: A }) => (
       <a href={a.author.href}><b>{a.author.name}</b></a>
       <small>
         <time dateTime={a.iso}>{a.date}</time>
+        {a.updated && <span>Updated <time dateTime={a.updatedIso}>{a.updated}</time></span>}
         <span>{a.read}</span>
         {a.level > 0 && <span className="sylv"><span aria-hidden="true">{[1, 2, 3].map((k) => <i key={k} className={k <= a.level ? "on" : undefined} />)}</span>{a.difficulty}</span>}
       </small>

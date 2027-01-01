@@ -18,6 +18,7 @@ use App\Services\QuestService;
 use App\Services\RevalidationService;
 use App\Services\ReviewScore;
 use App\Services\SanitizationService;
+use App\Support\TextDate;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 
@@ -65,6 +66,8 @@ class ArticleObserver
         if ($article->isDirty('review_data') && ReviewScore::isNew($article->review_data)) {
             $article->review_score = ReviewScore::final($article->review_data);
         }
+
+        TextDate::stamp($article);
 
         // The content↔game spine: anything written about a game links to it
         // the moment it is saved, so the game page collects it and the

@@ -26,6 +26,7 @@ class Guide extends Model
         'seo_title',
         'seo_description',
         'focus_keyword',
+        'related_phrases',
         'canonical_url',
         'is_noindex',
         'status',
@@ -36,6 +37,9 @@ class Guide extends Model
         'steps' => 'array',
         'is_noindex' => 'boolean',
         'published_at' => 'datetime',
+        'content_updated_at' => 'datetime',
+        'seo_checked_at' => 'datetime',
+        'related_phrases' => 'array',
     ];
 
     public function author(): BelongsTo

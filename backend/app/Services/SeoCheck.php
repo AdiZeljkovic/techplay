@@ -28,7 +28,19 @@ class SeoCheck
     /** Discover shows a large picture from this width up. */
     public const COVER_WIDTH = 1200;
 
-    private const LIMITS = ['phrase' => 10, 'title' => 15, 'phrase_title' => 15, 'phrase_opening' => 5, 'phrase_description' => 5, 'phrase_address' => 5, 'description' => 10, 'length' => 5, 'headings' => 10, 'links' => 10, 'cover' => 10];
+    /** A text this long needs breaking up, pictures, and answers to more than one search. */
+    public const LONG = 500;
+
+    /**
+     * What each check is worth. What the reader sees in the results and what
+     * ties the site together weigh most; repeating the phrase weighs little.
+     * A check that does not apply to a piece is left out of the sum, so a
+     * review loses nothing for having no source to link.
+     */
+    private const LIMITS = [
+        'phrase' => 8, 'title' => 12, 'phrase_title' => 12, 'description' => 8, 'phrase_description' => 3, 'phrase_address' => 3,
+        'phrase_opening' => 6, 'related' => 6, 'length' => 4, 'headings' => 8, 'links' => 10, 'sources' => 6, 'pictures' => 4, 'cover' => 10,
+    ];
 
     /**
      * @param  array<string, mixed>  $state
@@ -43,11 +55,17 @@ class SeoCheck
         $shown = static::title($title, $state['meta_title'] ?? null);
         $description = static::description($state['excerpt'] ?? null, $state['meta_description'] ?? null);
 
+        $related = array_values(array_filter(array_map(fn (mixed $one): string => trim((string) $one), (array) ($state['related_phrases'] ?? []))));
+
         $checks = [];
-        $score = 0;
+        $score = 0.0;
+        $possible = array_sum(self::LIMITS);
+        $skip = function (string $id) use (&$possible): void {
+            $possible -= self::LIMITS[$id];
+        };
         $add = function (string $id, string $tone, string $label, ?string $hint = null, ?float $share = null) use (&$checks, &$score): void {
             $checks[] = ['id' => $id, 'tone' => $tone, 'label' => $label, 'hint' => $hint];
-            $score += (int) round((self::LIMITS[$id] ?? 0) * ($share ?? ($tone === 'good' ? 1 : 0)));
+            $score += (self::LIMITS[$id] ?? 0) * ($share ?? ($tone === 'good' ? 1 : 0));
         };
 
         if ($state['is_noindex'] ?? false) {
@@ -56,9 +74,15 @@ class SeoCheck
 
         // ── the phrase it should be found by ────────────────────────────────
         $rivals = (int) ($state['rivals'] ?? 0);
+        $main = $state['main'] ?? null;
         match (true) {
             $phrase === '' => $add('phrase', 'bad', 'No search phrase', 'Write what somebody would type into Google to find this. Four more checks use it.'),
-            $rivals >= 3 => $add('phrase', 'warn', "{$rivals} of our pieces already use “{$phrase}”", 'They compete with each other. Add what is new here, such as a date, a platform or a name.', 0.5),
+            $rivals >= 3 && ! str_contains($phrase, ' ') => $add('phrase', 'warn', "“{$phrase}” is too broad: {$rivals} other pieces use it", 'Say which part of it this piece is about, in two to four words.', 0.4),
+            $rivals > 0 && ($state['is_main'] ?? false) => $add('phrase', 'good', "Our main piece on “{$phrase}”"),
+            $rivals > 0 && ($main['linked'] ?? false) => $add('phrase', 'good', "Leads to our main piece on “{$phrase}”"),
+            $rivals > 0 => $add('phrase', 'warn', $rivals === 1 ? "Another piece of ours uses “{$phrase}”" : "{$rivals} other pieces of ours use “{$phrase}”", filled($main['title'] ?? null)
+                ? "“{$main['title']}” is read most. Link to it, or add what is new here to the phrase."
+                : 'Link to the one that is read most, or add what is new here to the phrase.', 0.5),
             default => $add('phrase', 'good', "Search phrase: {$phrase}"),
         };
 
@@ -114,11 +138,23 @@ class SeoCheck
                 ? $add('length', 'good', "{$words} words")
                 : $add('length', 'warn', "{$words} words", 'Fine for a short story, if it says something the others do not.', 0.5);
 
+            if ($words < 300) {
+                $skip('related');
+            } elseif ($related === []) {
+                $add('related', 'warn', 'No other searches written down', 'Add two or three under “Also searched as”, and answer them in the text.');
+            } else {
+                $open = array_values(array_filter($related, fn (string $one): bool => ! static::answers($content, $one)));
+                $open === []
+                    ? $add('related', 'good', count($related) === 1 ? 'The other search is answered' : 'All '.count($related).' other searches are answered')
+                    : $add('related', 'warn', (count($related) - count($open)).' of '.count($related).' other searches are answered', 'Not in the text yet: '.implode(', ', $open).'.', 1 - count($open) / count($related));
+            }
+
             preg_match('/<h([1-6])\b/i', $content, $first);
             match (true) {
                 $words < 300 && $first === [] => $add('headings', 'good', 'Short enough to do without subheadings'),
                 $first === [] => $add('headings', 'bad', 'No subheadings', 'Break the text up with an H2 every few paragraphs.'),
                 $first[1] !== '2' => $add('headings', 'warn', "The first subheading is an H{$first[1]}", 'Start with H2. H3 belongs under one.', 0.4),
+                $words >= self::LONG && $phrase !== '' && ! static::inHeadings($content, [$phrase, ...$related]) => $add('headings', 'warn', 'No subheading says what people search for', 'Make one of them the question itself, such as “When does it come out?”, with the answer right under it.', 0.7),
                 default => $add('headings', 'good', 'Subheadings are in order'),
             };
 
@@ -126,10 +162,25 @@ class SeoCheck
                 ? $add('links', 'good', 'Leads to other pages of ours')
                 : $add('links', 'bad', 'No link to our own pages', 'They keep the reader here and show Google what belongs together. Add one from the list below.');
 
-            $bare = preg_match_all('/<img\b(?![^>]*\balt="[^"]*\S[^"]*")[^>]*>/i', $content);
-            if ($bare > 0) {
-                $add('pictures', 'warn', $bare === 1 ? 'A picture in the text has no alt text' : "{$bare} pictures in the text have no alt text", 'Click the picture in the text to describe it.');
+            // A review is its own source, and so is a guide somebody played through.
+            if (in_array($state['kind'] ?? 'news', ['reviews', 'guides'], true)) {
+                $skip('sources');
+            } elseif (static::outsideLinks($content) > 0) {
+                $add('sources', 'good', 'Leads to its source');
+            } elseif (preg_match('/\b(according to|reports?|reported|told|via|spotted by|revealed by|interview with)\b/i', strip_tags($content))) {
+                $add('sources', 'bad', 'Names a source without a link', 'Link the page it came from. Readers and Google both look for it.');
+            } else {
+                $add('sources', 'warn', 'No link to a source', 'Link the announcement or the page it came from. If it is our own finding, say so in the text.', 0.5);
             }
+
+            $bare = preg_match_all('/<img\b(?![^>]*\balt="[^"]*\S[^"]*")[^>]*>/i', $content);
+            $shows = (bool) preg_match('~<(?:img|iframe|video|blockquote)\b|youtu\.?be~i', $content);
+            match (true) {
+                $bare > 0 => $add('pictures', 'warn', $bare === 1 ? 'A picture in the text has no alt text' : "{$bare} pictures in the text have no alt text", 'Click the picture in the text to describe it.', 0.5),
+                $shows => $add('pictures', 'good', 'Shows something along the way'),
+                $words >= self::LONG => $add('pictures', 'warn', 'Long text without a picture or a video', 'Our own screenshot is the best one.'),
+                default => $skip('pictures'),
+            };
         }
 
         // ── the cover ───────────────────────────────────────────────────────
@@ -142,7 +193,7 @@ class SeoCheck
             default => $add('cover', 'good', 'Cover is in order'),
         };
 
-        return ['score' => min(100, $score), 'started' => $title !== '' || $words > 0, 'checks' => $checks];
+        return ['score' => min(100, (int) round(100 * $score / $possible)), 'started' => $title !== '' || $words > 0, 'checks' => $checks];
     }
 
     /**
@@ -203,10 +254,56 @@ class SeoCheck
         return Str::words(Str::squish($text), 100, '');
     }
 
+    /** Whether one paragraph or heading has the whole phrase; scattered over a long text it answers nothing. */
+    private static function answers(string $html, string $phrase): bool
+    {
+        foreach (preg_split('~</(?:p|li|h[1-6]|td|th|blockquote)>~i', $html) ?: [] as $block) {
+            if (static::has(html_entity_decode(strip_tags($block), ENT_QUOTES | ENT_HTML5), $phrase)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * A heading with at least half the words of one of the phrases: "When does
+     * it come out on PC?" will never repeat "gta 6 pc release date" whole.
+     *
+     * @param  array<int, string>  $phrases
+     */
+    private static function inHeadings(string $html, array $phrases): bool
+    {
+        preg_match_all('~<h[2-4]\b[^>]*>(.*?)</h[2-4]>~is', $html, $headings);
+
+        foreach ($headings[1] as $heading) {
+            $heading = ' '.static::flat(html_entity_decode(strip_tags($heading), ENT_QUOTES | ENT_HTML5)).' ';
+
+            foreach ($phrases as $phrase) {
+                $words = array_filter(explode(' ', static::flat($phrase)));
+                $there = array_filter($words, fn (string $word): bool => str_contains($heading, " {$word} "));
+
+                if ($words !== [] && count($there) * 2 >= count($words)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static function ownLinks(string $html): int
     {
-        $site = preg_quote((string) parse_url((string) config('app.site_url'), PHP_URL_HOST), '~');
+        return (int) preg_match_all('~<a\b[^>]*href="(?:https?://'.static::ourHosts().')?/(?!/)[^"]+"~i', $html);
+    }
 
-        return (int) preg_match_all('~<a\b[^>]*href="(?:https?://(?:(?:www\.)?techplay\.gg|'.$site.')(?::\d+)?)?/(?!/)[^"]+"~i', $html);
+    private static function outsideLinks(string $html): int
+    {
+        return (int) preg_match_all('~<a\b[^>]*href="https?://(?!'.static::ourHosts().'[/"])[^"]+"~i', $html);
+    }
+
+    private static function ourHosts(): string
+    {
+        return '(?:(?:www\.)?techplay\.gg|'.preg_quote((string) parse_url((string) config('app.site_url'), PHP_URL_HOST), '~').')(?::\d+)?';
     }
 }

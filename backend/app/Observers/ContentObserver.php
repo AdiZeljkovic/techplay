@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Jobs\SubmitIndexNow;
 use App\Models\Article;
+use App\Services\SeoAudit;
 use App\Support\Copy;
 use Illuminate\Support\Facades\App;
 
@@ -31,6 +32,8 @@ class ContentObserver
      */
     public function saved(Article $article): void
     {
+        SeoAudit::forget();
+
         if ($article->status === 'published') {
             $this->submitUrl($article);
         }
@@ -41,6 +44,8 @@ class ContentObserver
      */
     public function deleted(Article $article): void
     {
+        SeoAudit::forget();
+
         if ($article->status === 'published') {
             $this->submitUrl($article);
         }

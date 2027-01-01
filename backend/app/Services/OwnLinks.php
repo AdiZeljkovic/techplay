@@ -8,6 +8,7 @@ use App\Models\Game;
 use App\Models\Guide;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 /**
@@ -35,6 +36,11 @@ class OwnLinks
 
         if ($game) {
             $found += static::entry($game);
+        }
+
+        // The piece the others on this phrase should lead to comes before them.
+        if ($main = static::rivals($phrase, $content, $self)['main']) {
+            $found[$main['key']] = ['title' => $main['title'], 'kind' => 'Main piece on “'.trim($phrase).'”', 'url' => $main['url'], 'mention' => null];
         }
 
         foreach (static::pieces($phrase, $game?->id, $self) as $piece) {
@@ -115,8 +121,87 @@ class OwnLinks
         return $url === null ? [] : [($page instanceof Guide ? 'guide-' : 'article-').$page->getKey() => ['title' => $page->title, 'kind' => Desk::of($page)['name'], 'url' => $url, 'mention' => null]];
     }
 
+    /**
+     * Who else goes after the same phrase, and which of them is the one to lead
+     * to: the one most people have read.
+     *
+     * @return array{rivals: int, is_main: bool, main: array{key: string, title: string, kind: string, url: string, linked: bool}|null}
+     */
+    public static function rivals(string $phrase, string $content, ?Model $self = null): array
+    {
+        $phrase = mb_strtolower(trim($phrase));
+        $none = ['rivals' => 0, 'is_main' => false, 'main' => null];
+
+        if ($phrase === '') {
+            return $none;
+        }
+
+        $same = fn (Builder $query): Builder => $query->where('status', 'published')->whereRaw('lower(trim(focus_keyword)) = ?', [$phrase])->latest('published_at');
+        $users = $same(Article::query()->select(['id', 'title', 'slug', 'status', 'category_id', 'published_at'])->with('category:id,type'))->get()->toBase()
+            ->concat($same(Guide::query()->select(['id', 'title', 'slug', 'status', 'published_at']))->get());
+        $others = $users->reject(fn (Model $piece): bool => $self !== null && $piece->is($self));
+
+        if ($others->isEmpty()) {
+            return $none;
+        }
+
+        $readers = Readers::of($users);
+        $first = $users->sortByDesc(fn (Model $piece): int => $readers[Readers::path($piece)] ?? 0)->first();
+        $page = static::entry($first);
+
+        return [
+            'rivals' => $others->count(),
+            'is_main' => $self !== null && $first->is($self),
+            'main' => $page === [] || ($self !== null && $first->is($self)) ? null
+                : ['key' => array_key_first($page), ...Arr::only(reset($page), ['title', 'kind', 'url']), 'linked' => static::linked($content, reset($page)['url'])],
+        ];
+    }
+
+    /**
+     * The other direction: how many of our pieces lead to this one, and which
+     * older ones on the same subject could.
+     *
+     * @return array{count: int, offers: Collection<int, Model>}
+     */
+    public static function incoming(Model $piece): array
+    {
+        $piece instanceof Article && $piece->loadMissing('category:id,type');
+
+        $path = Readers::path($piece);
+
+        if ($path === null) {
+            return ['count' => 0, 'offers' => collect()];
+        }
+
+        $leads = fn (Builder $query): Builder => $query->where('status', 'published')->where('content', 'like', '%'.$path.'"%');
+        $count = $leads(Article::query())->when($piece instanceof Article, fn ($q) => $q->whereKeyNot($piece->getKey()))->count()
+            + $leads(Guide::query())->when($piece instanceof Guide, fn ($q) => $q->whereKeyNot($piece->getKey()))->count();
+
+        $offers = static::pieces((string) $piece->focus_keyword, $piece->game_id, $piece, text: true)
+            ->reject(fn (Model $other): bool => static::linked((string) $other->content, $path))
+            ->take(4)
+            ->values();
+
+        return ['count' => $count, 'offers' => $offers];
+    }
+
+    /**
+     * Puts a link to one piece into the text of another that is already out.
+     *
+     * On the phrase, where the other text has it. Never on the bare name of a
+     * game: that is the place for the game's own page.
+     */
+    public static function leadFrom(Model $other, Model $to): void
+    {
+        $url = (string) Desk::siteUrl($to);
+        $phrase = trim((string) $to->focus_keyword);
+        $named = $to->game_id && SeoCheck::has((string) Game::query()->whereKey($to->game_id)->value('name'), $phrase);
+
+        $other->update(['content' => static::place((string) $other->content, (string) $to->title, $url, str_contains($phrase, ' ') && ! $named ? $phrase : null)]);
+    }
+
     /** @return Collection<int, Model> */
-    private static function pieces(string $phrase, ?int $gameId, ?Model $self, int $minimum = 3): Collection
+    private static function pieces(string $phrase, ?int $gameId, ?Model $self, int $minimum = 3, bool $text = false): Collection
     {
         $phrase = trim($phrase);
 
@@ -134,11 +219,13 @@ class OwnLinks
             ->latest('published_at')
             ->limit(self::LIMIT);
 
-        $articles = $about(Article::query()->select(['id', 'title', 'slug', 'status', 'category_id', 'game_id', 'published_at'])->with('category:id,type'))
+        $with = $text ? ['content'] : [];
+
+        $articles = $about(Article::query()->select(['id', 'title', 'slug', 'status', 'category_id', 'game_id', 'published_at', ...$with])->with('category:id,type'))
             ->when($self instanceof Article, fn (Builder $query) => $query->whereKeyNot($self->getKey()))
             ->get();
 
-        $guides = $about(Guide::query()->select(['id', 'title', 'slug', 'status', 'game_id', 'published_at']))
+        $guides = $about(Guide::query()->select(['id', 'title', 'slug', 'status', 'game_id', 'published_at', ...$with]))
             ->when($self instanceof Guide, fn (Builder $query) => $query->whereKeyNot($self->getKey()))
             ->get();
 

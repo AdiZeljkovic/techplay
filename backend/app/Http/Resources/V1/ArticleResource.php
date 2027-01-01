@@ -192,8 +192,10 @@ class ArticleResource extends JsonResource
             // from it rather than using published_at_human.
             'published_at' => $this->published_at,
 
-            // updated_at is only ever read for a detail page's dateModified.
+            // dateModified is content_updated_at: the row moves for a pin or a
+            // cover too, and a maintenance run once moved 628 of them in a day.
             'updated_at' => $this->when($detail, $this->updated_at),
+            'content_updated_at' => $this->when($detail, $this->content_updated_at),
 
             'views' => $this->views ?? 0,
         ];

@@ -29,6 +29,6 @@ class CreateGuide extends CreateRecord
     /** `guides` keeps the search title and description in columns of its own names. */
     protected function seoState(callable $get): array
     {
-        return SeoFields::state($get, null, 'seo_title', 'seo_description');
+        return SeoFields::state($get, null, 'seo_title', 'seo_description', 'guides');
     }
 }

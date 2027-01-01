@@ -26,6 +26,7 @@ class Article extends Model
         'game_id',
         'is_featured_in_hero',
         'focus_keyword',
+        'related_phrases',
         'canonical_url',
         'is_noindex',
         'status',
@@ -41,6 +42,9 @@ class Article extends Model
     protected $casts = [
         'is_featured_in_hero' => 'boolean',
         'published_at' => 'datetime',
+        'content_updated_at' => 'datetime',
+        'seo_checked_at' => 'datetime',
+        'related_phrases' => 'array',
         'review_data' => 'array',
         'review_score' => 'decimal:1',
         'tags' => 'array',

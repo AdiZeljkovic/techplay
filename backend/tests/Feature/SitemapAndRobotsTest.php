@@ -196,7 +196,7 @@ class SitemapAndRobotsTest extends TestCase
     public function test_the_index_makes_up_no_dates(): void
     {
         $this->articleIn('news-gaming', 'news');
-        Article::query()->update(['updated_at' => '2026-03-01 10:00:00']);
+        Article::query()->update(['published_at' => '2026-03-01 10:00:00']);
 
         $body = $this->get('/sitemap.xml')->assertOk()->getContent();
 

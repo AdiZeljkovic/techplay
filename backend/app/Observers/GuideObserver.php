@@ -9,6 +9,8 @@ use App\Services\ContentGameLinker;
 use App\Services\DiscordAnnouncer;
 use App\Services\RevalidationService;
 use App\Services\SanitizationService;
+use App\Services\SeoAudit;
+use App\Support\TextDate;
 use Illuminate\Support\Facades\Cache;
 
 class GuideObserver
@@ -43,6 +45,8 @@ class GuideObserver
                 return $step;
             }, $guide->steps);
         }
+
+        TextDate::stamp($guide);
 
         // Same spine as articles: a guide about a game belongs to it.
         if ($guide->game_id === null && filled($guide->title)) {
@@ -118,5 +122,6 @@ class GuideObserver
          */
         Cache::forget(CacheService::articleShowKey('guide', $guide->slug));
         CacheService::forgetListings('guides');
+        SeoAudit::forget();
     }
 }

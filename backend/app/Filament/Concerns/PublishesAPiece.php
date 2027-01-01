@@ -117,7 +117,9 @@ trait PublishesAPiece
     /** @return array<string, mixed> */
     protected function seoState(callable $get): array
     {
-        return SeoFields::state($get, $this instanceof CreateRecord ? null : $this->getRecord());
+        $kind = collect(Desk::all())->firstWhere('resource', static::getResource())['path'] ?? 'news';
+
+        return SeoFields::state($get, $this instanceof CreateRecord ? null : $this->getRecord(), kind: $kind);
     }
 
     protected function getCreatedNotification(): ?Notification

@@ -40,7 +40,8 @@ export function formatArticleDate(iso?: string | null): string {
 interface Dated {
     published_at?: string | null;
     created_at?: string | null;
-    updated_at?: string | null;
+    /* When the text last changed. The row's own updated_at moves for a pin, a cover or a maintenance run. */
+    content_updated_at?: string | null;
 }
 
 /**
@@ -57,7 +58,7 @@ interface Dated {
  */
 export function articleDates(article: Dated): { published: string; modified: string } {
     const published = article.published_at || article.created_at || "";
-    const updated = article.updated_at || "";
+    const updated = article.content_updated_at || "";
 
     if (!published) return { published: updated, modified: updated };
     if (!updated) return { published, modified: published };

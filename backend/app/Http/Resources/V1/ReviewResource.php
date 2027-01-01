@@ -120,6 +120,7 @@ class ReviewResource extends JsonResource
             'summary' => $this->summary,
             'item_name' => $this->item_name,
             'updated_at' => $this->updated_at,
+            'content_updated_at' => $this->content_updated_at,
         ];
     }
 }

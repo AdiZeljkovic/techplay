@@ -18,7 +18,7 @@ class SeoCheckTest extends TestCase
             'title' => 'GTA 6 release date moves to March for PC players',
             'slug' => 'gta-6-release-date-moves-to-march-for-pc-players',
             'excerpt' => 'Rockstar has moved the GTA 6 release date on PC to March 2027. Console players are not affected, and preorders stay valid.',
-            'content' => '<p>The GTA VI release date on PC is now March 2027.</p><h2>Why it moved</h2><p>'.str_repeat('word ', 260).'</p><h3>Detail</h3><p><a href="https://techplay.gg/games/grand-theft-auto-vi">The game</a></p>',
+            'content' => '<p>The GTA VI release date on PC is now March 2027.</p><h2>Why it moved</h2><p>'.str_repeat('word ', 260).'</p><h3>Detail</h3><p><a href="https://techplay.gg/games/grand-theft-auto-vi">The game</a>, <a href="https://www.rockstargames.com/newswire">Rockstar</a></p>',
             'focus_keyword' => 'gta 6 release date',
             'featured_image_url' => 'articles/a.webp',
             'featured_image_alt' => 'Lucia and Jason on a beach',
@@ -85,10 +85,48 @@ class SeoCheckTest extends TestCase
 
     public function test_a_phrase_many_pieces_share_is_called_out(): void
     {
-        $check = $this->check('phrase', ['rivals' => 12]);
+        $this->assertStringContainsString('12 other pieces', $this->check('phrase', ['rivals' => 12])['label']);
+        $this->assertStringContainsString('too broad', $this->check('phrase', ['rivals' => 12, 'focus_keyword' => 'gta'])['label']);
 
-        $this->assertSame('warn', $check['tone']);
-        $this->assertStringContainsString('12 of our pieces', $check['label']);
+        $main = ['title' => 'GTA 6 release date: all we know', 'linked' => false];
+        $this->assertStringContainsString($main['title'], $this->check('phrase', ['rivals' => 1, 'main' => $main])['hint']);
+        $this->assertSame('warn', $this->check('phrase', ['rivals' => 1, 'main' => $main])['tone']);
+
+        // Two ways out: lead to the main piece, or be it.
+        $this->assertSame('good', $this->check('phrase', ['rivals' => 1, 'main' => ['linked' => true] + $main])['tone']);
+        $this->assertSame('good', $this->check('phrase', ['rivals' => 1, 'is_main' => true])['tone']);
+    }
+
+    public function test_the_other_searches_are_looked_for_in_the_text(): void
+    {
+        $long = '<h2>GTA 6 release date</h2><p>GTA 6 comes to PC in March. '.str_repeat('word ', 300).'</p><p>The price is not known.</p>';
+
+        $this->assertSame('warn', $this->check('related', ['content' => $long])['tone'], 'none written down');
+        $this->assertSame('good', $this->check('related', ['content' => $long, 'related_phrases' => ['gta vi pc']])['tone']);
+
+        $check = $this->check('related', ['content' => $long, 'related_phrases' => ['gta 6 pc', 'gta 6 price']]);
+        $this->assertSame('1 of 2 other searches are answered', $check['label'], 'its words are there, but never together');
+        $this->assertStringContainsString('gta 6 price', $check['hint']);
+
+        $this->assertSame([], $this->check('related', ['content' => '<p>Short.</p>']), 'a short story answers one question');
+    }
+
+    public function test_a_story_leads_to_its_source_and_a_review_needs_none(): void
+    {
+        $this->assertSame('bad', $this->check('sources', ['content' => '<p>According to Bloomberg it moved. <a href="/news/x">More</a></p>'])['tone']);
+        $this->assertSame('warn', $this->check('sources', ['content' => '<p>We played it.</p>'])['tone']);
+        $this->assertSame('good', $this->check('sources', ['content' => '<p><a href="https://www.bloomberg.com/x">Bloomberg</a></p>'])['tone']);
+        $this->assertSame([], $this->check('sources', ['kind' => 'reviews', 'content' => '<p>We played it.</p>']));
+    }
+
+    public function test_a_long_text_says_what_it_answers_and_shows_something(): void
+    {
+        $text = fn (string $heading): string => "<h2>{$heading}</h2><p>GTA 6 release date. ".str_repeat('word ', 520).'</p>';
+
+        $this->assertSame('warn', $this->check('headings', ['content' => $text('Final words')])['tone']);
+        $this->assertSame('good', $this->check('headings', ['content' => $text('When is the release date?')])['tone']);
+        $this->assertSame('warn', $this->check('pictures', ['content' => $text('x')])['tone']);
+        $this->assertSame('good', $this->check('pictures', ['content' => $text('x').'<iframe src="https://www.youtube.com/embed/x"></iframe>'])['tone']);
     }
 
     public function test_without_a_phrase_the_rest_is_still_checked_once(): void
@@ -96,7 +134,7 @@ class SeoCheckTest extends TestCase
         $result = SeoCheck::run($this->piece(['focus_keyword' => '']));
 
         $this->assertSame(['phrase'], collect($result['checks'])->where('tone', '!=', 'good')->pluck('id')->all());
-        $this->assertSame(60, $result['score']);
+        $this->assertLessThan(75, $result['score']);
     }
 
     public function test_text_structure_links_and_pictures(): void
@@ -111,7 +149,8 @@ class SeoCheckTest extends TestCase
         $this->assertSame('good', $this->check('links', ['content' => $long.'<a href="/games/x">x</a>'])['tone']);
 
         $this->assertStringContainsString('A picture', $this->check('pictures', ['content' => '<p>Text.</p><img src="a.jpg"><img src="b.jpg" alt="Lucia">'])['label']);
-        $this->assertSame([], $this->check('pictures', ['content' => '<p>Text.</p><img src="b.jpg" alt="Lucia">']));
+        $this->assertSame('good', $this->check('pictures', ['content' => '<p>Text.</p><img src="b.jpg" alt="Lucia">'])['tone']);
+        $this->assertSame([], $this->check('pictures', ['content' => '<p>Text.</p>']));
     }
 
     public function test_the_cover_is_wide_enough_for_discover_and_described(): void

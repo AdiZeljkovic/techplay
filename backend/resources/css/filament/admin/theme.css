@@ -3,6 +3,7 @@
 @import './mobile.css';
 @import './calendar.css';
 @import './articles.css';
+@import './seo.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
