@@ -772,7 +772,8 @@ Stilovi su u `components/ads/ads.css`. Okvir bez jedinice, ili s jedinicom koju 
 - **Oglasi se učitavaju samo na techplay.gg** (`adsAllowedHere()`). Na dev domeni se nijedan zahtjev ne šalje.
 - **Pregledaču iza kojeg nema nikoga oglas se ne traži** (31. 12. 2026, `lib/robot.ts`): `navigator.webdriver`, ili desktop
   Chrome koji ne kaže na kojem je sistemu. Tog dana je 39 000 takvih za 12 sati otvorilo po jednu stranicu iz baze igara i
-  tražilo oglase, a to je za AdSense nevažeći saobraćaj.
+  tražilo oglase, a to je za AdSense nevažeći saobraćaj. Od 1. 1. 2027. i flota iz `oneOfTheFleet()`: Windows, 1920x1080,
+  `en-us` i Chrome do 154, sve četvero odjednom.
 
 **Pregled mjesta bez oglasa:** `?ads=1` na bilo kojoj adresi dev sajta crta isprekidan okvir s imenom na svakom mjestu
 (`adPreviewHere()`, pamti se u `localStorage` pod `tp_ads_preview`); `?ads=0` ga gasi. Na techplay.gg ne radi ništa.
@@ -2281,6 +2282,30 @@ o Googlebotu je poenta: on nije čitalac.
 
 Od 31. 12. 2026. i treće: desktop Chrome bez `uap` (sistem) u pogotku je
 `chrome-without-platform`. Relej takav pogodak šalje samo nama, ne i Googleu.
+
+Od 1. 1. 2027. i četvrto, `outdated-chrome-fleet`: Windows, ekran 1920x1080,
+`en-us` i Chrome do 154 dok ljudi imaju 159. Dolazi ih 110–160 na sat, danju i
+noću jednako, pa i u novogodišnjoj noći. Od 9 110 za petnaest dana nijedan nije
+došao s drugog sajta. **Broj 154 stoji na dva mjesta** (`FLEET_LAST_CHROME` u
+`lib/robot.ts` i u `AnalyticsCollector`) i mijenja se zajedno. Ove se ne
+blokira, jer se vide tek iz pregledača: čitalac koji bi se poklopio gubi oglas i
+red u izvještaju, a stranicu ne.
+
+### Krivotvoreni Chrome se odbija na nginxu
+
+`deployment/nginx-forged-chrome.conf` → `conf.d/zz-techplay-forged-chrome.conf`,
+a `if ($tp_forged_chrome) { return 444; }` je u `nginx-site-techplay.conf`.
+Veliki talas od 31. 12. 2026. (oko 3 500 na sat, 44 567 adresa iz 31 124 mreže
+za jedno veče) ne staje u spisak mreža iz `nginx-blocklist.conf`, ali u
+`sec-ch-ua` šalje isti redoslijed imena pod 35 raznih verzija. Chrome taj
+redoslijed mijenja sa svakom verzijom, pa je tačan samo za 149, i ona prolazi.
+Za petnaest dana 92 197 posjetilaca s tim zaglavljem, nijedan s drugog sajta i
+nijedan na stranicama naloga.
+
+Fajl se na server stavlja ručno, **prije** `nginx-site-techplay.conf`: bez njega
+`$tp_forged_chrome` ne postoji i `nginx -t` pada. Kad brojka botova naglo padne
+na nulu ili poraste, prvo pogledati da li je talas promijenio zaglavlje
+(`/var/log/nginx/ga-hits.log`, treće polje).
 
 ### Tabele i poslovi
 

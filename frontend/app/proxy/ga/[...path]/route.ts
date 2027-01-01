@@ -1,5 +1,5 @@
 import { after, NextRequest, NextResponse } from "next/server";
-import { claimsDesktopChrome } from "@/lib/robot";
+import { claimsDesktopChrome, oneOfTheFleet } from "@/lib/robot";
 
 const GA_UPSTREAM = "https://www.google-analytics.com";
 
@@ -74,7 +74,9 @@ async function proxy(request: NextRequest, path: string[]): Promise<NextResponse
             : undefined;
 
     // A robot's visit is counted by us, as a robot, and not reported to Google as a reader (lib/robot.ts).
-    const robot = claimsDesktopChrome(userAgent) && !searchParams.get("uap");
+    const platform = searchParams.get("uap") ?? "";
+    const robot = (claimsDesktopChrome(userAgent) && !platform)
+        || oneOfTheFleet({ ua: userAgent, platform, screen: searchParams.get("sr") ?? "", language: searchParams.get("ul") ?? "" });
 
     // Genuinely fire-and-forget. Awaiting Google before answering the browser
     // meant every page_view held the event loop and a socket open — on a

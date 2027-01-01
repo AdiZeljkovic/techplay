@@ -58,6 +58,9 @@ class AnalyticsCollector
         'google-inspectiontool', 'google-safety', 'google-extended',
     ];
 
+    /** The newest Chrome the fleet of 1 Jan 2027 runs. The same number is in frontend/lib/robot.ts. */
+    private const FLEET_LAST_CHROME = 154;
+
     /**
      * The salt that makes a visitor countable without being identifiable.
      *
@@ -102,7 +105,7 @@ class AnalyticsCollector
         }
 
         $when = $occurredAt ?? now();
-        $reason = $this->botReason($userAgent, $hasClientHints, $params['uap'] ?? '');
+        $reason = $this->botReason($userAgent, $hasClientHints, $params);
 
         return AnalyticsEvent::create([
             'visitor' => substr(hash('sha256', $this->salt($when).$ip.$userAgent), 0, 32),
@@ -285,9 +288,18 @@ class AnalyticsCollector
      * user agent was overwritten. 39,000 of them came in one day, and of the
      * 3,367 in the fortnight before, 3,362 had one screen and one language.
      * The page asks the same question before it shows an ad (lib/robot.ts).
+     *
+     * And a fourth, since 1 Jan 2027: a fleet that fills in everything and is
+     * told by all of it together. Windows, 1920x1080, American English and a
+     * Chrome no newer than 154; 9,110 visitors in fifteen days, none of them
+     * sent by another site. The numbers are in lib/robot.ts, and the two have
+     * to say the same thing.
+     *
+     * @param  array<string, string>  $params
      */
-    private function botReason(string $ua, bool $hasClientHints, string $platform): ?string
+    private function botReason(string $ua, bool $hasClientHints, array $params): ?string
     {
+        $platform = $params['uap'] ?? '';
         $lower = strtolower($ua);
 
         foreach (self::DECLARED as $needle) {
@@ -306,6 +318,15 @@ class AnalyticsCollector
 
         if ($platform === '' && str_contains($ua, 'Chrome/') && ! preg_match('/Android|Mobile/', $ua)) {
             return 'chrome-without-platform';
+        }
+
+        if ($platform === 'Windows'
+            && ($params['sr'] ?? '') === '1920x1080'
+            && strtolower($params['ul'] ?? '') === 'en-us'
+            && ! preg_match('/Android|Mobile|Edg\/|OPR\//', $ua)
+            && preg_match('/Chrome\/(\d+)/', $ua, $chrome)
+            && (int) $chrome[1] <= self::FLEET_LAST_CHROME) {
+            return 'outdated-chrome-fleet';
         }
 
         return null;

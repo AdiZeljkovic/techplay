@@ -144,6 +144,24 @@ class CountingOurOwnReadersTest extends TestCase
         $this->assertFalse($this->hit(['uap' => ''], '203.0.113.7', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0', hints: false)->is_bot);
     }
 
+    public function test_the_outdated_chrome_fleet_is_set_aside_and_its_neighbours_are_not(): void
+    {
+        // 1 Jan 2027: 9,110 in fifteen days, 110 to 160 an hour day and night.
+        $chrome = fn (int $v, string $more = '') => "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{$v}.0.0.0 Safari/537.36{$more}";
+        $fleet = ['sr' => '1920x1080', 'ul' => 'en-us'];
+
+        $event = $this->hit($fleet, '203.0.113.20', $chrome(154));
+        $this->assertTrue($event->is_bot);
+        $this->assertSame('outdated-chrome-fleet', $event->bot_reason);
+
+        // One thing different and it may be a person.
+        $this->assertFalse($this->hit($fleet, '203.0.113.21', $chrome(155))->is_bot);
+        $this->assertFalse($this->hit(['ul' => 'en-gb'] + $fleet, '203.0.113.22', $chrome(154))->is_bot);
+        $this->assertFalse($this->hit(['sr' => '1536x864'] + $fleet, '203.0.113.23', $chrome(154))->is_bot);
+        $this->assertFalse($this->hit(['uap' => 'macOS'] + $fleet, '203.0.113.24', $chrome(154))->is_bot);
+        $this->assertFalse($this->hit($fleet, '203.0.113.25', $chrome(154, ' Edg/154.0.0.0'))->is_bot);
+    }
+
     public function test_safari_without_client_hints_is_a_reader(): void
     {
         // Safari has never sent sec-ch-ua and never claims to be Chrome. The

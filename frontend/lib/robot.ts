@@ -12,11 +12,37 @@
  */
 export const claimsDesktopChrome = (ua: string) => /Chrome\/\d/.test(ua) && !/Android|Mobile/.test(ua);
 
+/**
+ * The second kind, which fills in every field correctly and still is nobody.
+ *
+ * 110 to 160 an hour around the clock, New Year's night included, from some twenty countries and all in American English: one
+ * Windows, one 1920x1080 screen, and a Chrome of version 145 to 154 when the one people have is 159. In the fifteen days to
+ * 1 Jan 2027 there were 9,110 of them. None came from a search engine or any other site, none came back, and one opened a page
+ * that has to do with an account.
+ *
+ * All of it has to hold at once, and a person who does match loses an advertisement and a line in a report, never the page.
+ * The version is a fixed number on purpose: Chrome updates itself, so fewer people match it every week. If the fleet is
+ * updated, this stops catching it, and the hourly count in System > Analytics is where that shows.
+ */
+export const FLEET_LAST_CHROME = 154;
+
+export function oneOfTheFleet(seen: { ua: string; platform: string; screen: string; language: string }): boolean {
+    const version = Number(/Chrome\/(\d+)/.exec(seen.ua)?.[1] ?? Infinity);
+
+    return version <= FLEET_LAST_CHROME
+        && claimsDesktopChrome(seen.ua) && !/Edg\/|OPR\//.test(seen.ua)
+        && seen.platform === "Windows"
+        && seen.screen === "1920x1080"
+        && seen.language.toLowerCase() === "en-us";
+}
+
 export function nobodyThere(): boolean {
     if (typeof navigator === "undefined") return false;
     if (navigator.webdriver) return true;
 
+    const ua = navigator.userAgent;
     const says = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform;
 
-    return claimsDesktopChrome(navigator.userAgent) && !says;
+    return (claimsDesktopChrome(ua) && !says)
+        || oneOfTheFleet({ ua, platform: says ?? "", screen: `${window.screen.width}x${window.screen.height}`, language: navigator.language ?? "" });
 }
