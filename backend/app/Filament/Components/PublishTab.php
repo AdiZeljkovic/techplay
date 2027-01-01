@@ -84,7 +84,7 @@ class PublishTab
                 DateTimePicker::make('published_at')
                     ->label('Publish date')
                     ->native(false)
-                    ->displayFormat('M j, Y • g:i A')
+                    ->displayFormat('j M Y, H:i')
                     ->default(now())
                     ->helperText('When this '.$noun.' goes live.'),
 
@@ -106,7 +106,7 @@ class PublishTab
                     ->helperText('Press Enter after each tag'),
 
                 ! $withHeroToggle ? null : Toggle::make('is_featured_in_hero')
-                    ->label('Feature in homepage hero')
+                    ->label('On the homepage')
                     ->helperText('Pin this '.$noun.' to the top of the homepage'),
 
                 ! $withGameLink ? null : Select::make('game_id')

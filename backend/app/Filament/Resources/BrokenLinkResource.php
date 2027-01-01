@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Desk;
 use App\Filament\Resources\BrokenLinkResource\Pages;
 use App\Jobs\RecheckBrokenLinks;
 use App\Models\BrokenLink;
@@ -77,7 +78,7 @@ class BrokenLinkResource extends Resource
         // one query per row, which on a page of 25 is 25 queries to draw one
         // column — the same mistake the other resources here already carry a
         // comment about.
-        return parent::getEloquentQuery()->with('article:id,title,slug');
+        return parent::getEloquentQuery()->with(['article:id,title,slug,status,category_id', 'article.category:id,type']);
     }
 
     public static function form(Schema $schema): Schema
@@ -115,7 +116,7 @@ class BrokenLinkResource extends Resource
                     ->formatStateUsing(fn (BrokenLink $r): string => match ($r->classify()) {
                         'gone' => $r->status_code.' gone',
                         'blocked' => $r->status_code.' refused',
-                        default => $r->status_code === 0 ? 'no answer' : $r->status_code.' error',
+                        default => $r->status_code === 0 ? 'No answer' : $r->status_code.' error',
                     })
                     ->color(fn (BrokenLink $r): string => match ($r->classify()) {
                         'gone' => 'danger',
@@ -143,10 +144,7 @@ class BrokenLinkResource extends Resource
                 TextColumn::make('article.title')
                     ->label('In article')
                     ->limit(40)
-                    ->url(fn (BrokenLink $r): ?string => $r->article
-                        ? NewsResource::getUrl('edit', ['record' => $r->article_id])
-                        : null)
-                    ->color('primary')
+                    ->url(fn (BrokenLink $r): ?string => $r->article ? Desk::editUrl($r->article) : null)
                     ->searchable()
                     ->toggleable(),
 

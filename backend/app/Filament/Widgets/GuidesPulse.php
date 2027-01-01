@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Guide;
+use App\Services\Readers;
 use Illuminate\Support\Carbon;
 
 /**
@@ -26,12 +27,12 @@ class GuidesPulse extends ListPulse
         $median = static::medianGap((clone $out)->pluck('published_at'));
 
         $inThirty = (clone $out)->where('published_at', '>=', now()->subDays(30))->count();
-        $views = (int) (clone $out)->where('published_at', '>=', now()->subDays(30))->sum('views');
+        $readers = array_sum(Readers::of((clone $out)->where('published_at', '>=', now()->subDays(30))->get(['id', 'slug'])));
         $unfinished = Guide::where('status', '<>', 'published')->count();
 
         $figures = [
             ['label' => 'Published, 30 days', 'value' => (string) $inThirty],
-            ['label' => 'Views on those', 'value' => static::compact($views)],
+            ['label' => 'Readers of those', 'value' => static::compact($readers)],
             ['label' => 'Guides in all', 'value' => (string) Guide::count()],
         ];
 
@@ -42,8 +43,12 @@ class GuidesPulse extends ListPulse
         return [
             'lead' => [
                 'label' => 'Since the last guide',
-                'value' => $daysSince === null ? '—' : (string) (int) $daysSince,
-                'unit' => $daysSince === null ? '' : ((int) $daysSince === 1 ? 'day' : 'days'),
+                'value' => match ($daysSince) {
+                    null => '—',
+                    0.0 => 'Today',
+                    default => (string) (int) $daysSince,
+                },
+                'unit' => $daysSince ? ((int) $daysSince === 1 ? 'day' : 'days') : '',
                 'tone' => static::lateness($daysSince, $median),
             ],
             'figures' => $figures,

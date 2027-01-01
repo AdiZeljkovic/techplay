@@ -849,11 +849,19 @@ Content Studio i ostalo.
 „ovdje si”, brisanje i jednu ploču na početnoj. Boje su na vrhu `theme.css`; `dashboard.css`, `articles.css`, `calendar.css` i
 `mobile.css` drže samo ono što je njihovo.
 
-- **Početna** (`NewsroomConsole`): On the desk, zadnje objavljeno, ritam objavljivanja, Needs attention (samo kad nešto čeka), igre koje
-  izlaze u šest sedmica, na više od jedne prodavnice (`hype_score` > 85), s oznakom da li smo pisali o njima, i najčitanije u 30 dana. Zbirne brojke (baza igara, članovi, svi pregledi) su
-  uklonjene na zahtjev vlasnika: **brojka tu stoji samo ako mijenja šta neko radi sljedeće.**
-- **Čitaoci, ne `views`**: `articles.views` raste na svaki zahtjev za stranicu, i robotski (53 naspram 6 stvarnih). Početna broji iz
-  `analytics_daily_breakdowns` (`Readers`). Zato dnevno brojanje mora ostati uključeno.
+- **Početna** (`NewsroomConsole`): pet članaka koji su na vrhu naslovne, s dugmetom „Take off”; News, Reviews, Hardware i Guides s danom
+  zadnje objave i čitaocima u 30 dana; „Recently published”, odakle se članak stavlja na naslovnu; „Most read” u 30 dana. Vlasnik je
+  uklonio zbirne brojke, „On the desk”, „Coming out”, komentare i „To fix”: **na početnoj stoji samo ono po čemu redakcija nešto uradi.**
+  Prijave na čekanju su broj u meniju, uz Reports.
+- **Naslovna se osvježi i kad se članak skine s vrha.** `ArticleObserver` tada briše `home:data` i javlja sajtu; ranije je to radio samo
+  kad se članak stavi, pa je skinuti stajao dok ne istekne keš.
+- **Čitaoci, ne `views`**: `articles.views` raste na svaki zahtjev za stranicu, i robotski (53 naspram 6 stvarnih). Početna, spiskovi
+  članaka, zbir iznad njih i „Most read” na samom sajtu broje kroz `App\Services\Readers`, iz `analytics_daily_breakdowns`. Zato dnevno
+  brojanje mora ostati uključeno. Ko se vrati drugi dan, broji se ponovo, a brojanje postoji od 9. 9. 2026.
+- **Dugmad, datumi i oznake u tabelama su na jednom mjestu**, u `AdminPanelProvider`: pregled, uređivanje, brisanje i otvaranje na sajtu su
+  ikone s natpisom na hover, ostalo su mala dugmad s riječju; datum je `1 Jan 2027`, vrijeme 24 sata. Boja je samo na onome što traži
+  pažnju. Vrijednost iz baze (`games_completed`) se ispisuje kroz `Words::from()`, a ćelija s rečenicom ili adresom nosi klasu `tp-wide`.
+- **Pasus u editoru mora biti širok koliko i editor** (`articles.css`): Filament ga slaže kao flex, pa je kratak red stajao u sredini.
 - **„Write”** je u gornjoj traci na svakoj stranici (`write-menu.blade.php`) i nudi samo ono što uloga smije praviti.
 - **Gornja traka** (`topbar-links.blade.php`, `theme-toggle.blade.php`): Site, Studio i „Recent” (zadnjih šest sačuvanih tekstova,
   `Desk::recent()`), pretraga u sredini, pa svijetla i tamna tema. Na telefonu su Site, Studio i tema u meniju avatara.
@@ -2339,7 +2347,7 @@ na nulu ili poraste, prvo pogledati da li je talas promijenio zaglavlje
 |---|---|
 | `analytics_events` | sirovi pogoci, brišu se nakon 90 dana |
 | `analytics_daily` | dnevni zbirovi, čuvaju se zauvijek |
-| `analytics_daily_breakdowns` | stranice, izvori, države, uređaji, pregledači |
+| `analytics_daily_breakdowns` | stranice, izvori, države, uređaji, pregledači; indeks `analytics_breakdown_value` (`value`, `kind`) nalazi jednu stranicu kroz sve dane |
 | `analytics:rollup` | svakih 10 minuta; **gradi dan nanovo**, ne dodaje na njega |
 | `analytics:prune` | 03:40, briše sirove redove starije od 90 dana |
 | `ANALYTICS_INGEST_TOKEN` | mora biti isti u `backend/.env` i `frontend/.env.local`; ako nije postavljen, prijem je ugašen a ne otvoren |

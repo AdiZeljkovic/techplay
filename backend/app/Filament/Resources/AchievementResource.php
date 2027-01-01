@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Words;
 use App\Filament\Resources\AchievementResource\Pages;
 use App\Models\Achievement;
 use App\Services\AchievementService;
@@ -67,8 +68,10 @@ class AchievementResource extends Resource
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('criteria_type')
-                    ->badge(),
+                    ->label('Awarded for')
+                    ->formatStateUsing(fn (?string $state): string => AchievementService::CONDITIONS[$state] ?? Words::from($state)),
                 Tables\Columns\TextColumn::make('criteria_value')
+                    ->label('How many')
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')

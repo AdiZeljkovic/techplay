@@ -7,6 +7,7 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\Game;
 use App\Models\Guide;
+use App\Services\Readers;
 use App\Services\Releases\CalendarVisibility;
 use App\Support\UploadUrl;
 use App\Traits\ApiResponse;
@@ -155,18 +156,17 @@ class NewsroomController extends Controller
     /**
      * The most read pieces of the last quarter.
      *
-     * Not "this week", which the mockup asked for and we cannot honestly
-     * answer: views is a cumulative counter with no time dimension, so the
-     * best available reading is "popular, and recent enough to still matter".
-     * A tighter window would leave the panel empty most months, which would
+     * By people, from our own daily count (Readers). It was ranked by `views`,
+     * which robots raise as well as readers. A tighter window would leave the panel empty most months, which would
      * be a lie of a different kind.
      *
      * @return array<int,array>
      */
     private function mostRead(string $section): array
     {
-        return Cache::remember("newsroom.{$section}.most_read.v1", 900, fn () => $this->published($section)
+        return Cache::remember("newsroom.{$section}.most_read.v2", 900, fn () => $this->published($section)
             ->where('published_at', '>=', now()->subDays(90))
+            ->orderByDesc(Readers::column(Readers::PATHS[$section], $section === 'guides' ? 'guides' : 'articles'))
             ->orderByDesc('views')
             ->limit(5)
             ->with($this->eager($section))

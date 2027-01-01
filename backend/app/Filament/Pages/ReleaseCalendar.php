@@ -30,7 +30,7 @@ class ReleaseCalendar extends Page
 {
     protected string $view = 'filament.pages.release-calendar';
 
-    protected static ?string $title = 'Duplicate games';
+    protected static ?string $title = 'Duplicate Games';
 
     public static function getNavigationIcon(): ?string
     {
@@ -39,7 +39,7 @@ class ReleaseCalendar extends Page
 
     public static function getNavigationLabel(): string
     {
-        return 'Duplicate games';
+        return 'Duplicate Games';
     }
 
     public static function getNavigationGroup(): ?string

@@ -166,7 +166,7 @@
 
                                     <p class="tp-tags">
                                         @foreach ($game->storeLinks as $link)
-                                            <span class="tp-tag tp-tag--store">{{ $link->store }}</span>
+                                            <span class="tp-tag tp-tag--store">{{ \App\Filament\Components\Words::from($link->store) }}</span>
                                         @endforeach
 
                                         {{-- platforms, not platform_names. --}}

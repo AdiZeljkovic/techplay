@@ -5,6 +5,8 @@ namespace App\Providers\Filament;
 use Croustibat\FilamentJobsMonitor\FilamentJobsMonitorPlugin;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Actions\View\ActionsIconAlias;
+use Filament\Actions\ViewAction;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -16,8 +18,12 @@ use Filament\PanelProvider;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Size;
 use Filament\Support\Enums\Width;
+use Filament\Support\Facades\FilamentIcon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Table;
+use Filament\Tables\View\TablesIconAlias;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -29,6 +35,9 @@ use Leandrocfe\FilamentApexCharts\FilamentApexChartsPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
+    /** What a row can do that an icon says by itself. */
+    private const ICON_ACTIONS = ['view', 'edit', 'delete', 'onSite', 'copy_url', 'copyLink'];
+
     /**
      * The conventions every list in the panel keeps, set once.
      *
@@ -53,8 +62,33 @@ class AdminPanelProvider extends PanelProvider
         // Twenty-five red "Edit" down the side of a list said nothing was more
         // important than any other. Red is for what deletes.
         EditAction::configureUsing(fn (EditAction $action) => $action->color('gray'));
+        ViewAction::configureUsing(fn (ViewAction $action) => $action->color('gray'));
+
+        // One drawing style. Filament mixes filled and outlined ones.
+        FilamentIcon::register([
+            ActionsIconAlias::VIEW_ACTION => 'heroicon-o-eye',
+            ActionsIconAlias::EDIT_ACTION => 'heroicon-o-pencil-square',
+            ActionsIconAlias::DELETE_ACTION => 'heroicon-o-trash',
+            TablesIconAlias::ACTIONS_COLUMN_MANAGER => 'heroicon-o-view-columns',
+        ]);
+
+        // "No" is not an error: an inactive quest stood there with a red cross.
+        IconColumn::configureUsing(fn (IconColumn $column) => $column->falseColor('gray'));
+
         Table::configureUsing(function (Table $table): void {
             $table
+                /*
+                 * Opening, editing and deleting are icons with their name on
+                 * hover; a decision ("Mark fixed", "Spam") is a word in a small
+                 * button. Lists used to mix icons, words and both in one row.
+                 */
+                ->modifyUngroupedRecordActionsUsing(fn (Action $action) => $action->isIconButton() || in_array($action->getName(), self::ICON_ACTIONS, true)
+                    ? $action->iconButton()->tooltip(fn (Action $action) => $action->getLabel())
+                    : $action->button()->color('gray')->icon(null)->size(Size::ExtraSmall))
+
+                // "Dec 23, 2026 17:42:22" beside "22 Dec 2026" on the next list.
+                ->defaultDateDisplayFormat('j M Y')
+                ->defaultDateTimeDisplayFormat('j M Y, H:i')
                 /*
                  * The thing that costs the most time and is never written down:
                  * you filter comments to "pending", open one, come back, and the
@@ -76,6 +110,7 @@ class AdminPanelProvider extends PanelProvider
                 ->filtersTriggerAction(fn (Action $action) => $action
                     ->button()
                     ->label('Filters')
+                    ->icon(null)
                     ->badgeColor(fn ($livewire) => $livewire->getTable()->getActiveFiltersCount() > 0 ? 'primary' : 'gray'))
                 ->defaultPaginationPageOption(25)
 

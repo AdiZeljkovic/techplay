@@ -17,18 +17,20 @@ class RedirectsTable
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('source_url')
+                    ->label('From')
+                    ->wrap()
+                    ->extraCellAttributes(['class' => 'tp-wide'])
                     ->searchable(),
                 TextColumn::make('target_url')
+                    ->label('To')
+                    ->wrap()
+                    ->extraCellAttributes(['class' => 'tp-wide'])
                     ->searchable(),
                 TextColumn::make('status_code')
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        '301', '308' => 'success',
-                        '302', '307' => 'warning',
-                        default => 'gray',
-                    })
+                    ->label('Code')
                     ->sortable(),
                 IconColumn::make('is_active')
+                    ->label('Active')
                     ->boolean(),
                 TextColumn::make('created_at')
                     ->dateTime()

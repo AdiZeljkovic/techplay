@@ -9,9 +9,9 @@ use Filament\Pages\Dashboard as BaseDashboard;
  * The first screen after signing in.
  *
  * One rule: everything here should change what you do next. `NewsroomConsole`
- * carries the work that is waiting and the state of the site, with
- * `RecentContent` inside it for what went out and how it did. New articles are started from "Write" in the
- * top bar, which is on every page.
+ * carries what leads the homepage, how the four sections stand, what is read and
+ * what readers say, with `RecentContent` inside it for the latest pieces. New
+ * articles are started from "Write" in the top bar, which is on every page.
  */
 class Dashboard extends BaseDashboard
 {

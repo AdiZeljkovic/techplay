@@ -10,6 +10,8 @@ class CreateGuide extends CreateRecord
 {
     protected static string $resource = GuideResource::class;
 
+    protected static ?string $title = 'New guide';
+
     public function getMaxContentWidth(): Width
     {
         return Width::Full;

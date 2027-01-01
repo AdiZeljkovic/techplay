@@ -10,6 +10,8 @@ class CreateReview extends CreateRecord
 {
     protected static string $resource = ReviewResource::class;
 
+    protected static ?string $title = 'New review';
+
     public function getMaxContentWidth(): Width
     {
         return Width::Full;

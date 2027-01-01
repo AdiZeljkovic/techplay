@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Article;
+use App\Services\Readers;
 use Illuminate\Support\Carbon;
 
 /**
@@ -53,12 +54,13 @@ abstract class DeskPulse extends ListPulse
         $tone = static::lateness($daysSince, $median);
 
         $inThirty = (clone $out)->where('published_at', '>=', now()->subDays(30))->count();
-        $views = (int) (clone $out)->where('published_at', '>=', now()->subDays(30))->sum('views');
+        $readers = array_sum(Readers::of((clone $out)->where('published_at', '>=', now()->subDays(30))
+            ->with('category:id,type')->get(['id', 'slug', 'category_id'])));
         $unfinished = $this->query()->where('status', '<>', 'published')->count();
 
         $figures = array_merge([
             ['label' => 'Published, 30 days', 'value' => (string) $inThirty],
-            ['label' => 'Views on those', 'value' => static::compact($views)],
+            ['label' => 'Readers of those', 'value' => static::compact($readers)],
         ], $this->extraFigures());
 
         /*
@@ -73,8 +75,12 @@ abstract class DeskPulse extends ListPulse
         return [
             'lead' => [
                 'label' => 'Since the last '.static::$noun,
-                'value' => $daysSince === null ? '—' : (string) (int) $daysSince,
-                'unit' => $daysSince === null ? '' : ((int) $daysSince === 1 ? 'day' : 'days'),
+                'value' => match ($daysSince) {
+                    null => '—',
+                    0.0 => 'Today',
+                    default => (string) (int) $daysSince,
+                },
+                'unit' => $daysSince ? ((int) $daysSince === 1 ? 'day' : 'days') : '',
                 'tone' => $tone,
             ],
             'figures' => $figures,

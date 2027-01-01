@@ -117,7 +117,7 @@ class UserResource extends Resource
                     // neither validated nor saved.
                     ->visible(fn (): bool => (bool) auth()->user()?->isAdmin()),
                 Forms\Components\TextInput::make('display_name')
-                    ->label('Display Name')
+                    ->label('Display name')
                     ->helperText('Publicly visible name (shown on articles, author page, profile).')
                     ->maxLength(100)
                     ->live(debounce: 600)
@@ -132,6 +132,7 @@ class UserResource extends Resource
                         }
                     }),
                 Forms\Components\TextInput::make('xp')
+                    ->label('XP')
                     ->numeric()
                     ->default(0),
                 Forms\Components\TextInput::make('author_slug')
@@ -211,21 +212,15 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('username')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('display_name')
-                    ->label('Display Name')
+                    ->label('Display name')
                     ->searchable()
                     ->placeholder('—'),
                 Tables\Columns\TextColumn::make('email')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('roles.name')
+                    ->label('Roles')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'Super Admin' => 'danger',
-                        'Editor-in-Chief' => 'danger',
-                        'Editor' => 'warning',
-                        'Moderator' => 'info',
-                        'Journalist' => 'success',
-                        default => 'gray',
-                    }),
+                    ->color('gray'),
                 Tables\Columns\TextColumn::make('xp')
                     ->label('XP')
                     ->numeric()
@@ -250,7 +245,7 @@ class UserResource extends Resource
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_banned')
-                    ->label('Ban Status')
+                    ->label('Banned')
                     ->trueLabel('Banned only')
                     ->falseLabel('Active only'),
             ])

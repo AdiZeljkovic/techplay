@@ -9,7 +9,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -18,6 +18,16 @@ class PageSeoResource extends Resource
     protected static ?string $model = PageSeo::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
+
+    public static function getModelLabel(): string
+    {
+        return 'page SEO';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'page SEO';
+    }
 
     public static function getNavigationGroup(): ?string
     {
@@ -47,8 +57,7 @@ class PageSeoResource extends Resource
                     ->label('Path')
                     ->searchable()
                     ->sortable()
-                    ->badge()
-                    ->color('info'),
+                    ->weight(FontWeight::Medium),
                 TextColumn::make('page_name')
                     ->label('Name')
                     ->searchable(),
@@ -60,11 +69,11 @@ class PageSeoResource extends Resource
                     ->label('Description')
                     ->limit(50)
                     ->toggleable(isToggledHiddenByDefault: true),
-                IconColumn::make('is_noindex')
-                    ->label('NoIndex')
-                    ->boolean()
-                    ->trueIcon('heroicon-o-eye-slash')
-                    ->falseIcon('heroicon-o-eye'),
+                TextColumn::make('is_noindex')
+                    ->label('On Google')
+                    ->badge()
+                    ->formatStateUsing(fn ($state): string => $state ? 'Hidden' : 'Shown')
+                    ->color(fn ($state): string => $state ? 'warning' : 'gray'),
                 TextColumn::make('updated_at')
                     ->label('Updated')
                     ->since()

@@ -67,8 +67,6 @@ class RoleResource extends Resource
                 TextColumn::make('name')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('guard_name')
-                    ->badge(),
                 TextColumn::make('permissions_count')
                     ->counts('permissions')
                     ->label('Permissions'),

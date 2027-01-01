@@ -227,6 +227,11 @@
     display: none;
 }
 
+/* Sentences and addresses keep a readable width; on a phone the list slides sideways. */
+.fi-ta-cell.tp-wide {
+    min-width: 15rem;
+}
+
 /* The pictures in a list keep their shape and take the site's corner. */
 .fi-ta-image img {
     border-radius: var(--radius-inner);
@@ -237,9 +242,43 @@
     overflow: visible;
 }
 
+/* An empty list is a sentence. The cross in a circle read as an error. */
 .fi-ta-empty-state-icon-bg,
 .fi-empty-state-icon-bg {
-    background-color: var(--tp-fill);
+    display: none;
+}
+
+/* "News > List" above a page titled "News". Deeper pages keep their way back. */
+.fi-resource-list-records-page .fi-breadcrumbs {
+    display: none;
+}
+
+/* What a row can do sits in one line of equal targets. */
+.fi-ta-actions .fi-icon-btn {
+    color: var(--tp-group-ink);
+}
+
+.fi-ta-actions .fi-icon-btn > .fi-icon {
+    color: inherit;
+}
+
+.fi-ta-actions .fi-icon-btn:is(:hover, :focus-visible) {
+    color: var(--tp-lead-ink);
+}
+
+/* Delete turns red when it is meant. */
+.fi-ta-actions .fi-icon-btn.fi-color-danger:is(:hover, :focus-visible) {
+    color: var(--tp-accent);
+}
+
+.fi-ta-actions .fi-btn {
+    white-space: nowrap;
+}
+
+/* A word in a cell that leads somewhere says so when you reach it. */
+.fi-ta-cell a:hover .fi-ta-text-item {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
 }
 
 /* ──────────────────────────────────────────────────────────────── forms ── */
@@ -337,7 +376,45 @@
 .fi-badge {
     border-radius: 999px;
     padding-inline: 0.625rem;
+    font-weight: 500;
     --tw-ring-color: transparent;
+}
+
+/*
+ * A tag is grey. Filament paints every unstated one in the accent, so "web" and
+ * "TIFF" were the reddest things on the page; amber and red are kept for what
+ * waits and what is wrong.
+ */
+.fi-badge:is(.fi-color-primary, :not(.fi-color)) {
+    background-color: var(--tp-fill);
+    color: var(--tp-label-ink);
+}
+
+.fi-badge:is(.fi-color-primary, :not(.fi-color)) .fi-badge-delete-btn > .fi-icon {
+    color: var(--tp-group-ink);
+}
+
+/* On the chosen tab the count is part of its word. */
+.fi-tabs-item.fi-active .fi-badge {
+    background-color: transparent;
+    color: var(--tp-btn-ink);
+}
+
+/* Deleting a whole log is offered, not urged. The red fill stays for "are you sure". */
+.fi-ta-ctn .fi-btn.fi-color-danger:not(.fi-outlined) {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--tp-line-strong);
+    color: var(--tp-accent);
+}
+
+.fi-ta-ctn .fi-btn.fi-color-danger:not(.fi-outlined) > .fi-icon {
+    color: inherit;
+}
+
+/* A number in the menu is always the same thing: this many wait for you. */
+.fi-sidebar .fi-badge {
+    background-color: var(--tp-plate);
+    color: #fff;
 }
 
 /* ─────────────────────────────────────────────────────── top bar and menu ── */
@@ -634,10 +711,4 @@
     .fi-body *::before {
         transition-duration: 0.01ms !important;
     }
-}
-
-/* Delete is on every row; it turns red when it is meant. */
-.fi-ta-actions .fi-link.fi-color-danger:not(:hover, :focus-visible),
-.fi-ta-actions .fi-link.fi-color-danger:not(:hover, :focus-visible) .fi-icon {
-    color: var(--tp-label-ink);
 }

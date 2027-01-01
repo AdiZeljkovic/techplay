@@ -33,6 +33,8 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -95,7 +97,7 @@ class ReviewResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return 'Review';
+        return 'review';
     }
 
     public static function getEloquentQuery(): Builder
@@ -451,9 +453,10 @@ class ReviewResource extends Resource
                 TextColumn::make('review_score')
                     ->label('Score')
                     ->sortable()
-                    // The panel's own colour for every score, as on the site: a score
+                    // The same ink for every score, as on the site: a score
                     // has no colour of its height (the owner, 30 Dec 2026).
-                    ->badge()
+                    ->alignment(Alignment::End)
+                    ->weight(FontWeight::SemiBold)
                     ->formatStateUsing(fn ($state) => filled($state) ? number_format((float) $state, 1) : '—'),
             ],
         );

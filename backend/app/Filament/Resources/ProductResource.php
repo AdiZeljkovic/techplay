@@ -80,13 +80,14 @@ class ProductResource extends Resource
             ->columns([
                 Tables\Columns\ImageColumn::make('image_url')
                     ->label('Image')
-                    ->circular(),
+                    ->imageHeight(54)
+                    ->imageWidth(54),
                 Tables\Columns\TextColumn::make('name')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('price')
                     ->formatStateUsing(fn ($state) => number_format($state, 2).' KM')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('stock')->sortable(),
-                Tables\Columns\IconColumn::make('is_active')->boolean(),
+                Tables\Columns\IconColumn::make('is_active')->label('On sale')->boolean(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->toggleable(isToggledHiddenByDefault: true),

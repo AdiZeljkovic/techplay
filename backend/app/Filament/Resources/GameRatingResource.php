@@ -13,6 +13,7 @@ use Filament\Actions\ViewAction;
 use Filament\Forms;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,7 +52,7 @@ class GameRatingResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['user']);
+        return parent::getEloquentQuery()->with(['user', 'game:id,name']);
     }
 
     public static function getNavigationGroup(): ?string
@@ -93,10 +94,14 @@ class GameRatingResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('user.username')->label('User')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('game_slug')->label('Game')->searchable()->limit(40),
-                Tables\Columns\TextColumn::make('rating')->badge()->sortable(),
+                Tables\Columns\TextColumn::make('game_slug')
+                    ->label('Game')
+                    ->formatStateUsing(fn (GameRating $record): string => $record->game?->name ?? $record->game_slug)
+                    ->searchable()
+                    ->limit(40),
+                Tables\Columns\TextColumn::make('rating')->weight(FontWeight::SemiBold)->sortable(),
                 Tables\Columns\TextColumn::make('review')->limit(60)->searchable()->wrap(),
-                Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable(),
+                Tables\Columns\TextColumn::make('created_at')->label('Rated')->date()->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([

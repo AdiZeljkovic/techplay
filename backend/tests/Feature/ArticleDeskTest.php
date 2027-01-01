@@ -8,6 +8,7 @@ use App\Filament\Resources\NewsResource\Pages\EditNews;
 use App\Filament\Resources\NewsResource\Pages\ListNews;
 use App\Filament\Resources\ReviewResource\Pages\ListReviews;
 use App\Filament\Resources\TechResource\Pages\ListTeches;
+use App\Models\AnalyticsBreakdown;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Guide;
@@ -72,18 +73,21 @@ class ArticleDeskTest extends TestCase
         ]);
     }
 
-    public function test_the_news_list_renders_the_byline_and_the_view_count(): void
+    public function test_the_news_list_renders_the_byline_and_the_reader_count(): void
     {
         $category = $this->category('news', 'Gaming');
 
-        Article::factory()->create([
+        $story = Article::factory()->create([
             'title' => 'Hogwarts Legacy 2 is officially being made',
             'category_id' => $category->id,
             'author_id' => $this->writer->id,
             'status' => 'published',
             'is_featured_in_hero' => false,
-            'views' => 1414,
+            // Requests, robots included; the list must not show this one.
+            'views' => 9900,
         ]);
+
+        AnalyticsBreakdown::create(['day' => today()->toDateString(), 'kind' => 'page', 'value' => '/news/'.$story->slug, 'visitors' => 1414, 'pageviews' => 2000]);
 
         Livewire::test(ListNews::class)
             ->call('loadTable')
@@ -92,7 +96,8 @@ class ArticleDeskTest extends TestCase
             // The two things the old list could not tell you: who wrote it,
             // and whether anybody read it.
             ->assertSee('Dogashin')
-            ->assertSee('1.4k');
+            ->assertSee('1.4k')
+            ->assertDontSee('9.9k');
     }
 
     /**

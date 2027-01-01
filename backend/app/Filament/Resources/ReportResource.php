@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Words;
 use App\Filament\Resources\ReportResource\Pages;
 use App\Models\Report;
 use Filament\Actions\BulkActionGroup;
@@ -55,6 +56,17 @@ class ReportResource extends Resource
         return 'Community';
     }
 
+    /** Somebody reported this and nobody has answered; the menu is where it shows. */
+    public static function getNavigationBadge(): ?string
+    {
+        return static::getModel()::where('status', 'pending')->count() ?: null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
@@ -98,7 +110,8 @@ class ReportResource extends Resource
                 TextColumn::make('reportable_type')
                     ->label('Type')
                     ->formatStateUsing(fn (string $state): string => class_basename($state))
-                    ->badge(),
+                    ->badge()
+                    ->color('gray'),
 
                 TextColumn::make('reason')
                     ->limit(50)
@@ -106,13 +119,14 @@ class ReportResource extends Resource
 
                 TextColumn::make('status')
                     ->badge()
+                    ->formatStateUsing(fn (?string $state): string => Words::from($state))
                     ->color(fn (string $state): string => match ($state) {
                         'pending' => 'warning',
-                        'resolved' => 'success',
-                        'dismissed' => 'gray',
+                        default => 'gray',
                     }),
 
                 TextColumn::make('created_at')
+                    ->label('Reported')
                     ->dateTime()
                     ->sortable(),
             ])

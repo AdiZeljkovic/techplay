@@ -43,7 +43,7 @@ trait EditsAPiece
 
             Action::make('onSite')
                 ->label('View on site')
-                ->icon('heroicon-m-arrow-top-right-on-square')
+                ->icon('heroicon-o-arrow-top-right-on-square')
                 ->color('gray')
                 ->url(fn (): ?string => Desk::siteUrl($this->getRecord()), shouldOpenInNewTab: true)
                 ->visible(fn (): bool => Desk::siteUrl($this->getRecord()) !== null),

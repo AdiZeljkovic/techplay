@@ -1,125 +1,88 @@
 @php($d = $this->getData())
 
-<div class="tp-console tp-first">
-    <div class="tp-col">
+<div class="tp-console">
+    {{-- What a reader meets first. The row is the front page's own five, in its order. --}}
+    <section class="tp-panel">
+        <div class="tp-head">
+            <h2 class="tp-title">On the homepage</h2>
+            <a class="tp-more" href="{{ $d['siteUrl'] }}" target="_blank" rel="noopener">Open the homepage</a>
+        </div>
 
-        {{-- What is written and not out yet. This is what the page is for. --}}
-        <section class="tp-panel">
-            <div class="tp-head">
-                <h2 class="tp-title">On the desk</h2>
-                @if ($d['deskMore'])<span class="tp-sub">and {{ $d['deskMore'] }} more in the lists</span>@endif
-            </div>
-
-            @if ($d['desk']->isEmpty())
-                <p class="tp-clear">Nothing is half-written. Everything you have started is published.</p>
-            @else
-                <div class="tp-desk">
-                    @foreach ($d['desk'] as $job)
-                        <{{ $job['url'] ? 'a' : 'div' }} class="tp-job" @if ($job['url']) href="{{ $job['url'] }}" @endif>
-                            @if ($job['image'])
-                                <img class="tp-job__art" src="{{ $job['image'] }}" alt="" loading="lazy">
+        @if ($d['front']->isEmpty())
+            <p class="tp-clear">Nothing is pinned. Pin a story from the list below and it leads the site.</p>
+        @else
+            <ol class="tp-front">
+                @foreach ($d['front'] as $i => $piece)
+                    <li class="tp-front__item" wire:key="front-{{ $piece['id'] }}">
+                        <a href="{{ $piece['url'] }}">
+                            @if ($piece['image'])
+                                <img class="tp-front__art" src="{{ $piece['image'] }}" alt="" loading="lazy">
                             @else
-                                <span class="tp-job__art"></span>
+                                <span class="tp-front__art"></span>
                             @endif
+                            <span class="tp-front__title">{{ $piece['title'] }}</span>
+                        </a>
+                        <div class="tp-front__foot">
                             <span>
-                                <span class="tp-job__title">{{ $job['title'] }}</span>
-                                <span class="tp-sub">{{ $job['about'] }}</span>
+                                <b>{{ number_format($piece['readers']) }}</b> {{ $piece['readers'] === 1 ? 'reader' : 'readers' }},
+                                <span @class(['tp-tone-warn' => $piece['old']])>{{ $piece['since'] }}</span>
                             </span>
-                            <span @class(['tp-state', 'tp-state--review' => $job['state'] === 'ready_for_review'])>{{ $job['label'] }}</span>
-                        </{{ $job['url'] ? 'a' : 'div' }}>
-                    @endforeach
-                </div>
-            @endif
-        </section>
+                            @if ($piece['mine'])
+                                <button type="button" class="tp-quiet" wire:click="unpin({{ $piece['id'] }})"
+                                        wire:confirm="Take this story off the homepage? It stays published." wire:loading.attr="disabled"
+                                        aria-label="Take {{ $piece['title'] }} off the homepage">Take off</button>
+                            @endif
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+        @endif
+    </section>
 
-        {{-- What went out, and how it did. Its own request, so the desk does not wait. --}}
-        @livewire(\App\Filament\Widgets\RecentContent::class, ['lazy' => true])
+    {{-- The four sections, each against its own habit. --}}
+    <div class="tp-desks">
+        @foreach ($d['desks'] as $desk)
+            <section class="tp-panel tp-desk">
+                <div class="tp-head">
+                    <h2 class="tp-title"><a href="{{ $desk['list'] }}">{{ $desk['name'] }}</a></h2>
+                    @if ($desk['create'])
+                        <a class="tp-quiet" href="{{ $desk['create'] }}" aria-label="Write for {{ $desk['name'] }}">Write</a>
+                    @endif
+                </div>
+                <strong @class(['tp-huge', 'tp-tone-bad' => $desk['lead']['tone'] === 'bad', 'tp-tone-warn' => $desk['lead']['tone'] === 'warn'])>
+                    {{ $desk['lead']['value'] }}@if ($desk['lead']['unit'])<span class="tp-huge__unit">{{ $desk['lead']['unit'] }} quiet</span>@endif
+                </strong>
+                <span class="tp-sub">{{ $desk['note'] ?? 'No fixed rhythm yet.' }}</span>
+                <p class="tp-desk__facts">
+                    <b>{{ $desk['out'] }}</b> published, <b>{{ number_format($desk['reads']) }}</b> {{ $desk['reads'] === 1 ? 'read' : 'reads' }} in 30 days
+                </p>
+            </section>
+        @endforeach
     </div>
 
-    <div class="tp-col">
-        <section class="tp-plate">
-            <div class="tp-plate__top">
-                <div>
-                    <span class="tp-eyebrow">Since the last article</span>
-                    <strong class="tp-huge">
-                        @if ($d['daysSince'] === null)
-                            None yet
-                        @elseif ($d['daysSince'] === 0)
-                            Today
-                        @else
-                            {{ $d['daysSince'] }}<span class="tp-huge__unit">{{ $d['daysSince'] === 1 ? 'day' : 'days' }}</span>
-                        @endif
-                    </strong>
-                </div>
-                <div class="tp-plate__counts">
-                    <div><b>{{ $d['today'] }}</b><span>today</span></div>
-                    <div><b>{{ $d['week'] }}</b><span>in 7 days</span></div>
-                    <div><b>{{ $d['month'] }}</b><span>in 30 days</span></div>
-                </div>
-            </div>
+    <div class="tp-first">
+        <div class="tp-col">
+            @livewire(\App\Filament\Widgets\RecentContent::class, ['lazy' => true])
+        </div>
 
-            <div class="tp-days" role="img"
-                 aria-label="Articles published per day over the last fourteen days, {{ $d['peak'] }} at most">
-                @foreach ($d['series'] as $i => $count)
-                    <i @class(['is-none' => $count === 0])
-                       style="height: {{ round($count / $d['peak'] * 100) }}%"
-                       title="{{ now()->subDays(13 - $i)->format('j M') }}: {{ $count }}"></i>
-                @endforeach
-            </div>
-            <div class="tp-days__ends">
-                <span>{{ now()->subDays(13)->format('j M') }}</span>
-                <span>today</span>
-            </div>
-        </section>
-
-        @if ($d['todo'])
-            <section class="tp-panel">
-                <div class="tp-head"><h2 class="tp-title">Needs attention</h2></div>
-                <div class="tp-todo">
-                    @foreach ($d['todo'] as $row)
-                        <a href="{{ $row['url'] }}" @class(['tp-go', 'tp-go--bad' => $row['bad']])>
-                            <span class="tp-go__n">{{ number_format($row['n']) }}</span>
-                            <span>{{ $row['label'] }}</span>
-                            <x-filament::icon icon="heroicon-m-chevron-right" />
+        <div class="tp-col">
+            @if ($d['read'])
+                <section class="tp-plate">
+                    <div class="tp-head">
+                        <h2 class="tp-title">Most read</h2>
+                        <span class="tp-sub">readers in 30 days</span>
+                    </div>
+                    @foreach ($d['read'] as $i => $piece)
+                        <a class="tp-read" href="{{ $piece['url'] }}" target="_blank" rel="noopener">
+                            <span class="tp-read__n">{{ number_format($piece['readers']) }}</span>
+                            <span class="tp-read__title">{{ $piece['title'] }}</span>
+                            @if ($i === 0 && $piece['image'])
+                                <img class="tp-read__art" src="{{ $piece['image'] }}" alt="" loading="lazy">
+                            @endif
                         </a>
                     @endforeach
-                </div>
-            </section>
-        @endif
-
-        @if ($d['soon'])
-            <section class="tp-panel">
-                <div class="tp-head">
-                    <h2 class="tp-title">Coming out</h2>
-                    <a class="tp-more" href="{{ $d['calendarUrl'] }}" target="_blank" rel="noopener">Calendar</a>
-                </div>
-                <div class="tp-todo">
-                    @foreach ($d['soon'] as $game)
-                        <a class="tp-go tp-go--dated" href="{{ $game['url'] }}" target="_blank" rel="noopener">
-                            <span class="tp-go__day">{{ $game['day'] }}</span>
-                            <span class="tp-go__name">{{ $game['name'] }}</span>
-                            <span @class(['tp-state', 'tp-state--none' => ! $game['written']])>{{ $game['written'] ? 'Written about' : 'Nothing yet' }}</span>
-                        </a>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
-        @if ($d['read'])
-            <section class="tp-panel">
-                <div class="tp-head">
-                    <h2 class="tp-title">Most read</h2>
-                    <span class="tp-sub">readers in 30 days</span>
-                </div>
-                <div class="tp-todo">
-                    @foreach ($d['read'] as $piece)
-                        <a class="tp-go tp-go--read" href="{{ $piece['url'] }}" target="_blank" rel="noopener">
-                            <span class="tp-go__name">{{ $piece['title'] }}</span>
-                            <span class="tp-go__n">{{ number_format($piece['readers']) }}</span>
-                        </a>
-                    @endforeach
-                </div>
-            </section>
-        @endif
+                </section>
+            @endif
+        </div>
     </div>
 </div>

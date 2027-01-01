@@ -40,9 +40,19 @@ class MailTemplateResource extends Resource
         return 'SEO & Marketing';
     }
 
+    public static function getModelLabel(): string
+    {
+        return 'email';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'email wording';
+    }
+
     public static function getNavigationLabel(): string
     {
-        return 'Email wording';
+        return 'Email Wording';
     }
 
     protected static ?int $navigationSort = 52;

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Words;
 use App\Filament\Resources\OrderResource\Pages;
 use App\Filament\Resources\OrderResource\RelationManagers\OrderItemsRelationManager;
 use App\Models\Order;
@@ -76,6 +77,7 @@ class OrderResource extends Resource
                     ])
                     ->required(),
                 Forms\Components\TextInput::make('total_price')
+                    ->label('Total')
                     ->numeric()
                     ->prefix('KM')
                     ->disabled(), // Auto-calculated usually
@@ -101,10 +103,11 @@ class OrderResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
-                Tables\Columns\TextColumn::make('id')->sortable(),
+                Tables\Columns\TextColumn::make('id')->label('Order')->sortable(),
                 Tables\Columns\TextColumn::make('user.username')->label('Customer')->searchable(),
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
+                    ->formatStateUsing(fn (?string $state): string => Words::from($state))
                     // `refunded` is written by the PayPal webhook and was
                     // missing here, and a `match` with no default throws rather
                     // than falling back — so the first refunded order would not
@@ -118,6 +121,7 @@ class OrderResource extends Resource
                         default => 'gray',
                     }),
                 Tables\Columns\TextColumn::make('total_price')
+                    ->label('Total')
                     ->formatStateUsing(fn ($state) => number_format($state, 2).' KM')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('payment_method')
@@ -125,6 +129,7 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('payment_status')
                     ->label('Payment')
                     ->badge()
+                    ->formatStateUsing(fn (?string $state): string => Words::from($state))
                     ->color(fn (?string $state): string => match ($state) {
                         'paid' => 'success',
                         'pending' => 'warning',
@@ -146,7 +151,7 @@ class OrderResource extends Resource
                         'refunded' => 'Refunded',
                     ]),
                 SelectFilter::make('payment_status')
-                    ->label('Payment Status')
+                    ->label('Payment')
                     ->options([
                         'pending' => 'Pending',
                         'paid' => 'Paid',

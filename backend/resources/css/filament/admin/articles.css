@@ -48,30 +48,22 @@
  * when the row is *not* the ordinary case, so the eye has nothing to filter out
  * on the 97% of rows where nothing is unusual.
  *
- * They are deliberately quieter than a Filament badge — small caps rather than a
- * filled pill — because they sit inside a line of running text, and a pill there
- * would outweigh the headline above it.
+ * They are smaller than a badge, because they sit inside a line of running text.
  */
 .tp-mark {
     display: inline-block;
-    padding: 0 0.5rem;
+    padding: 0.0625rem 0.5rem;
     border-radius: 999px;
-    border: 1px solid currentColor;
+    background-color: var(--tp-fill);
     font-size: 0.75rem;
-    font-weight: 600;
-    vertical-align: 1px;
+    font-weight: 500;
+    color: var(--tp-label-ink);
 }
 
+/* On the homepage: the one mark the site's readers can see too. */
 .tp-mark--hero {
-    color: var(--warning-500);
-}
-
-.tp-mark--draft {
-    color: var(--tp-group-ink);
-}
-
-.tp-mark--sched {
-    color: var(--info-500);
+    background-color: var(--tp-plate);
+    color: #fff;
 }
 
 /* Counts and dates line up through the tabular figures set in theme.css. */
@@ -136,7 +128,10 @@
     line-height: 1.7;
 }
 
+/* The full width of the measure: the editor lays its children out as a column, so
+   auto margins shrank a short line to its own words and stood it in the middle. */
 .tp-canvas .fi-fo-rich-editor-content > * {
+    width: 100%;
     max-width: 46rem;
     margin-inline: auto;
 }

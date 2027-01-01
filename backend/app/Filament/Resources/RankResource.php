@@ -53,9 +53,14 @@ class RankResource extends Resource
                 Tables\Columns\TextColumn::make('name')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('min_xp')
-                    ->label('XP Required')
+                    ->label('XP required')
+                    ->numeric()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('icon'),
+                Tables\Columns\ImageColumn::make('icon')
+                    ->label('Badge')
+                    // The badges are the site's own files, not uploads.
+                    ->state(fn (Rank $record): ?string => filled($record->icon) ? config('app.site_url').'/'.ltrim($record->icon, '/') : null)
+                    ->imageSize(32),
                 Tables\Columns\ColorColumn::make('color'),
                 Tables\Columns\TextColumn::make('users_count')
                     ->counts('users')

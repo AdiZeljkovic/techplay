@@ -153,7 +153,7 @@ class MediaResource extends Resource
                     ->label('Dimensions')
                     ->getStateUsing(fn ($record) => $record->width && $record->height
                         ? "{$record->width}×{$record->height}"
-                        : '-'),
+                        : '—'),
 
                 TextColumn::make('created_at')
                     ->label('Uploaded')

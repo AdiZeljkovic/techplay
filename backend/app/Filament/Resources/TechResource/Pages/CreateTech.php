@@ -10,6 +10,8 @@ class CreateTech extends CreateRecord
 {
     protected static string $resource = TechResource::class;
 
+    protected static ?string $title = 'New hardware piece';
+
     public function getMaxContentWidth(): Width
     {
         return Width::Full;

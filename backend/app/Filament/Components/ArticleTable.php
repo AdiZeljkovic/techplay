@@ -3,6 +3,7 @@
 namespace App\Filament\Components;
 
 use App\Services\CacheService;
+use App\Services\Readers;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -11,7 +12,6 @@ use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\ImageColumn;
-use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\BaseFilter;
 use Filament\Tables\Filters\Filter;
@@ -59,7 +59,7 @@ use Illuminate\Support\HtmlString;
  * say nothing at all. Both are still filterable, which is how you ask for them
  * on purpose rather than being told 528 times.
  *
- * What replaces them is what was hidden: the author, and the views.
+ * What replaces them is what was hidden: the author, and how many read it.
  */
 class ArticleTable
 {
@@ -79,6 +79,9 @@ class ArticleTable
         string $dateColumn = 'published_at',
     ): Table {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->addSelect([
+                'readers' => Readers::column($sitePath, $query->getModel()->getTable()),
+            ]))
             ->columns(array_merge([
                 /*
                  * 16:9, not a circle.
@@ -110,15 +113,17 @@ class ArticleTable
                  * The number that was hidden. Sorting by it is how you find out
                  * what worked, and the footer total makes every filter answer a
                  * question: pick an author, read their reach.
+                 *
+                 * People, not `views`: that one counts robots too (Readers).
                  */
-                TextColumn::make('views')
+                TextColumn::make('readers')
                     ->visibleFrom('md')
-                    ->label('Views')
+                    ->label('Readers')
+                    ->tooltip('People since 9 September 2026, robots left out. Somebody who comes back another day counts again.')
                     ->sortable()
                     ->alignment(Alignment::End)
                     ->formatStateUsing(fn ($state) => static::compact((int) $state))
-                    ->extraAttributes(['class' => 'tp-figure'])
-                    ->summarize(Sum::make()->label('Total')->formatStateUsing(fn ($state) => static::compact((int) $state))),
+                    ->extraAttributes(['class' => 'tp-figure']),
 
                 /*
                  * Relative time is right for this week and useless past it — a
@@ -166,7 +171,7 @@ class ArticleTable
                     ->searchable(),
 
                 Filter::make('is_featured_in_hero')
-                    ->label('In homepage hero')
+                    ->label('On the homepage')
                     ->query(fn (Builder $query) => $query->where('is_featured_in_hero', true))
                     ->toggle(),
             ], $categoryType === null ? [] : [
@@ -185,7 +190,7 @@ class ArticleTable
                 Action::make('onSite')
                     ->label('View on site')
                     ->tooltip('Open on techplay.gg')
-                    ->icon('heroicon-m-arrow-top-right-on-square')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('gray')
                     ->iconButton()
                     ->url(fn (Model $record): string => config('app.site_url').'/'.$sitePath.'/'.$record->slug, shouldOpenInNewTab: true)
@@ -216,7 +221,7 @@ class ArticleTable
         $parts = [];
 
         if ($record->is_featured_in_hero ?? false) {
-            $parts[] = '<span class="tp-mark tp-mark--hero">Hero</span>';
+            $parts[] = '<span class="tp-mark tp-mark--hero">Homepage</span>';
         }
 
         // Guides file by difficulty; everything else by category.

@@ -174,9 +174,15 @@ class ArticleObserver
             return;
         }
 
+        // The homepage's own answer first: the site would otherwise come back
+        // and be handed the old one for another five minutes.
+        Cache::forget('home:data');
+
         $this->revalidationService->revalidateArticle($article->slug, $categoryPath);
 
-        if ($article->is_featured_in_hero) {
+        // Taken down as well as put up: a story that has just left the homepage
+        // is no longer featured, and it used to stay there until the cache ran out.
+        if ($article->is_featured_in_hero || $article->wasChanged('is_featured_in_hero')) {
             $this->revalidationService->revalidateHomepage();
         }
 

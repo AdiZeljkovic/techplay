@@ -86,7 +86,7 @@ class GameResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return 'Game';
+        return 'game';
     }
 
     public static function form(Schema $schema): Schema
@@ -195,7 +195,7 @@ class GameResource extends Resource
                                 Forms\Components\DatePicker::make('released')
                                     ->label('Release Date')
                                     ->native(false)
-                                    ->displayFormat('M j, Y'),
+                                    ->displayFormat('j M Y'),
 
                                 Forms\Components\TextInput::make('rating')
                                     ->label('Rating')
@@ -396,8 +396,6 @@ class GameResource extends Resource
                     ->label('Text')
                     ->state(fn ($record) => (bool) $record->has_description)
                     ->boolean()
-                    ->trueIcon('heroicon-s-check-circle')
-                    ->falseIcon('heroicon-o-x-circle')
                     ->trueColor('success')
                     ->falseColor('danger'),
 
@@ -405,8 +403,6 @@ class GameResource extends Resource
                     ->label('Pictures')
                     ->state(fn ($record) => (bool) $record->has_screenshots)
                     ->boolean()
-                    ->trueIcon('heroicon-s-photo')
-                    ->falseIcon('heroicon-o-photo')
                     ->trueColor('success')
                     ->falseColor('gray'),
             ])
@@ -467,7 +463,7 @@ class GameResource extends Resource
             ->actions([
                 Action::make('onSite')
                     ->label('View on site')
-                    ->icon('heroicon-m-arrow-top-right-on-square')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('gray')
                     ->url(fn ($record): string => config('app.site_url').'/games/'.$record->slug, shouldOpenInNewTab: true)
                     ->iconButton()

@@ -2,8 +2,12 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Desk;
+use App\Filament\Components\Words;
 use App\Filament\Resources\CommentResource\Pages;
+use App\Models\Article;
 use App\Models\Comment;
+use App\Models\Guide;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -16,6 +20,7 @@ use Filament\Tables\Columns\TextColumn; // For custom actions in table
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class CommentResource extends Resource
 {
@@ -31,7 +36,7 @@ class CommentResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['commentable', 'user']);
+        return parent::getEloquentQuery()->with(['user', 'commentable' => fn (MorphTo $on) => $on->morphWith([Article::class => ['category']])]);
     }
 
     public static function getNavigationIcon(): ?string
@@ -96,6 +101,7 @@ class CommentResource extends Resource
                     // Kept with its quotes as entities; read as what was typed.
                     ->formatStateUsing(fn (string $state): string => html_entity_decode($state, ENT_QUOTES | ENT_HTML5))
                     ->wrap()
+                    ->extraCellAttributes(['class' => 'tp-wide'])
                     ->lineClamp(3)
                     ->grow()
                     ->searchable(),
@@ -109,18 +115,16 @@ class CommentResource extends Resource
                     ->label('Under')
                     ->limit(36)
                     ->placeholder('—')
-                    ->url(fn (Comment $record): ?string => match ($record->commentable_type) {
-                        'App\\Models\\Article' => $record->commentable_id
-                            ? route('filament.admin.resources.news-articles.edit', $record->commentable_id)
-                            : null,
-                        default => null,
-                    })
+                    // Desk, because a review opened through the News address is a 404.
+                    ->url(fn (Comment $record): ?string => $record->commentable instanceof Article || $record->commentable instanceof Guide
+                        ? Desk::editUrl($record->commentable)
+                        : null)
                     ->openUrlInNewTab(),
                 TextColumn::make('status')
                     ->badge()
+                    ->formatStateUsing(fn (?string $state): string => Words::from($state))
                     ->color(fn (string $state): string => match ($state) {
                         'draft', 'pending' => 'warning',
-                        'approved' => 'success',
                         'spam', 'rejected' => 'danger',
                         default => 'gray',
                     })

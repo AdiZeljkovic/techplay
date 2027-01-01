@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Words;
 use App\Filament\Resources\CategoryResource\Pages;
 use App\Models\Category;
 use Filament\Actions\BulkActionGroup;
@@ -167,12 +168,8 @@ class CategoryResource extends Resource
                 Tables\Columns\TextColumn::make('slug'),
                 Tables\Columns\TextColumn::make('type')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'news' => 'info',
-                        'reviews' => 'success',
-                        'tech' => 'warning',
-                        default => 'gray',
-                    }),
+                    ->color('gray')
+                    ->formatStateUsing(fn (?string $state): string => $state === 'tech' ? 'Hardware' : Words::from($state)),
                 Tables\Columns\TextColumn::make('articles_count')
                     ->counts('articles')
                     ->label('Articles'),
@@ -182,7 +179,7 @@ class CategoryResource extends Resource
                     ->options([
                         'news' => 'News',
                         'reviews' => 'Reviews',
-                        'tech' => 'Tech/Hardware',
+                        'tech' => 'Hardware',
                     ]),
             ])
             ->actions([

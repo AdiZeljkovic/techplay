@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Words;
 use App\Filament\Resources\QuestResource\Pages;
 use App\Models\Quest;
 use Filament\Actions\BulkActionGroup;
@@ -119,12 +120,13 @@ class QuestResource extends Resource
 
                 Tables\Columns\TextColumn::make('type')
                     ->badge()
-                    ->color(fn (?string $state) => $state === 'permanent' ? 'gray' : 'info'),
+                    ->color('gray')
+                    ->formatStateUsing(fn (?string $state): string => Words::from($state)),
 
                 Tables\Columns\TextColumn::make('criteria_value')->label('Target')->numeric()->sortable(),
                 Tables\Columns\TextColumn::make('xp_reward')->label('XP')->numeric()->sortable(),
 
-                Tables\Columns\IconColumn::make('is_active')->boolean(),
+                Tables\Columns\IconColumn::make('is_active')->label('Active')->boolean(),
             ])
             // Newest first: without a default sort the list came back in
             // insertion order, so a quest you just created landed on page

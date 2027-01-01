@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Words;
 use App\Filament\Resources\GiveawayResource\Pages;
 use App\Models\Giveaway;
 use App\Models\User;
@@ -468,8 +469,8 @@ class GiveawayResource extends Resource
             ->columns([
                 ImageColumn::make('featured_image')
                     ->label('')
-                    ->circular()
-                    ->size(40),
+                    ->imageHeight(54)
+                    ->imageWidth(96),
 
                 TextColumn::make('title')
                     ->searchable()
@@ -479,11 +480,11 @@ class GiveawayResource extends Resource
                 TextColumn::make('entries_count')
                     ->label('Entries')
                     ->counts('entries')
-                    ->badge()
-                    ->color('info'),
+                    ->numeric(),
 
                 TextColumn::make('status')
                     ->badge()
+                    ->formatStateUsing(fn (?string $state): string => Words::from($state))
                     ->color(fn (string $state): string => match ($state) {
                         'draft' => 'gray',
                         'active' => 'success',
@@ -494,7 +495,7 @@ class GiveawayResource extends Resource
 
                 TextColumn::make('ends_at')
                     ->label('Ends')
-                    ->dateTime('M j, Y')
+                    ->date()
                     ->sortable(),
 
                 TextColumn::make('winner.username')
@@ -528,13 +529,13 @@ class GiveawayResource extends Resource
                  */
                 Action::make('onSite')
                     ->label('View on site')
-                    ->icon('heroicon-m-arrow-top-right-on-square')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('gray')
                     ->url(fn (Giveaway $record): string => $record->getPublicUrl(), shouldOpenInNewTab: true)
                     ->visible(fn ($record): bool => filled($record->slug)),
 
                 Action::make('copyLink')
-                    ->label('Copy Link')
+                    ->label('Copy link')
                     ->icon('heroicon-o-link')
                     // The same confirmation the edit screen uses, which works.
                     // This one called $tooltip(), an Alpine magic that is not
@@ -554,7 +555,7 @@ class GiveawayResource extends Resource
                     ]),
 
                 Action::make('viewParticipants')
-                    ->label('View Participants')
+                    ->label('Participants')
                     ->icon('heroicon-o-users')
                     ->color('info')
                     ->modalHeading('Giveaway Participants')
@@ -573,7 +574,7 @@ class GiveawayResource extends Resource
                     ->visible(fn (Giveaway $record) => $record->entries()->where('total_points', '>', 0)->count() > 0),
 
                 Action::make('pickWinner')
-                    ->label('Auto Pick Winner')
+                    ->label('Pick a winner')
                     ->icon('heroicon-o-trophy')
                     ->color('success')
                     ->requiresConfirmation()
@@ -599,7 +600,7 @@ class GiveawayResource extends Resource
                     }),
 
                 Action::make('manualWinner')
-                    ->label('Manual Winner')
+                    ->label('Choose a winner')
                     ->icon('heroicon-o-hand-raised')
                     ->color('warning')
                     ->form([
@@ -639,7 +640,7 @@ class GiveawayResource extends Resource
                     }),
 
                 Action::make('pickWinnersByTiers')
-                    ->label('Pick Winners (Tiers)')
+                    ->label('Pick winners by tier')
                     ->icon('heroicon-o-star')
                     ->color('warning')
                     ->requiresConfirmation()

@@ -96,7 +96,7 @@ class GuideResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return 'Guide';
+        return 'guide';
     }
 
     public static function form(Schema $schema): Schema
@@ -216,7 +216,7 @@ class GuideResource extends Resource
             Action::make('onSite')
                 ->label('View on site')
                 ->tooltip('Open on techplay.gg')
-                ->icon('heroicon-m-arrow-top-right-on-square')
+                ->icon('heroicon-o-arrow-top-right-on-square')
                 ->color('gray')
                 ->iconButton()
                 ->url(fn ($record): string => config('app.site_url').'/guides/'.$record->slug, shouldOpenInNewTab: true)

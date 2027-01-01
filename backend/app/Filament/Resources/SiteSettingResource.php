@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Words;
 use App\Filament\Resources\SiteSettingResource\Pages;
 use App\Models\SiteSetting;
 use Filament\Actions\BulkActionGroup;
@@ -96,12 +97,8 @@ class SiteSettingResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('group')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'general' => 'info',
-                        'socials' => 'success',
-                        'contact' => 'warning',
-                        default => 'gray',
-                    }),
+                    ->color('gray')
+                    ->formatStateUsing(fn (?string $state): string => Words::from($state)),
                 Tables\Columns\TextColumn::make('value')
                     ->limit(50),
                 Tables\Columns\TextColumn::make('type'),

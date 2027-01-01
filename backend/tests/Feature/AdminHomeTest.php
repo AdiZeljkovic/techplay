@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Components\Desk;
+use App\Filament\Components\Words;
 use App\Filament\Resources\CommentResource\Pages\ListComments;
 use App\Filament\Resources\GuideResource\Pages\ListGuides;
 use App\Filament\Resources\NewsResource\Pages\EditNews;
@@ -12,9 +13,9 @@ use App\Filament\Widgets\NewsroomConsole;
 use App\Filament\Widgets\RecentContent;
 use App\Models\AnalyticsBreakdown;
 use App\Models\Article;
+use App\Models\BrokenLink;
 use App\Models\Category;
 use App\Models\Comment;
-use App\Models\Game;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
@@ -63,54 +64,87 @@ class AdminHomeTest extends TestCase
         ]);
     }
 
-    public function test_the_dashboard_puts_unfinished_work_first(): void
+    /** The five a reader meets first, in the order the front page shows them. */
+    public function test_the_dashboard_shows_what_leads_the_homepage_and_can_take_it_down(): void
     {
-        $draft = $this->piece('reviews', 'A review nobody finished', 'draft');
-        $this->piece('news', 'A story that is out');
+        foreach (range(1, 6) as $n) {
+            $this->piece('news', 'Lead '.$n)->forceFill(['is_featured_in_hero' => true, 'published_at' => now()->subDays($n)])->saveQuietly();
+        }
+        $this->piece('news', 'Not pinned');
 
-        Livewire::test(NewsroomConsole::class)
-            ->assertOk()
-            ->assertSee('A review nobody finished')
-            ->assertSee(Desk::editUrl($draft), false);
+        $page = Livewire::test(NewsroomConsole::class)->assertOk();
+        $titles = fn () => $page->instance()->getData()['front']->pluck('title')->all();
+
+        $this->assertSame(['Lead 1', 'Lead 2', 'Lead 3', 'Lead 4', 'Lead 5'], $titles());
+        $this->assertSame($titles(), array_column($this->getJson('/api/v1/home')->json('data.hero'), 'title'));
+
+        $page->call('unpin', Article::where('title', 'Lead 2')->value('id'))->assertDispatched('homepage-changed');
+
+        $this->assertSame(['Lead 1', 'Lead 3', 'Lead 4', 'Lead 5', 'Lead 6'], $titles());
+        $this->assertSame('published', Article::where('title', 'Lead 2')->value('status'));
+        // And the site is not handed the old five from the cache.
+        $this->assertNotContains('Lead 2', array_column($this->getJson('/api/v1/home')->json('data.hero'), 'title'));
 
         $this->get('/admin')->assertOk();
     }
 
-    /** The catalogue's size and the member count changed nobody's morning. */
-    public function test_the_dashboard_carries_no_totals(): void
+    public function test_a_story_goes_on_the_homepage_from_the_list(): void
     {
-        $this->piece('news', 'A story that is out');
+        $story = $this->piece('news', 'Worth leading with');
+
+        Livewire::test(RecentContent::class)
+            ->call('loadTable')
+            ->callTableAction('pin', $story)
+            ->assertDispatched('homepage-changed')
+            ->assertTableActionHidden('pin', $story->fresh());
+
+        $this->assertTrue($story->fresh()->is_featured_in_hero);
+    }
+
+    public function test_somebody_who_may_not_edit_cannot_take_a_story_down(): void
+    {
+        $story = $this->piece('news', 'Leading');
+        $story->forceFill(['is_featured_in_hero' => true])->saveQuietly();
+
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(NewsroomConsole::class)->call('unpin', $story->id)->assertForbidden();
+
+        $this->assertTrue($story->fresh()->is_featured_in_hero);
+    }
+
+    /** Each of these was on the dashboard once and the owner took it out. */
+    public function test_the_dashboard_carries_only_what_the_newsroom_asked_for(): void
+    {
+        $story = $this->piece('reviews', 'A review with a dead link');
+        $this->piece('news', 'An unfinished story', 'draft');
+        BrokenLink::create(['article_id' => $story->id, 'url' => 'https://www.example.com/gone', 'status_code' => 404, 'is_fixed' => false]);
 
         Livewire::test(NewsroomConsole::class)
             ->assertOk()
-            ->assertDontSee('Game database')
-            ->assertDontSee('Community')
-            ->assertDontSee('Needs attention');
+            ->assertSee('Hardware')
+            ->assertSee('Today')
+            ->assertDontSee('example.com')
+            ->assertDontSee('To fix')
+            ->assertDontSee('Readers say')
+            ->assertDontSee('On the desk')
+            ->assertDontSee('An unfinished story')
+            ->assertDontSee('Coming out')
+            ->assertDontSee('Game database');
     }
 
-    public function test_the_dashboard_says_which_big_releases_we_have_not_written_about(): void
+    /** A comment under a review opened the News screen, which does not admit reviews. */
+    public function test_a_comment_leads_to_the_piece_it_is_under(): void
     {
-        foreach ([['Stranger Than Heaven', 5, 125], ['Armatus', 6, 117], ['Far Away Game', 90, 155], ['One Store Upload', 4, 85]] as [$name, $days, $score]) {
-            Game::create([
-                'name' => $name,
-                'slug' => (string) str($name)->slug(),
-                'match_key' => strtolower($name),
-                'released' => today()->addDays($days)->toDateString(),
-                'release_precision' => 'day',
-                'videos' => ['https://cdn.example/trailer.mp4'],
-                'hype_score' => $score,
-            ]);
-        }
+        $review = $this->piece('reviews', 'A review people argue about');
 
-        // Named in the headline, not tied to the game: still written about.
-        $this->piece('news', 'Armatus gets a release trailer');
+        $comment = new Comment;
+        $comment->forceFill([
+            'user_id' => $this->admin->id, 'commentable_type' => Article::class, 'commentable_id' => $review->id,
+            'content' => 'You&apos;re wrong', 'status' => 'approved',
+        ])->save();
 
-        $soon = Livewire::test(NewsroomConsole::class)->assertDontSee('Far Away Game')->instance()->getData()['soon'];
-
-        $this->assertSame(
-            ['Stranger Than Heaven' => false, 'Armatus' => true],
-            array_column($soon, 'written', 'name'),
-        );
+        Livewire::test(ListComments::class)->call('loadTable')->assertSee(Desk::editUrl($review), false);
     }
 
     /** `views` counts whoever asked for the page; the newsroom is shown people. */
@@ -133,6 +167,12 @@ class AdminHomeTest extends TestCase
             ->call('loadTable')
             ->assertTableColumnStateSet('readers', 94, $story)
             ->assertTableColumnStateSet('readers', 0, $requested);
+
+        Livewire::test(ListNews::class)
+            ->call('loadTable')
+            ->sortTable('readers', 'desc')
+            ->assertCanSeeTableRecords([$story, $requested], inOrder: true)
+            ->assertSee('94');
     }
 
     /**
@@ -229,5 +269,21 @@ class AdminHomeTest extends TestCase
         Livewire::test(ListComments::class)
             ->call('loadTable')
             ->assertTableColumnFormattedStateSet('content', "I don't agree", $comment);
+    }
+
+    /** Opening and editing are icons everywhere; a decision is a word. */
+    public function test_rows_offer_icons_for_opening_and_words_for_deciding(): void
+    {
+        $actions = Livewire::test(ListComments::class)->instance()->getTable()->getFlatRecordActions();
+
+        $this->assertTrue($actions['edit']->isIconButton());
+        $this->assertTrue($actions['view']->isIconButton());
+        $this->assertTrue($actions['spam']->isButton());
+    }
+
+    public function test_a_stored_key_is_said_in_words(): void
+    {
+        $this->assertSame('Games completed', Words::from('games_completed'));
+        $this->assertSame('', Words::from(null));
     }
 }
