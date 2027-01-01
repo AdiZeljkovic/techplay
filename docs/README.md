@@ -851,6 +851,11 @@ Content Studio i ostalo.
 
 - **Početna** (`NewsroomConsole`): „On the desk” (sve što nije objavljeno, bilo čije), zadnje objavljeno, šta traži pažnju, pa brojke.
 - **„Write”** je u gornjoj traci na svakoj stranici (`write-menu.blade.php`) i nudi samo ono što uloga smije praviti.
+- **Gornja traka** (`topbar-links.blade.php`, `theme-toggle.blade.php`): Site, Studio i „Recent” (zadnjih šest sačuvanih tekstova,
+  `Desk::recent()`), pretraga u sredini, pa svijetla i tamna tema. Na telefonu su Site, Studio i tema u meniju avatara.
+- **Studio** je `STUDIO_URL` (zadano `https://studio.adizeljkovic.com`). Na objavljenom članku „Video in Studio” otvara
+  `/new?url=…`; objava za mreže (`/social`) link iz adrese još ne prima.
+- **Tekst Filamentovih polja se mijenja u `backend/lang/vendor/`**, koji je u `.gitignore` izuzet od pravila `vendor/`.
 - **Kartice stanja** nad spiskovima članaka daje `ListsByState`, a naslov, datum i „View on site” na uređivanju `EditsAPiece`.
 - **Link na članak pravi `Desk::editUrl()`, nikad ruta ručno.** News, Reviews i Hardware su isti model, ali svaki ekran pušta samo
   svoju vrstu, pa pogrešan daje 404. Početna je tako otvarala recenziju.

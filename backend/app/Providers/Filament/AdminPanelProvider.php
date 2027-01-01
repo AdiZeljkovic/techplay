@@ -247,6 +247,21 @@ HTML)
             )
             // Start writing from anywhere, without finding the right list first.
             ->renderHook('panels::global-search.before', fn () => view('filament.write-menu'))
+            ->renderHook('panels::global-search.after', fn () => view('filament.theme-toggle'))
+            ->renderHook('panels::topbar.logo.after', fn () => view('filament.topbar-links'))
+            // The same two ways out for a phone, where the bar has no room.
+            ->userMenuItems([
+                Action::make('site')
+                    ->label('Open the site')
+                    ->icon('heroicon-o-globe-alt')
+                    ->url(fn (): string => config('app.site_url'), shouldOpenInNewTab: true)
+                    ->extraAttributes(['class' => 'tp-phone-only']),
+                Action::make('studio')
+                    ->label('Open the Studio')
+                    ->icon('heroicon-o-film')
+                    ->url(fn (): string => config('app.studio_url'), shouldOpenInNewTab: true)
+                    ->extraAttributes(['class' => 'tp-phone-only']),
+            ])
             ->renderHook(
                 'panels::body.end',
                 fn () => new HtmlString(<<<'HTML'

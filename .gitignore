@@ -19,6 +19,8 @@ deployment/*.dump
 # Dependency directories
 node_modules/
 vendor/
+# Our wording for packages, not a package.
+!backend/lang/vendor/
 
 # Environment variables
 .env

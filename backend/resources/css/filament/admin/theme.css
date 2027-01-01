@@ -352,6 +352,133 @@
     gap: 0.625rem;
 }
 
+/* Search is what the bar is for, so it stands in the middle of it. */
+@media (min-width: 86rem) {
+    .fi-topbar {
+        position: relative;
+    }
+
+    .fi-topbar .fi-global-search-ctn {
+        --tp-search: clamp(21rem, 26vw, 38rem);
+        position: absolute;
+        inset-inline-start: calc(50% - var(--tp-search) / 2);
+        width: var(--tp-search);
+    }
+
+    .fi-topbar .fi-global-search-field .fi-input-wrp,
+    .fi-topbar .fi-global-search-results-ctn {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+.fi-global-search-results-ctn,
+.fi-global-search-results-ctn .fi-global-search-result-group-header {
+    background-color: var(--tp-pop-bg);
+}
+
+.tp-ways {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    margin-inline-start: 1.25rem;
+}
+
+.tp-way {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding-inline: 0.75rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--tp-label-ink);
+    cursor: pointer;
+}
+
+.tp-way .fi-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--tp-group-ink);
+}
+
+.tp-way:hover {
+    background-color: var(--tp-fill);
+    color: var(--tp-lead-ink);
+}
+
+.tp-way:focus-visible,
+.tp-theme__way:focus-visible {
+    outline: 2px solid var(--tp-lead-ink);
+    outline-offset: 2px;
+}
+
+.tp-recent {
+    display: grid;
+    gap: 0.125rem;
+    padding-block: 0.25rem;
+    white-space: normal;
+}
+
+.tp-recent__title {
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--tp-lead-ink);
+}
+
+.tp-recent__meta {
+    font-size: 0.8125rem;
+    color: var(--tp-group-ink);
+}
+
+.tp-theme {
+    display: flex;
+    padding: 0.1875rem;
+    border-radius: 999px;
+    background-color: var(--tp-fill);
+}
+
+.tp-theme__way {
+    display: grid;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    border-radius: 999px;
+    color: var(--tp-group-ink);
+    cursor: pointer;
+}
+
+.tp-theme__way .fi-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.tp-theme__way:hover {
+    color: var(--tp-lead-ink);
+}
+
+.tp-theme__way[aria-pressed='true'] {
+    background-color: var(--tp-btn);
+    color: var(--tp-btn-ink);
+}
+
+/* Both are in the bar already; the menu keeps them for a phone. */
+@media (min-width: 64rem) {
+    .tp-phone-only,
+    .fi-user-menu .fi-theme-switcher,
+    .fi-dropdown-list:has(> .fi-theme-switcher) {
+        display: none;
+    }
+}
+
+@media (max-width: 64rem) {
+    .tp-ways,
+    .tp-theme {
+        display: none;
+    }
+}
+
 .fi-global-search-field .fi-input-wrp {
     width: 18rem;
     max-width: 100%;
@@ -447,6 +574,10 @@
 .fi-tabs-item {
     border-radius: 999px;
     padding-inline: 1rem;
+}
+
+.fi-tabs.fi-contained .fi-tabs-item {
+    padding-inline: 0.875rem;
 }
 
 .fi-tabs-item.fi-active,

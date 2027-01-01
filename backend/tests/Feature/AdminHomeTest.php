@@ -92,6 +92,26 @@ class AdminHomeTest extends TestCase
         $this->assertNull(Desk::siteUrl($this->piece('news', 'Not out yet', 'draft')));
     }
 
+    /** The bar at the top is the same on every screen, so one is enough. */
+    public function test_the_top_bar_leads_to_the_site_the_studio_and_recent_work(): void
+    {
+        config(['app.studio_url' => 'https://studio.example']);
+        $out = $this->piece('news', 'Out already');
+        $draft = $this->piece('reviews', 'Still being written', 'draft');
+
+        $this->get('/admin/users')
+            ->assertOk()
+            ->assertSee('href="https://studio.example"', false)
+            ->assertSee('href="'.config('app.site_url').'"', false)
+            ->assertSee(Desk::editUrl($draft), false)
+            ->assertSee('Light theme')
+            ->assertSee('Dark theme')
+            ->assertSee('Search articles, games, members');
+
+        $this->assertSame('https://studio.example/new?url='.rawurlencode(Desk::siteUrl($out)), Desk::studioUrl($out));
+        $this->assertNull(Desk::studioUrl($draft), 'The Studio reads the public page, and a draft has none.');
+    }
+
     public function test_the_tabs_show_one_state_at_a_time(): void
     {
         $out = $this->piece('news', 'The published one');

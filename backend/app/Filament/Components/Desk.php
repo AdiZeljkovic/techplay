@@ -6,8 +6,10 @@ use App\Filament\Resources\GuideResource;
 use App\Filament\Resources\NewsResource;
 use App\Filament\Resources\ReviewResource;
 use App\Filament\Resources\TechResource;
+use App\Models\Article;
 use App\Models\Guide;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 /**
  * The four desks, and which one a piece of writing belongs to.
@@ -54,6 +56,51 @@ class Desk
         return $path && filled($piece->slug) && $piece->status === 'published'
             ? config('app.site_url').'/'.$path.'/'.$piece->slug
             : null;
+    }
+
+    /** Where the Studio starts a video from this piece; it reads the public page. */
+    public static function studioUrl(Model $piece): ?string
+    {
+        $page = static::siteUrl($piece);
+
+        return $page ? config('app.studio_url').'/new?url='.rawurlencode($page) : null;
+    }
+
+    /**
+     * What the newsroom saved last, for the top bar.
+     *
+     * Never the body: this runs on every screen, and an article's text is the
+     * one heavy column it has.
+     *
+     * @return Collection<int, array{title: string, meta: string, url: string}>
+     */
+    public static function recent(int $limit = 6): Collection
+    {
+        $articles = Article::query()
+            ->select(['id', 'title', 'slug', 'status', 'category_id', 'author_id', 'updated_at'])
+            ->with('category:id,type')
+            ->latest('updated_at')
+            ->limit($limit)
+            ->get();
+
+        $guides = Guide::query()
+            ->select(['id', 'title', 'slug', 'status', 'author_id', 'updated_at'])
+            ->latest('updated_at')
+            ->limit($limit)
+            ->get();
+
+        return $articles->toBase()->concat($guides)
+            ->sortByDesc('updated_at')
+            ->take($limit)
+            ->map(fn (Model $piece): array => [
+                'title' => (string) $piece->title,
+                'meta' => (static::of($piece)['name'] ?? '').', '
+                    .strtolower(static::states()[$piece->status] ?? (string) $piece->status).', '
+                    .$piece->updated_at?->diffForHumans(),
+                'url' => static::editUrl($piece),
+            ])
+            ->filter(fn (array $row): bool => $row['url'] !== null)
+            ->values();
     }
 
     /** @return array<string, string> what the admin calls each state */

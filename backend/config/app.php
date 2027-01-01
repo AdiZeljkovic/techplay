@@ -187,6 +187,9 @@ return [
         '/'
     ),
 
+    // TechPlay Studio, where articles become videos and posts. Linked from the admin.
+    'studio_url' => rtrim((string) env('STUDIO_URL', 'https://studio.adizeljkovic.com'), '/'),
+
     'revalidation_secret' => env('REVALIDATE_SECRET_TOKEN', env('REVALIDATION_SECRET')),
 
 ];

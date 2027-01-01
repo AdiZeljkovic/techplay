@@ -34,6 +34,13 @@ trait EditsAPiece
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('studio')
+                ->label('Video in Studio')
+                ->icon('heroicon-o-film')
+                ->color('gray')
+                ->url(fn (): ?string => Desk::studioUrl($this->getRecord()), shouldOpenInNewTab: true)
+                ->visible(fn (): bool => Desk::studioUrl($this->getRecord()) !== null),
+
             Action::make('onSite')
                 ->label('View on site')
                 ->icon('heroicon-m-arrow-top-right-on-square')

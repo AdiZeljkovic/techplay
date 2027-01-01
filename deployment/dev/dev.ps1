@@ -95,7 +95,7 @@ else { Write-Host "The site does not answer yet. Log: ssh $root journalctl -u te
 if ($NoWatch) { return }
 
 Write-Host 'Sending changes as you save. Ctrl+C to stop; the site keeps running until dev.ps1 -Stop.'
-$skip = '\\(node_modules|vendor|\.next|\.git|storage\\(logs|framework))(\\|$)|\.env|tsconfig\.tsbuildinfo$|~$|\.tmp$'
+$skip = '\\(node_modules|(?<!lang\\)vendor|\.next|\.git|storage\\(logs|framework))(\\|$)|\.env|tsconfig\.tsbuildinfo$|~$|\.tmp$'
 $watchers = foreach ($d in 'backend', 'frontend') {
     $w = New-Object IO.FileSystemWatcher "$Repo\$d"
     $w.IncludeSubdirectories = $true; $w.InternalBufferSize = 65536
