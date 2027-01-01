@@ -9,9 +9,12 @@ use App\Filament\Resources\NewsResource\Pages\EditNews;
 use App\Filament\Resources\NewsResource\Pages\ListNews;
 use App\Filament\Resources\UserResource\Pages\ListUsers;
 use App\Filament\Widgets\NewsroomConsole;
+use App\Filament\Widgets\RecentContent;
+use App\Models\AnalyticsBreakdown;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Comment;
+use App\Models\Game;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
@@ -71,6 +74,65 @@ class AdminHomeTest extends TestCase
             ->assertSee(Desk::editUrl($draft), false);
 
         $this->get('/admin')->assertOk();
+    }
+
+    /** The catalogue's size and the member count changed nobody's morning. */
+    public function test_the_dashboard_carries_no_totals(): void
+    {
+        $this->piece('news', 'A story that is out');
+
+        Livewire::test(NewsroomConsole::class)
+            ->assertOk()
+            ->assertDontSee('Game database')
+            ->assertDontSee('Community')
+            ->assertDontSee('Needs attention');
+    }
+
+    public function test_the_dashboard_says_which_big_releases_we_have_not_written_about(): void
+    {
+        foreach ([['Stranger Than Heaven', 5, 125], ['Armatus', 6, 117], ['Far Away Game', 90, 155], ['One Store Upload', 4, 85]] as [$name, $days, $score]) {
+            Game::create([
+                'name' => $name,
+                'slug' => (string) str($name)->slug(),
+                'match_key' => strtolower($name),
+                'released' => today()->addDays($days)->toDateString(),
+                'release_precision' => 'day',
+                'videos' => ['https://cdn.example/trailer.mp4'],
+                'hype_score' => $score,
+            ]);
+        }
+
+        // Named in the headline, not tied to the game: still written about.
+        $this->piece('news', 'Armatus gets a release trailer');
+
+        $soon = Livewire::test(NewsroomConsole::class)->assertDontSee('Far Away Game')->instance()->getData()['soon'];
+
+        $this->assertSame(
+            ['Stranger Than Heaven' => false, 'Armatus' => true],
+            array_column($soon, 'written', 'name'),
+        );
+    }
+
+    /** `views` counts whoever asked for the page; the newsroom is shown people. */
+    public function test_most_read_counts_people_and_not_requests(): void
+    {
+        $requested = $this->piece('news', 'Asked for by robots');
+        $requested->forceFill(['views' => 9000])->saveQuietly();
+        $story = $this->piece('news', 'Read by people');
+        $review = $this->piece('reviews', 'Read by more people');
+
+        foreach ([['/news/'.$story->slug, 0, 4], ['/reviews/'.$review->slug, 0, 5], ['/reviews/'.$review->slug, 1, 3], ['/news/'.$story->slug, 45, 90], ['/news/gaming', 0, 70]] as [$path, $ago, $readers]) {
+            AnalyticsBreakdown::create(['day' => today()->subDays($ago)->toDateString(), 'kind' => 'page', 'value' => $path, 'visitors' => $readers, 'pageviews' => $readers, 'engagement_ms' => 0]);
+        }
+
+        $read = Livewire::test(NewsroomConsole::class)->instance()->getData()['read'];
+
+        $this->assertSame(['Read by more people' => 8, 'Read by people' => 4], array_column($read, 'readers', 'title'));
+
+        Livewire::test(RecentContent::class)
+            ->call('loadTable')
+            ->assertTableColumnStateSet('readers', 94, $story)
+            ->assertTableColumnStateSet('readers', 0, $requested);
     }
 
     /**

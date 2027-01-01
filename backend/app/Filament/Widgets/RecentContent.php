@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Components\ArticleTable;
 use App\Filament\Components\Desk;
+use App\Filament\Components\Readers;
 use App\Models\Article;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\ImageColumn;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
  * the panel in the morning wants to see the pieces that went out, not a count
  * of them.
  *
- * Views are the only measure of performance here and they are honest about
+ * Readers are the only measure of performance here and they are honest about
  * being crude: a piece published an hour ago will always be below one published
  * last week, which is why the date sits next to the number rather than the
  * number standing alone.
@@ -28,6 +29,9 @@ use Illuminate\Database\Eloquent\Builder;
 class RecentContent extends BaseWidget
 {
     protected static ?int $sort = 5;
+
+    /** @var array<string, int>|null */
+    private ?array $readers = null;
 
     protected int|string|array $columnSpan = 'full';
 
@@ -60,9 +64,11 @@ class RecentContent extends BaseWidget
                     ->lineClamp(2)
                     ->description(fn (Article $record) => ArticleTable::meta($record)),
 
-                TextColumn::make('views')
-                    ->label('Views')
+                TextColumn::make('readers')
+                    ->label('Readers')
+                    ->state(fn (Article $record) => $this->readers()[Readers::path($record)] ?? 0)
                     ->numeric()
+                    ->tooltip('People, robots left out. Somebody who comes back another day counts again.')
                     ->alignEnd(),
 
                 TextColumn::make('published_at')
@@ -83,6 +89,12 @@ class RecentContent extends BaseWidget
             ])
             ->emptyStateHeading('Nothing published yet')
             ->emptyStateIcon('heroicon-o-document-text');
+    }
+
+    /** One question for the whole table, not one per row. */
+    private function readers(): array
+    {
+        return $this->readers ??= Readers::of($this->getTableRecords());
     }
 
     /**

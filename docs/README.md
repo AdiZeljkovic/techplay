@@ -849,7 +849,11 @@ Content Studio i ostalo.
 „ovdje si”, brisanje i jednu ploču na početnoj. Boje su na vrhu `theme.css`; `dashboard.css`, `articles.css`, `calendar.css` i
 `mobile.css` drže samo ono što je njihovo.
 
-- **Početna** (`NewsroomConsole`): „On the desk” (sve što nije objavljeno, bilo čije), zadnje objavljeno, šta traži pažnju, pa brojke.
+- **Početna** (`NewsroomConsole`): On the desk, zadnje objavljeno, ritam objavljivanja, Needs attention (samo kad nešto čeka), igre koje
+  izlaze u šest sedmica, na više od jedne prodavnice (`hype_score` > 85), s oznakom da li smo pisali o njima, i najčitanije u 30 dana. Zbirne brojke (baza igara, članovi, svi pregledi) su
+  uklonjene na zahtjev vlasnika: **brojka tu stoji samo ako mijenja šta neko radi sljedeće.**
+- **Čitaoci, ne `views`**: `articles.views` raste na svaki zahtjev za stranicu, i robotski (53 naspram 6 stvarnih). Početna broji iz
+  `analytics_daily_breakdowns` (`Readers`). Zato dnevno brojanje mora ostati uključeno.
 - **„Write”** je u gornjoj traci na svakoj stranici (`write-menu.blade.php`) i nudi samo ono što uloga smije praviti.
 - **Gornja traka** (`topbar-links.blade.php`, `theme-toggle.blade.php`): Site, Studio i „Recent” (zadnjih šest sačuvanih tekstova,
   `Desk::recent()`), pretraga u sredini, pa svijetla i tamna tema. Na telefonu su Site, Studio i tema u meniju avatara.

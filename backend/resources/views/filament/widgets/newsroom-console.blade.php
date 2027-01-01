@@ -7,7 +7,7 @@
         <section class="tp-panel">
             <div class="tp-head">
                 <h2 class="tp-title">On the desk</h2>
-                <a class="tp-more" href="{{ $d['newsUrl'] }}">All news</a>
+                @if ($d['deskMore'])<span class="tp-sub">and {{ $d['deskMore'] }} more in the lists</span>@endif
             </div>
 
             @if ($d['desk']->isEmpty())
@@ -53,8 +53,8 @@
                 </div>
                 <div class="tp-plate__counts">
                     <div><b>{{ $d['today'] }}</b><span>today</span></div>
-                    <div><b>{{ $d['week'] }}</b><span>this week</span></div>
-                    <div><b>{{ $d['month'] }}</b><span>this month</span></div>
+                    <div><b>{{ $d['week'] }}</b><span>in 7 days</span></div>
+                    <div><b>{{ $d['month'] }}</b><span>in 30 days</span></div>
                 </div>
             </div>
 
@@ -72,75 +72,54 @@
             </div>
         </section>
 
-        <section class="tp-panel">
-            <div class="tp-head"><h2 class="tp-title">Needs attention</h2></div>
-
-            @forelse ($d['todo'] as $row)
-                @if ($loop->first)<div class="tp-todo">@endif
-                <a href="{{ $row['url'] }}" @class(['tp-go', 'tp-go--bad' => $row['bad']])>
-                    <span class="tp-go__n">{{ number_format($row['n']) }}</span>
-                    <span>{{ $row['label'] }}</span>
-                    <x-filament::icon icon="heroicon-m-chevron-right" />
-                </a>
-                @if ($loop->last)</div>@endif
-            @empty
-                <p class="tp-clear">Nothing is broken and nobody is waiting.</p>
-            @endforelse
-        </section>
-        <section class="tp-panel">
-        <div class="tp-head"><h2 class="tp-title">Articles</h2></div>
-        <div class="tp-metric">
-            <strong class="tp-big">{{ number_format($d['views']) }}</strong>
-            <span class="tp-sub">views across {{ number_format($d['articles']) }} published</span>
-        </div>
-        <div class="tp-row">
-            <span class="tp-row__l">Views on this month's articles</span>
-            <span class="tp-row__v">{{ number_format($d['monthViews']) }}</span>
-        </div>
-        @if ($d['best'])
-            <a class="tp-row" @if ($d['best']['url']) href="{{ $d['best']['url'] }}" @endif>
-                <span class="tp-row__l">Best this month: {{ $d['best']['title'] }}</span>
-                <span class="tp-row__v">{{ number_format($d['best']['views']) }}</span>
-            </a>
+        @if ($d['todo'])
+            <section class="tp-panel">
+                <div class="tp-head"><h2 class="tp-title">Needs attention</h2></div>
+                <div class="tp-todo">
+                    @foreach ($d['todo'] as $row)
+                        <a href="{{ $row['url'] }}" @class(['tp-go', 'tp-go--bad' => $row['bad']])>
+                            <span class="tp-go__n">{{ number_format($row['n']) }}</span>
+                            <span>{{ $row['label'] }}</span>
+                            <x-filament::icon icon="heroicon-m-chevron-right" />
+                        </a>
+                    @endforeach
+                </div>
+            </section>
         @endif
-        </section>
 
-        <section class="tp-panel">
-        <div class="tp-head">
-            <h2 class="tp-title">Game database</h2>
-            @if ($d['gamesUrl'])<a class="tp-more" href="{{ $d['gamesUrl'] }}">All games</a>@endif
-        </div>
-        <div class="tp-metric">
-            <strong class="tp-big">{{ number_format($d['games']) }}</strong>
-            <span class="tp-sub">games, {{ number_format($d['gamesWeek']) }} added this week</span>
-        </div>
-        <div class="tp-row">
-            <span class="tp-row__l">Offered to Google</span>
-            <span class="tp-row__v">{{ number_format($d['offered']) }}</span>
-        </div>
-        <div class="tp-row">
-            <span class="tp-row__l">Views on game pages</span>
-            <span class="tp-row__v">{{ number_format($d['gameViews']) }}</span>
-        </div>
-        </section>
+        @if ($d['soon'])
+            <section class="tp-panel">
+                <div class="tp-head">
+                    <h2 class="tp-title">Coming out</h2>
+                    <a class="tp-more" href="{{ $d['calendarUrl'] }}" target="_blank" rel="noopener">Calendar</a>
+                </div>
+                <div class="tp-todo">
+                    @foreach ($d['soon'] as $game)
+                        <a class="tp-go tp-go--dated" href="{{ $game['url'] }}" target="_blank" rel="noopener">
+                            <span class="tp-go__day">{{ $game['day'] }}</span>
+                            <span class="tp-go__name">{{ $game['name'] }}</span>
+                            <span @class(['tp-state', 'tp-state--none' => ! $game['written']])>{{ $game['written'] ? 'Written about' : 'Nothing yet' }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
-        <section class="tp-panel">
-        <div class="tp-head">
-            <h2 class="tp-title">Community</h2>
-            @if ($d['usersUrl'])<a class="tp-more" href="{{ $d['usersUrl'] }}">All members</a>@endif
-        </div>
-        <div class="tp-metric">
-            <strong class="tp-big">{{ number_format($d['active']) }}</strong>
-            <span class="tp-sub">active in 7 days, of {{ number_format($d['users']) }} members</span>
-        </div>
-        <div class="tp-row">
-            <span class="tp-row__l">New this month</span>
-            <span class="tp-row__v">{{ number_format($d['newUsers']) }}</span>
-        </div>
-        <div class="tp-row">
-            <span class="tp-row__l">Comments this week</span>
-            <span class="tp-row__v">{{ number_format($d['weekComments']) }}</span>
-        </div>
-        </section>
+        @if ($d['read'])
+            <section class="tp-panel">
+                <div class="tp-head">
+                    <h2 class="tp-title">Most read</h2>
+                    <span class="tp-sub">readers in 30 days</span>
+                </div>
+                <div class="tp-todo">
+                    @foreach ($d['read'] as $piece)
+                        <a class="tp-go tp-go--read" href="{{ $piece['url'] }}" target="_blank" rel="noopener">
+                            <span class="tp-go__name">{{ $piece['title'] }}</span>
+                            <span class="tp-go__n">{{ number_format($piece['readers']) }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </div>
 </div>
