@@ -419,7 +419,7 @@ server {
     # swapped, so it is told its public name instead. What it still takes from
     # APP_URL (pictures) is swapped only where it is not signed: plain on a page,
     # escaped once in an answer.
-    location ~ ^/(admin|admin-preview|livewire[^/]*)(/|\$) {
+    location ~ ^/(admin|admin-preview|livewire[^/]*|techplay-logo-ink\.png)(/|\$) {
         if (\$tp_signed_in = 0) { return 302 /__dev/login; }
         proxy_set_header Host techplay.adizeljkovic.com;
         proxy_set_header X-Forwarded-Host techplay.adizeljkovic.com;

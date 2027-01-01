@@ -92,17 +92,22 @@ class CommentResource extends Resource
                     ->sortable()
                     ->label('Author'),
                 TextColumn::make('content')
-                    ->limit(50)
-                    ->searchable()
-                    ->tooltip(fn (Comment $record): string => $record->content),
+                    ->label('Comment')
+                    // Kept with its quotes as entities; read as what was typed.
+                    ->formatStateUsing(fn (string $state): string => html_entity_decode($state, ENT_QUOTES | ENT_HTML5))
+                    ->wrap()
+                    ->lineClamp(3)
+                    ->grow()
+                    ->searchable(),
                 TextColumn::make('commentable_type')
                     ->badge()
                     ->formatStateUsing(fn (string $state): string => class_basename($state))
                     ->color('gray')
-                    ->label('On'),
+                    ->label('Kind')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('commentable.title')
-                    ->label('Content Title')
-                    ->limit(40)
+                    ->label('Under')
+                    ->limit(36)
                     ->placeholder('—')
                     ->url(fn (Comment $record): ?string => match ($record->commentable_type) {
                         'App\\Models\\Article' => $record->commentable_id
@@ -121,9 +126,11 @@ class CommentResource extends Resource
                     })
                     ->sortable(),
                 TextColumn::make('created_at')
-                    ->dateTime() // Filament 3 default
+                    ->label('Written')
+                    ->since()
+                    ->dateTimeTooltip()
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
@@ -135,8 +142,8 @@ class CommentResource extends Resource
                     ]),
             ])
             ->actions([
-                ViewAction::make(),
-                EditAction::make(),
+                ViewAction::make()->iconButton(),
+                EditAction::make()->iconButton(),
                 Action::make('approve')
                     ->action(fn (Comment $record) => $record->update(['status' => 'approved']))
                     ->requiresConfirmation()

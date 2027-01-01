@@ -344,7 +344,7 @@ commit), razliku upija `mobile/src/lib/paging.ts` — jedno mjesto, s popisom.
 | poslovi (jobs) | 19 |
 | observeri | 20 |
 | artisan naredbe | 68 |
-| Filament resursi | 42 |
+| Filament resursi | 37 |
 
 ### Servisi koje treba znati
 
@@ -834,7 +834,7 @@ pojavi. 3D sova traži `'wasm-unsafe-eval'` i `blob:`.
 
 ## 7. Admin panel
 
-Filament 5.6.7 (na grani `redizajn` 5.12.7) na `api-beta.techplay.gg/admin`, **42 resursa**, grupisani u
+Filament 5.6.7 (na grani `redizajn` 5.12.7) na `api-beta.techplay.gg/admin`, **37 resursa**, grupisani u
 Content Studio i ostalo.
 
 - **Nema theme paketa.** `viteTheme('resources/css/filament/admin/theme.css')`
@@ -844,6 +844,20 @@ Content Studio i ostalo.
 - **`AuthServiceProvider` mora mapirati svaki model na politiku.** Filament
   tretira nemapirani model kao dozvoljen — izostavljen unos nije nedostajuća
   funkcija nego otvorena vrata.
+
+**Izgled (1. 1. 2027.)** je prepisan s novog sajta: Rubik, Barlow Condensed za grupe u meniju, iste površine u obje teme, crvena samo za
+„ovdje si”, brisanje i jednu ploču na početnoj. Boje su na vrhu `theme.css`; `dashboard.css`, `articles.css`, `calendar.css` i
+`mobile.css` drže samo ono što je njihovo.
+
+- **Početna** (`NewsroomConsole`): „On the desk” (sve što nije objavljeno, bilo čije), zadnje objavljeno, šta traži pažnju, pa brojke.
+- **„Write”** je u gornjoj traci na svakoj stranici (`write-menu.blade.php`) i nudi samo ono što uloga smije praviti.
+- **Kartice stanja** nad spiskovima članaka daje `ListsByState`, a naslov, datum i „View on site” na uređivanju `EditsAPiece`.
+- **Link na članak pravi `Desk::editUrl()`, nikad ruta ručno.** News, Reviews i Hardware su isti model, ali svaki ekran pušta samo
+  svoju vrstu, pa pogrešan daje 404. Početna je tako otvarala recenziju.
+- **Save stoji uz dno ekrana**, a izlaz s nesačuvanim izmjenama pita. Filament širinu te trake upisuje na sam element, zato `!important`.
+- **Broj uz „Filters” je na `$livewire->getTable()`**, ne na stranici. Filament uvijek ispiše i nulu; `theme.css` sakrije sivu značku.
+- **Grupe u meniju** su zatvorene osim Content Studio, Game Database i Community. Izbor pamti pregledač.
+- Tema je u `localStorage` pod `filament:theme:mode`. Čuva `AdminHomeTest`.
 
 ---
 

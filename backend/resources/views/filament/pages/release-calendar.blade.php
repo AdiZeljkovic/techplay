@@ -61,7 +61,7 @@
                     <th>Store</th>
                     <th class="tp-num">In calendar</th>
                     <th class="tp-num">Seen</th>
-                    <th>Share</th>
+                    <th class="tp-stores__share">Share</th>
                     <th class="tp-num">Last sync</th>
                 </tr>
             </thead>
@@ -73,7 +73,7 @@
                         $stale = $synced && $synced->diffInDays(now()) >= $staleAfterDays;
                     @endphp
                     <tr>
-                        <td class="tp-stores__name">{{ ucfirst($store['store']) }}</td>
+                        <td class="tp-stores__name">{{ $store['store'] === 'playstation' ? 'PlayStation' : ucfirst($store['store']) }}</td>
                         <td class="tp-num tp-stores__listed">{{ number_format($store['listed']) }}</td>
                         <td class="tp-num tp-sub">{{ number_format($store['seen']) }}</td>
                         <td>
@@ -124,7 +124,6 @@
                                 <div class="tp-verdict">
                                     <x-filament::button
                                         size="xs"
-                                        color="success"
                                         wire:click="same({{ $left->id }}, {{ $right->id }})"
                                         wire:confirm="Merge these into one calendar entry?"
                                     >

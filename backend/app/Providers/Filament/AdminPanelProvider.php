@@ -3,13 +3,18 @@
 namespace App\Providers\Filament;
 
 use Croustibat\FilamentJobsMonitor\FilamentJobsMonitorPlugin;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Enums\ThemeMode;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Resources\Pages\CreateRecord;
+use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\Tables\Table;
@@ -40,6 +45,14 @@ class AdminPanelProvider extends PanelProvider
      */
     public function boot(): void
     {
+        // Save stays on screen. Under the last field it meant scrolling past a
+        // whole article to keep a changed comma.
+        EditRecord::stickyFormActions();
+        CreateRecord::stickyFormActions();
+
+        // Twenty-five red "Edit" down the side of a list said nothing was more
+        // important than any other. Red is for what deletes.
+        EditAction::configureUsing(fn (EditAction $action) => $action->color('gray'));
         Table::configureUsing(function (Table $table): void {
             $table
                 /*
@@ -58,6 +71,12 @@ class AdminPanelProvider extends PanelProvider
                  * page instead of three.
                  */
                 ->paginationPageOptions([10, 25, 50, 100])
+                // A word rather than a funnel, and a count only when there is
+                // one: Filament prints "0", and theme.css hides the grey badge.
+                ->filtersTriggerAction(fn (Action $action) => $action
+                    ->button()
+                    ->label('Filters')
+                    ->badgeColor(fn ($livewire) => $livewire->getTable()->getActiveFiltersCount() > 0 ? 'primary' : 'gray'))
                 ->defaultPaginationPageOption(25)
 
                 /*
@@ -108,10 +127,15 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(true)
             ->defaultThemeMode(ThemeMode::Dark)
             ->brandName('TechPlay')
-            // brandLogoHeight was already set, but no logo had ever been given
-            // to size, so the panel fell back to the name as text.
-            ->brandLogo(asset('techplay-logo.png'))
-            ->brandLogoHeight('2rem')
+            // Two files, because the word in the logo is white on one theme and
+            // ink on the other. With only the white one the light theme showed
+            // the red half of the name.
+            ->brandLogo(asset('techplay-logo-ink.png'))
+            ->darkModeBrandLogo(asset('techplay-logo.png'))
+            ->brandLogoHeight('1.625rem')
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            // Leaving a half-written article asks first.
+            ->unsavedChangesAlerts()
             ->favicon(asset('favicon.ico'))
             // Collapsed means icons only. The width override that used to sit
             // here was 9rem — 144px, three times an icon — so the collapsed
@@ -138,45 +162,43 @@ class AdminPanelProvider extends PanelProvider
              * because the compiled component rules read `--gray-*`, which is a
              * different variable injected at runtime from exactly this array.
              *
-             * Shades 700–950 are the site's four surfaces, unchanged. The ramp
-             * stays monotonic light-to-dark so the light theme still works if
-             * anybody switches to it.
+             * Shades 700–950 are the site's surfaces (theme.css: s3, s2, s1 and
+             * the page), and the light end is its paper. The ramp stays
+             * monotonic, so both themes read from the same eleven values.
              */
             ->colors([
                 'gray' => [
-                    50 => 'oklch(0.975 0.002 260)',
-                    100 => 'oklch(0.935 0.004 260)',
-                    200 => 'oklch(0.860 0.006 260)',
-                    300 => 'oklch(0.740 0.009 260)',
-                    400 => 'oklch(0.610 0.012 260)',  // prigušen tekst
-                    500 => 'oklch(0.490 0.015 260)',  // placeholder
-                    600 => 'oklch(0.380 0.018 260)',  // ivice
-                    700 => 'oklch(0.220 0.016 257)',  // #161B22  surface-3
-                    800 => 'oklch(0.190 0.016 262)',  // #10141B  surface-2
-                    900 => 'oklch(0.164 0.014 264)',  // #0B0E14  surface-1
-                    950 => 'oklch(0.127 0.009 254)',  // #05070A  surface-0
+                    50 => 'oklch(0.955 0.008 301)',  // #F1EFF5  page, light
+                    100 => 'oklch(0.930 0.012 301)',  // #E9E6EF
+                    200 => 'oklch(0.883 0.017 301)',  // #DAD6E2
+                    300 => 'oklch(0.811 0.026 299)',  // #C3BED0
+                    400 => 'oklch(0.708 0.031 299)',  // #A39DB2  quiet text, dark
+                    500 => 'oklch(0.548 0.036 297)',  // #736D84  quiet text, light
+                    600 => 'oklch(0.402 0.030 298)',  // #4A4557
+                    700 => 'oklch(0.286 0.024 295)',  // #2B2835  s3
+                    800 => 'oklch(0.249 0.025 295)',  // #221F2C  s2
+                    900 => 'oklch(0.212 0.022 293)',  // #191722  s1
+                    950 => 'oklch(0.154 0.013 292)',  // #0C0B11  page, dark
                 ],
 
                 /*
-                 * In dark mode Filament reads primary-400 for text and icons and
-                 * primary-500 for fills — 22 rules against 23. The site already
-                 * makes that exact distinction: --accent is the fill, --accent-ink
-                 * the same red lifted for text on a dark ground. So 500 is
-                 * #DC143C and 400 is #FF4D6A, which is not a compromise but the
-                 * pairing the design system was built around.
+                 * Dark mode reads 400 for words and icons and 500 for fills;
+                 * light mode reads 700 and 600. The main button is not red in
+                 * either: theme.css turns it white (ink), as on the site, so
+                 * red is left for "you are here", links and deleting.
                  */
                 'primary' => [
-                    50 => 'oklch(0.970 0.018 18)',
-                    100 => 'oklch(0.935 0.042 18)',
-                    200 => 'oklch(0.880 0.088 17)',
-                    300 => 'oklch(0.790 0.150 16)',
-                    400 => 'oklch(0.678 0.213 16)',   // #FF4D6A  --accent-ink
-                    500 => 'oklch(0.571 0.222 20)',   // #DC143C  --accent
-                    600 => 'oklch(0.495 0.200 21)',
-                    700 => 'oklch(0.420 0.170 21)',
-                    800 => 'oklch(0.350 0.135 21)',
-                    900 => 'oklch(0.300 0.105 21)',
-                    950 => 'oklch(0.210 0.075 21)',
+                    50 => 'oklch(0.969 0.015 12)',
+                    100 => 'oklch(0.933 0.034 11)',
+                    200 => 'oklch(0.870 0.070 12)',
+                    300 => 'oklch(0.787 0.125 15)',
+                    400 => 'oklch(0.687 0.203 20)',   // #FF5763
+                    500 => 'oklch(0.571 0.222 20)',   // #DC143C
+                    600 => 'oklch(0.530 0.207 22)',   // #C8102E
+                    700 => 'oklch(0.490 0.189 20)',   // #B3102F  the red plate
+                    800 => 'oklch(0.408 0.154 19)',
+                    900 => 'oklch(0.331 0.119 16)',
+                    950 => 'oklch(0.233 0.077 14)',
                 ],
 
                 /*
@@ -194,46 +216,37 @@ class AdminPanelProvider extends PanelProvider
             ])
 
             /*
-             * Body face. Headings take Instrument Sans and figures take IBM
-             * Plex Mono, both in the theme stylesheet — Filament takes one
-             * family here and the site pairs three.
-             *
-             * This replaces Kumbh Sans, which arrived with the Brisk theme.
-             * Brisk was eight lines of CSS and that font; removing it costs
-             * nothing and stops something else deciding how the panel looks.
+             * The site's two faces: Rubik for everything, Barlow Condensed for
+             * the names in the menu. Filament loads the first; the hook below
+             * fetches the second from the same provider.
              */
-            ->font('IBM Plex Sans')
+            ->font('Rubik')
 
-            /*
-             * Without this the stylesheet below is compiled on every deploy and
-             * never sent to a browser — which is exactly what had been
-             * happening. The panel was running stock Filament CSS.
-             */
+            // Without this the stylesheet is compiled on every deploy and never
+            // sent to a browser.
             ->viteTheme('resources/css/filament/admin/theme.css')
 
             /*
-             * The other two faces.
-             *
-             * `font()` above takes one family and Filament loads it; the theme
-             * stylesheet also asks for Instrument Sans on headings and IBM Plex
-             * Mono on figures, and nothing would have fetched either — the
-             * browser would have quietly fallen back to the body face and the
-             * pairing that gives the site its character would have been absent
-             * while every rule looked correct.
-             *
-             * Same provider Filament already uses, so this adds no new
-             * connection. `display=swap` keeps text visible while they load.
+             * The script gives everybody the folded menu once: Filament keeps
+             * each browser's own state, and every browser that has opened the
+             * panel already holds "nothing folded". After that it is theirs.
              */
             ->renderHook(
                 'panels::head.end',
-                fn () => new HtmlString(
-                    '<link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700|ibm-plex-mono:400,500,600&display=swap" />'
-                )
+                fn () => new HtmlString(<<<'HTML'
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=barlow-condensed:600&display=swap" />
+<script>
+try {
+    if (localStorage.getItem('tp-menu') !== '2027') {
+        localStorage.removeItem('collapsedGroups');
+        localStorage.setItem('tp-menu', '2027');
+    }
+} catch (e) {}
+</script>
+HTML)
             )
-            // ->renderHook(
-            //     'panels::head.end',
-            //     fn() => view('filament.custom-styles')
-            // )
+            // Start writing from anywhere, without finding the right list first.
+            ->renderHook('panels::global-search.before', fn () => view('filament.write-menu'))
             ->renderHook(
                 'panels::body.end',
                 fn () => new HtmlString(<<<'HTML'
@@ -247,6 +260,15 @@ document.addEventListener('mousedown', function (e) {
         e.preventDefault();
     }
 }, true);
+
+// The group you are in is never folded, or the menu would hide where you are.
+document.addEventListener('livewire:navigated', function () {
+    var group = document.querySelector('.fi-sidebar-group.fi-active');
+    var sidebar = window.Alpine && Alpine.store('sidebar');
+    if (group && sidebar && sidebar.groupIsCollapsed(group.dataset.groupLabel)) {
+        sidebar.toggleCollapsedGroup(group.dataset.groupLabel);
+    }
+});
 </script>
 HTML)
             )
@@ -279,17 +301,21 @@ HTML)
              *
              * A group not listed here lands at the bottom, as Jobs did under a
              * 'Settings' of its own; PanelToolingTest catches the next one.
+             *
+             * The three that are opened every day stand open. The rest are
+             * folded to their names: thirty-seven entries in a row is a list to
+             * search, nine names is a menu.
              */
             ->navigationGroups([
-                'Content Studio',
-                'Game Database',
-                'GTA 6',
-                'Guild Wars 2',
-                'Community',
-                'Gamification',
-                'Shop & Monetization',
-                'SEO & Marketing',
-                'System',
+                NavigationGroup::make('Content Studio'),
+                NavigationGroup::make('Game Database'),
+                NavigationGroup::make('GTA 6')->collapsed(),
+                NavigationGroup::make('Guild Wars 2')->collapsed(),
+                NavigationGroup::make('Community'),
+                NavigationGroup::make('Gamification')->collapsed(),
+                NavigationGroup::make('Shop & Monetization')->collapsed(),
+                NavigationGroup::make('SEO & Marketing')->collapsed(),
+                NavigationGroup::make('System')->collapsed(),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             /*

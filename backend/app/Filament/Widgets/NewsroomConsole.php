@@ -2,6 +2,8 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Components\Desk;
+use App\Filament\Pages\ReleaseCalendar;
 use App\Filament\Resources\BrokenLinkResource;
 use App\Filament\Resources\CommentResource;
 use App\Filament\Resources\GameResource;
@@ -11,85 +13,49 @@ use App\Filament\Resources\UserResource;
 use App\Models\Article;
 use App\Models\Comment;
 use App\Models\Game;
+use App\Models\Guide;
 use App\Models\Report;
 use App\Models\User;
+use Croustibat\FilamentJobsMonitor\Resources\QueueMonitorResource;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The whole state of the platform, on one surface.
+ * The home page of the panel.
  *
- * What this replaces: five stacked bands of three identical white boxes. Every
- * number in the same size, in the same frame, at the same weight — fifteen
- * cards saying "I am a number" and nothing saying which one to read first. It
- * was a table of contents for a dashboard rather than a dashboard.
+ * It used to open on figures: days since the last publish, reach, the size of
+ * the catalogue. All true, and none of them is what somebody came to do. So the
+ * order is now the order of a working day:
  *
- * ── The design, and why ──────────────────────────────────────────────────
+ *   1. On the desk: everything written and not yet published, by name, one
+ *      click from its editor. It was a count in a chip that led to a list of
+ *      every article, published ones included.
+ *   2. Needs attention: what broke and who is waiting, and only when something
+ *      has and somebody is.
+ *   3. Are we still publishing: the one red plate.
+ *   4. The figures, last, because they change slowest.
  *
- * **One surface, not fifteen.** Related numbers sit together, separated by
- * hairlines rather than each getting its own card. A border is a strong signal
- * and should mean "this is a different thing" — spent on every number it means
- * nothing.
- *
- * **Size carries rank.** The lead figure is days since the last publish, set
- * large, because a newsroom that has gone quiet is the one condition here that
- * gets worse the longer nobody notices. Everything else is support type.
- *
- * **Shape carries state.** Where there is a ratio there is a bar — the share of
- * the catalogue search engines can see. Where
- * there is a series there is a line. A percentage printed as text makes you do
- * the picturing yourself.
- *
- * **Colour is rationed.** The accent marks one thing: the rule at the top, which
- * is the site's own signature. Everything else that is coloured is coloured
- * because it is a *state* — amber for slipping, red for broken, green for
- * healthy — and those four are the only colours in play.
- *
- * All of it reads from one cached payload, so the page costs one round of
- * queries rather than one per box.
+ * The desk is read live, since a person looks at it straight after saving. The
+ * rest comes from two cached payloads.
  */
 class NewsroomConsole extends Widget
 {
+    /** What is unfinished fits on one screen; the rest is a click away. */
+    private const DESK_LIMIT = 8;
+
     protected static ?int $sort = 1;
 
     protected int|string|array $columnSpan = 'full';
 
     protected string $view = 'filament.widgets.newsroom-console';
 
-    /**
-     * Sixty seconds for the queues, longer for everything else, and one cache
-     * entry so the page does one round of work.
-     *
-     * The queue counts are what a person watches immediately after acting on
-     * them; a catalogue of 142,000 games does not change while you read it.
-     */
     public function getData(): array
     {
-        $queues = Cache::remember('dash.queues.v2', 60, fn () => [
-            'drafts' => Article::where('status', 'draft')->count(),
-            // `ready_for_review` is the status the forms write (PublishTab,
-            // ArticleTable). This counted `pending_review`, a value nothing in
-            // the codebase ever set, so the one question this panel exists to
-            // answer — is anything waiting for me — was always answered zero.
-            'review' => Article::where('status', 'ready_for_review')->count(),
-            'comments' => Comment::where('status', 'pending')->count(),
-            'reports' => Report::where('status', 'pending')->count(),
-            'failed' => DB::table('failed_jobs')->count(),
-            'links' => DB::table('broken_links')->where('is_fixed', false)->whereIn('status_code', [404, 410])->count(),
-        ]);
-
-        $slow = Cache::remember('dash.slow.v2', 600, function () {
-            $published = Article::where('status', 'published');
-
-            $best = (clone $published)
-                ->where('published_at', '>=', now()->startOfMonth())
-                ->orderByDesc('views')
-                ->first(['id', 'title', 'views']);
-
-            $games = Game::count();
-            $described = Game::whereNotNull('description')->count();
+        $slow = Cache::remember('dash.slow.v3', 600, function () {
+            $published = Article::where('status', 'published')->where('published_at', '<=', now());
 
             return [
                 'today' => (clone $published)->whereDate('published_at', today())->count(),
@@ -101,12 +67,16 @@ class NewsroomConsole extends Widget
                 'views' => (int) (clone $published)->sum('views'),
                 'articles' => (clone $published)->count(),
                 'monthViews' => (int) (clone $published)->where('published_at', '>=', now()->startOfMonth())->sum('views'),
-                'bestId' => $best?->id,
-                'bestTitle' => $best?->title,
-                'bestViews' => (int) ($best?->views ?? 0),
+                'bestId' => (clone $published)
+                    ->where('published_at', '>=', now()->startOfMonth())
+                    ->orderByDesc('views')
+                    ->value('id'),
 
-                'games' => $games,
-                'described' => $described,
+                'games' => Game::count(),
+                // What the sitemap really carries. This counted every game with
+                // a description and called it "search engines can see", which
+                // stopped being true when Google was limited to sought games.
+                'offered' => Game::forGoogle()->count(),
                 'gameViews' => (int) Game::sum('views'),
                 'gamesWeek' => Game::where('created_at', '>=', now()->startOfWeek())->count(),
 
@@ -118,124 +88,105 @@ class NewsroomConsole extends Widget
         });
 
         $last = $slow['last'] ? Carbon::parse($slow['last']) : null;
-        // copy(), because Carbon is mutable and startOfDay() would rewind the
-        // instance the timestamp below is printed from.
-        $daysSince = $last ? (int) $last->copy()->startOfDay()->diffInDays(now()->startOfDay()) : null;
+        $best = $slow['bestId'] ? Article::with('category')->find($slow['bestId']) : null;
 
         return [
-            'queues' => $this->attention($queues),
-            'daysSince' => $daysSince,
+            ...$slow,
+            'desk' => $this->desk(),
+            'todo' => $this->attention(),
             'lastAt' => $last,
-            'cadence' => $this->cadence($daysSince),
-            'today' => $slow['today'],
-            'week' => $slow['week'],
-            'month' => $slow['month'],
-            'series' => $slow['series'],
-            'sparkline' => $this->sparkline($slow['series']),
-
-            'views' => $slow['views'],
-            'articles' => $slow['articles'],
-            'monthViews' => $slow['monthViews'],
-            'bestTitle' => $slow['bestTitle'],
-            'bestViews' => $slow['bestViews'],
-            'bestUrl' => $slow['bestId'] ? NewsResource::getUrl('edit', ['record' => $slow['bestId']]) : null,
-
-            'games' => $slow['games'],
-            'gamesWeek' => $slow['gamesWeek'],
-            'gameViews' => $slow['gameViews'],
-            'sitemapPct' => $slow['games'] > 0 ? (int) round($slow['described'] / $slow['games'] * 100) : 0,
-            'invisible' => $slow['games'] - $slow['described'],
-            'gamesUrl' => GameResource::getUrl('index'),
-
-            'users' => $slow['users'],
-            'active' => $slow['active'],
-            'newUsers' => $slow['newUsers'],
-            'weekComments' => $slow['weekComments'],
-            'usersUrl' => UserResource::getUrl('index'),
+            // copy(), because Carbon is mutable and startOfDay() would rewind
+            // the instance the timestamp is printed from.
+            'daysSince' => $last ? (int) $last->copy()->startOfDay()->diffInDays(now()->startOfDay()) : null,
+            'peak' => max(1, ...$slow['series']),
+            'best' => $best ? [
+                'title' => $best->title,
+                'views' => $best->views,
+                'url' => Desk::editUrl($best),
+            ] : null,
+            'newsUrl' => NewsResource::getUrl('index'),
+            'gamesUrl' => GameResource::canViewAny() ? GameResource::getUrl('index') : null,
+            'usersUrl' => UserResource::canViewAny() ? UserResource::getUrl('index') : null,
         ];
     }
 
     /**
-     * Only what is waiting, in the order somebody should deal with it.
+     * Everything unfinished. Somebody waiting for a second pair of eyes comes
+     * first, then what is about to go out by itself, then drafts, newest first.
+     */
+    private function desk(): Collection
+    {
+        $rank = ['ready_for_review' => 0, 'scheduled' => 1, 'draft' => 2];
+        $recent = fn ($query) => $query->whereIn('status', array_keys($rank))->latest('updated_at')->limit(30)->get();
+
+        return $recent(Article::with(['category', 'author']))
+            ->concat($recent(Guide::with('author')))
+            ->sortBy([
+                fn ($a, $b) => $rank[$a->status] <=> $rank[$b->status],
+                fn ($a, $b) => $b->updated_at <=> $a->updated_at,
+            ])
+            ->take(self::DESK_LIMIT)
+            ->map(fn ($piece) => [
+                'title' => $piece->title ?: 'Untitled',
+                'image' => $piece->featured_image_url,
+                'state' => $piece->status,
+                'label' => Desk::states()[$piece->status],
+                'url' => Desk::editUrl($piece),
+                'about' => implode(', ', array_filter([
+                    Desk::of($piece)['name'] ?? null,
+                    $piece->author?->display_name ?: $piece->author?->username,
+                    $piece->status === 'scheduled' && $piece->published_at
+                        ? 'goes live '.$piece->published_at->format('j M, H:i')
+                        : 'saved '.$piece->updated_at?->diffForHumans(),
+                ])),
+            ])
+            ->values();
+    }
+
+    /**
+     * Only what is waiting, and only what this person can do something about.
      *
-     * A failed job outranks a draft however few there are, because a draft is a
-     * choice somebody made and a failed job is something that broke.
+     * What broke comes before who is waiting: a comment in a queue is a choice
+     * somebody will make, a failed job is a thing that stopped.
+     *
+     * @return list<array{n: int, label: string, bad: bool, url: string}>
      */
-    private function attention(array $q): array
+    private function attention(): array
     {
-        $items = [];
+        $n = Cache::remember('dash.queues.v3', 60, fn () => [
+            'failed' => DB::table('failed_jobs')->count(),
+            'reports' => Report::where('status', 'pending')->count(),
+            'comments' => Comment::where('status', 'pending')->count(),
+            'links' => DB::table('broken_links')->where('is_fixed', false)->whereIn('status_code', [404, 410])->count(),
+        ]);
 
-        if ($q['failed'] > 0) {
-            $items[] = ['n' => $q['failed'], 'label' => 'failed jobs', 'tone' => 'bad', 'url' => null];
-        }
-        if ($q['reports'] > 0) {
-            $items[] = ['n' => $q['reports'], 'label' => 'open reports', 'tone' => 'bad', 'url' => ReportResource::getUrl('index')];
-        }
-        if ($q['comments'] > 0) {
-            $items[] = ['n' => $q['comments'], 'label' => 'comments waiting', 'tone' => 'warn', 'url' => CommentResource::getUrl('index')];
-        }
-        if ($q['review'] > 0) {
-            $items[] = ['n' => $q['review'], 'label' => 'awaiting review', 'tone' => 'warn', 'url' => NewsResource::getUrl('index')];
-        }
-        if ($q['links'] > 0) {
-            $items[] = ['n' => $q['links'], 'label' => 'dead links', 'tone' => 'warn', 'url' => BrokenLinkResource::getUrl('index')];
-        }
-        if ($q['drafts'] > 0) {
-            $items[] = ['n' => $q['drafts'], 'label' => 'drafts', 'tone' => 'idle', 'url' => NewsResource::getUrl('index')];
-        }
+        $pairs = ReleaseCalendar::canAccess() ? (int) ReleaseCalendar::getNavigationBadge() : 0;
 
-        return $items;
-    }
-
-    /** Google News drops a publisher that goes quiet; three days is a slow week. */
-    private function cadence(?int $days): string
-    {
-        return match (true) {
-            $days === null => 'idle',
-            $days >= 7 => 'bad',
-            $days >= 3 => 'warn',
-            default => 'good',
-        };
-    }
-
-    /**
-     * The fortnight as an SVG path, drawn full width rather than in the forty
-     * pixels a stat card allows. Fourteen points, because thirty in this space
-     * is a texture and not a chart.
-     */
-    private function sparkline(array $series): array
-    {
-        $max = max(1, max($series));
-        $n = count($series);
-        $w = 100;
-        $h = 28;
-
-        $points = [];
-        foreach ($series as $i => $v) {
-            $x = $n > 1 ? round($i / ($n - 1) * $w, 2) : 0;
-            $y = round($h - ($v / $max) * ($h - 3) - 1.5, 2);
-            $points[] = [$x, $y, $v];
-        }
-
-        $line = '';
-        foreach ($points as $i => [$x, $y]) {
-            $line .= ($i === 0 ? 'M' : 'L').$x.' '.$y;
-        }
-
-        return [
-            'line' => $line,
-            'area' => $line.'L'.$w.' '.$h.'L0 '.$h.'Z',
-            'points' => $points,
-            'max' => $max,
+        $rows = [
+            [$n['failed'], 'failed background jobs', true, QueueMonitorResource::class],
+            [$n['reports'], 'open reports', true, ReportResource::class],
+            [$n['comments'], 'comments to approve', false, CommentResource::class],
+            [$pairs, 'possible duplicate games', false, ReleaseCalendar::class],
+            [$n['links'], 'dead links in articles', false, BrokenLinkResource::class],
         ];
+
+        $open = [];
+
+        foreach ($rows as [$count, $label, $bad, $screen]) {
+            if ($count > 0 && $screen::canAccess()) {
+                $open[] = ['n' => $count, 'label' => $label, 'bad' => $bad, 'url' => $screen::getUrl()];
+            }
+        }
+
+        return $open;
     }
 
-    /** @return list<int> one bar per day, oldest first */
+    /** @return list<int> one figure per day, oldest first */
     private function last14Days(): array
     {
         $rows = Article::query()
             ->where('status', 'published')
-            ->where('published_at', '>=', now()->subDays(13)->startOfDay())
+            ->whereBetween('published_at', [now()->subDays(13)->startOfDay(), now()])
             ->selectRaw('DATE(published_at) as d, COUNT(*) as c')
             ->groupBy('d')
             ->pluck('c', 'd');

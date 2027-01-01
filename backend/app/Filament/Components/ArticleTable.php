@@ -5,7 +5,6 @@ namespace App\Filament\Components;
 use App\Services\CacheService;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Support\Enums\Alignment;
@@ -89,12 +88,13 @@ class ArticleTable
                  * circle threw away the composition and, worse, made the column
                  * read as an avatar: the first thing on every row looked like it
                  * was telling you *who*, when it was telling you *what*.
+                 * `rounded()` is Filament's old name for `circular()`, which is how
+                 * it came back as an oval after this was first fixed.
                  */
                 ImageColumn::make('featured_image_url')
                     ->label('')
-                    ->imageHeight(40)
-                    ->imageWidth(71)
-                    ->rounded()
+                    ->imageHeight(54)
+                    ->imageWidth(96)
                     ->extraImgAttributes(['class' => 'tp-thumb', 'loading' => 'lazy']),
 
                 TextColumn::make('title')
@@ -112,6 +112,7 @@ class ArticleTable
                  * question: pick an author, read their reach.
                  */
                 TextColumn::make('views')
+                    ->visibleFrom('md')
                     ->label('Views')
                     ->sortable()
                     ->alignment(Alignment::End)
@@ -126,6 +127,7 @@ class ArticleTable
                  * over a week it reads as a date.
                  */
                 TextColumn::make($dateColumn)
+                    ->visibleFrom('md')
                     ->label('Published')
                     ->sortable()
                     ->alignment(Alignment::End)
@@ -173,9 +175,6 @@ class ArticleTable
                     ->searchable()
                     ->preload(),
             ], $extraFilters))
-            ->headerActions([
-                CreateAction::make(),
-            ])
             ->recordActions([
                 /*
                  * Icons, not words. "View on site" and "Edit" spelled out took
@@ -212,7 +211,7 @@ class ArticleTable
      * better as exceptions. A published, non-hero article shows the byline and
      * nothing else, which is 97% of every list.
      */
-    protected static function meta(Model $record): HtmlString
+    public static function meta(Model $record): HtmlString
     {
         $parts = [];
 
@@ -257,7 +256,7 @@ class ArticleTable
      * Four-digit view counts in a column of three-digit ones make the column
      * about digit-width rather than about reach.
      */
-    protected static function compact(int $value): string
+    public static function compact(int $value): string
     {
         if ($value < 1000) {
             return (string) $value;

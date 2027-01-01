@@ -1,149 +1,146 @@
 @php($d = $this->getData())
 
-<div class="tp-console">
+<div class="tp-console tp-first">
+    <div class="tp-col">
 
-    {{-- ── Lead panel: is the newsroom still moving ──────────────────── --}}
-    <section class="tp-panel tp-panel--lead tp-tone-{{ $d['cadence'] }}">
-        <div class="tp-lead">
-            <div class="tp-lead__figure">
-                <span class="tp-eyebrow">Since last publish</span>
-                <strong class="tp-huge">
-                    @if ($d['daysSince'] === null)
-                        —
-                    @elseif ($d['daysSince'] === 0)
-                        today
-                    @else
-                        {{ $d['daysSince'] }}<span class="tp-huge__unit">{{ $d['daysSince'] === 1 ? 'day' : 'days' }}</span>
-                    @endif
-                </strong>
-                @if ($d['lastAt'])
-                    <span class="tp-sub">{{ $d['lastAt']->format('d.m.Y • H:i') }}</span>
-                @endif
-            </div>
-
-            <div class="tp-lead__counts">
-                <div class="tp-count">
-                    <span class="tp-count__n">{{ $d['today'] }}</span>
-                    <span class="tp-count__l">today</span>
-                </div>
-                <div class="tp-count">
-                    <span class="tp-count__n">{{ $d['week'] }}</span>
-                    <span class="tp-count__l">this week</span>
-                </div>
-                <div class="tp-count">
-                    <span class="tp-count__n">{{ $d['month'] }}</span>
-                    <span class="tp-count__l">this month</span>
-                </div>
-            </div>
-
-            {{-- The fortnight, drawn across the panel rather than squeezed into
-                 the forty pixels a stat card allows. --}}
-            <div class="tp-spark" role="img"
-                 aria-label="Articles published per day over the last fourteen days, peak {{ $d['sparkline']['max'] }}">
-                <svg viewBox="0 0 100 28" preserveAspectRatio="none">
-                    <path class="tp-spark__area" d="{{ $d['sparkline']['area'] }}" />
-                    <path class="tp-spark__line" d="{{ $d['sparkline']['line'] }}" />
-                </svg>
-                <span class="tp-spark__caption">14 days</span>
-            </div>
-        </div>
-
-        {{-- Only what is waiting. When nothing is, one quiet line rather than a
-             row of zeroes the eye learns to skip. --}}
-        <div class="tp-attention">
-            <span class="tp-eyebrow">Needs attention</span>
-            @forelse ($d['queues'] as $q)
-                @if ($q['url'])
-                    <a href="{{ $q['url'] }}" class="tp-chip tp-chip--{{ $q['tone'] }}">
-                        <span class="tp-chip__n">{{ $q['n'] }}</span>{{ $q['label'] }}
-                    </a>
-                @else
-                    <span class="tp-chip tp-chip--{{ $q['tone'] }}">
-                        <span class="tp-chip__n">{{ $q['n'] }}</span>{{ $q['label'] }}
-                    </span>
-                @endif
-            @empty
-                <span class="tp-clear">All clear — nothing waiting for approval or repair</span>
-            @endforelse
-        </div>
-    </section>
-
-    {{-- ── Three readouts ────────────────────────────────────────────── --}}
-    <div class="tp-grid">
-
+        {{-- What is written and not out yet. This is what the page is for. --}}
         <section class="tp-panel">
-            <h3 class="tp-eyebrow">Reach</h3>
-
-            <div class="tp-metric">
-                <strong class="tp-big">{{ number_format($d['views']) }}</strong>
-                <span class="tp-sub">article views across {{ number_format($d['articles']) }} published</span>
+            <div class="tp-head">
+                <h2 class="tp-title">On the desk</h2>
+                <a class="tp-more" href="{{ $d['newsUrl'] }}">All news</a>
             </div>
 
-            <div class="tp-row">
-                <span class="tp-row__l">Earned this month</span>
-                <span class="tp-row__v">{{ number_format($d['monthViews']) }}</span>
-            </div>
-
-            @if ($d['bestTitle'])
-                <a class="tp-best" @if ($d['bestUrl']) href="{{ $d['bestUrl'] }}" @endif>
-                    <span class="tp-eyebrow tp-eyebrow--tight">Best this month</span>
-                    <span class="tp-best__n">{{ number_format($d['bestViews']) }}</span>
-                    <span class="tp-best__t">{{ Str::limit($d['bestTitle'], 58) }}</span>
-                </a>
+            @if ($d['desk']->isEmpty())
+                <p class="tp-clear">Nothing is half-written. Everything you have started is published.</p>
+            @else
+                <div class="tp-desk">
+                    @foreach ($d['desk'] as $job)
+                        <{{ $job['url'] ? 'a' : 'div' }} class="tp-job" @if ($job['url']) href="{{ $job['url'] }}" @endif>
+                            @if ($job['image'])
+                                <img class="tp-job__art" src="{{ $job['image'] }}" alt="" loading="lazy">
+                            @else
+                                <span class="tp-job__art"></span>
+                            @endif
+                            <span>
+                                <span class="tp-job__title">{{ $job['title'] }}</span>
+                                <span class="tp-sub">{{ $job['about'] }}</span>
+                            </span>
+                            <span @class(['tp-state', 'tp-state--review' => $job['state'] === 'ready_for_review'])>{{ $job['label'] }}</span>
+                        </{{ $job['url'] ? 'a' : 'div' }}>
+                    @endforeach
+                </div>
             @endif
         </section>
 
-        <section class="tp-panel">
-            <h3 class="tp-eyebrow">Game catalogue</h3>
+        {{-- What went out, and how it did. Its own request, so the desk does not wait. --}}
+        @livewire(\App\Filament\Widgets\RecentContent::class, ['lazy' => true])
+    </div>
 
-            <div class="tp-metric">
-                <strong class="tp-big">{{ number_format($d['games']) }}</strong>
-                <span class="tp-sub">
-                    games
-                    @if ($d['gamesWeek'] > 0)
-                        · <span class="tp-up">+{{ number_format($d['gamesWeek']) }} this week</span>
-                    @endif
-                </span>
+    <div class="tp-col">
+        <section class="tp-plate">
+            <div class="tp-plate__top">
+                <div>
+                    <span class="tp-eyebrow">Since the last article</span>
+                    <strong class="tp-huge">
+                        @if ($d['daysSince'] === null)
+                            None yet
+                        @elseif ($d['daysSince'] === 0)
+                            Today
+                        @else
+                            {{ $d['daysSince'] }}<span class="tp-huge__unit">{{ $d['daysSince'] === 1 ? 'day' : 'days' }}</span>
+                        @endif
+                    </strong>
+                </div>
+                <div class="tp-plate__counts">
+                    <div><b>{{ $d['today'] }}</b><span>today</span></div>
+                    <div><b>{{ $d['week'] }}</b><span>this week</span></div>
+                    <div><b>{{ $d['month'] }}</b><span>this month</span></div>
+                </div>
             </div>
 
-            {{-- A share deserves a bar. "81% in sitemap" printed as text asks
-                 the reader to picture the other nineteen. --}}
-            @php($pct = $d['sitemapPct'])
-            <div class="tp-bar-wrap">
-                <div class="tp-bar-head">
-                    <span class="tp-row__l">Search engines can see</span>
-                    <span class="tp-row__v">{{ $pct }}%</span>
-                </div>
-                <div class="tp-bar tp-tone-{{ $pct >= 90 ? 'good' : ($pct >= 75 ? 'warn' : 'bad') }}">
-                    <span style="width: {{ $pct }}%"></span>
-                </div>
-                <span class="tp-sub">{{ number_format($d['invisible']) }} have no description, so no page</span>
+            <div class="tp-days" role="img"
+                 aria-label="Articles published per day over the last fourteen days, {{ $d['peak'] }} at most">
+                @foreach ($d['series'] as $i => $count)
+                    <i @class(['is-none' => $count === 0])
+                       style="height: {{ round($count / $d['peak'] * 100) }}%"
+                       title="{{ now()->subDays(13 - $i)->format('j M') }}: {{ $count }}"></i>
+                @endforeach
             </div>
-
-            <div class="tp-row">
-                <span class="tp-row__l">Game views</span>
-                <span class="tp-row__v">{{ number_format($d['gameViews']) }}</span>
+            <div class="tp-days__ends">
+                <span>{{ now()->subDays(13)->format('j M') }}</span>
+                <span>today</span>
             </div>
         </section>
 
         <section class="tp-panel">
-            <h3 class="tp-eyebrow">Community</h3>
+            <div class="tp-head"><h2 class="tp-title">Needs attention</h2></div>
 
-            <div class="tp-metric">
-                <strong class="tp-big">{{ number_format($d['active']) }}</strong>
-                <span class="tp-sub">active in 7 days, of {{ number_format($d['users']) }} registered</span>
-            </div>
-
-            <div class="tp-row">
-                <span class="tp-row__l">New this month</span>
-                <span class="tp-row__v">{{ $d['newUsers'] }}</span>
-            </div>
-            <div class="tp-row">
-                <span class="tp-row__l">Comments this week</span>
-                <span class="tp-row__v">{{ $d['weekComments'] }}</span>
-            </div>
-
+            @forelse ($d['todo'] as $row)
+                @if ($loop->first)<div class="tp-todo">@endif
+                <a href="{{ $row['url'] }}" @class(['tp-go', 'tp-go--bad' => $row['bad']])>
+                    <span class="tp-go__n">{{ number_format($row['n']) }}</span>
+                    <span>{{ $row['label'] }}</span>
+                    <x-filament::icon icon="heroicon-m-chevron-right" />
+                </a>
+                @if ($loop->last)</div>@endif
+            @empty
+                <p class="tp-clear">Nothing is broken and nobody is waiting.</p>
+            @endforelse
+        </section>
+        <section class="tp-panel">
+        <div class="tp-head"><h2 class="tp-title">Articles</h2></div>
+        <div class="tp-metric">
+            <strong class="tp-big">{{ number_format($d['views']) }}</strong>
+            <span class="tp-sub">views across {{ number_format($d['articles']) }} published</span>
+        </div>
+        <div class="tp-row">
+            <span class="tp-row__l">Views on this month's articles</span>
+            <span class="tp-row__v">{{ number_format($d['monthViews']) }}</span>
+        </div>
+        @if ($d['best'])
+            <a class="tp-row" @if ($d['best']['url']) href="{{ $d['best']['url'] }}" @endif>
+                <span class="tp-row__l">Best this month: {{ $d['best']['title'] }}</span>
+                <span class="tp-row__v">{{ number_format($d['best']['views']) }}</span>
+            </a>
+        @endif
         </section>
 
+        <section class="tp-panel">
+        <div class="tp-head">
+            <h2 class="tp-title">Game database</h2>
+            @if ($d['gamesUrl'])<a class="tp-more" href="{{ $d['gamesUrl'] }}">All games</a>@endif
+        </div>
+        <div class="tp-metric">
+            <strong class="tp-big">{{ number_format($d['games']) }}</strong>
+            <span class="tp-sub">games, {{ number_format($d['gamesWeek']) }} added this week</span>
+        </div>
+        <div class="tp-row">
+            <span class="tp-row__l">Offered to Google</span>
+            <span class="tp-row__v">{{ number_format($d['offered']) }}</span>
+        </div>
+        <div class="tp-row">
+            <span class="tp-row__l">Views on game pages</span>
+            <span class="tp-row__v">{{ number_format($d['gameViews']) }}</span>
+        </div>
+        </section>
+
+        <section class="tp-panel">
+        <div class="tp-head">
+            <h2 class="tp-title">Community</h2>
+            @if ($d['usersUrl'])<a class="tp-more" href="{{ $d['usersUrl'] }}">All members</a>@endif
+        </div>
+        <div class="tp-metric">
+            <strong class="tp-big">{{ number_format($d['active']) }}</strong>
+            <span class="tp-sub">active in 7 days, of {{ number_format($d['users']) }} members</span>
+        </div>
+        <div class="tp-row">
+            <span class="tp-row__l">New this month</span>
+            <span class="tp-row__v">{{ number_format($d['newUsers']) }}</span>
+        </div>
+        <div class="tp-row">
+            <span class="tp-row__l">Comments this week</span>
+            <span class="tp-row__v">{{ number_format($d['weekComments']) }}</span>
+        </div>
+        </section>
     </div>
 </div>

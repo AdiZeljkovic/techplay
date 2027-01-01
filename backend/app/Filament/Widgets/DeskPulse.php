@@ -36,17 +36,24 @@ abstract class DeskPulse extends ListPulse
 
     protected function pulse(): array
     {
-        $last = $this->query()->max('published_at');
-        $daysSince = $last ? (float) abs(now()->diffInDays(Carbon::parse($last))) : null;
+        // Published only. A draft is saved with today's date in its publish
+        // field, so counting every row made a quiet desk look busy. And by the
+        // calendar, as on the dashboard, so the two never disagree by a day.
+        $out = $this->query()->where('status', 'published')->where('published_at', '<=', now());
+
+        $last = (clone $out)->max('published_at');
+        $daysSince = $last
+            ? (float) Carbon::parse($last)->startOfDay()->diffInDays(now()->startOfDay())
+            : null;
 
         $median = static::medianGap(
-            $this->query()->where('published_at', '>=', now()->subYear())->pluck('published_at')
+            (clone $out)->where('published_at', '>=', now()->subYear())->pluck('published_at')
         );
 
         $tone = static::lateness($daysSince, $median);
 
-        $inThirty = $this->query()->where('published_at', '>=', now()->subDays(30))->count();
-        $views = (int) $this->query()->where('published_at', '>=', now()->subDays(30))->sum('views');
+        $inThirty = (clone $out)->where('published_at', '>=', now()->subDays(30))->count();
+        $views = (int) (clone $out)->where('published_at', '>=', now()->subDays(30))->sum('views');
         $unfinished = $this->query()->where('status', '<>', 'published')->count();
 
         $figures = array_merge([
@@ -75,11 +82,13 @@ abstract class DeskPulse extends ListPulse
              * The sentence exists so the lead figure means something on its own.
              * "41 days" is only alarming next to "normally every 5".
              */
-            'note' => $median === null
-                ? null
-                : ($median < 1
-                    ? 'Normally several a day.'
-                    : 'Normally one every '.round($median).' '.(round($median) === 1.0 ? 'day' : 'days').'.'),
+            'note' => match (true) {
+                $median === null => null,
+                // Three pieces filed together are hours apart as well, and that
+                // desk does not publish several a day.
+                $median < 1 => $inThirty >= 10 ? 'Normally several a day.' : null,
+                default => 'Normally one every '.round($median).' '.(round($median) === 1.0 ? 'day' : 'days').'.',
+            },
         ];
     }
 }

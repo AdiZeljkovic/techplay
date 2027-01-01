@@ -6,7 +6,6 @@ use App\Filament\Resources\MediaResource\Pages;
 use App\Models\Media;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -20,6 +19,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Js;
 use Illuminate\Support\Str;
 
 class MediaResource extends Resource
@@ -84,12 +84,12 @@ class MediaResource extends Resource
                             Forms\Components\Select::make('collection')
                                 ->label('Collection')
                                 ->options([
-                                    'default' => '📁 General',
-                                    'articles' => '📰 Articles',
-                                    'reviews' => '🎮 Reviews',
-                                    'guides' => '📖 Guides',
-                                    'avatars' => '👤 Avatars',
-                                    'banners' => '🖼️ Banners',
+                                    'default' => 'General',
+                                    'articles' => 'Articles',
+                                    'reviews' => 'Reviews',
+                                    'guides' => 'Guides',
+                                    'avatars' => 'Avatars',
+                                    'banners' => 'Banners',
                                 ])
                                 ->default('default')
                                 ->native(false)
@@ -125,26 +125,19 @@ class MediaResource extends Resource
                     ->searchable()
                     ->sortable()
                     ->placeholder('Untitled')
-                    ->description(fn ($record) => $record->alt_text ? '🔤 '.Str::limit($record->alt_text, 30) : null),
+                    ->description(fn ($record) => $record->alt_text ? Str::limit($record->alt_text, 60) : null),
 
                 TextColumn::make('collection')
                     ->label('Collection')
                     ->badge()
-                    ->color(fn ($state) => match ($state) {
-                        'articles' => 'info',
-                        'reviews' => 'success',
-                        'guides' => 'warning',
-                        'avatars' => 'danger',
-                        'banners' => 'primary',
-                        default => 'gray',
-                    })
+                    ->color('gray')
                     ->formatStateUsing(fn ($state) => match ($state) {
-                        'articles' => '📰 Articles',
-                        'reviews' => '🎮 Reviews',
-                        'guides' => '📖 Guides',
-                        'avatars' => '👤 Avatars',
-                        'banners' => '🖼️ Banners',
-                        default => '📁 General',
+                        'articles' => 'Articles',
+                        'reviews' => 'Reviews',
+                        'guides' => 'Guides',
+                        'avatars' => 'Avatars',
+                        'banners' => 'Banners',
+                        default => 'General',
                     }),
 
                 TextColumn::make('mime_type')
@@ -187,20 +180,14 @@ class MediaResource extends Resource
                         'image/webp' => 'WebP',
                     ]),
             ])
-            ->headerActions([
-                CreateAction::make()
-                    ->label('Upload Image')
-                    ->icon('heroicon-o-arrow-up-tray'),
-            ])
             ->actions([
                 Action::make('copy_url')
-                    ->label('Copy URL')
+                    ->label('Copy address')
                     ->icon('heroicon-o-clipboard')
-                    ->action(function ($record) {
-                        // This will be handled by JS in the frontend
-                    })
-                    ->url(fn ($record) => Storage::disk('public')->url($record->path))
-                    ->openUrlInNewTab(),
+                    // It opened the picture in a new tab and copied nothing.
+                    ->alpineClickHandler(fn ($record) => 'window.navigator.clipboard.writeText('
+                        .Js::from(Storage::disk('public')->url($record->path))
+                        .').then(() => new FilamentNotification().title("Address copied").success().send())'),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

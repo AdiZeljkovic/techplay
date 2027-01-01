@@ -227,24 +227,26 @@ class UserResource extends Resource
                         default => 'gray',
                     }),
                 Tables\Columns\TextColumn::make('xp')
+                    ->label('XP')
                     ->numeric()
                     ->sortable(),
-                Tables\Columns\IconColumn::make('is_banned')
+                Tables\Columns\TextColumn::make('is_banned')
                     ->label('Banned')
-                    ->boolean()
-                    ->trueIcon('heroicon-o-no-symbol')
-                    ->falseIcon('heroicon-o-check-circle')
-                    ->trueColor('danger')
-                    ->falseColor('success'),
+                    // Said only of the banned. A green tick under "Banned" read as a
+                    // yes on every member who is not.
+                    ->state(fn ($record) => $record->is_banned ? 'Banned' : null)
+                    ->badge()
+                    ->color('danger'),
                 Tables\Columns\TextColumn::make('discord_id')
                     ->label('Discord ID')
-                    ->toggleable()
+                    ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable()
                     ->copyable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Joined')
+                    ->date('j M Y')
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_banned')

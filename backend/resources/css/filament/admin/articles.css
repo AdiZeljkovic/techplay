@@ -20,9 +20,10 @@
  * when it meant *what it is about*.
  */
 .tp-thumb {
-    width: 71px;
-    height: 40px;
+    width: 96px;
+    height: 54px;
     object-fit: cover;
+    border-radius: var(--radius-inner);
     background-color: var(--tp-hover);
 }
 
@@ -53,13 +54,11 @@
  */
 .tp-mark {
     display: inline-block;
-    padding: 0.0625rem 0.3125rem;
-    border-radius: var(--radius-inner);
+    padding: 0 0.5rem;
+    border-radius: 999px;
     border: 1px solid currentColor;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     vertical-align: 1px;
 }
 
@@ -75,11 +74,7 @@
     color: var(--info-500);
 }
 
-/* Counts and dates line up as columns of digits, so they get the mono face. */
-.tp-figure {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-variant-numeric: tabular-nums;
-}
+/* Counts and dates line up through the tabular figures set in theme.css. */
 
 /* ── the editor ───────────────────────────────────────────────────────────── */
 
@@ -92,9 +87,8 @@
  * its own metadata.
  */
 .tp-headline {
-    font-family: 'Instrument Sans', var(--font-family), sans-serif;
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: 1.625rem;
+    font-weight: 700;
     line-height: 1.25;
     letter-spacing: -0.02em;
 }
@@ -107,11 +101,10 @@
 
 /*
  * The permalink is derived and rarely edited, so it reads as a URL rather than
- * as a field — small, mono, quiet. It used to sit at full weight in half a row,
+ * as a field — small and quiet. It used to sit at full weight in half a row,
  * next to the excerpt, as though the two were equally worth your attention.
  */
 .tp-permalink {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
     font-size: 0.75rem;
     color: var(--tp-label-ink);
 }
@@ -139,12 +132,13 @@
  * right" while writing is a different length on the page.
  */
 .tp-canvas .fi-fo-rich-editor-content {
-    font-size: 1rem;
+    font-size: 1.0625rem;
     line-height: 1.7;
 }
 
 .tp-canvas .fi-fo-rich-editor-content > * {
-    max-width: 42rem;
+    max-width: 46rem;
+    margin-inline: auto;
 }
 
 /*
@@ -153,10 +147,26 @@
  */
 .tp-canvas .fi-fo-rich-editor-toolbar {
     position: sticky;
-    top: 0;
+    /* Under the top bar, which is sticky too and used to cover it. */
+    top: var(--topbar-height);
     z-index: 5;
-    background-color: var(--tp-panel-bg);
+    background-color: var(--tp-field-bg);
     border-bottom: 1px solid var(--tp-line);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+/* On a phone three rows of buttons would follow you down; one row scrolls. */
+@media (max-width: 40rem) {
+    .tp-canvas .fi-fo-rich-editor-toolbar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .tp-thumb {
+        width: 72px;
+        height: 40px;
+    }
 }
 
 /* ── the media tab ────────────────────────────────────────────────────────── */
@@ -184,8 +194,7 @@
 .tp-media-name {
     display: block;
     margin-top: 0.5rem;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     color: var(--tp-group-ink);
     overflow-wrap: anywhere;
 }
@@ -216,11 +225,8 @@
 }
 
 .tp-or span {
-    font-family: 'Instrument Sans', var(--font-family), sans-serif;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--tp-group-ink);
 }
 
@@ -252,7 +258,6 @@
 }
 
 .tp-seo__score {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
     font-size: 1.75rem;
     font-weight: 600;
     line-height: 1;

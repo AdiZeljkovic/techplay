@@ -273,18 +273,18 @@ class GiveawayResource extends Resource
                                             Grid::make(3)->schema([
                                                 Select::make('type')
                                                     ->options([
-                                                        'facebook_like' => '👍 Like Facebook Page',
-                                                        'facebook_share' => '📢 Share on Facebook',
-                                                        'instagram_follow' => '📷 Follow on Instagram',
-                                                        'youtube_subscribe' => '▶️ Subscribe on YouTube',
-                                                        'twitter_follow' => '🐦 Follow on Twitter/X',
-                                                        'twitter_retweet' => '🔁 Retweet',
-                                                        'discord_join' => '💬 Join Discord',
-                                                        'visit_url' => '🔗 Visit URL',
-                                                        'share_giveaway' => '📤 Share Giveaway',
-                                                        'daily_visit' => '📅 Daily Visit',
-                                                        'referral' => '👥 Refer a Friend',
-                                                        'custom' => '⭐ Custom Task',
+                                                        'facebook_like' => 'Like Facebook Page',
+                                                        'facebook_share' => 'Share on Facebook',
+                                                        'instagram_follow' => 'Follow on Instagram',
+                                                        'youtube_subscribe' => 'Subscribe on YouTube',
+                                                        'twitter_follow' => 'Follow on Twitter/X',
+                                                        'twitter_retweet' => 'Retweet',
+                                                        'discord_join' => 'Join Discord',
+                                                        'visit_url' => 'Visit URL',
+                                                        'share_giveaway' => 'Share Giveaway',
+                                                        'daily_visit' => 'Daily Visit',
+                                                        'referral' => 'Refer a Friend',
+                                                        'custom' => 'Custom Task',
                                                     ])
                                                     ->required()
                                                     ->live(),
@@ -359,10 +359,10 @@ class GiveawayResource extends Resource
                                     Grid::make(2)->schema([
                                         Select::make('status')
                                             ->options([
-                                                'draft' => '📝 Draft',
-                                                'active' => '🟢 Active',
-                                                'ended' => '🏁 Ended',
-                                                'cancelled' => '❌ Cancelled',
+                                                'draft' => 'Draft',
+                                                'active' => 'Active',
+                                                'ended' => 'Ended',
+                                                'cancelled' => 'Cancelled',
                                             ])
                                             ->default('draft')
                                             ->required(),
@@ -586,7 +586,7 @@ class GiveawayResource extends Resource
                         if ($winner) {
                             Notification::make()
                                 ->title('Winner Selected!')
-                                ->body("🎉 {$winner->username} has won!")
+                                ->body("{$winner->username} has won!")
                                 ->success()
                                 ->send();
                         } else {
@@ -633,7 +633,7 @@ class GiveawayResource extends Resource
                         $winner = User::find($data['winner_id']);
                         Notification::make()
                             ->title('Winner Set!')
-                            ->body("✅ {$winner->username} ({$winner->email}) marked as winner. Please send them an email manually.")
+                            ->body("{$winner->username} ({$winner->email}) marked as winner. Please send them an email manually.")
                             ->success()
                             ->send();
                     }),
@@ -660,7 +660,7 @@ class GiveawayResource extends Resource
                         }
 
                         $totalWinners = array_sum(array_map('count', $results));
-                        $message = "🎉 Selected {$totalWinners} winner".($totalWinners > 1 ? 's' : '').' across '.count($results).' tier'.(count($results) > 1 ? 's' : '').'!';
+                        $message = "Selected {$totalWinners} winner".($totalWinners > 1 ? 's' : '').' across '.count($results).' tier'.(count($results) > 1 ? 's' : '').'!';
 
                         Notification::make()
                             ->title('Winners Selected!')

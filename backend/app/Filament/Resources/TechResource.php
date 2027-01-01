@@ -65,7 +65,7 @@ class TechResource extends Resource
         return 'Content Studio';
     }
 
-    protected static ?int $navigationSort = 50;
+    protected static ?int $navigationSort = 35;
 
     public static function getNavigationLabel(): string
     {
@@ -74,7 +74,12 @@ class TechResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return 'Hardware Article';
+        return 'hardware piece';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'hardware';
     }
 
     public static function getEloquentQuery(): Builder

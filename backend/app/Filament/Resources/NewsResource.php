@@ -76,7 +76,12 @@ class NewsResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return 'News Article';
+        return 'story';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'news';
     }
 
     public static function getEloquentQuery(): Builder

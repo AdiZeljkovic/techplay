@@ -1,256 +1,307 @@
 /* ═══════════════════════════════════════════════════════ the console ══ */
 
 /*
- * The dashboard this replaces was five bands of three identical white boxes —
- * fifteen cards, every number the same size in the same frame, and nothing
- * saying which to read first. A border is a strong signal and should mean
- * "this is a different thing"; spent on every number it means nothing.
- *
- * So: few surfaces, hairlines instead of frames, size carrying rank, and a
- * shape wherever a number has one — a bar for a share, a line for a series.
- * Colour is rationed to the four states. The accent appears once, on the rule
- * above the lead panel, which is the site's own signature.
- *
- * Every colour reads a token defined for both themes in theme.css. There is no
- * literal white or black in this file.
+ * The home page and the strip above a list. Few plates, size carrying rank, and
+ * a shape wherever a number has one. Colours are tokens from theme.css; the one
+ * red plate is the site's own and its words are white in both themes.
  */
 
 .tp-console {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    display: grid;
+    gap: 1.25rem;
 }
 
 .tp-panel {
     position: relative;
+    min-width: 0;
     background-color: var(--tp-panel-bg);
-    border: 1px solid var(--tp-line);
     border-radius: var(--radius-panel);
-    padding: 1.25rem 1.5rem;
+    box-shadow: var(--tp-shadow);
+    padding: 1.5rem;
 }
 
-/* One hairline, fading at both ends, in the accent. The site's signature. */
-.tp-panel--lead::before {
-    content: '';
-    position: absolute;
-    inset-inline: 1.5rem;
-    top: -1px;
-    height: 2px;
-    background: linear-gradient(
-        to right,
-        transparent,
-        color-mix(in srgb, var(--primary-500) 70%, transparent),
-        transparent
-    );
+.tp-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
 }
 
-.tp-lead {
-    display: grid;
-    grid-template-columns: minmax(9rem, auto) auto minmax(0, 1fr);
-    align-items: center;
-    gap: 2rem;
+.tp-title {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--tp-lead-ink);
 }
 
-@media (max-width: 60rem) {
-    .tp-lead {
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
-    }
+.tp-more {
+    font-size: 0.875rem;
+    color: var(--tp-group-ink);
 }
 
+.tp-more:hover {
+    color: var(--tp-lead-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+/* A label over a figure. A plain word, not small capitals. */
 .tp-eyebrow {
     display: block;
-    font-family: 'Instrument Sans', var(--font-family), sans-serif;
-    font-size: 0.6875rem;
+    font-size: 0.875rem;
     font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--tp-group-ink);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.375rem;
+}
+
+h3.tp-eyebrow {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--tp-lead-ink);
+    margin-bottom: 0.875rem;
 }
 
 .tp-eyebrow--tight {
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.125rem;
 }
 
-/*
- * Days since the last publish is set large because a newsroom that has gone
- * quiet is the one condition on this page that gets worse the longer nobody
- * notices.
- */
 .tp-huge {
     display: block;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
     font-size: 3rem;
     line-height: 1;
-    font-weight: 500;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--tp-lead-ink);
 }
 
 .tp-huge__unit {
-    font-size: 1rem;
+    font-size: 1.125rem;
+    font-weight: 500;
     letter-spacing: 0;
     margin-inline-start: 0.375rem;
-    color: var(--tp-group-ink);
 }
 
 .tp-sub {
     display: block;
-    font-size: 0.75rem;
-    color: var(--tp-group-ink);
-    margin-top: 0.375rem;
-}
-
-.tp-lead__counts {
-    display: flex;
-    gap: 1.75rem;
-    padding-inline-start: 2rem;
-    border-inline-start: 1px solid var(--tp-line);
-}
-
-@media (max-width: 60rem) {
-    .tp-lead__counts {
-        padding-inline-start: 0;
-        border-inline-start: 0;
-    }
-}
-
-.tp-count__n {
-    display: block;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 1.5rem;
-    font-weight: 500;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-    color: var(--tp-lead-ink);
-}
-
-.tp-count__l {
-    font-size: 0.6875rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--tp-group-ink);
-}
-
-/* ── the fortnight ── */
-
-.tp-spark {
-    position: relative;
-    min-width: 0;
-}
-
-.tp-spark svg {
-    display: block;
-    width: 100%;
-    height: 3.25rem;
-    overflow: visible;
-}
-
-.tp-spark__area {
-    fill: color-mix(in srgb, var(--primary-500) 12%, transparent);
-}
-
-.tp-spark__line {
-    fill: none;
-    stroke: var(--primary-400);
-    stroke-width: 1.25;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-}
-
-.tp-spark__caption {
-    position: absolute;
-    inset-block-end: -0.25rem;
-    inset-inline-end: 0;
-    font-size: 0.625rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--tp-group-ink);
-}
-
-/* ── the queue rail ── */
-
-.tp-attention {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--tp-line);
-}
-
-.tp-attention .tp-eyebrow {
-    margin-bottom: 0;
-    margin-inline-end: 0.25rem;
-}
-
-.tp-chip {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.375rem;
-    padding: 0.3125rem 0.625rem;
-    border-radius: var(--radius-inner);
-    border: 1px solid var(--tp-line-strong);
     font-size: 0.8125rem;
-    color: var(--tp-label-ink);
-    transition:
-        border-color 120ms ease,
-        background-color 120ms ease;
-}
-
-a.tp-chip:hover {
-    background-color: var(--tp-fill);
-    border-color: currentColor;
-}
-
-.tp-chip__n {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-}
-
-.tp-chip--bad {
-    color: var(--danger-500);
-    border-color: color-mix(in srgb, var(--danger-500) 45%, transparent);
-}
-
-.tp-chip--warn {
-    color: var(--warning-500);
-    border-color: color-mix(in srgb, var(--warning-500) 45%, transparent);
-}
-
-.tp-chip--idle {
-    color: var(--tp-label-ink);
+    line-height: 1.45;
+    color: var(--tp-group-ink);
+    margin-top: 0.25rem;
 }
 
 .tp-clear {
-    font-size: 0.8125rem;
-    color: var(--success-500);
+    font-size: 0.9375rem;
+    color: var(--tp-group-ink);
 }
 
-/* ── the three readouts ── */
+/* ── two columns that fill by themselves: the work, and the state of things ── */
 
-.tp-grid {
+.tp-first {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.7fr) minmax(20rem, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.tp-col {
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem;
+}
+
+/* In one column: the work, the state of things, and only then the long list. */
+@media (max-width: 68rem) {
+    .tp-first {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tp-col {
+        display: contents;
+    }
+
+    .tp-col > .fi-wi-widget {
+        order: 1;
+    }
+}
+
+/* ── on the desk ── */
+
+.tp-desk {
+    display: grid;
+    gap: 0.25rem;
+    margin-inline: -0.75rem;
+}
+
+.tp-job {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    align-items: center;
     gap: 1rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-card);
 }
 
-@media (max-width: 75rem) {
-    .tp-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+a.tp-job:hover {
+    background-color: var(--tp-hover);
+}
+
+.tp-job__art {
+    width: 6rem;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-inner);
+    object-fit: cover;
+    background-color: var(--tp-fill);
+}
+
+.tp-job__title {
+    display: block;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--tp-lead-ink);
+    overflow-wrap: anywhere;
+}
+
+.tp-state {
+    white-space: nowrap;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--tp-fill);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--tp-label-ink);
+}
+
+/* Somebody is waiting for this one, so it is the only one that is filled in. */
+.tp-state--review {
+    background-color: var(--tp-btn);
+    color: var(--tp-btn-ink);
+}
+
+@media (max-width: 40rem) {
+    .tp-job {
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+        gap: 0.25rem 0.875rem;
+    }
+
+    .tp-job__art {
+        width: 4.5rem;
+        grid-row: span 2;
+        align-self: start;
+    }
+
+    .tp-state {
+        justify-self: start;
     }
 }
 
-@media (max-width: 48rem) {
-    .tp-grid {
-        grid-template-columns: 1fr;
-    }
+/* ── the red plate: are we still publishing ── */
+
+.tp-plate {
+    border-radius: var(--radius-panel);
+    background-color: var(--tp-plate);
+    padding: 1.5rem;
+    color: #fff;
 }
+
+.tp-plate__top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+}
+
+.tp-plate :is(.tp-eyebrow, .tp-huge, .tp-sub) {
+    color: inherit;
+}
+
+.tp-plate__counts {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.tp-plate__counts b {
+    display: block;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    font-weight: 700;
+}
+
+.tp-plate__counts span {
+    font-size: 0.8125rem;
+}
+
+/* Fourteen days, a bar each. A day with nothing keeps its place as a stub. */
+.tp-days {
+    display: grid;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.25rem;
+    height: 4rem;
+    margin-top: 1.25rem;
+}
+
+.tp-days i {
+    display: block;
+    min-height: 3px;
+    border-radius: 3px;
+    background-color: #fff;
+}
+
+.tp-days i.is-none {
+    background-color: rgb(255 255 255 / 0.4);
+}
+
+.tp-days__ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+}
+
+/* ── needs attention: a count, a name, a way in ── */
+
+.tp-todo {
+    display: grid;
+    gap: 0.125rem;
+    margin-inline: -0.75rem;
+}
+
+.tp-go {
+    display: grid;
+    grid-template-columns: minmax(2.25rem, auto) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-field);
+    color: var(--tp-label-ink);
+}
+
+a.tp-go:hover {
+    background-color: var(--tp-hover);
+    color: var(--tp-lead-ink);
+}
+
+.tp-go__n {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--tp-lead-ink);
+}
+
+.tp-go--bad .tp-go__n {
+    color: var(--tp-accent);
+}
+
+.tp-go svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--tp-group-ink);
+}
+
+/* ── the readouts ── */
 
 .tp-metric {
     margin-bottom: 1rem;
@@ -258,67 +309,45 @@ a.tp-chip:hover {
 
 .tp-big {
     display: block;
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 2rem;
-    line-height: 1.05;
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
+    font-size: 2.25rem;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     color: var(--tp-lead-ink);
 }
 
-.tp-metric .tp-sub {
-    margin-top: 0.25rem;
-}
-
-/* A label and a figure on one line, separated by a hairline, not a card. */
 .tp-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    padding-block: 0.5rem;
+    padding-block: 0.625rem;
     border-top: 1px solid var(--tp-line);
 }
 
+.tp-row:last-child {
+    padding-bottom: 0;
+}
+
 .tp-row__l {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: var(--tp-group-ink);
 }
 
+a.tp-row:hover .tp-row__l {
+    color: var(--tp-lead-ink);
+}
+
 .tp-row__v {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 0.9375rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--tp-label-ink);
-}
-
-.tp-up {
-    color: var(--success-500);
-}
-
-.tp-warn {
-    color: var(--warning-500);
+    font-weight: 500;
+    color: var(--tp-lead-ink);
 }
 
 /* ── a share gets a bar ── */
 
-.tp-bar-wrap {
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--tp-line);
-}
-
-.tp-bar-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
 .tp-bar {
-    height: 4px;
-    margin-top: 0.5rem;
+    display: block;
+    height: 6px;
     border-radius: 999px;
     background-color: var(--tp-track);
     overflow: hidden;
@@ -331,119 +360,194 @@ a.tp-chip:hover {
     background-color: currentColor;
 }
 
+/* A state is words as well as a colour; these only tint what is already said. */
 .tp-tone-good {
-    color: var(--success-500);
+    color: var(--success-600);
 }
 
-.tp-tone-warn {
-    color: var(--warning-500);
+.tp-tone-warn,
+.tp-warn {
+    color: var(--warning-600);
 }
 
 .tp-tone-bad {
-    color: var(--danger-500);
+    color: var(--danger-600);
+}
+
+.dark .tp-tone-good {
+    color: var(--success-400);
+}
+
+.dark :is(.tp-tone-warn, .tp-warn) {
+    color: var(--warning-400);
+}
+
+.dark .tp-tone-bad {
+    color: var(--danger-400);
 }
 
 .tp-tone-idle {
-    color: var(--tp-group-ink);
-}
-
-/* ── the piece that won ── */
-
-.tp-best {
-    display: block;
-    margin-top: 0.75rem;
-    padding: 0.75rem;
-    border-radius: var(--radius-card);
-    background-color: var(--tp-fill);
-    border: 1px solid var(--tp-line);
-    transition: border-color 120ms ease;
-}
-
-a.tp-best:hover {
-    border-color: var(--tp-line-strong);
-}
-
-.tp-best__n {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-size: 1.25rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--success-500);
-}
-
-.tp-best__t {
-    display: block;
-    margin-top: 0.125rem;
-    font-size: 0.8125rem;
-    line-height: 1.35;
-    color: var(--tp-label-ink);
+    color: var(--tp-lead-ink);
 }
 
 /* ══════════════════════════════════════════ the strip above a list ══════ */
 
-/*
- * Same language as the console, one size down.
- *
- * A list page already has a heading, a search box, filters and a table; a
- * second full dashboard on top of it would be competing with the thing it is
- * introducing. So: one surface, one large figure, and the rest as support type
- * behind a single hairline — the divider says "these support that", where four
- * bordered cards would have said "these are four separate things".
- */
+/* One line that introduces the list; it must not push the list off a phone. */
 .tp-pulse {
-    display: grid;
-    grid-template-columns: minmax(11rem, auto) minmax(0, 1fr);
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 2rem;
-    padding-block: 1.125rem;
-}
-
-@media (max-width: 56rem) {
-    .tp-pulse {
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
-    }
+    gap: 1rem 3rem;
+    padding: 1.125rem 1.5rem;
 }
 
 .tp-pulse__lead {
-    display: flex;
-    flex-direction: column;
-    gap: 0.125rem;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: 1rem;
 }
 
-/* A shade smaller than the dashboard's lead: this one is a preamble, not the page. */
-.tp-pulse .tp-huge {
+.tp-pulse__lead .tp-huge {
+    grid-row: 1 / span 2;
     font-size: 2.25rem;
+}
+
+.tp-pulse__lead .tp-eyebrow {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin: 0;
+    color: var(--tp-lead-ink);
+}
+
+.tp-pulse__lead .tp-sub {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin: 0;
 }
 
 .tp-pulse__figures {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.75rem;
-    padding-inline-start: 2rem;
-    border-inline-start: 1px solid var(--tp-line);
-}
-
-@media (max-width: 56rem) {
-    .tp-pulse__figures {
-        padding-inline-start: 0;
-        border-inline-start: 0;
-        border-top: 1px solid var(--tp-line);
-        padding-top: 1rem;
-        gap: 1.25rem 1.75rem;
-    }
+    gap: 0.75rem 2.25rem;
 }
 
 .tp-pulse__figure {
     display: flex;
-    flex-direction: column;
-    gap: 0.1875rem;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.tp-pulse__figure .tp-eyebrow {
+    margin: 0;
 }
 
 .tp-pulse__n {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
     font-size: 1.125rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+    font-weight: 600;
     color: var(--tp-lead-ink);
+}
+
+.tp-pulse__n.tp-tone-warn {
+    color: var(--warning-600);
+}
+
+.dark .tp-pulse__n.tp-tone-warn {
+    color: var(--warning-400);
+}
+
+/* ══════════════════════════════════════════════════ traffic (Analytics) ══ */
+
+.tp-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+@media (max-width: 68rem) {
+    .tp-figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 30rem) {
+    .tp-figures {
+        gap: 0.75rem;
+    }
+
+    .tp-figures .tp-big {
+        font-size: 1.625rem;
+    }
+}
+
+.tp-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+}
+
+.tp-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 10rem;
+}
+
+.tp-chart > span {
+    flex: 1;
+    min-width: 0;
+    border-radius: 3px 3px 0 0;
+    background-color: var(--tp-accent);
+}
+
+.tp-chart > span:hover {
+    background-color: var(--tp-lead-ink);
+}
+
+.tp-pair-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.25rem;
+}
+
+@media (max-width: 68rem) {
+    .tp-pair-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.tp-share-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4375rem 0.625rem;
+    font-size: 0.9375rem;
+    color: var(--tp-lead-ink);
+}
+
+.tp-share-row > i {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-start: 0;
+    border-radius: var(--radius-inner);
+    background-color: var(--tp-fill);
+}
+
+.tp-share-row > span {
+    position: relative;
+}
+
+.tp-share-row > span:first-of-type {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

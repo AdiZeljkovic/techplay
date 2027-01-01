@@ -8,351 +8,505 @@
 @source '../../../../resources/views/filament/**/*';
 
 /*
- * TechPlay admin — the site's design system, applied to Filament.
+ * TechPlay admin: the site's design (live since 30 Dec 2026), applied to
+ * Filament. The source of every value is `frontend/app/theme.css` and
+ * `frontend/app/premiere/premiere.css`.
  *
- * Every value below is copied from `frontend/app/globals.css`. Where a number
- * looks odd — 0.3125rem, 0.1875rem — it is odd there too, on purpose: the
- * frontend's corners are nearly square, and that is a large part of why it
- * reads the way it does. Rounding them off here would make the panel a
- * different product.
+ * What the site does and the panel now does too:
+ *
+ *   - Rubik for everything, Barlow Condensed 600 for the names in the menu;
+ *   - violet-black surfaces, one step apart, instead of frames;
+ *   - wide corners: 20px on a plate, 12px on a field, a full pill on a button;
+ *   - the main button is white (ink, in the light theme). Red is kept for
+ *     "you are here", for links and for deleting, so Save and Delete can no
+ *     longer be mistaken for each other;
+ *   - one red plate on a page at most; no gradients, no glows.
  *
  * ── What lives where ──────────────────────────────────────────────────────
  *
- * The colours are NOT here. They are in AdminPanelProvider, as explicit ramps,
- * because the compiled Filament rules read `--gray-900` and `--primary-500` —
- * variables injected at runtime from PHP — and not the `--color-gray-900` that
- * a stylesheet can set. An earlier version of this file set the latter and had
- * no effect on a single component. See the comment on `->colors()` for what
- * `Color::hex()` actually does to a colour you hand it.
+ * The colour ramps are NOT here. They are in AdminPanelProvider, because the
+ * compiled Filament rules read `--gray-900` and `--primary-500`, injected at
+ * runtime from PHP, and not the `--color-gray-900` a stylesheet can set.
  *
- * What is here is what a colour ramp cannot express: the typeface pairing, the
- * radii, the density, and the handful of places where Filament's default
- * treatment is heavier than the site's.
- *
- * ── A note on selectors ───────────────────────────────────────────────────
- *
- * Every class below was read out of Filament's own blade templates or its
- * compiled stylesheet before being used. Two selectors in the previous version
- * of this file did not exist at all — `.fi-sidebar-item-button` (it is
- * `.fi-sidebar-item-btn`) and `.fi-ta-header-cell-label` (there is no such
- * class) — so the rules attached to them had never once applied. A stylesheet
- * fails silently, which is exactly why it needs checking rather than reading.
+ * Every selector was read out of Filament's own templates or its compiled
+ * stylesheet. A stylesheet fails silently, so check a class exists before
+ * writing a rule for it. Filament's rules sit in a cascade layer; the rules
+ * here do not, so they win without `!important` except where noted.
  */
 
 @theme {
-    /*
-     * Three faces, the same three the site uses.
-     *
-     * Instrument Sans carries headings, IBM Plex Sans the body, IBM Plex Mono
-     * anything that is a number. That last one matters more in an admin panel
-     * than on the site: a table of counts, prices and dates is unreadable when
-     * the digits do not line up.
-     */
-    --font-family: 'IBM Plex Sans';
-    --mono-font-family: 'IBM Plex Mono';
+    --font-family: 'Rubik';
 
-    /*
-     * The same surfaces as the runtime ramp, for the Tailwind utility classes
-     * that blade templates use directly (`bg-gray-900` and friends). The
-     * component rules do not read these — but the custom pages do.
-     */
-    --color-gray-950: #05070a; /* --surface-0 */
-    --color-gray-900: #0b0e14; /* --surface-1 */
-    --color-gray-800: #10141b; /* --surface-2 */
-    --color-gray-700: #161b22; /* --surface-3 */
-    --color-gray-600: #262c36;
-    --color-gray-500: #3a4250;
-    --color-gray-400: #71717a; /* --text-muted */
-    --color-gray-300: #a1a1aa; /* --text-secondary */
-    --color-gray-200: #c9cbd1;
-    --color-gray-100: #e4e5e8;
-    --color-gray-50: #f4f4f5;
+    /* For the utility classes our own templates use. Same values as the ramp. */
+    --color-gray-950: #0c0b11;
+    --color-gray-900: #191722;
+    --color-gray-800: #221f2c;
+    --color-gray-700: #2b2835;
+    --color-gray-600: #4a4557;
+    --color-gray-500: #736d84;
+    --color-gray-400: #a39db2;
+    --color-gray-300: #c3bed0;
+    --color-gray-200: #dad6e2;
+    --color-gray-100: #e9e6ef;
+    --color-gray-50: #f1eff5;
 }
 
 /*
- * ── Two themes, because the panel is used in both ─────────────────────────
- *
- * The panel is configured `defaultThemeMode(Dark)`, and for months everything
- * in this file was written under `.dark`. Then a screenshot arrived showing the
- * dashboard in **light mode** — the default is only a default, and a stored
- * preference or an OS set to light beats it. Twenty-six of thirty-nine rules
- * here had never applied for that person.
- *
- * So the tokens below come in pairs. Anything that is shape — a radius, a
- * typeface, a letter-spacing, a row height — is written once and applies in
- * both. Anything that is colour reads a token, and the token changes with the
- * mode. Nothing states a literal white or black outside these two blocks.
+ * Two themes. Anything that is shape is written once; anything that is colour
+ * reads a token, and nothing outside these two blocks states a literal colour,
+ * except the words on a red plate, which are white in both.
  */
 :root {
-    /*
-     * Radii. The site's scale, not Tailwind's — panel 8px, card 5px, inner 3px.
-     * Filament's own default is roughly twice this at every step.
-     */
-    --radius-panel: 0.5rem;
-    --radius-card: 0.3125rem;
-    --radius-inner: 0.1875rem;
+    --radius-panel: 1.25rem;
+    --radius-card: 0.875rem;
+    --radius-field: 0.75rem;
+    --radius-inner: 0.5rem;
 
-    /* Light: ink on paper. The same weights, inverted. */
-    --tp-line: rgb(0 0 0 / 0.08);
-    --tp-line-strong: rgb(0 0 0 / 0.16);
-    --tp-fill: rgb(0 0 0 / 0.03);
-    --tp-rail-bg: var(--gray-50);
-    --tp-rail-ink: rgb(0 0 0 / 0.5);
-    --tp-label-ink: rgb(0 0 0 / 0.65);
-    --tp-group-ink: rgb(0 0 0 / 0.4);
-    --tp-hover: var(--gray-50);
+    --tp-menu-face: 'Barlow Condensed', 'Rubik', sans-serif;
+    --tp-plate: #b3102f;
 
-    /* Dashboard surfaces. Light mode: a panel is paper on a tinted ground. */
+    --tp-line: rgb(23 20 31 / 0.12);
+    --tp-line-strong: rgb(23 20 31 / 0.24);
+    --tp-fill: rgb(23 20 31 / 0.05);
+    --tp-hover: rgb(23 20 31 / 0.04);
+    --tp-label-ink: rgb(23 20 31 / 0.82);
+    --tp-group-ink: rgb(23 20 31 / 0.68);
+    --tp-lead-ink: #17141f;
     --tp-panel-bg: #ffffff;
-    --tp-lead-ink: #18181b;
-    --tp-track: rgb(0 0 0 / 0.08);
+    --tp-field-bg: #ffffff;
+    --tp-pop-bg: #ffffff;
+    --tp-track: rgb(23 20 31 / 0.1);
+    --tp-accent: var(--primary-600);
+    --tp-shadow: 0 1px 2px rgb(23 20 31 / 0.06);
+
+    --tp-btn: #17141f;
+    --tp-btn-hover: #353046;
+    --tp-btn-ink: #ffffff;
 }
 
 .dark {
-    /* The site's own two line weights. */
-    --tp-line: rgb(255 255 255 / 0.06);
-    --tp-line-strong: rgb(255 255 255 / 0.12);
-    --tp-fill: rgb(255 255 255 / 0.03);
-    --tp-rail-bg: var(--gray-950);
-    --tp-rail-ink: rgb(255 255 255 / 0.45);
-    --tp-label-ink: rgb(255 255 255 / 0.7);
-    --tp-group-ink: rgb(255 255 255 / 0.3);
-    --tp-hover: var(--gray-800);
-
-    /* Dark: surface-1, the same panel the site draws. */
-    --tp-panel-bg: var(--gray-900);
+    --tp-line: rgb(255 255 255 / 0.1);
+    --tp-line-strong: rgb(255 255 255 / 0.24);
+    --tp-fill: rgb(255 255 255 / 0.06);
+    --tp-hover: rgb(255 255 255 / 0.04);
+    --tp-label-ink: rgb(255 255 255 / 0.8);
+    --tp-group-ink: rgb(255 255 255 / 0.62);
     --tp-lead-ink: #ffffff;
-    --tp-track: rgb(255 255 255 / 0.08);
+    --tp-panel-bg: var(--gray-900);
+    --tp-field-bg: var(--gray-800);
+    --tp-pop-bg: var(--gray-800);
+    --tp-track: rgb(255 255 255 / 0.12);
+    --tp-accent: var(--primary-400);
+    --tp-shadow: none;
+
+    --tp-btn: #ffffff;
+    --tp-btn-hover: #e6e3ee;
+    --tp-btn-ink: #0c0b11;
 }
 
 /* ─────────────────────────────────────────────────────────── typography ── */
 
-/*
- * Headings take the display face. Filament sets one family for everything; the
- * site pairs two, and the pairing is most of its character — Instrument Sans is
- * narrower and more geometric, which is why headings read as headings without
- * needing to be large.
- */
 .fi-header-heading,
+.fi-simple-header-heading {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+.fi-header-subheading {
+    margin-top: 0.375rem;
+    font-size: 0.9375rem;
+    color: var(--tp-group-ink);
+}
+
 .fi-section-header-heading,
 .fi-modal-heading,
-.fi-wi-stats-overview-stat-value,
-h1,
-h2,
-h3 {
-    font-family: 'Instrument Sans', var(--font-family), sans-serif;
-    letter-spacing: -0.01em;
+.fi-ta-ctn .fi-ta-header-heading {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.005em;
 }
 
-/*
- * Anything that is a number gets the mono face and tabular figures. This is the
- * single change with the largest effect on how the panel feels to use: a table
- * of view counts whose digits do not align is a table you read twice.
- */
-.fi-wi-stats-overview-stat-value {
-    font-family: 'IBM Plex Mono', ui-monospace, monospace;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-}
-
+/* Digits of one width, so a column of them lines up. */
 .fi-ta-text,
 .fi-badge,
-.fi-pagination {
+.fi-pagination,
+.tp-console,
+.tp-pulse,
+.tp-figure {
     font-variant-numeric: tabular-nums;
+}
+
+/* ──────────────────────────────────────────────────────────── the page ── */
+
+/*
+ * On a wide screen the page stops at a readable width and sits in the middle
+ * of what the menu leaves. Full width on a 2550px screen put half a metre of
+ * nothing between a headline and its date.
+ */
+.fi-main {
+    max-width: 108rem;
 }
 
 /* ──────────────────────────────────────────────────────────── surfaces ── */
 
-/*
- * Borders at the site's weight. The site draws lines at 6% white and raises
- * them to 12% where something is interactive; Filament's default is a solid
- * grey that reads much heavier against a surface this dark.
- */
-.fi-section,
-.fi-ta,
-.fi-modal-window,
-.fi-dropdown-panel,
-.fi-input-wrp,
-.fi-fo-repeater-item {
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-section.fi-aside > .fi-section-content-ctn,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    border-radius: var(--radius-panel);
+    background-color: var(--tp-panel-bg);
+    box-shadow: var(--tp-shadow);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+/* A plate inside a plate is one step lighter, never a second frame. */
+.fi-section .fi-section:not(.fi-section-not-contained),
+.fi-fo-repeater-item,
+.fi-fo-builder-item {
+    border-radius: var(--radius-card);
+    background-color: var(--tp-fill);
+    box-shadow: none;
+}
+
+.fi-section.fi-section-has-header:not(.fi-collapsed) > .fi-section-content-ctn {
     border-color: var(--tp-line);
-    --tw-ring-color: var(--tp-line);
 }
 
-.fi-input-wrp:focus-within,
-.fi-btn:hover {
-    border-color: var(--tp-line-strong);
-    --tw-ring-color: var(--tp-line-strong);
+.fi-modal-window {
+    border-radius: var(--radius-panel);
 }
 
-/*
- * The top rule the site puts above every panel. One hairline, fading out at
- * both ends, in the accent. It is the site's signature and costs nothing.
- */
-.fi-main > .fi-section:first-child {
-    position: relative;
+.dark .fi-modal-window {
+    background-color: var(--tp-panel-bg);
 }
 
-.fi-main > .fi-section:first-child::before {
-    content: '';
-    position: absolute;
-    inset-inline: 1.5rem;
-    top: 0;
-    height: 2px;
-    background: linear-gradient(
-        to right,
-        transparent,
-        color-mix(in srgb, var(--primary-500) 60%, transparent),
-        transparent
-    );
+.fi-dropdown-panel {
+    border-radius: var(--radius-card);
+    background-color: var(--tp-pop-bg);
+}
+
+.fi-dropdown-list-item,
+.fi-select-input-option {
+    border-radius: var(--radius-inner);
 }
 
 /* ─────────────────────────────────────────────────────────────── tables ── */
 
-/*
- * Density. Filament pads a cell by four spacing steps top and bottom, which
- * with a 20px line puts a row at 52px. Three steps puts it at 44 — four more
- * rows on a screen, on lists of 142,000 games and 622 articles.
- */
 .fi-ta-text:not(.fi-inline) {
     padding-block: calc(var(--spacing) * 3);
 }
 
-/*
- * The header becomes a rail rather than a row: a shade darker than the rows it
- * labels, and set as a micro-label. It stops competing with the first line of
- * data, which in a dense table is the thing the eye should land on.
- */
+/* A column's name is a label, so it is quiet; the first row is what you read. */
 .fi-ta-header-cell {
-    background-color: var(--tp-rail-bg);
-    font-family: 'Instrument Sans', var(--font-family), sans-serif;
-    font-size: 0.6875rem;
+    background-color: transparent;
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--tp-rail-ink);
+    color: var(--tp-group-ink);
+}
+
+.fi-ta-ctn :is(.fi-ta-header, .fi-ta-header-toolbar, .fi-ta-filter-indicators, .fi-ta-selection-indicator, .fi-pagination) {
+    border-color: var(--tp-line);
+}
+
+.fi-ta-table > :not(:last-child),
+.fi-ta-table > tbody > tr,
+.fi-ta-content-ctn {
+    border-color: var(--tp-line);
 }
 
 .fi-ta-row:hover {
     background-color: var(--tp-hover);
 }
 
-.fi-ta-row {
-    transition: background-color 120ms var(--ease-hud, cubic-bezier(0.22, 1, 0.36, 1));
+/* "Filters" carries a number only while a filter is on. */
+.fi-ta-header-toolbar .fi-dropdown-trigger .fi-badge:not(.fi-color) {
+    display: none;
 }
 
-/*
- * The empty state's icon sits in a light circle by default — a bright disc on a
- * near-black page. It becomes a raised surface instead.
- */
-.fi-ta-empty-state-icon-bg {
-    background-color: var(--tp-hover);
+/* The pictures in a list keep their shape and take the site's corner. */
+.fi-ta-image img {
+    border-radius: var(--radius-inner);
 }
 
-.fi-ta-empty-state {
-    border-color: var(--tp-line);
+/* "PlayStation 5" read as "Pla…" wherever a list of badges met a narrow column. */
+.fi-ta-cell .fi-badge:not(.fi-wrapped) {
+    overflow: visible;
+}
+
+.fi-ta-empty-state-icon-bg,
+.fi-empty-state-icon-bg {
+    background-color: var(--tp-fill);
 }
 
 /* ──────────────────────────────────────────────────────────────── forms ── */
 
-/*
- * Inputs sit on surface-2, one step up from the panel behind them, which is how
- * the site separates a field from the card it is in. Filament's dark input is
- * the same colour as its panel, so a form reads as one undifferentiated block.
- */
-.dark .fi-input-wrp {
-    background-color: var(--gray-800);
+.fi-input-wrp {
+    border-radius: var(--radius-field);
+    background-color: var(--tp-field-bg);
+    box-shadow: 0 0 0 1px var(--tp-line);
 }
 
-.dark .fi-input-wrp:focus-within {
-    --tw-ring-color: color-mix(in srgb, var(--primary-500) 45%, transparent);
+.fi-input-wrp:hover:not(.fi-disabled) {
+    box-shadow: 0 0 0 1px var(--tp-line-strong);
+}
+
+.fi-input-wrp:not(.fi-disabled):not(:has(.fi-input-wrp-actions :focus)):focus-within {
+    box-shadow: 0 0 0 2px var(--tp-lead-ink);
+}
+
+.fi-input-wrp.fi-invalid:not(:focus-within) {
+    box-shadow: 0 0 0 1px var(--danger-500);
+}
+
+/* A field on a lighter inner plate still has to look like a field. */
+.dark .fi-section .fi-section .fi-input-wrp,
+.dark .fi-fo-repeater-item .fi-input-wrp {
+    background-color: var(--gray-950);
+}
+
+.fi-input,
+.fi-select-input {
+    min-height: 2.5rem;
 }
 
 .fi-fo-field-label {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 500;
     color: var(--tp-label-ink);
+}
+
+.fi-fo-rich-editor {
+    border-radius: var(--radius-card);
 }
 
 /* ──────────────────────────────────────────────── buttons and badges ── */
 
 .fi-btn {
-    border-radius: var(--radius-inner);
-    font-weight: 500;
-    letter-spacing: -0.005em;
+    border-radius: 999px;
+    padding-inline: 1.125rem;
+    font-weight: 600;
+}
+
+.fi-btn.fi-size-sm {
+    padding-inline: 0.875rem;
+}
+
+.fi-btn.fi-size-xs {
+    padding-inline: 0.75rem;
+}
+
+.fi-btn-group .fi-btn {
+    border-radius: 0;
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]) {
+    background-color: var(--tp-btn);
+    color: var(--tp-btn-ink);
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]):not([disabled]):hover {
+    background-color: var(--tp-btn-hover);
+    color: var(--tp-btn-ink);
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]) > .fi-icon {
+    color: inherit;
+}
+
+/* The second button: an outline, as on the site. */
+.fi-btn:not(.fi-color):not(.fi-outlined):not(label):not([aria-pressed]) {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--tp-line-strong);
+    color: var(--tp-lead-ink);
+}
+
+.fi-btn:not(.fi-color):not(.fi-outlined):not(label):not([aria-pressed]):not([disabled]):hover {
+    background-color: var(--tp-fill);
+    box-shadow: inset 0 0 0 1.5px var(--tp-lead-ink);
+}
+
+:is(.fi-btn, .fi-icon-btn, .fi-link, .fi-sidebar-item-btn, .fi-tabs-item, .tp-go):focus-visible {
+    outline: 2px solid var(--tp-lead-ink);
+    outline-offset: 2px;
 }
 
 .fi-badge {
-    border-radius: var(--radius-inner);
-    font-weight: 500;
-}
-
-/*
- * Badges lose their ring. On a dark ground a tinted fill already reads as a
- * badge, and the ring on top of it makes a table of six badges look like a row
- * of buttons — which invites a click that does nothing.
- */
-.fi-badge {
+    border-radius: 999px;
+    padding-inline: 0.625rem;
     --tw-ring-color: transparent;
 }
 
-/* ────────────────────────────────────────────────────────────── sidebar ── */
+/* ─────────────────────────────────────────────────────── top bar and menu ── */
 
-/*
- * The site's left-edge treatment: an accent bar on the active item rather than
- * a filled pill. On a dark, low-contrast surface a filled block is a lot of
- * colour for "you are here"; a 2px rule says the same thing quietly, and it is
- * what the site's own navigation does.
- *
- * `.fi-sidebar-item-btn`, not `-button`. The previous spelling matched nothing.
- */
-.fi-sidebar-item.fi-active .fi-sidebar-item-btn {
+.fi-topbar {
+    background-color: var(--tp-panel-bg);
+    box-shadow: none;
+    border-bottom: 1px solid var(--tp-line);
+}
+
+.fi-topbar-end {
+    gap: 0.625rem;
+}
+
+.fi-global-search-field .fi-input-wrp {
+    width: 18rem;
+    max-width: 100%;
+    border-radius: 999px;
+    box-shadow: none;
     background-color: var(--tp-fill);
-    box-shadow: inset 2px 0 0 0 var(--primary-500);
+}
+
+@media (max-width: 64rem) {
+    .fi-global-search-field .fi-input-wrp {
+        width: auto;
+    }
+}
+
+.fi-sidebar-nav {
+    gap: 1.25rem;
+    padding-block: 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.fi-sidebar-nav:hover {
+    scrollbar-color: var(--tp-line-strong) transparent;
+}
+
+.fi-sidebar-nav-groups {
+    gap: 1rem;
+}
+
+.fi-sidebar-group-btn {
+    padding-block: 0.25rem;
+    border-radius: var(--radius-field);
+}
+
+.fi-sidebar-group-btn:hover {
+    background-color: var(--tp-hover);
 }
 
 .fi-sidebar-group-label {
-    font-family: 'Instrument Sans', var(--font-family), sans-serif;
-    font-size: 0.6875rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--tp-group-ink);
+    font-family: var(--tp-menu-face);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    color: var(--tp-lead-ink);
 }
 
-.fi-topbar {
-    border-bottom: 1px solid var(--tp-line);
+.fi-sidebar-group-items {
+    gap: 1px;
+}
+
+.fi-sidebar-item-btn {
+    border-radius: var(--radius-field);
+}
+
+.fi-sidebar-item-label {
+    font-weight: 400;
+    color: var(--tp-label-ink);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--tp-fill);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    font-weight: 600;
+    color: var(--tp-lead-ink);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--tp-accent);
 }
 
 /* ───────────────────────────────────────────────────────────────── tabs ── */
 
-/*
- * Tabs are underlined, not filled. A filled tab and a filled button are the
- * same shape at the same weight, and a form that opens with six of them reads
- * as a toolbar. The underline is the accent, and it is the only accent on the
- * screen that is not an action.
- */
-.fi-tabs-item.fi-active {
-    background-color: transparent;
-    box-shadow: inset 0 -2px 0 0 var(--primary-500);
-    color: var(--primary-400);
+.fi-tabs:not(.fi-contained) {
+    margin-inline: 0;
+    padding: 0.25rem;
+    border-radius: 999px;
+    background-color: var(--tp-panel-bg);
+    box-shadow: var(--tp-shadow);
+    scrollbar-width: none;
 }
 
-.fi-tabs-item:hover:not(.fi-active) {
-    background-color: var(--tp-fill);
+.fi-tabs.fi-contained {
+    border-color: var(--tp-line);
+    scrollbar-width: none;
+}
+
+/* Three words fit the narrow rail beside an article; three icons more do not. */
+.fi-tabs.fi-contained .fi-tabs-item > .fi-icon {
+    display: none;
+}
+
+.fi-tabs-item {
+    border-radius: 999px;
+    padding-inline: 1rem;
+}
+
+.fi-tabs-item.fi-active,
+.fi-tabs-item.fi-active:hover {
+    background-color: var(--tp-btn);
+}
+
+.fi-tabs-item.fi-active .fi-tabs-item-label,
+.fi-tabs-item.fi-active > .fi-icon {
+    color: var(--tp-btn-ink);
+}
+
+/* ───────────────────────────────────────────── the buttons of a long form ── */
+
+/*
+ * Save stays in reach. It used to sit under the last field, so saving a long
+ * article began with scrolling past all of it.
+ */
+.fi-sc-actions.fi-sticky .fi-ac {
+    /* Filament writes the form's width on the element itself. */
+    width: max-content !important;
+    max-width: 100%;
+    margin-inline: 0;
+    bottom: 1.25rem;
+    z-index: 20;
+    padding: 0.5rem;
+    border-radius: 999px;
+    background-color: var(--tp-pop-bg);
+    box-shadow:
+        0 0 0 1px var(--tp-line),
+        0 12px 32px rgb(0 0 0 / 0.28);
+}
+
+.fi-page:has(.fi-sc-actions.fi-sticky) {
+    padding-bottom: 4rem;
 }
 
 /* ───────────────────────────────────────────────────────── login screen ── */
 
-/*
- * The one screen every person sees before anything else, and the only one that
- * was still stock. It gets the window surface and the same near-square card as
- * everything behind it.
- */
-.dark .fi-simple-layout {
-    background-color: var(--gray-950);
+.fi-simple-main {
+    border-radius: 1.75rem;
+    background-color: var(--tp-panel-bg);
+    box-shadow: var(--tp-shadow);
 }
 
-.dark .fi-simple-main {
-    background-color: var(--gray-900);
-    border: 1px solid var(--tp-line);
-    border-radius: var(--radius-panel);
+/* ─────────────────────────────────── "Write", in the top bar on every page ── */
+
+.tp-write .fi-btn {
+    min-height: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-body *,
+    .fi-body *::before {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Delete is on every row; it turns red when it is meant. */
+.fi-ta-actions .fi-link.fi-color-danger:not(:hover, :focus-visible),
+.fi-ta-actions .fi-link.fi-color-danger:not(:hover, :focus-visible) .fi-icon {
+    color: var(--tp-label-ink);
 }

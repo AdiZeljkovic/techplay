@@ -121,7 +121,7 @@ runs as `www-data` (since 30 Dec 2026).
 
 **XP / gamification:** `XpService` awards XP for comments, games added, games completed and game reviews, with a 100 XP/day cap and 60s cooldown. (Article reads award nothing — the constant existed but nothing ever called it, and it was removed on 11 Aug 2026 along with the per-visit view logs.) XP gates rank promotions via `Rank` model. Discord bot mirrors this system through the `/api/v1/discord/xp` endpoint.
 
-**Admin panel:** Filament v5 at `/admin`, 42 resources. There is **no theme package** — `viteTheme('resources/css/filament/admin/theme.css')` compiles the site's own design tokens onto Filament. (This file claimed NeoBrutalism, then Brisk; neither is installed.) Two plugins: `croustibat/filament-jobs-monitor` and `leandrocfe/filament-apex-charts`.
+**Admin panel:** Filament v5 at `/admin`, 37 resources. There is **no theme package** — `viteTheme('resources/css/filament/admin/theme.css')` compiles the site's own design tokens onto Filament. (This file claimed NeoBrutalism, then Brisk; neither is installed.) Two plugins: `croustibat/filament-jobs-monitor` and `leandrocfe/filament-apex-charts`.
 
 **Key services:**
 - `SanitizationService` — XSS protection for all user content

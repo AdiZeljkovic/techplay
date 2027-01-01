@@ -26,9 +26,7 @@ use Illuminate\Support\Str;
  * form for *entering data about* an article. This is a screen for *writing* one,
  * so the shape follows what a writer actually does:
  *
- *   - the headline is set at headline size, with no label, because a field that
- *     is the first thing on the page and reads "The full title of The Elder
- *     Scrolls 6…" does not need to be told it is a title;
+ *   - the headline is set at headline size, on as many lines as it takes;
  *   - the permalink sits directly beneath it at small size, because it is
  *     derived from the headline and read far more often than it is edited;
  *   - the excerpt gets a full-width row of its own. It is not metadata — it is
@@ -63,9 +61,17 @@ class ArticleEditorFields
         return [
             Section::make()
                 ->schema([
-                    TextInput::make('title')
-                        ->hiddenLabel()
-                        ->placeholder('Headline')
+                    /*
+                     * A textarea that grows, so a long headline is read whole.
+                     * In a one-line field the end of it was cut off on every
+                     * screen narrower than the owner's. It stays one line of
+                     * text: Enter does nothing, and a pasted break is a space.
+                     */
+                    Textarea::make('title')
+                        ->label('Headline')
+                        ->rows(1)
+                        ->autosize()
+                        ->dehydrateStateUsing(fn (?string $state) => Str::squish((string) $state))
                         ->required()
                         ->maxLength(100)
                         ->live(onBlur: true)
@@ -87,7 +93,7 @@ class ArticleEditorFields
                                 $set('slug', Str::slug((string) $state));
                             }
                         })
-                        ->extraInputAttributes(['class' => 'tp-headline'], merge: true)
+                        ->extraInputAttributes(['class' => 'tp-headline', 'x-on:keydown.enter.prevent' => ''], merge: true)
                         /*
                          * The count is a hint, not helper text: it belongs on the
                          * same line as the field, greyed, and it only speaks up
@@ -137,25 +143,15 @@ class ArticleEditorFields
                          */
                         ->live(onBlur: true)
                         ->toolbarButtons([
-                            'bold',
-                            'italic',
-                            'underline',
-                            'strike',
-                            'h2',
-                            'h3',
-                            'blockquote',
-                            'bulletList',
-                            'orderedList',
-                            'link',
-                            'codeBlock',
-                            'table',
-                            'attachFiles',
-                            'alignStart',
-                            'alignCenter',
-                            'alignEnd',
-                            'alignJustify',
-                            'undo',
-                            'redo',
+                            // In groups, because the bar wraps between groups
+                            // and not inside one: as a single list it ran out
+                            // of the card on a laptop.
+                            ['h2', 'h3', 'blockquote'],
+                            ['bold', 'italic', 'underline', 'strike', 'link'],
+                            ['bulletList', 'orderedList'],
+                            ['attachFiles', 'table', 'codeBlock'],
+                            ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                            ['undo', 'redo'],
                         ])
                         ->fileAttachmentsDisk('public')
                         ->fileAttachmentsDirectory($attachmentsDirectory)

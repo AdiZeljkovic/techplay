@@ -5,7 +5,6 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\PageSeoResource\Pages;
 use App\Filament\Resources\PageSeoResource\Schemas\PageSeoForm;
 use App\Models\PageSeo;
-use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Resources\Resource;
@@ -72,9 +71,6 @@ class PageSeoResource extends Resource
                     ->sortable(),
             ])
             ->defaultSort('page_path')
-            ->headerActions([
-                CreateAction::make(),
-            ])
             ->actions([
                 EditAction::make(),
                 DeleteAction::make(),

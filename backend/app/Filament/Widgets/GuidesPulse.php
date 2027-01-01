@@ -15,13 +15,18 @@ class GuidesPulse extends ListPulse
 {
     protected function pulse(): array
     {
-        $last = Guide::max('published_at');
-        $daysSince = $last ? (float) abs(now()->diffInDays(Carbon::parse($last))) : null;
+        // Published only, by the calendar: the same count as the article desks.
+        $out = Guide::where('status', 'published')->where('published_at', '<=', now());
 
-        $median = static::medianGap(Guide::pluck('published_at'));
+        $last = (clone $out)->max('published_at');
+        $daysSince = $last
+            ? (float) Carbon::parse($last)->startOfDay()->diffInDays(now()->startOfDay())
+            : null;
 
-        $inThirty = Guide::where('published_at', '>=', now()->subDays(30))->count();
-        $views = (int) Guide::where('published_at', '>=', now()->subDays(30))->sum('views');
+        $median = static::medianGap((clone $out)->pluck('published_at'));
+
+        $inThirty = (clone $out)->where('published_at', '>=', now()->subDays(30))->count();
+        $views = (int) (clone $out)->where('published_at', '>=', now()->subDays(30))->sum('views');
         $unfinished = Guide::where('status', '<>', 'published')->count();
 
         $figures = [

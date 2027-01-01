@@ -2,8 +2,11 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Components\ArticleTable;
+use App\Filament\Components\Desk;
 use App\Models\Article;
 use Filament\Actions\Action;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
@@ -44,52 +47,39 @@ class RecentContent extends BaseWidget
             )
             ->paginated(false)
             ->columns([
+                ImageColumn::make('featured_image_url')
+                    ->label('')
+                    ->imageHeight(54)
+                    ->imageWidth(96)
+                    ->extraImgAttributes(['class' => 'tp-thumb', 'loading' => 'lazy']),
+
                 TextColumn::make('title')
-                    ->label('Title')
-                    ->limit(60)
+                    ->label('Article')
                     ->weight('medium')
-                    ->searchable(false)
-                    ->sortable(false),
-
-                TextColumn::make('category.name')
-                    ->label('Section')
-                    ->badge()
-                    ->color(fn ($record) => match ($record->category?->type) {
-                        'reviews' => 'warning',
-                        'tech' => 'info',
-                        default => 'gray',
-                    })
-                    ->sortable(false),
-
-                TextColumn::make('author.display_name')
-                    ->label('Author')
-                    ->default('—')
-                    ->color('gray')
-                    ->sortable(false),
+                    ->wrap()
+                    ->lineClamp(2)
+                    ->description(fn (Article $record) => ArticleTable::meta($record)),
 
                 TextColumn::make('views')
                     ->label('Views')
                     ->numeric()
-                    ->alignEnd()
-                    ->sortable(false),
+                    ->alignEnd(),
 
                 TextColumn::make('published_at')
                     ->label('Published')
                     ->since()
-                    ->description(fn ($record) => $record->published_at?->format('d.m.Y H:i'))
-                    ->alignEnd()
-                    ->sortable(false),
+                    ->tooltip(fn (Article $record) => $record->published_at?->format('j M Y, H:i'))
+                    ->alignEnd(),
             ])
+            ->recordUrl(fn (Article $record) => Desk::editUrl($record))
             ->recordActions([
                 Action::make('open')
-                    ->label('Open')
+                    ->label('View on site')
+                    ->tooltip('Open on techplay.gg')
                     ->icon('heroicon-m-arrow-top-right-on-square')
-                    ->url(fn ($record) => config('app.site_url').'/'.match ($record->category?->type) {
-                        'reviews' => 'reviews',
-                        'tech' => 'hardware',
-                        default => 'news',
-                    }.'/'.$record->slug)
-                    ->openUrlInNewTab(),
+                    ->color('gray')
+                    ->iconButton()
+                    ->url(fn (Article $record) => Desk::siteUrl($record), shouldOpenInNewTab: true),
             ])
             ->emptyStateHeading('Nothing published yet')
             ->emptyStateIcon('heroicon-o-document-text');

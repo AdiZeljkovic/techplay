@@ -6,7 +6,6 @@ use App\Filament\Resources\GameResource\Pages;
 use App\Models\Game;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms;
@@ -362,26 +361,27 @@ class GameResource extends Resource
                 TextColumn::make('name')
                     ->searchable()
                     ->sortable()
-                    ->limit(45)
+                    ->limit(36)
                     ->tooltip(fn ($record) => $record->name),
 
                 TextColumn::make('rating')
                     ->sortable()
-                    ->badge()
+                    ->placeholder('—')
                     ->formatStateUsing(fn ($state) => $state ? number_format($state, 2) : '—'),
 
                 TextColumn::make('released')
                     ->label('Released')
                     ->date('Y')
+                    ->placeholder('—')
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->toggleable(),
 
                 TextColumn::make('platforms')
                     ->label('Platforms')
                     ->badge()
-                    ->color('info')
+                    ->color('gray')
                     ->separator(',')
-                    ->limit(3)
+                    ->limitList(2)
                     ->toggleable(),
 
                 TextColumn::make('genres')
@@ -389,11 +389,11 @@ class GameResource extends Resource
                     ->badge()
                     ->color('gray')
                     ->separator(',')
-                    ->limit(3)
+                    ->limitList(2)
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 IconColumn::make('description')
-                    ->label('Desc')
+                    ->label('Text')
                     ->state(fn ($record) => (bool) $record->has_description)
                     ->boolean()
                     ->trueIcon('heroicon-s-check-circle')
@@ -402,7 +402,7 @@ class GameResource extends Resource
                     ->falseColor('danger'),
 
                 IconColumn::make('screenshots')
-                    ->label('Screenshots')
+                    ->label('Pictures')
                     ->state(fn ($record) => (bool) $record->has_screenshots)
                     ->boolean()
                     ->trueIcon('heroicon-s-photo')
@@ -464,17 +464,15 @@ class GameResource extends Resource
                     ->falseLabel('Needs cover')
                     ->placeholder('All games'),
             ])
-            ->headerActions([
-                CreateAction::make(),
-            ])
             ->actions([
                 Action::make('onSite')
                     ->label('View on site')
                     ->icon('heroicon-m-arrow-top-right-on-square')
                     ->color('gray')
                     ->url(fn ($record): string => config('app.site_url').'/games/'.$record->slug, shouldOpenInNewTab: true)
+                    ->iconButton()
                     ->visible(fn ($record): bool => filled($record->slug)),
-                EditAction::make(),
+                EditAction::make()->iconButton(),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

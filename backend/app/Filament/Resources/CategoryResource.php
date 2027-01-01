@@ -147,10 +147,10 @@ class CategoryResource extends Resource
                                     ->label('Canonical URL')
                                     ->url()
                                     ->maxLength(500)
-                                    ->helperText('Prazno znači stranica pokazuje na samu sebe.'),
+                                    ->helperText('Empty means the page points to itself.'),
                                 Forms\Components\Toggle::make('page_seo_noindex')
                                     ->label('NoIndex')
-                                    ->helperText('Sakrij stranicu od pretraživača'),
+                                    ->helperText('Hides the page from search engines.'),
                             ]),
                     ])->columnSpanFull(),
             ]);
