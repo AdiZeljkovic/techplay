@@ -638,6 +638,40 @@
     scrollbar-width: none;
 }
 
+/*
+ * The states of a list stand in the list's own bar, beside its search. They had
+ * a bar to themselves above one that was empty but for a search field. Below
+ * this width the two do not fit in one line, and they keep their own.
+ */
+@media (min-width: 85rem) {
+    .fi-resource-list-records-page .fi-sc:has(> .fi-grid-col > .fi-sc-component > .fi-sc-tabs) {
+        row-gap: 0;
+    }
+
+    .fi-resource-list-records-page .fi-grid-col:has(> .fi-sc-component > .fi-sc-tabs) {
+        position: relative;
+        z-index: 2;
+        width: max-content;
+        height: 0;
+    }
+
+    .fi-resource-list-records-page .fi-sc-tabs > .fi-tabs {
+        margin: 0.75rem 0 0 0.75rem;
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+    /* What can be done with the ticked rows, right of the states. */
+    .fi-resource-list-records-page:has(.fi-sc-tabs) .fi-ta-header-toolbar > .fi-ta-actions {
+        margin-inline-start: auto;
+    }
+
+    /* Two auto margins share the room, which put the first one over the states. */
+    .fi-resource-list-records-page:has(.fi-sc-tabs) .fi-ta-header-toolbar > .fi-ta-actions ~ * {
+        margin-inline-start: 0;
+    }
+}
+
 .fi-tabs.fi-contained {
     border-color: var(--tp-line);
     scrollbar-width: none;
@@ -677,6 +711,8 @@
     /* Filament writes the form's width on the element itself. */
     width: max-content !important;
     max-width: 100%;
+    /* Over the side column, never over the text being written. */
+    align-self: flex-end;
     margin-inline: 0;
     bottom: 1.25rem;
     z-index: 20;

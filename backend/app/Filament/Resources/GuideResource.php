@@ -5,13 +5,10 @@ namespace App\Filament\Resources;
 use App\Filament\Components\ArticleEditorFields;
 use App\Filament\Components\ArticleTable;
 use App\Filament\Components\MediaPickerFields;
-use App\Filament\Components\PublishTab;
+use App\Filament\Components\PublishFields;
 use App\Filament\Components\SeoFields;
 use App\Filament\Resources\GuideResource\Pages;
 use App\Models\Guide;
-use Filament\Actions\Action;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
@@ -20,8 +17,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -110,23 +105,22 @@ class GuideResource extends Resource
                 Group::make()
                     ->schema(array_merge(ArticleEditorFields::make('techplay.gg/guides/', 'guide', 'guides/content'), [
                         // STEPS SECTION - Collapsible
-                        Section::make('Step-by-Step Instructions')
-                            ->icon('heroicon-o-list-bullet')
-                            ->description('Add structured steps with optional images')
+                        Section::make('The steps')
                             ->collapsed(false) // Uncollapsed to ensure validation visibility
                             ->collapsible()
                             ->schema([
                                 Repeater::make('steps')
+                                    ->hiddenLabel()
                                     ->schema([
                                         TextInput::make('title')
-                                            ->label('Step Title')
-                                            ->placeholder('e.g. Download the software')
+                                            ->label('What to do')
+                                            ->placeholder('Open the map and head north')
                                             ->required(),
                                         RichEditor::make('description')
-                                            ->label('Instructions')
+                                            ->label('How')
                                             ->toolbarButtons(['bold', 'italic', 'link', 'bulletList']),
                                         FileUpload::make('image')
-                                            ->label('Screenshot/Image')
+                                            ->label('Picture')
                                             ->image()
                                             ->directory('guides/steps')
                                             ->disk('public'),
@@ -135,62 +129,32 @@ class GuideResource extends Resource
                                     ->collapsible()
                                     ->cloneable()
                                     ->defaultItems(0)
-                                    ->addActionLabel('Add Step'),
+                                    ->addActionLabel('Add a step'),
                             ]),
+
+                        SeoFields::section('guides', 'seo_title', 'seo_description'),
                     ]))
                     ->columnSpan(['default' => 1, 'lg' => 2]),
 
                 // ═══════════════════════════════════════════════════════════
-                // RIGHT COLUMN - SIDEBAR WITH TABS (1/3 width)
+                // RIGHT COLUMN - THE COVER AND PUBLISHING (1/3 width)
                 // ═══════════════════════════════════════════════════════════
                 Group::make()
                     ->schema([
-                        Tabs::make('GuideMeta')
-                            ->tabs([
-                                // TAB: PUBLISH
-                                PublishTab::make(
-                                    null,
-                                    'guide',
-                                    withGameLink: true,
-                                    withHeroToggle: false,
-                                    extra: [PublishTab::difficulty()],
-                                    // Guides are their own model on their own
-                                    // table; the scheduler only walks Article.
-                                    withScheduling: false,
-                                    // And `guides` has no `tags` column, so
-                                    // every tag typed here used to vanish on save.
-                                    withTags: false,
-                                ),
+                        MediaPickerFields::make('featured_image_url', null, 'guides', withVideo: false),
 
-                                // TAB: SEO with Live Checker
-                                Tab::make('SEO')
-                                    ->icon('heroicon-o-magnifying-glass')
-                                    ->badge(fn ($get) => SeoFields::tabBadge(SeoFields::state($get))[0])
-                                    ->badgeColor(fn ($get) => SeoFields::tabBadge(SeoFields::state($get))[1])
-                                    /*
-                                     * `guides` stores these as `seo_title` and
-                                     * `seo_description`. The shared component
-                                     * wrote `meta_title` / `meta_description`,
-                                     * which `articles` has and this table does
-                                     * not — so both fields on this screen were
-                                     * discarded on every save while the two
-                                     * columns that do exist stayed empty.
-                                     */
-                                    ->schema(SeoFields::make(
-                                        'techplay.gg/guides/',
-                                        includeCanonical: true,
-                                        titleField: 'seo_title',
-                                        descriptionField: 'seo_description',
-                                    )),
-
-                                // TAB: MEDIA with Library Picker
-                                Tab::make('Media')
-                                    ->icon('heroicon-o-photo')
-                                    // No `featured_image_alt` and no
-                                    // `featured_video_url` on this table either.
-                                    ->schema(MediaPickerFields::make('featured_image_url', null, 'guides', withVideo: false)),
-                            ])
-                            ->persistTabInQueryString(),
+                        PublishFields::make(
+                            null,
+                            withGameLink: true,
+                            withHeroToggle: false,
+                            extra: [PublishFields::difficulty()],
+                            // Guides are their own model on their own
+                            // table; the scheduler only walks Article.
+                            withScheduling: false,
+                            // And `guides` has no `tags` column, so
+                            // every tag typed here used to vanish on save.
+                            withTags: false,
+                        ),
                     ])
                     ->columnSpan(['default' => 1, 'lg' => 1]), // Explicit Span
             ]);
@@ -212,18 +176,7 @@ class GuideResource extends Resource
                         'advanced' => 'Advanced',
                     ]),
             ],
-        )->recordActions([
-            Action::make('onSite')
-                ->label('View on site')
-                ->tooltip('Open on techplay.gg')
-                ->icon('heroicon-o-arrow-top-right-on-square')
-                ->color('gray')
-                ->iconButton()
-                ->url(fn ($record): string => config('app.site_url').'/guides/'.$record->slug, shouldOpenInNewTab: true)
-                ->visible(fn ($record): bool => filled($record->slug) && $record->status === 'published'),
-            EditAction::make()->tooltip('Edit')->iconButton(),
-            DeleteAction::make()->tooltip('Delete')->iconButton(),
-        ]);
+        );
     }
 
     public static function getRelations(): array

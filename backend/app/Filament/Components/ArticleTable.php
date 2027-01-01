@@ -78,6 +78,9 @@ class ArticleTable
         array $extraFilters = [],
         string $dateColumn = 'published_at',
     ): Table {
+        // Their own model, on a table with no category, no schedule and no homepage.
+        $isGuide = $categoryType === null;
+
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->addSelect([
                 'readers' => Readers::column($sitePath, $query->getModel()->getTable()),
@@ -96,6 +99,11 @@ class ArticleTable
                  */
                 ImageColumn::make('featured_image_url')
                     ->label('')
+                    // Guides keep a path where articles keep an address. Not
+                    // looked up on the disk first: the browser finds out anyway.
+                    ->disk('public')
+                    ->checkFileExistence(false)
+                    ->width('7.5rem')
                     ->imageHeight(54)
                     ->imageWidth(96)
                     ->extraImgAttributes(['class' => 'tp-thumb', 'loading' => 'lazy']),
@@ -151,14 +159,6 @@ class ArticleTable
             ]))
             ->defaultSort($dateColumn, 'desc')
             ->filters(array_merge([
-                SelectFilter::make('status')
-                    ->options([
-                        'draft' => 'Draft',
-                        'ready_for_review' => 'Pending review',
-                        'scheduled' => 'Scheduled',
-                        'published' => 'Published',
-                    ]),
-
                 /*
                  * Six people write News and there was no way to ask for one of
                  * them. Options come from the same cached list the Publish tab
@@ -169,18 +169,21 @@ class ArticleTable
                     ->label('Author')
                     ->options(fn () => CacheService::getAuthors())
                     ->searchable(),
-
+            ], $isGuide ? [] : [
                 Filter::make('is_featured_in_hero')
                     ->label('On the homepage')
                     ->query(fn (Builder $query) => $query->where('is_featured_in_hero', true))
                     ->toggle(),
-            ], $categoryType === null ? [] : [
+
                 SelectFilter::make('category')
                     ->relationship('category', 'name', fn (Builder $query) => $query->where('type', $categoryType))
                     ->searchable()
                     ->preload(),
             ], $extraFilters))
-            ->recordActions([
+            ->recordActions(array_values(array_filter([
+                // Guides have no place on the homepage.
+                $isGuide ? null : HomepagePin::make(),
+
                 /*
                  * Icons, not words. "View on site" and "Edit" spelled out took
                  * roughly 140px of every row to repeat the same two labels down
@@ -199,7 +202,7 @@ class ArticleTable
                 EditAction::make()
                     ->tooltip('Edit')
                     ->iconButton(),
-            ])
+            ])))
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

@@ -5,7 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Components\ArticleEditorFields;
 use App\Filament\Components\ArticleTable;
 use App\Filament\Components\MediaPickerFields;
-use App\Filament\Components\PublishTab;
+use App\Filament\Components\PublishFields;
 use App\Filament\Components\SeoFields;
 use App\Filament\Resources\NewsResource\RelationManagers\ContentVersionsRelationManager;
 use App\Filament\Resources\ReviewResource\Pages;
@@ -15,7 +15,7 @@ use App\Models\Game;
 use App\Policies\ArticlePolicy;
 use App\Services\ReviewScore;
 // Form Field Components (from Forms)
-use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -28,8 +28,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -130,6 +128,54 @@ class ReviewResource extends Resource
             ->afterStateUpdated($calculate);
     }
 
+    /** Offered while typing; anything else can be typed too. */
+    private const GENRES = [
+        'Action', 'Adventure', 'RPG', 'Shooter', 'Strategy', 'Simulation', 'Puzzle', 'Platformer', 'Horror',
+        'Sports', 'Racing', 'Fighting', 'JRPG', 'ARPG', 'MMORPG', 'FPS', 'TPS', 'Battle Royale', 'RTS',
+        'Turn-Based', '4X', 'Metroidvania', 'Survival', 'Survival Horror', 'Roguelike', 'Roguelite',
+        'Souls-like', 'Open World', 'Sandbox', 'Crafting', 'Stealth', 'Hack and Slash', 'Beat em Up',
+        'Visual Novel', 'Point and Click', 'Interactive Story', 'Card Game', 'Board Game', 'Party Game',
+        'Indie', 'Retro', 'Arcade', 'Casual', 'MMO', 'Co-op', 'Multiplayer', 'PvP', 'PvE', 'City Builder',
+        'Management', 'Tycoon', 'Rhythm', 'Music', 'VR', 'AR',
+    ];
+
+    /** The long names the catalogue uses for what we call something shorter. */
+    private const GENRE_ALIASES = [
+        'role-playing' => 'RPG',
+        'role playing' => 'RPG',
+        'role-playing (rpg)' => 'RPG',
+        'role-playing games (rpg)' => 'RPG',
+        'real time strategy (rts)' => 'RTS',
+        'turn-based strategy (tbs)' => 'Turn-Based',
+        'hack and slash/beat \'em up' => 'Hack and Slash',
+        'point-and-click' => 'Point and Click',
+        'platform' => 'Platformer',
+        'simulator' => 'Simulation',
+        'sport' => 'Sports',
+        'card & board game' => 'Card Game',
+        'massively multiplayer' => 'MMO',
+    ];
+
+    /**
+     * One spelling per genre, whoever wrote it: "action" and "Action" were two
+     * genres on the same site.
+     *
+     * @param  array<int, string>|null  $written
+     * @return list<string>
+     */
+    public static function genres(?array $written): array
+    {
+        $known = array_combine(array_map(mb_strtolower(...), self::GENRES), self::GENRES);
+
+        return collect($written)
+            ->map(fn ($genre): string => trim((string) $genre))
+            ->filter()
+            ->map(fn (string $genre): string => self::GENRE_ALIASES[mb_strtolower($genre)] ?? $known[mb_strtolower($genre)] ?? $genre)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     public static function form(Schema $schema): Schema
     {
         $calculateScore = function ($get, $set) {
@@ -170,15 +216,13 @@ class ReviewResource extends Resource
                 Group::make()
                     ->schema(array_merge(ArticleEditorFields::make('techplay.gg/reviews/', 'review'), [
                         // GAME DETAILS - Collapsible
-                        Section::make('Game / Product Details')
-                            ->icon('heroicon-o-puzzle-piece')
-                            ->description('Information about the game being reviewed')
+                        Section::make('The game')
                             ->collapsed(false) // Uncollapsed to show validation errors
                             ->collapsible()
                             ->schema([
                                 Select::make('catalogue_game_search')
-                                    ->label('Auto-fill from the games database')
-                                    ->placeholder('Type a game name to search...')
+                                    ->label('Fill in from the games database')
+                                    ->placeholder('Search for the game…')
                                     ->searchable()
                                     ->getSearchResultsUsing(function (string $search) {
                                         // Our own 200k catalogue, via the trgm index.
@@ -207,20 +251,19 @@ class ReviewResource extends Resource
                                         $set('review_data.publisher', ($game->publishers ?? [])[0] ?? null);
                                         $set('review_data.release_date', $game->released?->toDateString());
                                         $set('review_data.platforms', array_slice((array) $game->platforms, 0, 6));
-                                        $set('review_data.genres', array_map('strtolower', array_slice((array) $game->genres, 0, 4)));
+                                        $set('review_data.genres', self::genres(array_slice((array) $game->genres, 0, 4)));
 
                                         $set('game_id', $game->id);
 
                                         Notification::make()->title('Fields filled from the games database')->success()->send();
                                     })
-                                    ->dehydrated(false)
-                                    ->helperText('Select a game to auto-fill title, developer, publisher, release date, platforms and genres'),
+                                    ->dehydrated(false),
 
                                 Hidden::make('game_id'),
 
                                 Grid::make(2)->schema([
                                     TextInput::make('review_data.game_title')
-                                        ->label('Game Title')
+                                        ->label('Game title')
                                         ->placeholder('e.g. The Legend of Zelda'),
                                     TextInput::make('review_data.developer')
                                         ->label('Developer')
@@ -228,106 +271,35 @@ class ReviewResource extends Resource
                                     TextInput::make('review_data.publisher')
                                         ->label('Publisher')
                                         ->placeholder('e.g. Nintendo'),
-                                    DateTimePicker::make('review_data.release_date')
-                                        ->label('Release Date'),
+                                    DatePicker::make('review_data.release_date')
+                                        ->label('Release date')
+                                        ->native(false)
+                                        ->displayFormat('j M Y'),
                                 ]),
                                 Grid::make(2)->schema([
                                     TagsInput::make('review_data.platforms')
                                         ->label('Platforms')
-                                        ->placeholder('Add platform...')
+                                        ->placeholder('Add platform…')
                                         ->suggestions(['PC', 'PS5', 'PS4', 'Xbox Series X', 'Xbox One', 'Nintendo Switch', 'Mobile']),
-                                    Select::make('review_data.genres')
+                                    /*
+                                     * Typed or picked. As a fixed list it refused
+                                     * every genre written another way: thirty
+                                     * older reviews, and whatever the auto-fill
+                                     * above had just put in, could not be saved.
+                                     */
+                                    TagsInput::make('review_data.genres')
                                         ->label('Genres')
-                                        ->placeholder('Search genres...')
-                                        ->multiple()
-                                        ->searchable()
-                                        ->options([
-                                            // Core Genres
-                                            'Action' => 'Action',
-                                            'Adventure' => 'Adventure',
-                                            'RPG' => 'RPG',
-                                            'Shooter' => 'Shooter',
-                                            'Strategy' => 'Strategy',
-                                            'Simulation' => 'Simulation',
-                                            'Puzzle' => 'Puzzle',
-                                            'Platformer' => 'Platformer',
-                                            'Horror' => 'Horror',
-                                            'Sports' => 'Sports',
-                                            'Racing' => 'Racing',
-                                            'Fighting' => 'Fighting',
-                                            // RPG Subtypes
-                                            'JRPG' => 'JRPG',
-                                            'ARPG' => 'ARPG',
-                                            'MMORPG' => 'MMORPG',
-                                            // Shooter Subtypes
-                                            'FPS' => 'FPS',
-                                            'TPS' => 'TPS',
-                                            'Battle Royale' => 'Battle Royale',
-                                            // Strategy Subtypes
-                                            'RTS' => 'RTS',
-                                            'Turn-Based' => 'Turn-Based',
-                                            '4X' => '4X',
-                                            // Subgenres
-                                            'Metroidvania' => 'Metroidvania',
-                                            'Survival' => 'Survival',
-                                            'Survival Horror' => 'Survival Horror',
-                                            'Roguelike' => 'Roguelike',
-                                            'Roguelite' => 'Roguelite',
-                                            'Souls-like' => 'Souls-like',
-                                            'Open World' => 'Open World',
-                                            'Sandbox' => 'Sandbox',
-                                            'Crafting' => 'Crafting',
-                                            'Stealth' => 'Stealth',
-                                            'Hack and Slash' => 'Hack and Slash',
-                                            'Beat em Up' => 'Beat em Up',
-                                            // Story Games
-                                            'Visual Novel' => 'Visual Novel',
-                                            'Point and Click' => 'Point and Click',
-                                            'Interactive Story' => 'Interactive Story',
-                                            // Casual/Social
-                                            'Card Game' => 'Card Game',
-                                            'Board Game' => 'Board Game',
-                                            'Party Game' => 'Party Game',
-                                            'Indie' => 'Indie',
-                                            'Retro' => 'Retro',
-                                            'Arcade' => 'Arcade',
-                                            'Casual' => 'Casual',
-                                            // Multiplayer
-                                            'MMO' => 'MMO',
-                                            'Co-op' => 'Co-op',
-                                            'Multiplayer' => 'Multiplayer',
-                                            'PvP' => 'PvP',
-                                            'PvE' => 'PvE',
-                                            // Management
-                                            'City Builder' => 'City Builder',
-                                            'Management' => 'Management',
-                                            'Tycoon' => 'Tycoon',
-                                            // Other
-                                            'Rhythm' => 'Rhythm',
-                                            'Music' => 'Music',
-                                            'VR' => 'VR',
-                                            'AR' => 'AR',
-                                        ]),
+                                        ->placeholder('Add genre…')
+                                        ->suggestions(self::GENRES)
+                                        ->dehydrateStateUsing(fn (?array $state): array => self::genres($state)),
                                 ]),
                             ]),
 
                         // SCORE BOARD - Collapsible
-                        Section::make('Score Board')
-                            ->icon('heroicon-o-star')
-                            ->description('Five pillars and the author impression make the score')
+                        Section::make('The score')
                             ->collapsed(fn (string $operation): bool => $operation !== 'create')
                             ->collapsible()
                             ->schema([
-                                TextInput::make('review_score')
-                                    ->label('Final score')
-                                    ->readOnly()
-                                    ->dehydrated()
-                                    ->numeric()
-                                    ->suffix('/10')
-                                    ->helperText(fn (Get $get, ?Article $record): string => self::scoresNew($get, $record)
-                                        ? 'Half the average of the five pillars, half the author impression. Appears once all six are in.'
-                                        : 'The average of the five older categories.'),
-
                                 Toggle::make('_rescore')
                                     ->label('Score this review again with the new model')
                                     ->helperText('This review was published with the older five categories. Leave this off to keep them and the score as they are.')
@@ -357,41 +329,53 @@ class ReviewResource extends Resource
                                     self::rating('replayability', 'Replay', null, $calculateScore)->hidden(self::scoresNew(...)),
                                 ]),
 
-                                TextInput::make('review_data.author_impression')
-                                    ->label('Author impression')
-                                    ->helperText('How the whole game felt to you, from 1 to 10. It makes half of the final score. Readers see only the final score.')
-                                    ->numeric()
-                                    ->minValue(1)
-                                    ->maxValue(10)
-                                    ->step(0.1)
-                                    ->suffix('/10')
-                                    ->live(onBlur: true)
-                                    ->visible(self::scoresNew(...))
-                                    ->required(fn (Get $get): bool => $get('status') === 'published')
-                                    ->afterStateUpdated($calculateScore),
+                                // The result stands after what it is made of.
+                                Grid::make(2)->schema([
+                                    TextInput::make('review_data.author_impression')
+                                        ->label('Author impression')
+                                        ->helperText('How the whole game felt to you, from 1 to 10. It makes half of the final score. Readers see only the final score.')
+                                        ->numeric()
+                                        ->minValue(1)
+                                        ->maxValue(10)
+                                        ->step(0.1)
+                                        ->suffix('/10')
+                                        ->live(onBlur: true)
+                                        ->visible(self::scoresNew(...))
+                                        ->required(fn (Get $get): bool => $get('status') === 'published')
+                                        ->afterStateUpdated($calculateScore),
+
+                                    TextInput::make('review_score')
+                                        ->label('Final score')
+                                        ->readOnly()
+                                        ->dehydrated()
+                                        ->numeric()
+                                        ->suffix('/10')
+                                        ->helperText(fn (Get $get, ?Article $record): string => self::scoresNew($get, $record)
+                                            ? 'Half the average of the five pillars, half the author impression. Appears once all six are in.'
+                                            : 'The average of the five older categories.'),
+                                ]),
                             ]),
 
                         // VERDICT - Collapsible
-                        Section::make('Verdict')
-                            ->icon('heroicon-o-scale')
-                            ->collapsed()
+                        Section::make('The verdict')
+                            ->collapsed(fn (string $operation): bool => $operation !== 'create')
                             ->collapsible()
                             ->schema([
                                 Grid::make(2)->schema([
                                     Repeater::make('review_data.pros')
                                         ->label('The good')
-                                        ->simple(TextInput::make('item')->placeholder('Add positive point...'))
+                                        ->simple(TextInput::make('item')->placeholder('What it does well'))
                                         ->defaultItems(3)
-                                        ->addActionLabel('Add Pro'),
+                                        ->addActionLabel('Add another'),
                                     Repeater::make('review_data.cons')
                                         ->label('The bad')
-                                        ->simple(TextInput::make('item')->placeholder('Add negative point...'))
+                                        ->simple(TextInput::make('item')->placeholder('Where it falls short'))
                                         ->defaultItems(3)
-                                        ->addActionLabel('Add Con'),
+                                        ->addActionLabel('Add another'),
                                 ]),
                                 Textarea::make('review_data.conclusion')
-                                    ->label('Final Verdict')
-                                    ->placeholder('Sum up your thoughts in 2-3 sentences...')
+                                    ->label('In a few sentences')
+                                    ->placeholder('What a reader should take from the whole review.')
                                     ->rows(3),
 
                                 Select::make('review_data.cta')
@@ -406,35 +390,19 @@ class ReviewResource extends Resource
                                     ->default('none')
                                     ->native(false),
                             ]),
+
+                        SeoFields::section('reviews'),
                     ]))
                     ->columnSpan(['default' => 1, 'lg' => 2]),
 
                 // ═══════════════════════════════════════════════════════════
-                // RIGHT COLUMN - SIDEBAR WITH TABS (1/3 width)
+                // RIGHT COLUMN - THE COVER AND PUBLISHING (1/3 width)
                 // ═══════════════════════════════════════════════════════════
                 Group::make()
                     ->schema([
-                        Tabs::make('ReviewMeta')
-                            ->tabs([
-                                // TAB: PUBLISH
-                                PublishTab::make('reviews', 'review'),
+                        MediaPickerFields::make('featured_image_url', 'featured_image_alt', 'reviews'),
 
-                                // TAB: SEO with Live Checker
-                                Tab::make('SEO')
-                                    ->icon('heroicon-o-magnifying-glass')
-                                    ->badge(fn ($get) => SeoFields::tabBadge(SeoFields::state($get))[0])
-                                    ->badgeColor(fn ($get) => SeoFields::tabBadge(SeoFields::state($get))[1])
-                                    // `reviews/[slug]` reads `canonical_url` and
-                                    // always has; this screen was the only one of
-                                    // the four that never let anyone set it.
-                                    ->schema(SeoFields::make('techplay.gg/reviews/')),
-
-                                // TAB: MEDIA with Library Picker
-                                Tab::make('Media')
-                                    ->icon('heroicon-o-photo')
-                                    ->schema(MediaPickerFields::make('featured_image_url', 'featured_image_alt', 'reviews')),
-                            ])
-                            ->persistTabInQueryString(),
+                        PublishFields::make('reviews'),
                     ])
                     ->columnSpan(['default' => 1, 'lg' => 1]), // Explicit Span
             ]);

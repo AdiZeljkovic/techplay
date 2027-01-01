@@ -5,15 +5,13 @@ namespace App\Filament\Resources;
 use App\Filament\Components\ArticleEditorFields;
 use App\Filament\Components\ArticleTable;
 use App\Filament\Components\MediaPickerFields;
-use App\Filament\Components\PublishTab;
+use App\Filament\Components\PublishFields;
 use App\Filament\Components\SeoFields;
 use App\Filament\Resources\NewsResource\RelationManagers\ContentVersionsRelationManager;
 use App\Filament\Resources\TechResource\Pages;
 use App\Models\Article;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -99,27 +97,18 @@ class TechResource extends Resource
             ->components([
                 // The writing surface: headline, permalink, standfirst, body.
                 Group::make()
-                    ->schema(ArticleEditorFields::make('techplay.gg/hardware/', 'piece'))
+                    ->schema([
+                        ...ArticleEditorFields::make('techplay.gg/hardware/', 'piece'),
+                        SeoFields::section('hardware'),
+                    ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),
 
                 // Everything that is *about* the piece rather than part of it.
                 Group::make()
                     ->schema([
-                        Tabs::make('TechMeta')
-                            ->tabs([
-                                PublishTab::make('tech', 'article'),
+                        MediaPickerFields::make('featured_image_url', 'featured_image_alt', 'articles'),
 
-                                Tab::make('SEO')
-                                    ->icon('heroicon-o-magnifying-glass')
-                                    ->badge(fn ($get) => SeoFields::tabBadge(SeoFields::state($get))[0])
-                                    ->badgeColor(fn ($get) => SeoFields::tabBadge(SeoFields::state($get))[1])
-                                    ->schema(SeoFields::make('techplay.gg/hardware/')),
-
-                                Tab::make('Media')
-                                    ->icon('heroicon-o-photo')
-                                    ->schema(MediaPickerFields::make('featured_image_url', 'featured_image_alt', 'articles')),
-                            ])
-                            ->persistTabInQueryString(),
+                        PublishFields::make('tech'),
                     ])
                     ->columnSpan(['default' => 1, 'lg' => 1]),
             ]);

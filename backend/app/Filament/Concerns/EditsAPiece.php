@@ -4,6 +4,8 @@ namespace App\Filament\Concerns;
 
 use App\Filament\Components\Desk;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\DeleteAction;
 
 /**
  * The top of an article's edit page: what it is, what state it is in, and a way
@@ -47,6 +49,14 @@ trait EditsAPiece
                 ->color('gray')
                 ->url(fn (): ?string => Desk::siteUrl($this->getRecord()), shouldOpenInNewTab: true)
                 ->visible(fn (): bool => Desk::siteUrl($this->getRecord()) !== null),
+
+            // Out of the way: deleting is rare, and it was only possible from the list.
+            ActionGroup::make([
+                DeleteAction::make()
+                    ->modalDescription(fn (): string => Desk::siteUrl($this->getRecord()) === null
+                        ? 'This cannot be undone.'
+                        : 'Its page disappears from the site. This cannot be undone.'),
+            ])->color('gray'),
         ];
     }
 }

@@ -116,6 +116,9 @@ class AdminHomeTest extends TestCase
     /** Each of these was on the dashboard once and the owner took it out. */
     public function test_the_dashboard_carries_only_what_the_newsroom_asked_for(): void
     {
+        // An hour ago is yesterday when the suite runs at midnight.
+        $this->travelTo(now()->setTime(12, 0));
+
         $story = $this->piece('reviews', 'A review with a dead link');
         $this->piece('news', 'An unfinished story', 'draft');
         BrokenLink::create(['article_id' => $story->id, 'url' => 'https://www.example.com/gone', 'status_code' => 404, 'is_fixed' => false]);

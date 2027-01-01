@@ -23,13 +23,13 @@
     </div>
 
     @if (! empty($pulse['figures']))
-        <div class="tp-pulse__figures">
+        <dl class="tp-pulse__figures">
             @foreach ($pulse['figures'] as $figure)
-                <div class="tp-pulse__figure">
-                    <span class="tp-eyebrow tp-eyebrow--tight">{{ $figure['label'] }}</span>
-                    <span class="tp-pulse__n {{ isset($figure['tone']) ? 'tp-tone-'.$figure['tone'] : '' }}">{{ $figure['value'] }}</span>
+                <div>
+                    <dt>{{ $figure['label'] }}</dt>
+                    <dd @class(['tp-tone-'.($figure['tone'] ?? '') => isset($figure['tone'])])>{{ $figure['value'] }}</dd>
                 </div>
             @endforeach
-        </div>
+        </dl>
     @endif
 </section>

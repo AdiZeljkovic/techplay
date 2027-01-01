@@ -7,9 +7,10 @@ use App\Services\AltTextService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
-use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Section;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -79,7 +80,7 @@ class MediaPickerFields
     /**
      * A row as one option: the picture, its name, and where it came from.
      *
-     * `allowHtml()` is on, so everything variable here goes through `e()`.
+     * It is printed as HTML, so everything variable here goes through `e()`.
      *
      * @param  Collection<int, Media>  $media
      * @return array<string, string>
@@ -87,7 +88,6 @@ class MediaPickerFields
     protected static function libraryOptions($media): array
     {
         return $media->mapWithKeys(function (Media $item) {
-            $url = Storage::disk('public')->url($item->path);
 
             $meta = array_filter([
                 $item->collection,
@@ -95,248 +95,226 @@ class MediaPickerFields
                 $item->created_at?->format('j M Y'),
             ]);
 
-            $label = '<span style="display:flex;align-items:center;gap:.625rem;">'
-                .'<img src="'.e($url).'" alt="" loading="lazy" style="width:56px;height:32px;object-fit:cover;border-radius:.1875rem;flex-shrink:0;">'
-                .'<span style="min-width:0;">'
-                .'<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'.e($item->display_name).'</span>'
-                .'<span style="display:block;font-size:.6875rem;opacity:.55;">'.e(implode(' · ', $meta)).'</span>'
-                .'</span></span>';
+            $label = '<span class="tp-shot">'
+                .'<img src="'.e($item->thumb_url).'" alt="" loading="lazy">'
+                .'<span class="tp-shot__name">'.e($item->display_name).'</span>'
+                .'<span class="tp-shot__facts">'.e(implode(' · ', $meta)).'</span>'
+                .'</span>';
 
             return [$item->path => $label];
         })->toArray();
     }
 
     /**
-     * Create a Media Picker field group with upload OR select from library modal
+     * The newest pictures, or the ones that answer to a word.
+     *
+     * The search runs in the database over the title, the original file name and
+     * the path, so it reaches past the pictures on the screen.
+     *
+     * @return array<string, HtmlString>
+     */
+    protected static function library(?string $search): array
+    {
+        $query = static::libraryQuery()->limit(48);
+
+        if (filled($search)) {
+            $term = '%'.mb_strtolower(str_replace(['%', '_'], ['\%', '\_'], trim($search))).'%';
+
+            $query->where(fn ($q) => $q
+                ->whereRaw("lower(title) like ? escape '\'", [$term])
+                ->orWhereRaw("lower(original_name) like ? escape '\'", [$term])
+                ->orWhereRaw("lower(path) like ? escape '\'", [$term]));
+        }
+
+        return array_map(fn (string $label) => new HtmlString($label), static::libraryOptions($query->get()));
+    }
+
+    /**
+     * The cover: the picture itself, where it comes from, and what is in it.
+     *
+     * It stands first in the side column. It was the third tab, so a piece with
+     * no picture looked the same on screen as one that had it.
      */
     public static function make(
         string $pathField = 'featured_image_url',
         ?string $altField = 'featured_image_alt',
         string $collection = 'articles',
         bool $withVideo = true,
-    ): array {
-        return [
-            // Actual form field that gets saved - editable text input for the path
+    ): Section {
+        $elsewhere = array_filter([
+            /*
+             * `guides` has no `featured_video_url`, so on that screen a pasted
+             * YouTube link went nowhere. Only offered where a column keeps it.
+             */
+            $withVideo ? TextInput::make('featured_video_url')
+                ->label('Video')
+                ->placeholder('https://www.youtube.com/watch?v=…')
+                ->helperText('YouTube or Vimeo. It plays in place of the picture at the top.')
+                ->url() : null,
+
             TextInput::make($pathField)
-                ->label('Image path')
-                ->placeholder('Set by Upload or Choose from library')
-                ->live()
+                ->label('Picture address')
+                ->helperText('Filled in by Upload and Library. Paste an address here to use a picture from elsewhere.')
+                ->live(onBlur: true)
                 ->extraInputAttributes(['class' => 'tp-permalink'], merge: true),
+        ]);
 
-            // Current image preview
-            Placeholder::make('_current_image_preview')
-                ->label('Current Image')
-                ->content(function ($get) use ($pathField) {
-                    $path = $get($pathField);
-                    if ($path) {
-                        // Handle both relative paths and full URLs
-                        if (str_starts_with($path, 'http')) {
-                            $url = $path;
-                        } else {
-                            $url = Storage::disk('public')->url($path);
+        return Section::make('Cover')
+            ->extraAttributes(['class' => 'tp-cover'])
+            ->schema([
+                Placeholder::make('_current_image_preview')
+                    ->hiddenLabel()
+                    ->content(function ($get) use ($pathField): HtmlString {
+                        $path = (string) $get($pathField);
+
+                        if ($path === '') {
+                            return new HtmlString('<div class="tp-media-empty">No picture yet. 1200×630 or wider.</div>');
                         }
 
-                        return new HtmlString(
-                            '<div class="tp-media-preview">'.
-                            '<img src="'.e($url).'" alt="Current featured image" />'.
-                            '<span class="tp-media-name">'.e(basename($path)).'</span>'.
-                            '</div>'
-                        );
-                    }
+                        $url = str_starts_with($path, 'http') ? $path : Storage::disk('public')->url($path);
 
-                    return new HtmlString('<div class="tp-media-empty">No image chosen yet</div>');
-                })
-                ->columnSpanFull(),
-
-            // Action buttons
-            Actions::make([
-                // Upload new button
-                /*
-                 * Upload.
-                 *
-                 * Two things it did not do before. It kept no record of the
-                 * name the file arrived with — Filament stores under a generated
-                 * ULID, which is correct, but that was the only name kept, so
-                 * `hogwarts-legacy-2-key-art.jpg` became
-                 * `01KEQ5KW66WJGTKV4KBRH7WEH4` and nothing else. And it never
-                 * put the picture in the library at all: the row was only ever
-                 * created by `media:sync` walking the disk afterwards.
-                 */
-                Action::make('upload_new')
-                    ->label('Upload')
-                    ->color('primary')
-                    ->modalHeading('Upload an image')
-                    ->modalWidth('lg')
-                    ->form([
-                        FileUpload::make('new_image')
-                            ->label('File')
-                            ->image()
-                            ->disk('public')
-                            ->directory($collection)
-                            ->storeFileNamesIn('new_image_original_name')
-                            ->imageEditor()
-                            ->imageEditorAspectRatios(['16:9', '4:3', '1:1'])
-                            ->maxSize(2048)
-                            ->required()
-                            ->helperText('1200×630 or wider. The file name is kept so you can find it again.'),
-
-                        TextInput::make('new_image_alt')
-                            ->label('Alt text')
-                            ->placeholder('What is in the picture?')
-                            ->helperText('Read aloud by screen readers, and read by Google.'),
-                    ])
-                    ->action(function (array $data, $get, $set) use ($pathField, $altField, $collection) {
-                        if (empty($data['new_image'])) {
-                            return;
-                        }
-
-                        $path = $data['new_image'];
-                        $original = $data['new_image_original_name'] ?? null;
-
-                        $set($pathField, $path);
-
-                        /*
-                         * A description, offered rather than demanded.
-                         *
-                         * Whatever was typed wins. Failing that, the name the
-                         * file arrived with, if that name is language — and
-                         * failing that, the headline of the piece it is going
-                         * on. `suggest()` returns null rather than deriving
-                         * something from a storage identifier, so an empty alt
-                         * stays empty instead of becoming
-                         * `Keq5Kw66Wjgtkv4Kbrh7Weh4`.
-                         */
-                        $alt = AltTextService::suggest(
-                            $original,
-                            (string) $get('title'),
-                            $data['new_image_alt'] ?? null,
-                        );
-
-                        if ($altField && filled($alt)) {
-                            $set($altField, $alt);
-                        }
-
-                        // Into the library, so the next article can reuse it.
-                        Media::firstOrCreate(
-                            ['path' => $path],
-                            [
-                                'title' => $original ? pathinfo($original, PATHINFO_FILENAME) : null,
-                                'original_name' => $original,
-                                'alt_text' => $alt,
-                                'collection' => $collection,
-                                'mime_type' => Storage::disk('public')->mimeType($path) ?: null,
-                                'size' => Storage::disk('public')->exists($path) ? Storage::disk('public')->size($path) : null,
-                                'uploaded_by' => auth()->id(),
-                            ],
-                        );
+                        return new HtmlString('<div class="tp-media-preview"><img src="'.e($url).'" alt=""></div>');
                     }),
 
-                /*
-                 * Choose from library.
-                 *
-                 * What this replaced: a select preloaded with two hundred rows,
-                 * labelled by storage name, searched in the browser against
-                 * those same storage names. The screenshot of it is a column of
-                 * `01KECBS95PJ4EEKMFRR54PNTSM` — and searching was the only way
-                 * through, against text nobody has ever seen or typed.
-                 *
-                 * Now: thumbnails, because a picture library should show
-                 * pictures; the name a person gave it; and the search runs in
-                 * PostgreSQL over the title, the original file name and the
-                 * path, so it works past the first two hundred rows.
-                 */
-                Action::make('choose_from_library')
-                    ->label('Choose from library')
-                    ->color('gray')
-                    ->modalHeading('Media library')
-                    ->modalWidth('xl')
-                    ->form([
-                        Select::make('selected_path')
-                            ->label('Image')
-                            ->placeholder('Newest first — type to search')
-                            ->required()
-                            ->searchable()
-                            ->allowHtml()
-                            ->options(fn () => static::libraryOptions(static::libraryQuery()->limit(40)->get()))
-                            ->getSearchResultsUsing(function (string $search) {
-                                $term = '%'.mb_strtolower(str_replace(['%', '_'], ['\%', '\_'], $search)).'%';
+                Actions::make([
+                    Action::make('upload_new')
+                        ->label('Upload')
+                        ->color(fn ($get): string => filled($get($pathField)) ? 'gray' : 'primary')
+                        ->modalHeading('Upload a picture')
+                        ->modalWidth('lg')
+                        ->schema([
+                            FileUpload::make('new_image')
+                                ->label('File')
+                                ->image()
+                                ->disk('public')
+                                ->directory($collection)
+                                ->storeFileNamesIn('new_image_original_name')
+                                ->imageEditor()
+                                ->imageEditorAspectRatios(['16:9', '4:3', '1:1'])
+                                ->maxSize(2048)
+                                ->required()
+                                ->helperText('1200×630 or wider, up to 2 MB.'),
 
-                                return static::libraryOptions(
-                                    static::libraryQuery()
-                                        ->where(fn ($q) => $q
-                                            ->whereRaw('lower(title) like ?', [$term])
-                                            ->orWhereRaw('lower(original_name) like ?', [$term])
-                                            ->orWhereRaw('lower(path) like ?', [$term]))
-                                        ->limit(40)
-                                        ->get()
-                                );
-                            })
-                            ->getOptionLabelUsing(fn ($value) => static::libraryOptions(
-                                Media::where('path', $value)->get()
-                            )[$value] ?? basename((string) $value)),
-                    ])
-                    ->action(function (array $data, $set) use ($pathField, $altField) {
-                        if (empty($data['selected_path'])) {
-                            return;
-                        }
+                            TextInput::make('new_image_alt')
+                                ->label('Alt text')
+                                ->placeholder('What is in the picture?')
+                                ->helperText('Read aloud by screen readers, and read by Google.'),
+                        ])
+                        ->modalSubmitActionLabel('Use this picture')
+                        ->action(function (array $data, $get, $set) use ($pathField, $altField, $collection) {
+                            if (empty($data['new_image'])) {
+                                return;
+                            }
 
-                        $set($pathField, $data['selected_path']);
+                            $path = $data['new_image'];
+                            $original = $data['new_image_original_name'] ?? null;
 
-                        // Carry the alt text across, so a picture described once
-                        // stays described.
-                        if ($altField) {
-                            $alt = Media::where('path', $data['selected_path'])->value('alt_text');
+                            $set($pathField, $path);
 
-                            if (filled($alt)) {
+                            /*
+                             * A description, offered rather than demanded.
+                             *
+                             * Whatever was typed wins. Failing that, the name the
+                             * file arrived with, if that name is language — and
+                             * failing that, the headline of the piece it is going
+                             * on. `suggest()` returns null rather than deriving
+                             * something from a storage identifier, so an empty alt
+                             * stays empty instead of becoming
+                             * `Keq5Kw66Wjgtkv4Kbrh7Weh4`.
+                             */
+                            $alt = AltTextService::suggest(
+                                $original,
+                                (string) $get('title'),
+                                $data['new_image_alt'] ?? null,
+                            );
+
+                            if ($altField && filled($alt)) {
                                 $set($altField, $alt);
                             }
-                        }
-                    })
-                    ->modalSubmitActionLabel('Use this image'),
 
-                Action::make('clear_image')
-                    ->label('Remove')
-                    ->color('danger')
-                    ->requiresConfirmation()
-                    ->modalHeading('Remove Image?')
-                    ->modalDescription('This will remove the featured image from this article.')
-                    ->action(function ($set) use ($pathField, $altField) {
-                        $set($pathField, null);
-                        $set($altField, null);
-                    })
-                    ->visible(fn ($get) => ! empty($get($pathField))),
-            ])->columnSpanFull(),
+                            // Into the library, so the next article can reuse it.
+                            Media::keep($path, $original, $alt, $collection);
+                        }),
 
-            // Alt text field (optional — only included if altField is provided)
-            ...($altField ? [
-                TextInput::make($altField)
-                    ->label('Alt text')
-                    ->placeholder('What is in the picture?')
-                    ->helperText('Read aloud by screen readers, and read by Google. 280 of 625 articles have one.'),
-            ] : []),
+                    /*
+                     * Pictures to look through, not names to read: a dropdown
+                     * showed them the size of a stamp, six at a time.
+                     */
+                    Action::make('choose_from_library')
+                        ->label('Library')
+                        ->color('gray')
+                        ->modalHeading('Media library')
+                        ->modalWidth('5xl')
+                        ->schema([
+                            TextInput::make('search')
+                                ->hiddenLabel()
+                                ->placeholder('Search by name')
+                                ->prefixIcon('heroicon-o-magnifying-glass')
+                                ->live(debounce: 400)
+                                // What was picked may no longer be on the screen.
+                                ->afterStateUpdated(fn ($set) => $set('selected_path', null))
+                                ->dehydrated(false),
 
-            /*
-             * The video alternative, where there is a column to put it in.
-             *
-             * `guides` has no `featured_video_url`, so on that screen a pasted
-             * YouTube link went nowhere: not fillable, silently dropped, and the
-             * helper text underneath promised a hero player that could never
-             * appear.
-             */
-            ...(! $withVideo ? [] : [
-                Placeholder::make('_video_divider')
-                    ->label('')
-                    ->content(new HtmlString('<div class="tp-or"><span>or use a video instead</span></div>'))
-                    ->columnSpanFull(),
+                            Radio::make('selected_path')
+                                ->hiddenLabel()
+                                ->validationAttribute('picture')
+                                ->required()
+                                ->options(fn ($get): array => static::library($get('search')))
+                                ->helperText(fn ($get): string => match (true) {
+                                    filled($get('search')) && static::library($get('search')) === [] => 'No picture with that name.',
+                                    filled($get('search')) => 'At most 48, newest first.',
+                                    default => 'The newest 48. Search to reach the rest.',
+                                })
+                                ->extraAttributes(['class' => 'tp-shots']),
+                        ])
+                        ->action(function (array $data, $set) use ($pathField, $altField) {
+                            if (empty($data['selected_path'])) {
+                                return;
+                            }
 
-                TextInput::make('featured_video_url')
-                    ->label('Featured Video URL')
-                    ->placeholder('https://www.youtube.com/watch?v=... or https://vimeo.com/...')
-                    ->helperText('YouTube or Vimeo link. When set, the hero shows a video player — clicking play hides the title overlay and starts the video.')
-                    ->url()
-                    ->suffixIcon('heroicon-o-video-camera')
-                    ->columnSpanFull(),
-            ]),
-        ];
+                            $set($pathField, $data['selected_path']);
+
+                            // Carry the alt text across, so a picture described once
+                            // stays described.
+                            if ($altField) {
+                                $alt = Media::where('path', $data['selected_path'])->value('alt_text');
+
+                                if (filled($alt)) {
+                                    $set($altField, $alt);
+                                }
+                            }
+                        })
+                        ->modalSubmitActionLabel('Use this picture'),
+
+                    Action::make('clear_image')
+                        ->label('Remove')
+                        ->color('gray')
+                        ->requiresConfirmation()
+                        ->modalHeading('Remove the cover?')
+                        ->modalDescription('The picture stays in the library.')
+                        ->action(function ($set) use ($pathField, $altField) {
+                            $set($pathField, null);
+
+                            if ($altField) {
+                                $set($altField, null);
+                            }
+                        })
+                        ->visible(fn ($get) => filled($get($pathField))),
+                ])->key('cover'),
+
+                ...($altField ? [
+                    TextInput::make($altField)
+                        ->label('Alt text')
+                        ->placeholder('What is in the picture?')
+                        ->helperText('Read aloud by screen readers, and read by Google.')
+                        ->live(onBlur: true),
+                ] : []),
+
+                Section::make($withVideo ? 'Video, or a picture from elsewhere' : 'A picture from elsewhere')
+                    ->compact()
+                    ->collapsed()
+                    ->extraAttributes(['class' => 'tp-more'])
+                    ->schema(array_values($elsewhere)),
+            ]);
     }
 }

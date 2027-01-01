@@ -4,10 +4,10 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Components\ArticleTable;
 use App\Filament\Components\Desk;
+use App\Filament\Components\HomepagePin;
 use App\Models\Article;
 use App\Services\Readers;
 use Filament\Actions\Action;
-use Filament\Notifications\Notification;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -82,21 +82,8 @@ class RecentContent extends BaseWidget
             ])
             ->recordUrl(fn (Article $record) => Desk::editUrl($record))
             ->recordActions([
-                // Straight to the front page, without opening the piece.
-                Action::make('pin')
-                    ->label('Put on the homepage')
-                    ->tooltip('Put on the homepage')
-                    ->icon('heroicon-o-home')
-                    ->color('gray')
-                    ->iconButton()
-                    ->visible(fn (Article $record): bool => ! $record->is_featured_in_hero && Gate::allows('update', $record))
-                    ->requiresConfirmation()
-                    ->modalDescription('It leads the site, ahead of everything older. The last of the five makes room.')
-                    ->action(function (Article $record) {
-                        $record->update(['is_featured_in_hero' => true]);
-                        Notification::make()->title('On the homepage')->body($record->title)->success()->send();
-                        $this->dispatch('homepage-changed');
-                    }),
+                // Straight to the front page; the ones already there are taken off above.
+                HomepagePin::make()->visible(fn (Article $record): bool => ! $record->is_featured_in_hero && Gate::allows('update', $record)),
                 Action::make('open')
                     ->label('View on site')
                     ->tooltip('Open on techplay.gg')

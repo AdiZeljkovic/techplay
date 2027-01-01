@@ -70,90 +70,102 @@
 
 /* ── the editor ───────────────────────────────────────────────────────────── */
 
-/*
- * The headline, at headline size.
- *
- * It was a 14px input under a label reading "Article Title" — the same weight as
- * the permalink beneath it. On a screen whose entire purpose is one piece of
- * writing, the first line of that writing should not be indistinguishable from
- * its own metadata.
- */
-.tp-headline {
+/* What the story is called, in the order it is read: headline, standfirst, address. */
+.tp-story .fi-section-content > .fi-sc {
+    gap: 1.25rem;
+}
+
+.tp-story .tp-headline {
+    padding: 0.75rem 1rem;
     font-size: 1.625rem;
     font-weight: 700;
     line-height: 1.25;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+}
+
+.tp-story .tp-standfirst {
+    padding: 0.75rem 1rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+}
+
+.tp-story .tp-headline::placeholder {
+    font-weight: 500;
 }
 
 @media (max-width: 40rem) {
-    .tp-headline {
-        font-size: 1.25rem;
+    .tp-story .tp-headline {
+        font-size: 1.375rem;
     }
 }
 
-/*
- * The permalink is derived and rarely edited, so it reads as a URL rather than
- * as a field — small and quiet. It used to sit at full weight in half a row,
- * next to the excerpt, as though the two were equally worth your attention.
- */
+/* Derived from the headline and rarely edited, so it is set as an address. */
 .tp-permalink {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     color: var(--tp-label-ink);
 }
 
 /*
- * A canvas, not a field.
- *
- * The body editor had no height of its own, so it opened at Filament's default —
- * a few lines — and every article was written through a slot. This gives it most
- * of a screen and lets it grow.
+ * The text is a page with its tools along the top edge. It fills the card: a
+ * narrow column in the middle of it left more paper than text.
  */
-.tp-canvas .fi-fo-rich-editor-content {
-    min-height: 34rem;
+.tp-text > .fi-section-content-ctn > .fi-section-content {
+    padding: 0;
 }
 
-@media (max-width: 64rem) {
-    .tp-canvas .fi-fo-rich-editor-content {
-        min-height: 24rem;
-    }
+.tp-text .fi-fo-rich-editor {
+    background-color: transparent;
+    box-shadow: none;
 }
 
-/*
- * Body copy in the editor at reading size and measure. What you type should look
- * roughly like what the site will publish, or the paragraph you judged as "about
- * right" while writing is a different length on the page.
- */
-.tp-canvas .fi-fo-rich-editor-content {
-    font-size: 1.0625rem;
+.tp-text .fi-fo-rich-editor-content {
+    min-height: 28rem;
+    padding: 1.75rem 2.5rem 2.5rem;
+    font-size: 1.125rem;
     line-height: 1.7;
 }
 
-/* The full width of the measure: the editor lays its children out as a column, so
-   auto margins shrank a short line to its own words and stood it in the middle. */
-.tp-canvas .fi-fo-rich-editor-content > * {
+.tp-text .fi-fo-rich-editor-content > * {
     width: 100%;
-    max-width: 46rem;
+    max-width: 58rem;
     margin-inline: auto;
+}
+
+.tp-text .fi-fo-field-wrp-helper-text,
+.tp-text .fi-fo-field-content-col > :not(.fi-input-wrp) {
+    padding: 0.75rem 1.5rem;
+    border-top: 1px solid var(--tp-line);
+    margin: 0;
+}
+
+@media (max-width: 64rem) {
+    .tp-text .fi-fo-rich-editor-content {
+        min-height: 20rem;
+        padding: 1.25rem;
+        font-size: 1.0625rem;
+    }
 }
 
 /*
  * The toolbar follows you down a long article instead of scrolling away at the
  * top of it.
  */
-.tp-canvas .fi-fo-rich-editor-toolbar {
+.tp-text .fi-fo-rich-editor-toolbar {
     position: sticky;
     /* Under the top bar, which is sticky too and used to cover it. */
     top: var(--topbar-height);
     z-index: 5;
-    background-color: var(--tp-field-bg);
-    border-bottom: 1px solid var(--tp-line);
+    justify-content: flex-start;
+    padding: 0.5rem 1rem;
     border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background-color: color-mix(in srgb, var(--tp-lead-ink) 5%, var(--tp-panel-bg));
+    border-bottom: 1px solid var(--tp-line);
 }
-
 /* On a phone three rows of buttons would follow you down; one row scrolls. */
 @media (max-width: 40rem) {
-    .tp-canvas .fi-fo-rich-editor-toolbar {
+    .tp-text .fi-fo-rich-editor-toolbar {
         flex-wrap: nowrap;
+        justify-content: flex-start;
         overflow-x: auto;
         scrollbar-width: none;
     }
@@ -164,112 +176,348 @@
     }
 }
 
-/* ── the media tab ────────────────────────────────────────────────────────── */
-
-/*
- * The featured-image block used to draw itself with inline styles, and one of
- * them was a real bug: the "or use a video instead" divider was a rule at
- * `rgba(255,255,255,0.08)` — white on white, invisible to anyone whose panel was
- * in light mode, which is exactly the failure the theme's dark-only rules had.
- * Everything here reads a token instead, so both modes get a line.
- */
-.tp-media-preview {
-    display: inline-block;
+/* Three red bins beside three short lines said more than the lines did. */
+:is(.fi-fo-repeater, .fi-fo-simple-repeater) .fi-icon-btn.fi-color-danger:not(:hover) {
+    color: var(--tp-group-ink);
 }
+
+/* ── the cover ────────────────────────────────────────────────────────────── */
 
 .tp-media-preview img {
     display: block;
-    max-width: 100%;
-    max-height: 12.5rem;
-    border-radius: var(--radius-card);
-    border: 1px solid var(--tp-line);
+    width: 100%;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
-}
-
-.tp-media-name {
-    display: block;
-    margin-top: 0.5rem;
-    font-size: 0.8125rem;
-    color: var(--tp-group-ink);
-    overflow-wrap: anywhere;
+    border-radius: var(--radius-inner);
+    background-color: var(--tp-fill);
 }
 
 .tp-media-empty {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 5 / 2;
     padding: 1.5rem;
     border: 1px dashed var(--tp-line-strong);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-inner);
     background-color: var(--tp-fill);
     text-align: center;
+    font-size: 0.875rem;
+    color: var(--tp-group-ink);
+}
+
+.tp-more.fi-section {
+    background-color: var(--tp-fill);
+    box-shadow: none;
+}
+
+.tp-more .fi-section-header-heading {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* ── pictures to choose from: the library, and the window that opens it ──── */
+
+.tp-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 1rem 0.75rem;
+    max-height: 60vh;
+    overflow-y: auto;
+    /* Room for the ring around a picked picture. */
+    padding: 4px;
+}
+
+.tp-shots label {
+    position: relative;
+    display: block;
+    min-width: 0;
+    cursor: pointer;
+}
+
+/* Without a floor of zero a long file name widens its picture over the next one. */
+.tp-shots .fi-fo-radio-label-text {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+}
+
+@media (max-width: 40rem) {
+    .tp-shots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.tp-shots input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+}
+
+.tp-shot {
+    display: block;
+    min-width: 0;
+}
+
+.tp-shot img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius-inner);
+    background-color: var(--tp-fill);
+}
+
+.tp-shots input:checked + * .tp-shot img {
+    outline: 3px solid var(--tp-accent);
+    outline-offset: 1px;
+}
+
+.tp-shots input:focus-visible + * .tp-shot img {
+    outline: 2px solid var(--tp-lead-ink);
+    outline-offset: 2px;
+}
+
+.tp-shot__name,
+.tp-shot__facts {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tp-shot__name {
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--tp-lead-ink);
+}
+
+.tp-shot__facts {
     font-size: 0.8125rem;
     color: var(--tp-group-ink);
 }
 
-.tp-or {
+.tp-wall {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    object-fit: cover;
+    border-radius: var(--radius-inner);
+    background-color: var(--tp-fill);
+}
+
+.tp-media-full img {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    margin-inline: auto;
+    border-radius: var(--radius-inner);
+}
+
+.tp-uses {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+}
+
+.tp-uses a {
+    color: var(--tp-lead-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--tp-line-strong);
+    text-underline-offset: 3px;
+}
+
+.tp-uses a:hover {
+    text-decoration-color: currentColor;
+}
+
+/*
+ * A card is the picture. The tick sits on it and shows when the card is pointed
+ * at or something is already ticked; it had a column of its own down the side.
+ */
+.fi-ta-record:has(.tp-wall) {
+    position: relative;
+    display: block;
+    min-width: 0;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.fi-ta-record:has(.tp-wall) .fi-ta-record-checkbox {
+    position: absolute;
+    top: 0.625rem;
+    left: 0.625rem;
+    z-index: 1;
+    margin: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    opacity: 0;
+}
+
+.fi-ta-record:has(.tp-wall):is(:hover, :focus-within) .fi-ta-record-checkbox,
+.fi-ta-content-grid:has(.fi-ta-record-checkbox:checked) .fi-ta-record-checkbox {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .fi-ta-record:has(.tp-wall) .fi-ta-record-checkbox {
+        opacity: 1;
+    }
+}
+
+.fi-ta-record:has(.tp-wall) :is(.fi-ta-record-content-ctn, .fi-ta-record-content, .fi-ta-col, .fi-ta-text, .fi-ta-text-item) {
+    min-width: 0;
+    padding-inline: 0;
+}
+
+.fi-ta-record:has(.tp-wall) .fi-ta-text-item {
+    overflow-wrap: anywhere;
+}
+
+.fi-ta-record:has(.tp-wall) .fi-ta-record-content-ctn {
+    display: block;
+    padding: 0;
+}
+
+.fi-ta-record:has(.tp-wall) :is(.fi-ta-actions, .fi-ta-record-actions) {
+    padding: 0.25rem 0 0;
+}
+
+/* ── SEO ──────────────────────────────────────────────────────────────────── */
+
+/* The button beside "Publish now" scrolls here; the top bar must not cover it. */
+.tp-search {
+    scroll-margin-top: calc(var(--topbar-height) + 1rem);
+}
+
+.tp-seo-jump {
+    padding-inline: 0.75rem;
+    font-weight: 600;
+    color: var(--tp-label-ink);
+}
+
+.tp-seo-jump span {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Google's results page, with its own face, sizes and colours: a literal
+   picture of somebody else's page, so the tokens do not apply inside it. */
+.tp-serp__name {
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--tp-lead-ink);
+}
+
+.tp-serp__card {
+    padding: 1rem 1.25rem 1.125rem;
+    border: 1px solid var(--tp-line);
+    border-radius: var(--radius-inner);
+    background-color: #ffffff;
+    font-family: Arial, sans-serif;
+    color: #4d5156;
+}
+
+.tp-serp__site {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin-block: 0.5rem;
+    font-size: 14px;
+    line-height: 1.3;
+    color: #202124;
 }
 
-.tp-or::before,
-.tp-or::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background-color: var(--tp-line);
+.tp-serp__site > span {
+    min-width: 0;
 }
 
-.tp-or span {
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--tp-group-ink);
+.tp-serp__site small {
+    display: block;
+    overflow: hidden;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #4d5156;
 }
 
-/* ── the SEO readout ──────────────────────────────────────────────────────── */
+.tp-serp__title {
+    max-width: 580px;
+    margin: 0.5rem 0 0.25rem;
+    overflow: hidden;
+    font-size: 20px;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #1a0dab;
+}
 
-/*
- * What this replaced drew itself entirely in inline hex: a ground at
- * `rgba(0,0,0,0.2)` that became a grey slab on a light panel, a progress track
- * at `rgba(255,255,255,0.1)` that was invisible on white, and one colour per
- * line of text — so the block read as an error dump even when the article was
- * fine.
- *
- * Tone here is carried by the shared `.tp-tone-*` classes, which set `color`
- * only. The dot and the bar fill take `currentColor`, so a check and its marker
- * can never disagree about what state they are in.
- */
+.tp-serp__text {
+    display: -webkit-box;
+    max-width: 600px;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 1.58;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.dark .tp-serp__card {
+    background-color: #202124;
+    color: #bdc1c6;
+}
+
+.dark :is(.tp-serp__site, .tp-serp__site small) {
+    color: #dadce0;
+}
+
+.dark .tp-serp__title {
+    color: #99c3ff;
+}
+
+/* On a phone Google gives the title a second line. A box narrower than a line
+   of results would cut it sooner than Google does, so it gets one as well. */
+.tp-serp {
+    container-type: inline-size;
+}
+
+@container (max-width: 38rem) {
+    .tp-serp__title {
+        display: -webkit-box;
+        white-space: normal;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+}
+
+/* Tone is carried by `.tp-tone-*`, which set `color`; the dot and the bar take it. */
 .tp-seo {
-    padding: 0.875rem 1rem 1rem;
-    border: 1px solid var(--tp-line);
-    border-radius: var(--radius-card);
+    padding: 1.25rem;
+    border-radius: var(--radius-inner);
     background-color: var(--tp-fill);
 }
 
 .tp-seo__head {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
+    gap: 0.5rem;
 }
 
 .tp-seo__score {
-    font-size: 1.75rem;
-    font-weight: 600;
+    font-size: 2.25rem;
+    font-weight: 700;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
 }
 
-.tp-seo__pct {
+.tp-seo__of,
+.tp-seo__verdict {
     font-size: 0.875rem;
-    opacity: 0.65;
-    margin-inline-start: 0.0625rem;
+    color: var(--tp-group-ink);
 }
 
 .tp-seo__track {
     display: block;
     height: 4px;
-    margin-block: 0.75rem 0.625rem;
+    margin-block: 0.875rem 1rem;
     border-radius: 999px;
     background-color: var(--tp-track);
     overflow: hidden;
@@ -282,70 +530,105 @@
     background-color: currentColor;
 }
 
-.tp-seo__verdict {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: var(--tp-label-ink);
-}
-
 .tp-seo__list {
-    list-style: none;
-    margin: 0.75rem 0 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.75rem;
 }
 
 .tp-seo__item {
     display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    font-size: 0.8125rem;
-    line-height: 1.45;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
 }
 
-/*
- * A dot rather than an emoji. ❌ / ⚠️ / 💡 render at three different sizes and
- * three different baselines in the same list, so the left edge never lined up
- * and the mark outweighed the sentence it belonged to.
- */
 .tp-seo__dot {
     flex-shrink: 0;
-    width: 0.4375rem;
-    height: 0.4375rem;
-    margin-top: 0.3125rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.375rem;
     border-radius: 999px;
     background-color: currentColor;
 }
 
 .tp-seo__text {
-    color: var(--tp-lead-ink);
     min-width: 0;
+    font-weight: 500;
+    color: var(--tp-lead-ink);
 }
 
 /* The why, one step quieter than the what. */
 .tp-seo__hint {
     display: block;
-    font-style: normal;
-    font-size: 0.75rem;
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
     color: var(--tp-group-ink);
 }
 
 .tp-seo__passed {
-    margin: 0.875rem 0 0;
-    padding-top: 0.625rem;
+    margin-top: 1rem;
+    padding-top: 0.875rem;
     border-top: 1px solid var(--tp-line);
-    font-size: 0.75rem;
+}
+
+.tp-seo__passed summary {
+    font-size: 0.8125rem;
     color: var(--tp-group-ink);
+    cursor: pointer;
 }
 
-.tp-seo__blank {
-    margin: 0.375rem 0 0.25rem;
-    font-size: 0.9375rem;
-    color: var(--tp-label-ink);
+.tp-seo__passed .tp-seo__list {
+    gap: 0.5rem;
+    margin-top: 0.75rem;
 }
 
-.tp-seo--idle .tp-sub {
-    margin: 0;
+.tp-seo__passed .tp-seo__text {
+    font-weight: 400;
+}
+
+/* Pages of ours to link, one to a line: a headline does not fit a pill. The id
+   outweighs the panel's outline for a grey button. */
+.tp-links .fi-ac {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+}
+
+#seo .tp-links .fi-ac .fi-btn {
+    justify-content: flex-start;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.25rem;
+    border: 0;
+    border-top: 1px solid var(--tp-line);
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: start;
+    white-space: normal;
+}
+
+#seo .tp-links .fi-ac .fi-btn:hover {
+    background-color: var(--tp-hover);
+}
+
+.tp-links .fi-btn > .fi-icon {
+    flex-shrink: 0;
+}
+
+.tp-links__page {
+    min-width: 0;
+}
+
+.tp-links__page small {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--tp-group-ink);
 }

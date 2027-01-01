@@ -7,20 +7,17 @@ use App\Services\CacheService;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Section;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
- * The Publish tab, written once instead of four times.
+ * What publishing needs, written once instead of four times.
  *
  * News, Reviews, Guides and Tech each carried their own copy — 46 to 59 lines
  * apiece, and a diff of any two showed the differences were a category type,
- * the noun in three helper texts, and an import style. This is the pattern the
- * panel already uses for the other two tabs in the same rail: `SeoFields::make()`
- * and `MediaPickerFields::make()` have been shared across all four for a while,
- * which is why the SEO and Media tabs never drifted and this one did.
+ * the noun in three helper texts, and an import style.
  *
  * ── What the drift cost ──────────────────────────────────────────────────
  *
@@ -43,11 +40,10 @@ use Illuminate\Database\Eloquent\Builder;
  * Hence `$withScheduling`. A control is only offered where something is
  * listening for it.
  */
-class PublishTab
+class PublishFields
 {
     /**
      * @param  string  $categoryType  value of `categories.type` to filter by; null hides the picker entirely
-     * @param  string  $noun  what this thing is called in helper text — "article", "review", "guide"
      * @param  bool  $withGameLink  whether the record can point at a game in the catalogue
      * @param  bool  $withHeroToggle  whether it can be pinned to the homepage hero
      * @param  array  $extra  fields only this type has, placed where the category picker would sit — Guides file by difficulty instead of category
@@ -56,15 +52,13 @@ class PublishTab
      */
     public static function make(
         ?string $categoryType = null,
-        string $noun = 'article',
         bool $withGameLink = false,
         bool $withHeroToggle = true,
         array $extra = [],
         bool $withScheduling = true,
         bool $withTags = true,
-    ): Tab {
-        return Tab::make('Publish')
-            ->icon('heroicon-o-paper-airplane')
+    ): Section {
+        return Section::make('Publish')
             ->schema(array_values(array_filter(array_merge([
                 Select::make('status')
                     ->label('Status')
@@ -76,17 +70,21 @@ class PublishTab
                     ]))
                     ->default('draft')
                     ->required()
+                    ->selectablePlaceholder(false)
                     ->native(false)
-                    ->helperText($withScheduling
-                        ? 'Use "Scheduled" to publish automatically on the date below.'
-                        : 'Publishing here is manual.'),
+                    // The buttons under the article say what this state makes them do.
+                    ->live(),
 
                 DateTimePicker::make('published_at')
                     ->label('Publish date')
                     ->native(false)
+                    ->seconds(false)
                     ->displayFormat('j M Y, H:i')
                     ->default(now())
-                    ->helperText('When this '.$noun.' goes live.'),
+                    ->live()
+                    ->helperText(fn (?Model $record): ?string => $record?->getOriginal('status') === 'published' ? null : ($withScheduling
+                        ? 'Leave it to publish now. Pick a later time to schedule.'
+                        : 'Leave it to publish now.')),
 
                 $categoryType === null ? null : Select::make('category_id')
                     ->label('Category')
@@ -102,12 +100,11 @@ class PublishTab
             ], $extra, [
                 ! $withTags ? null : TagsInput::make('tags')
                     ->label('Tags')
-                    ->placeholder('Add tag...')
-                    ->helperText('Press Enter after each tag'),
+                    ->placeholder('Type a tag and press Enter'),
 
                 ! $withHeroToggle ? null : Toggle::make('is_featured_in_hero')
                     ->label('On the homepage')
-                    ->helperText('Pin this '.$noun.' to the top of the homepage'),
+                    ->helperText('Among the five at the top, newest first.'),
 
                 ! $withGameLink ? null : Select::make('game_id')
                     ->label('Linked game')
@@ -121,13 +118,20 @@ class PublishTab
                         ->pluck('name', 'id')
                         ->toArray())
                     ->getOptionLabelUsing(fn ($value) => Game::find($value)?->name)
-                    ->helperText('Auto-detected from the title on save; set it here to override.'),
+                    ->helperText('Found from the headline when you save, unless you pick one.'),
 
                 Select::make('author_id')
                     ->label('Author')
-                    ->options(fn () => CacheService::getAuthors())
+                    /*
+                     * And whoever wrote this one. Somebody who has left the
+                     * newsroom stood here as a bare number, and the piece could
+                     * not be saved at all: the number was not in the list.
+                     */
+                    ->options(fn (?Model $record): array => CacheService::getAuthors()
+                        + ($record?->author ? [$record->author_id => $record->author->display_name ?: $record->author->username] : []))
                     ->searchable()
                     ->default(fn () => auth()->id())
+                    ->selectablePlaceholder(false)
                     ->required()
                     ->native(false),
             ]))));
@@ -149,42 +153,7 @@ class PublishTab
                 'advanced' => 'Advanced',
             ])
             ->required()
-            ->native(false)
-            ->helperText('Skill level required');
-    }
-
-    /**
-     * Which topic a help answer files under.
-     *
-     * Not `$categoryType` above: that builds a `category` relationship against
-     * the `categories` table, and help topics are their own table with their own
-     * ordering. Same shape on screen, different spine underneath.
-     */
-    public static function helpCategory(): Select
-    {
-        return Select::make('help_category_id')
-            ->label('Topic')
-            ->relationship('category', 'name', fn (Builder $query) => $query->orderBy('sort_order'))
-            ->searchable()
-            ->preload()
-            ->required()
-            ->native(false)
-            ->helperText('Where this answer appears in the help centre');
-    }
-
-    /**
-     * Where it sits inside that topic.
-     *
-     * A help centre is curated, never reverse-chronological: the order is the
-     * editor's answer to "what goes wrong most", and it is the thing they will
-     * change most often after launch.
-     */
-    public static function sortOrder(): TextInput
-    {
-        return TextInput::make('sort_order')
-            ->label('Position')
-            ->numeric()
-            ->default(0)
-            ->helperText('Lower comes first. Ties fall back to the title.');
+            ->selectablePlaceholder(false)
+            ->native(false);
     }
 }

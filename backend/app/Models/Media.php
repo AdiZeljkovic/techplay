@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\ImageDimensionService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
@@ -61,7 +63,7 @@ class Media extends Model
             $bytes /= 1024;
         }
 
-        return round($bytes, 2).' '.$units[$i];
+        return round($bytes, $bytes < 10 && $i > 1 ? 1 : 0).' '.$units[$i];
     }
 
     /**
@@ -110,34 +112,56 @@ class Media extends Model
         return $query->where('mime_type', 'like', 'image/%');
     }
 
-    /**
-     * Create media record from an uploaded file path
-     */
-    public static function createFromPath(string $path, ?string $collection = 'default', ?int $uploadedBy = null): self
+    /** The smaller copy where one was made; the picture itself where not. */
+    public function getThumbUrlAttribute(): string
     {
-        $fullPath = Storage::disk('public')->path($path);
-        $fileName = basename($path);
+        $disk = Storage::disk('public');
+        $small = pathinfo($this->path, PATHINFO_DIRNAME).'/'.pathinfo($this->path, PATHINFO_FILENAME).'_medium.webp';
 
-        $media = new self([
-            'title' => pathinfo($fileName, PATHINFO_FILENAME),
-            'path' => $path,
-            'mime_type' => file_exists($fullPath) ? mime_content_type($fullPath) : null,
-            'size' => file_exists($fullPath) ? filesize($fullPath) : 0,
+        return $disk->url($disk->exists($small) ? $small : $this->path);
+    }
+
+    /**
+     * The picture as a row: the name it arrived with and its size in pixels.
+     *
+     * Storage keeps a generated name, so the one it came with is the only one
+     * anybody can search for later.
+     */
+    public static function keep(string $path, ?string $originalName = null, ?string $alt = null, string $collection = 'default'): self
+    {
+        $disk = Storage::disk('public');
+        $stored = $disk->exists($path);
+        $size = app(ImageDimensionService::class)->measure($path);
+
+        return self::firstOrCreate(['path' => $path], [
+            'title' => $originalName ? pathinfo($originalName, PATHINFO_FILENAME) : null,
+            'original_name' => $originalName,
+            'alt_text' => $alt,
             'collection' => $collection,
-            'uploaded_by' => $uploadedBy,
+            'mime_type' => $stored ? ($disk->mimeType($path) ?: null) : null,
+            'size' => $stored ? $disk->size($path) : null,
+            'width' => $size[0] ?? null,
+            'height' => $size[1] ?? null,
+            'uploaded_by' => auth()->id(),
         ]);
+    }
 
-        // Get image dimensions if it's an image
-        if ($media->isImage() && function_exists('getimagesize') && file_exists($fullPath)) {
-            $imageInfo = @getimagesize($fullPath);
-            if ($imageInfo) {
-                $media->width = $imageInfo[0];
-                $media->height = $imageInfo[1];
-            }
-        }
+    /**
+     * The pieces this picture stands in, as a cover or inside the text.
+     *
+     * @return Collection<int, Article|Guide>
+     */
+    public function usedIn(): Collection
+    {
+        // Stored both as a path and as a whole address, so the end is what matches.
+        $path = str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], $this->path);
 
-        $media->save();
-
-        return $media;
+        // The category is what tells a review from a news story in the links.
+        return collect([Article::query()->with('category'), Guide::query()])->flatMap(fn ($pieces) => $pieces
+            ->where(fn ($query) => $query
+                ->whereRaw("featured_image_url like ? escape '\\'", ['%'.$path])
+                ->orWhereRaw("content like ? escape '\\'", ['%'.$path.'%']))
+            ->latest('published_at')
+            ->get());
     }
 }

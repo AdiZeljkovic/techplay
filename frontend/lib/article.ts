@@ -2,6 +2,7 @@ import { api, need, ORIGIN, STORAGE } from "./api";
 import { clean, word } from "./format";
 import { articleDates } from "./articleDates";
 import { noteOf } from "./notes";
+import { searchDescription } from "./searchCopy";
 
 export const pretty = (d?: string | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Sarajevo" }).format(new Date(d)) : "");
 export { word };
@@ -144,12 +145,30 @@ function prepare(html: string, dims: Record<string, number[] | null> = {}) {
   return { html: slots(out), toc };
 }
 
+/* The first time a story names its game, the name leads to the game's page, unless the writer linked it already. "The Witcher" in
+   "The Witcher 4" is another game, and a heading, a link or a picture's caption is no place for one. */
+function gameLink(html: string, name: string, slug: string) {
+  if (name.length < 4 || html.includes(`/games/${slug}"`)) return html;
+  const word = new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/&/g, "&amp;").replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['\u2019]/g, "(?:['\u2019]|&#0?39;)")}(?![\\p{L}\\p{N}]|\\s\\d)`, "u");
+  let shut = 0, done = false;
+  return html.split(/(<[^>]+>)/).map((part) => {
+    if (done) return part;
+    const tag = /^<(\/?)(?:a|h[1-6]|pre|code|figcaption|button|aside)\b/i.exec(part);
+    if (tag) shut += tag[1] ? -1 : 1;
+    if (part.startsWith("<") || shut) return part;
+    return part.replace(word, (m) => { done = true; return `<a href="/games/${slug}">${m}</a>`; });
+  }).join("");
+}
+
+/* A story about the Demon Slayer film carries the game of the same name, and the film is what its text means. */
+const onScreen = (a: any) => /movies/i.test(a.category?.name ?? "");
+
 /* What a search engine reads about the piece, in the shapes the site has always sent: a news story, a scored review, a guide. */
 function facts(a: any, kind: string, slug: string, art: string | null | undefined) {
   const url = `${ORIGIN}/${PATH[kind]}/${slug}`, { published, modified } = articleDates(a), name = a.author?.display_name || a.author?.name || a.author?.username || "TechPlay";
   const author = { "@type": "Person", name, ...(a.author?.username ? { url: `${ORIGIN}/author/${a.author.author_slug || a.author.username}` } : {}) };
   const publisher = { "@type": "Organization", "@id": `${ORIGIN}/#organization`, name: "TechPlay", logo: { "@type": "ImageObject", url: `${ORIGIN}/logo.png` } };
-  const headline = a.meta_title || a.seo_title || a.title, description = a.meta_description || a.seo_description || a.excerpt || undefined, image = art ? [art] : [];
+  const headline = clean(a.title), description = searchDescription(a) || undefined, image = art ? [art] : [];
   const trail = [["Home", ORIGIN], [SECTION[kind], `${ORIGIN}/${PATH[kind]}`], [clean(a.title), url]];
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: trail.map(([n, item], i) => ({ "@type": "ListItem", position: i + 1, name: n, item })) };
   if (kind === "reviews" && a.review_score) return [crumbs, {
@@ -160,7 +179,7 @@ function facts(a: any, kind: string, slug: string, art: string | null | undefine
   }];
   const steps = ((a.steps ?? []) as any[]).filter((x) => x?.title || x?.description);
   return [crumbs, {
-    "@context": "https://schema.org", "@type": kind === "guides" ? "Article" : "NewsArticle", mainEntityOfPage: { "@type": "WebPage", "@id": url }, headline, description, image, datePublished: published, dateModified: modified, author: [author], publisher, url,
+    "@context": "https://schema.org", "@type": kind === "guides" ? "Article" : "NewsArticle", mainEntityOfPage: { "@type": "WebPage", "@id": url }, headline, description, image, datePublished: published, dateModified: modified, author: [author], publisher, url, ...(a.category?.name ? { articleSection: clean(a.category.name) } : {}), ...(a.game?.slug && !onScreen(a) ? { about: { "@type": "VideoGame", name: clean(a.game.name), url: `${ORIGIN}/games/${a.game.slug}` } } : {}),
     speakable: { "@type": "SpeakableSpecification", cssSelector: ["h1", ".sypl__dek"] },
   }, ...(kind === "guides" && steps.length ? [{
     "@context": "https://schema.org", "@type": "HowTo", name: a.title, image, author,
@@ -192,7 +211,7 @@ export async function getArticle(slug: string, k?: string) {
   const genres = (g.genres?.length ? g.genres : r.genres ?? []).slice(0, 2).map((x: string) => x.replace(/\s*\(RPG\)/, "").replace(/\/.*/, ""));
   const name = clean(a.author?.display_name ?? a.author?.name ?? "TechPlay");
   return {
-    id: Number(a.id), ld: facts(a, s.kind, slug, a.art), slug, form, html, toc, score, word: score != null ? word(score) : undefined,
+    id: Number(a.id), ld: facts(a, s.kind, slug, a.art), slug, form, html: a.game?.slug && !onScreen(a) ? gameLink(html, clean(a.game.name), a.game.slug) : html, toc, score, word: score != null ? word(score) : undefined,
     title: clean(a.title).replace(/\s*[-–]\s*review$/i, "").replace(/\s*\(FULL GUIDE\)/i, ""), dek: tidy(clean(a.excerpt ?? "")), art: a.art, artAlt: clean(a.featured_image_alt ?? ""), artW: a.art_w, artH: a.art_h, tint: a.tint,
     date: pretty(a.published_at), iso: a.published_at, read: a.reading_time ?? `${Math.ceil(words / 200)} min read`, words,
     section: SECTION[s.kind], sectionHref: `/${PATH[s.kind]}`, category: s.kind === "guides" ? clean(g.name ?? "") : clean(a.category?.name ?? ""), url: `${ORIGIN}/${PATH[s.kind]}/${slug}`, kind: s.kind, hw, difficulty: a.difficulty as string | undefined, level: LEVEL[a.difficulty] ?? 0, steps: (a.steps ?? []).filter((x: any) => x?.title || x?.description).map((x: any) => ({ ...x, image: abs(x.image) })) as any[],

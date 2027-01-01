@@ -871,6 +871,28 @@ Content Studio i ostalo.
 - **Kartice stanja** nad spiskovima članaka daje `ListsByState`, a naslov, datum i „View on site” na uređivanju `EditsAPiece`.
 - **Link na članak pravi `Desk::editUrl()`, nikad ruta ručno.** News, Reviews i Hardware su isti model, ali svaki ekran pušta samo
   svoju vrstu, pa pogrešan daje 404. Početna je tako otvarala recenziju.
+- **Objava je dugme** (`PublishesAPiece`): „Publish now” postavlja status i dan u trenutku klika. Datum koji niko nije dirao ne ostaje na
+  trenutku otvaranja obrasca; datum u budućnosti zakazuje, osim kod vodiča, koje niko ne objavljuje po rasporedu. Kad polje fali, tekst
+  ostaje nacrt. Dugme za čuvanje kaže šta će uraditi: „Save draft”, „Send for review”, „Save changes”.
+- **Ekran za pisanje je jedna stranica, bez tabova.** Lijevo `tp-story` (naslov, uvod, adresa), `tp-text` (tekst) i SEO preko cijele širine;
+  desno naslovna slika i `PublishFields`. Sva četiri ekrana slažu isto (`ArticleEditorFields`, `MediaPickerFields`, `SeoFields`).
+- **Granice dužine su savjet, nikad `maxLength()`.** Taj atribut pregledač sprovodi ćutke: 14 naslova je odsječeno na stotom znaku a da niko
+  nije znao. Brojač mijenja boju, a tvrda granica je `rule('max:N')`, koja se žali naglas.
+- **SEO ocjenu računa samo `Services/SeoCheck`**: dugme „SEO 82” pored objave i spisak u odjeljku čitaju isto, pa se ne mogu razići. Ocjena je
+  zbir težina do 100. Google prikaz (`search-preview.blade.php`) čita formu u pregledaču i ne zove server.
+- **SEO naslov koji je samo početak naslova ne važi.** Dugmad „Fill from the headline” su ga sjekla na 60 znakova, pa je 178 od 875 objava
+  Googleu slalo „…returning as Jack Sparrow in”. Isto pravilo stoji na tri mjesta i mijenja se zajedno: `SeoCheck::title()`,
+  `frontend/lib/searchCopy.ts` i prikaz u panelu. Zato je popravilo stare objave bez diranja baze. Opis radi isto.
+- **Veze na naše stranice nudi `Services/OwnLinks`**: stranica igre, pa ono što smo pisali o istoj igri ili frazi; „Find another page” traži
+  ostalo. Klik stavlja vezu na prvi pomen u tekstu, a bez pomena dodaje „Read more” na kraj. Sajt uz to sam poveže prvi pomen igre članka
+  (`gameLink` u `lib/article.ts`), osim u „Movies & TV”: film i igra istog imena nisu isto.
+- **Kartice stanja dijele red s pretragom tek od 85rem.** Na užem ekranu je „Bulk actions” ležao preko „Published”.
+- **Lista izbora mora primiti ono što je već u bazi.** Autor koji više nije u redakciji i žanr napisan malim slovima nisu bili na spisku,
+  pa se tekst nije dao sačuvati. Autor teksta se zato uvijek doda u spisak, a žanrovi su slobodan unos koji `ReviewResource::genres()`
+  svede na jedan oblik.
+- **Media library je mreža slika.** Otprema ide više odjednom (`Media::keep()` pamti ime fajla i dimenzije), a prije brisanja piše ko sliku
+  koristi (`Media::usedIn()`, naslovna i tekst). Naslovna se stavlja i skida iz svakog spiska članaka (`HomepagePin`). Čuva
+  `ContentStudioTest`.
 - **Save stoji uz dno ekrana**, a izlaz s nesačuvanim izmjenama pita. Filament širinu te trake upisuje na sam element, zato `!important`.
 - **Broj uz „Filters” je na `$livewire->getTable()`**, ne na stranici. Filament uvijek ispiše i nulu; `theme.css` sakrije sivu značku.
 - **Grupe u meniju** su zatvorene osim Content Studio, Game Database i Community. Izbor pamti pregledač.

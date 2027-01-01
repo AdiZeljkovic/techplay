@@ -49,6 +49,9 @@ class ReviewResource extends JsonResource
             'content' => $this->when($detail, $this->content),
             'featured_image_url' => $imageUrl,
             'featured_image_alt' => $this->featured_image_alt,
+            // A share card without a size goes out empty the first time. Articles have sent it since August 2026.
+            'featured_image_width' => $this->featured_image_width,
+            'featured_image_height' => $this->featured_image_height,
             // Settable in the admin like on any article, and never sent until 28.12.2026: a review's own video was
             // shown nowhere.
             'featured_video_url' => $this->featured_video_url ?: null,

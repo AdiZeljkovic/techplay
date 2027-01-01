@@ -5,7 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Components\ArticleEditorFields;
 use App\Filament\Components\ArticleTable;
 use App\Filament\Components\MediaPickerFields;
-use App\Filament\Components\PublishTab;
+use App\Filament\Components\PublishFields;
 use App\Filament\Components\SeoFields;
 use App\Filament\Resources\NewsResource\Pages;
 use App\Filament\Resources\NewsResource\RelationManagers\ContentVersionsRelationManager;
@@ -13,7 +13,6 @@ use App\Models\Article;
 use App\Policies\NewsPolicy;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
-use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -100,27 +99,18 @@ class NewsResource extends Resource
             ->components([
                 // The writing surface: headline, permalink, standfirst, body.
                 Group::make()
-                    ->schema(ArticleEditorFields::make('techplay.gg/news/', 'story'))
+                    ->schema([
+                        ...ArticleEditorFields::make('techplay.gg/news/', 'story'),
+                        SeoFields::section('news'),
+                    ])
                     ->columnSpan(['default' => 1, 'lg' => 2]),
 
                 // Everything that is *about* the piece rather than part of it.
                 Group::make()
                     ->schema([
-                        Tabs::make('ArticleMeta')
-                            ->tabs([
-                                PublishTab::make('news', 'article', withGameLink: true),
+                        MediaPickerFields::make('featured_image_url', 'featured_image_alt', 'articles'),
 
-                                Tabs\Tab::make('SEO')
-                                    ->icon('heroicon-o-magnifying-glass')
-                                    ->badge(fn ($get) => SeoFields::tabBadge(SeoFields::state($get))[0])
-                                    ->badgeColor(fn ($get) => SeoFields::tabBadge(SeoFields::state($get))[1])
-                                    ->schema(SeoFields::make('techplay.gg/news/')),
-
-                                Tabs\Tab::make('Media')
-                                    ->icon('heroicon-o-photo')
-                                    ->schema(MediaPickerFields::make('featured_image_url', 'featured_image_alt', 'articles')),
-                            ])
-                            ->persistTabInQueryString(),
+                        PublishFields::make('news', withGameLink: true),
                     ])
                     ->columnSpan(['default' => 1, 'lg' => 1]),
             ]);

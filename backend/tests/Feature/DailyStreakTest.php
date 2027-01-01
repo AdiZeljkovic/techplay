@@ -55,6 +55,9 @@ class DailyStreakTest extends TestCase
 
     public function test_the_same_day_cannot_be_claimed_twice(): void
     {
+        // Five minutes ago is yesterday when the suite runs at midnight.
+        $this->travelTo(now()->setTime(12, 0));
+
         $user = User::factory()->create([
             'daily_streak' => 3,
             'last_daily_claim' => now()->subMinutes(5),
