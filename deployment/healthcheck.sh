@@ -400,7 +400,7 @@ def webhook():
 def post(text):
     """Posalje jednu poruku. Adresu ne ispisuje ni kad pukne: ko je ima, pise u kanal."""
     req = urllib.request.Request(
-        webhook(), data=json.dumps({"text": text}).encode("utf-8"),
+        webhook(), data=json.dumps({"username": "Professor Buffy", "text": text}).encode("utf-8"),
         headers={"Content-Type": "application/json", "User-Agent": "healthcheck/1"},
     )
     try:
