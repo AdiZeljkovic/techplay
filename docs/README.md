@@ -843,7 +843,7 @@ pojavi. 3D sova traži `'wasm-unsafe-eval'` i `blob:`.
 
 ## 7. Admin panel
 
-Filament 5.6.7 (na grani `redizajn` 5.12.7) na `api-beta.techplay.gg/admin`, **15 resursa**, grupisani u
+Filament 5.12.7 na `api-beta.techplay.gg/admin`, **15 resursa**, grupisani u
 Content Studio i ostalo.
 
 - **Nema theme paketa.** `viteTheme('resources/css/filament/admin/theme.css')`
@@ -978,7 +978,7 @@ Content Studio i ostalo.
   ima 14 do 18 upita umjesto 42 do 104. U konzoli i u radniku reda je isključen, jer tamo isti zahtjev živi koliko i proces. Zato
   mjerenje iz skripte traži `APP_RUNNING_IN_CONSOLE=false`, inače pokazuje staro stanje.
 - `localhost` adrese su u CORS-u samo izvan produkcije.
-- **Panel živi samo na `api-beta.techplay.gg`.** `techplay.gg/admin` samo preusmjerava tamo (nginx), da panel i javne stranice nemaju istu
+- **Panel živi samo na `api-beta.techplay.gg`.** `techplay.gg/admin` ne postoji i vraća 404 (izbor vlasnika, 2. 1. 2027.), da panel i javne stranice nemaju istu
   adresu. `SESSION_DOMAIN=.techplay.gg` mora ostati: sajt čita CSRF kolačić koji postavlja api-beta (`frontend/lib/client.ts`).
 - **Broj uz „Filters” je na `$livewire->getTable()`**, ne na stranici. Filament uvijek ispiše i nulu; `theme.css` sakrije sivu značku.
 - **Grupe u meniju** su zatvorene osim Content Studio, Game Database i Community. Izbor pamti pregledač.
