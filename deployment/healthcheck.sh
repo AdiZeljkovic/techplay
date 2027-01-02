@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""TechPlay — the checks Netdata cannot make.
+"""TechPlay — is the platform doing what it is supposed to.
 
-Netdata watches the machine and the databases, and it does that better than
-anything written here could: 533 alarms out of the box, 407 of them on
-PostgreSQL alone. What it does not know is what this particular platform is
-supposed to be doing — that Octane and Reverb and the queue worker are meant to
-be running, that a backup should be less than a day old, that the site should
-answer 200.
-
-So this covers exactly that gap, and nothing Netdata already has.
+That Octane and Reverb and the queue workers are running, that the last backup
+is less than a day old and left the machine, that the site answers 200. It is
+the only thing watching: Netdata, which used to watch the machine itself, was
+removed on 2 Jan 2027. CPU and memory history is in sysstat (`sar -u`, `sar -r`).
 
     Install (as root):
       install -m 0755 deployment/healthcheck.sh /usr/local/bin/techplay-healthcheck
