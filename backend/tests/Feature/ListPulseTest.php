@@ -167,7 +167,7 @@ class ListPulseTest extends TestCase
         $this->assertContains('Not published yet', $labels);
     }
 
-    public function test_the_broken_link_strip_leads_on_what_is_still_open(): void
+    public function test_the_broken_link_strip_leads_on_what_is_dead(): void
     {
         $article = Article::factory()->create([
             'category_id' => $this->category('news')->id,
@@ -187,10 +187,9 @@ class ListPulseTest extends TestCase
 
         $pulse = (new BrokenLinksPulse)->getPulse();
 
-        // Three open, not four rows.
-        $this->assertSame('3', $pulse['lead']['value']);
-        $this->assertSame('Gone (404)', $pulse['figures'][0]['label']);
-        $this->assertSame('2', $pulse['figures'][0]['value']);
+        // Two dead, not three that failed: a site that refuses a robot is not work.
+        $this->assertSame('2', $pulse['lead']['value']);
+        $this->assertSame(['0', '1', '1'], array_column($pulse['figures'], 'value'));
         $this->assertStringContainsString('today', $pulse['note']);
     }
 

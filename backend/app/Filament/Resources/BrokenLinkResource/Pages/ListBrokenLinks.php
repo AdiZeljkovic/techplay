@@ -4,37 +4,47 @@ namespace App\Filament\Resources\BrokenLinkResource\Pages;
 
 use App\Filament\Resources\BrokenLinkResource;
 use App\Filament\Widgets\BrokenLinksPulse;
+use App\Jobs\ScanLinks;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
-use Illuminate\Support\Facades\Artisan;
+use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Database\Eloquent\Builder;
 
 class ListBrokenLinks extends ListRecords
 {
     protected static string $resource = BrokenLinkResource::class;
 
+    /** Only the first is work. The others are kept apart so that it can be empty. */
+    public function getTabs(): array
+    {
+        return [
+            'gone' => Tab::make('Dead')
+                ->modifyQueryUsing(fn (Builder $query) => $query->unfixed()->gone()),
+            'silent' => Tab::make('No answer')
+                ->modifyQueryUsing(fn (Builder $query) => $query->unfixed()->unreachable()),
+            'refused' => Tab::make('Refused our check')
+                ->modifyQueryUsing(fn (Builder $query) => $query->unfixed()->blocked()),
+            'fixed' => Tab::make('Fixed')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('is_fixed', true)),
+        ];
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            /*
-             * The scan runs weekly on its own. This is for the moment after you
-             * have fixed something and want the list to agree with you, without
-             * waiting until Sunday.
-             */
+            // Every Sunday it runs on its own. This is for the moment after
+            // something was fixed and the list should agree.
             Action::make('scan')
-                ->label('Scan articles now')
-                ->icon('heroicon-m-magnifying-glass')
+                ->label('Check all links now')
+                ->icon('heroicon-m-arrow-path')
                 ->color('gray')
-                ->requiresConfirmation()
-                ->modalHeading('Scan for broken links')
-                ->modalDescription('Checks every link in the 40 most recently updated published articles. Takes a minute or two.')
-                ->modalSubmitActionLabel('Scan')
                 ->action(function (): void {
-                    Artisan::call('seo:scan-links', ['--limit' => 40]);
+                    ScanLinks::dispatch();
 
                     Notification::make()
-                        ->title('Scan finished')
-                        ->body('The list below is up to date.')
+                        ->title('Checking every link in the background')
+                        ->body('It takes a few minutes. Reload the page then.')
                         ->success()
                         ->send();
                 }),

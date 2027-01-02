@@ -3,29 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\MailTemplate;
-use App\Models\User;
-use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
-/** The wording of the account mail: who may change it, and that it can never stop a mail. */
+/** The wording of the account mail, and that it can never stop a mail. */
 class MailDeskTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_the_admin_screen_opens_for_an_admin_only(): void
-    {
-        $this->seed(RolesAndPermissionsSeeder::class);
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
-
-        foreach (['Super Admin' => 200, 'Editor-in-Chief' => 403, 'Journalist' => 403, 'Moderator' => 403] as $role => $status) {
-            $staff = User::factory()->create(['email_verified_at' => now()]);
-            $staff->assignRole($role);
-
-            $this->actingAs($staff->fresh())->get('/admin/mail-templates')->assertStatus($status);
-        }
-    }
 
     public function test_the_mail_still_goes_out_when_a_template_is_missing_or_off(): void
     {

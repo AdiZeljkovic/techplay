@@ -21,7 +21,6 @@ use App\Jobs\PollSteamPresence;
 use App\Jobs\RefreshRecentSteamPlaytime;
 use App\Jobs\RefreshShelfPrices;
 use App\Jobs\SendGiveawayReminders;
-use Croustibat\FilamentJobsMonitor\Models\QueueMonitor;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -85,16 +84,9 @@ Schedule::command('games:sync-steam-achievements')->dailyAt('05:00')->withoutOve
 
 // Tables that only ever grew.
 //
-// The jobs monitor writes a row per queued job and its config asks for seven
-// days of retention — but nothing was ever scheduled to enforce it, so the
-// retention setting described an intention rather than a behaviour and the
-// table reached 10,502 rows. Sanctum's tokens expire logically after seven days
-// and their rows never left. Failed jobs are kept a month, which is long enough
-// to notice a pattern and short enough not to become an archive.
-Schedule::command('model:prune', ['--model' => QueueMonitor::class])
-    ->dailyAt('02:10')
-    ->onFailure($reportFailure('model:prune (queue monitor)'));
-
+// Sanctum's tokens expire logically after seven days and their rows never left.
+// Failed jobs are kept a month, which is long enough to notice a pattern and
+// short enough not to become an archive.
 Schedule::command('sanctum:prune-expired --hours=24')
     ->dailyAt('02:20')
     ->onFailure($reportFailure('sanctum:prune-expired'));

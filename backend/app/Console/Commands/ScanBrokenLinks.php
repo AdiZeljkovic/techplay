@@ -6,9 +6,13 @@ use App\Models\Article;
 use App\Models\BrokenLink;
 use App\Services\LinkChecker;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 class ScanBrokenLinks extends Command
 {
+    /** When every link was last asked about: a clean scan leaves no row behind to tell. */
+    public const SCANNED_AT = 'links:scanned-at';
+
     protected $signature = 'seo:scan-links {--limit=100 : Max articles to scan}';
 
     protected $description = 'Scan articles for broken links';
@@ -23,18 +27,21 @@ class ScanBrokenLinks extends Command
             ->limit($limit)
             ->get(['id', 'content']);
 
-        $this->output->progressStart($articles->count());
+        $linksOf = $articles->mapWithKeys(fn (Article $article): array => [$article->id => $this->extractLinks((string) $article->content)]);
+
+        // An address used in ten articles is asked for once.
+        $answers = app(LinkChecker::class)->checkMany($linksOf->flatten()->all());
 
         $totalLinks = 0;
         $brokenCount = 0;
 
         foreach ($articles as $article) {
-            $links = $this->extractLinks((string) $article->content);
+            $links = $linksOf[$article->id];
             $broken = [];
             $totalLinks += count($links);
 
             foreach ($links as $url) {
-                $result = $this->checkLink($url);
+                $result = $answers[$url];
 
                 if (! $result['ok']) {
                     $brokenCount++;
@@ -48,11 +55,9 @@ class ScanBrokenLinks extends Command
                 ->where('is_fixed', false)
                 ->whereNotIn('url', $broken)
                 ->update(['is_fixed' => true, 'last_checked_at' => now()]);
-
-            $this->output->progressAdvance();
         }
 
-        $this->output->progressFinish();
+        Cache::forever(self::SCANNED_AT, now()->toIso8601String());
 
         $this->newLine();
         $this->info('📊 Scan complete!');
@@ -77,6 +82,15 @@ class ScanBrokenLinks extends Command
 
         $links = [];
         foreach ($matches[1] ?? [] as $url) {
+            // Written into HTML an address carries `&amp;`; a browser asks for `&`.
+            $url = html_entity_decode($url, ENT_QUOTES | ENT_HTML5);
+
+            // The code of an embedded post, pasted as text, where the editor made
+            // a link out of half of it. The site draws the post itself.
+            if (preg_match('/[\s"<>]/', $url)) {
+                continue;
+            }
+
             // Skip internal relative links, anchors, mailto, tel
             if (
                 str_starts_with($url, '#') ||
@@ -95,17 +109,6 @@ class ScanBrokenLinks extends Command
         }
 
         return array_unique($links);
-    }
-
-    /**
-     * Check if a link is accessible.
-     *
-     * The HEAD-request-as-a-bot version that used to live here produced 29 of
-     * the 62 links on record as false 403s. LinkChecker explains why.
-     */
-    private function checkLink(string $url): array
-    {
-        return app(LinkChecker::class)->check($url);
     }
 
     /**

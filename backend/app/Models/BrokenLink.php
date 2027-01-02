@@ -35,9 +35,10 @@ class BrokenLink extends Model
      *
      *   gone         404 and 410 — the page is not there. Somebody has to
      *                rewrite the sentence around the link.
-     *   blocked      403, 405, 429, 451 — the site refused our checker, not a
+     *   blocked      any other 4xx — the site refused our checker, not a
      *                reader. x.com, reddit and samsung account for most of
-     *                these and every one of those links works in a browser.
+     *                these and every one of those links works in a browser;
+     *                Facebook and Meta say 400 to the same end.
      *   unreachable  5xx and connection failures — a snapshot of a bad moment.
      *                Of the ten 5xx recorded that night, three were our own
      *                game pages during an Octane restart and all three answer
@@ -49,7 +50,7 @@ class BrokenLink extends Model
     {
         return match (true) {
             in_array($this->status_code, [404, 410], true) => 'gone',
-            in_array($this->status_code, [403, 405, 429, 451], true) => 'blocked',
+            $this->status_code >= 400 && $this->status_code < 500 => 'blocked',
             default => 'unreachable',
         };
     }
@@ -80,7 +81,12 @@ class BrokenLink extends Model
 
     public function scopeBlocked($query)
     {
-        return $query->whereIn('status_code', [403, 405, 429, 451]);
+        return $query->whereBetween('status_code', [400, 499])->whereNotIn('status_code', [404, 410]);
+    }
+
+    public function scopeUnreachable($query)
+    {
+        return $query->whereNotBetween('status_code', [400, 499]);
     }
 
     public function scopeInternal($query)

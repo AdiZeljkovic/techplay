@@ -840,7 +840,7 @@ Content Studio i ostalo.
 - **Nema theme paketa.** `viteTheme('resources/css/filament/admin/theme.css')`
   kompajlira dizajn tokene sajta na Filament. Dokumentacija je ranije tvrdila
   NeoBrutalism pa Brisk — nijedan nije instaliran.
-- Dva plugina: `croustibat/filament-jobs-monitor`, `leandrocfe/filament-apex-charts`.
+- Plugina nema. `croustibat/filament-jobs-monitor` i `leandrocfe/filament-apex-charts` skinuti su 2. januara 2027, zajedno sa stranicom Jobs: šta u redu čekanja padne stoji u `failed_jobs` i u GlitchTipu. Tabele `queue_monitors` i `queue_monitor_failure_groups` su ostale, niko u njih više ne piše; brišu se tek kad na produkciji ne radi nijedan stari worker, jer bi mu upis u nepostojeću tabelu oborio posao.
 - **`AuthServiceProvider` mora mapirati svaki model na politiku.** Filament
   tretira nemapirani model kao dozvoljen — izostavljen unos nije nedostajuća
   funkcija nego otvorena vrata.
@@ -914,6 +914,7 @@ Content Studio i ostalo.
   `PanelToolingTest`.
 - **Spajanje duplih igara prvo preseli ono što su članovi upisali.** `GameMerger::handOver()` nosi police, liste, ocjene, linkove, članke i
   vodiče na igru koja ostaje. Prije januara 2027. je brisanje kaskadom odnosilo i njih. Stara adresa i dalje vraća 410, bez preusmjeravanja.
+- **Migracija koja ispravlja tekst članka ne smije ga čuvati običnim `save()`.** Čuvanje čisti cijeli tekst: starijim člancima skida centrirane naslove i podatke slika. Zato `2027_01_02_200000_links_in_the_text_that_led_nowhere` upiše tekst sa `saveQuietly()`, pa `touch()` javi sajtu da ga ponovo pročita, i radi van transakcije, da sajt ne pokupi stari. Čuva `DeadLinksTest`.
 - **Brisanje člana ne smije ponijeti njegove tekstove.** Strani ključevi kaskadom brišu članke, vodiče i komentare. Zato i panel i sajt račun
   zatvaraju kroz `Services/AccountCloser`, nikad `$user->delete()` ni grupnim brisanjem.
 - **Ono na šta vode tuđi linkovi ne mijenja adresu iz panela.** Slug nagradne igre i proizvoda upiše se samo pri otvaranju, a
@@ -935,7 +936,7 @@ Content Studio i ostalo.
 - **Broj uz „Filters” je na `$livewire->getTable()`**, ne na stranici. Filament uvijek ispiše i nulu; `theme.css` sakrije sivu značku.
 - **Grupe u meniju** su zatvorene osim Content Studio, Game Database i Community. Izbor pamti pregledač.
 - Tema je u `localStorage` pod `filament:theme:mode`. Čuva `AdminHomeTest`.
-- **GTA 6, Guild Wars 2, pomoć, Analytics, rankovi, postignuća, questovi, kategorije, SEO stranica i preusmjerenja nemaju ekran** (vlasnik, 1. i 2. 1. 2027.). Stranice, API, tabele i politike su ostale, a sadržaj
+- **GTA 6, Guild Wars 2, pomoć, Analytics, rankovi, postignuća, questovi, kategorije, SEO stranica, preusmjerenja, poslovi u redu čekanja i tekstovi e-mailova nemaju ekran** (vlasnik, 1. i 2. 1. 2027.). Stranice, API, tabele i politike su ostale, a sadržaj
   se mijenja iz koda: kroz model (`HelpArticle`, `Gta6Vehicle`, `Gw2Guide` …), nikad query builderom, jer observeri osvježe sajt.
   Redovi se ne upisuju rukom na serveru bez traga: ili migracija ili `gw2:confirm`.
 
@@ -1111,7 +1112,7 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 | svakih 6 sati | `SendGiveawayReminders` |
 | 00:05 UTC | `gw2:daily-fractals` |
 | 01:30 | `games:enrich-steam` (traži nove kandidate za Steam) |
-| 02:10–02:40 | čišćenje: `model:prune`, `sanctum:prune-expired`, `queue:prune-failed`, `prune:derived-history` |
+| 02:10–02:40 | čišćenje: `sanctum:prune-expired`, `queue:prune-failed`, `prune:derived-history` |
 | 03:10 | `gw2:catalogue` |
 | 03:20–03:28 | `users:prune-unverified`, `gw2:prices`, `gw2:curate-achievements`, `gw2:pick-indexable` |
 | 03:25 | `games:mark-copies` (koja stranica igre ponavlja drugu) |
@@ -1130,7 +1131,7 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 | ponedjeljak | `releases:sync` (03:00), `gta6:map-sync` (04:10), `releases:merge` (05:30), `games:sync-series` (06:30) |
 | srijeda 04:00 | `platforms:resync` |
 | petak 16:00 | `profile:send-weekly-digest` |
-| nedjelja 03:00 | `seo:scan-links` |
+| nedjelja 03:00 | `seo:scan-links`: svaki link u objavljenim člancima; vodiče ne čita. Mrtav je tek kad i pravo otvaranje (GET) vrati grešku, jer guildwars2.com, arena.net i bsky.app na kratki upit (HEAD) kažu 404 za stranice koje rade. Pita po osam odjednom, a adresu iz više članaka samo jednom. Ručno se pokreće iz Broken Links (`ScanLinks`, u redu čekanja). Adresa se prije upita prevodi iz HTML-a (`&amp;` u `&`), a kod ubačene objave zalijepljen kao tekst se preskače |
 
 **Izvan Laravela**, u `/etc/cron.d/` i systemd timerima na serveru. Skripte su u
 `deployment/` i deploy ih drži u koraku:
@@ -2440,8 +2441,8 @@ a istekao link JSON 403. Sada već potvrđen nalog ide na `/verify-email?verifie
 nepotpisan link na `/login?error=verify_link` (rečenica je u `frontend/lib/signin.ts`). Ko traži JSON i dalje ga
 dobije. Potpis i dalje provjerava `signed` middleware; njegovo odbijanje se u stranicu pretvara u `bootstrap/app.php`.
 
-Riječi dva mail-a za nalog su u `mail_templates` (admin → **Email wording**).
-Šabloni **nisu HTML**: urednik mijenja naslov, naslovnu liniju, pasuse i tekst na
+Riječi dva mail-a za nalog su u `mail_templates`. Ekrana nemaju od 2. januara 2027; mijenjaju se migracijom, kroz `MailTemplate`.
+Šabloni **nisu HTML**: mijenja se naslov, naslovnu liniju, pasuse i tekst na
 dugmetu, a link i token crta kod. Šablon koji bi mogao obrisati dugme zaključao bi
 svakog novog člana van sajta — tiho, bez greške u logu. Prazan ili ugašen red nije
 greška: klasa nosi svoju kopiju i koristi je. To čuva `MailDeskTest`.

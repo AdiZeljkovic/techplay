@@ -2,7 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use Croustibat\FilamentJobsMonitor\FilamentJobsMonitorPlugin;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\View\ActionsIconAlias;
@@ -31,7 +30,6 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Leandrocfe\FilamentApexCharts\FilamentApexChartsPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -374,25 +372,6 @@ HTML)
              */
             ->widgets([])
             /*
-             * Two plugins, and the reason each is here.
-             *
-             * **Jobs Monitor** gives the queue a screen. Seven kinds of job run
-             * through it — OG data, view counters, MobyGames enrichment, two
-             * IndexNow submitters, giveaway reminders, chat reminders — and
-             * until now the only sign any of them existed was a count of
-             * failures on the dashboard that led nowhere. This lists what ran,
-             * what is waiting, and groups failures by error rather than
-             * repeating the same one forty times. It is what Horizon would do,
-             * except Horizon needs Redis as the queue driver and this works
-             * with the one we have.
-             *
-             * **Apex Charts** is here for the charts the analytics work will
-             * need. Filament's own ChartWidget is in core and the dashboard's
-             * sparkline is hand-drawn SVG, so nothing today depends on this —
-             * it earns its place when a real analytics page gets built, and
-             * until then it costs an autoloaded class nobody instantiates.
-             */
-            /*
              * The bell in the top bar.
              *
              * Filament reads Laravel's own `notifications` table, so this needed
@@ -413,11 +392,6 @@ HTML)
              */
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
-
-            ->plugins([
-                FilamentJobsMonitorPlugin::make(),
-                FilamentApexChartsPlugin::make(),
-            ])
 
             ->middleware([
                 EncryptCookies::class,

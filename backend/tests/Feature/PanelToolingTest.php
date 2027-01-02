@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Filament\Resources\GameResource;
 use App\Filament\Resources\GameResource\Pages\ListGames;
 use App\Models\User;
-use Croustibat\FilamentJobsMonitor\Models\QueueMonitor;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -64,7 +63,8 @@ class PanelToolingTest extends TestCase
      * What is edited in code has no screen here. The owner asked for the help
      * centre, the GTA 6 hub, the Guild Wars 2 tool and the traffic page to go,
      * then ranks, achievements and quests, then page SEO, redirects and
-     * categories.
+     * categories. The list of queued jobs and the wording of the two account
+     * emails went last.
      */
     public function test_the_panel_does_not_carry_what_is_edited_in_code(): void
     {
@@ -72,28 +72,15 @@ class PanelToolingTest extends TestCase
 
         $back = array_filter(
             [...$panel->getResources(), ...$panel->getPages()],
-            fn (string $entry) => preg_match('/^(Gta6|Gw2|Help|Analytics|Rank|Achievement|Quest|PageSeo|Redirect|Category)/', class_basename($entry)) === 1,
+            fn (string $entry) => preg_match('/^(Gta6|Gw2|Help|Analytics|Rank|Achievement|Quest|PageSeo|Redirect|Category|Queue|Job|MailTemplate)/', class_basename($entry)) === 1,
         );
 
         $this->assertSame([], array_values($back));
     }
 
     /**
-     * The Jobs Monitor arrived with the plugin and was the last model in the     * panel with no policy. Filament allows everything for an unmapped model,
-     * and that list carries two bulk actions over the only record of what
-     * failed and why.
-     */
-    public function test_the_job_monitor_is_behind_a_policy(): void
-    {
-        $this->assertNotNull(
-            Gate::getPolicyFor(QueueMonitor::class),
-            'every model with a list in the panel needs a policy',
-        );
-    }
-
-    /**
-     * Every model behind a list, in fact — this is the check that found the
-     * one above.
+     * Filament allows everything for a model without a policy, bulk delete
+     * included. That is how the list of queued jobs, since removed, was found.
      */
     public function test_no_list_in_the_panel_is_left_unmapped(): void
     {
@@ -145,7 +132,7 @@ class PanelToolingTest extends TestCase
     {
         foreach (File::allFiles(app_path('Filament')) as $file) {
             $this->assertDoesNotMatchRegularExpression(
-                '/->(query|modifyQueryUsing)\(\s*fn \((\??Builder )?\$(?!query\b|record\b|data\b)\w+/',
+                '/(->(query|modifyQueryUsing)\(|\b(true|false|blank):)\s*fn \((\??Builder )?\$(?!query\b|record\b|data\b)\w+/',
                 $file->getContents(),
                 $file->getFilename(),
             );

@@ -42,7 +42,6 @@ use App\Policies\ArticlePolicy;
 use App\Policies\ContentPolicy;
 use App\Policies\ModerationPolicy;
 use App\Policies\UserManagementPolicy;
-use Croustibat\FilamentJobsMonitor\Models\QueueMonitor;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Spatie\Permission\Models\Role;
 
@@ -127,15 +126,6 @@ class AuthServiceProvider extends ServiceProvider
 
         // The XP economy, which had no admin surface until now.
         Quest::class => AdminOnlyPolicy::class,
-
-        /*
-         * The Jobs Monitor's own model, added with the plugin on 18.08.2026 and
-         * the last one left unmapped. Filament allows everything for a model it
-         * has no policy for, and that list ships two bulk actions — so anybody
-         * who can open the panel could clear the queue history, which is the
-         * only record of what failed and why.
-         */
-        QueueMonitor::class => AdminOnlyPolicy::class,
 
         // The wording of the mail that confirms an address and resets a
         // password. Admin-only: a wrong word there reaches every new member.

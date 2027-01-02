@@ -8,7 +8,6 @@ use App\Models\BrokenLink;
 use App\Models\Category;
 use App\Models\Game;
 use App\Models\User;
-use App\Services\LinkChecker;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +53,7 @@ class NightlyWorkTest extends TestCase
 
     public function test_a_link_taken_out_of_the_article_leaves_the_list(): void
     {
-        $this->mock(LinkChecker::class)->shouldReceive('check')->andReturn(['ok' => false, 'status_code' => 404, 'error_message' => 'Not Found']);
+        Http::fake(['gone.example/*' => Http::response('', 404)]);
         $category = Category::firstOrCreate(['slug' => 'news'], ['name' => 'News', 'type' => 'news']);
         $article = Article::create([
             'title' => 'A story with a dead link', 'slug' => 'a-story-with-a-dead-link', 'status' => 'published', 'published_at' => now()->subDay(),

@@ -61,6 +61,9 @@ return [
             'CSS.AllowedProperties' => 'font-weight,font-style,text-decoration,text-align,color,background-color,padding-left',
             'AutoFormat.RemoveEmpty' => false,
             'Attr.AllowedFrameTargets' => ['_blank'],
+            // A picture nobody described says nothing. Left unset, the purifier
+            // writes the file's name there, and a screen reader spells it out.
+            'Attr.DefaultImageAlt' => '',
         ],
         'test' => [
             'Attr.EnableID' => 'true',

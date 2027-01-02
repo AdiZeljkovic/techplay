@@ -45,7 +45,7 @@ Thumbs.db
 # All of it is generated on the machine it runs on: `octane:install
 # --server=frankenphp` writes the worker, downloads the 149 MB binary beside
 # artisan, and FrankenPHP keeps its Caddy state in caddy/. `filament:assets`
-# and the jobs-monitor plugin publish theirs under public/.
+# publishes its own under public/.
 #
 # None of it belongs in the repository, and leaving it untracked is not free:
 # `git status` on the server listed five real files as junk alongside five

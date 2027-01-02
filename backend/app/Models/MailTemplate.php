@@ -38,9 +38,9 @@ class MailTemplate extends Model
     /**
      * Every mail the site sends by itself, and what it can be told about.
      *
-     * This is the catalogue the admin screen is built from, so a key that is
-     * not here cannot be edited — which is the intention. The variables are
-     * listed because an editor cannot be expected to guess them, and one that
+     * The seeder writes a row for each. They have had no screen since 2 Jan
+     * 2027: the wording is changed in code, through this model. The variables
+     * are listed because nobody can be expected to guess them, and one that
      * is typed wrong is left visible in the text rather than silently blanked:
      * a stray {{ naem }} in a draft is a bug you can see.
      *

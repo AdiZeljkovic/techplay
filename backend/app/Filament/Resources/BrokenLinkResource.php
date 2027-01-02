@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Components\Desk;
+use App\Filament\Components\Words;
 use App\Filament\Resources\BrokenLinkResource\Pages;
 use App\Jobs\RecheckBrokenLinks;
 use App\Models\BrokenLink;
@@ -15,11 +16,11 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 /**
  * The 62 dead links finally get somewhere to live.
@@ -35,8 +36,8 @@ use Illuminate\Database\Eloquent\Collection;
  * 5xx from our own game pages during a restart, and three of those four answer
  * 200 today. Roughly a dozen entries were real.
  *
- * So the table does not lead with the URL. It leads with **what kind of problem
- * this is**, and it can ask the question again on the spot.
+ * So the kinds are kept apart, dead links first, and the screen can ask the
+ * question again on the spot.
  */
 class BrokenLinkResource extends Resource
 {
@@ -84,123 +85,41 @@ class BrokenLinkResource extends Resource
     public static function form(Schema $schema): Schema
     {
         // Nothing here is editable by hand. A broken link is fixed by editing
-        // the article that contains it, or by adding a redirect — both of which
-        // are one click away in the table.
+        // the article that contains it, one click away in the table.
         return $schema->components([]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
-            ->defaultSort('status_code')
-            ->persistFiltersInSession()
-            ->persistSortInSession()
+            ->defaultSort('last_checked_at', 'desc')
             ->persistSearchInSession()
+            ->searchPlaceholder('Find by address or article')
             ->paginationPageOptions([25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->emptyStateIcon('heroicon-o-check-circle')
-            ->emptyStateHeading('No broken links')
-            ->emptyStateDescription(
-                'The weekly scan checks every link in every published article. '
-                .'Nothing it found is still outstanding.'
-            )
+            ->emptyStateHeading('Nothing here')
+            ->emptyStateDescription('Every link in every published article is checked on Sunday night.')
             ->columns([
-                /*
-                 * First column is the diagnosis, not the URL. Sorting by status
-                 * code then puts the 404s — the only group that is work — at the
-                 * top of the list without anybody filtering for them.
-                 */
-                TextColumn::make('status_code')
-                    ->label('Problem')
-                    ->badge()
-                    ->formatStateUsing(fn (BrokenLink $r): string => match ($r->classify()) {
-                        'gone' => $r->status_code.' gone',
-                        'blocked' => $r->status_code.' refused',
-                        default => $r->status_code === 0 ? 'No answer' : $r->status_code.' error',
-                    })
-                    ->color(fn (BrokenLink $r): string => match ($r->classify()) {
-                        'gone' => 'danger',
-                        'blocked' => 'gray',
-                        default => 'warning',
-                    })
-                    ->description(fn (BrokenLink $r): string => match ($r->classify()) {
-                        'gone' => 'page is not there',
-                        'blocked' => 'site refused the checker',
-                        default => 'unreachable when last checked',
-                    })
-                    ->sortable(),
-
+                // The address is what has to be read; where it stands and when
+                // it was tried are the line under it.
                 TextColumn::make('url')
                     ->label('Link')
-                    ->limit(58)
-                    ->tooltip(fn (BrokenLink $r): string => $r->url)
-                    ->copyable()
-                    ->copyMessage('Link copied')
-                    ->url(fn (BrokenLink $r): string => $r->url, shouldOpenInNewTab: true)
-                    ->description(fn (BrokenLink $r): string => $r->isInternal() ? 'our own page' : (parse_url($r->url, PHP_URL_HOST) ?: ''))
-                    ->searchable()
-                    ->wrap(),
-
-                TextColumn::make('article.title')
-                    ->label('In article')
-                    ->limit(40)
-                    ->url(fn (BrokenLink $r): ?string => $r->article ? Desk::editUrl($r->article) : null)
-                    ->searchable()
-                    ->toggleable(),
-
-                TextColumn::make('last_checked_at')
-                    ->label('Checked')
-                    ->since()
-                    ->tooltip(fn (BrokenLink $r): ?string => $r->last_checked_at?->format('d.m.Y H:i'))
-                    ->sortable()
-                    ->toggleable(),
-
-                TextColumn::make('error_message')
-                    ->label('Detail')
-                    ->limit(40)
-                    ->toggleable(isToggledHiddenByDefault: true),
-            ])
-            ->filters([
-                SelectFilter::make('kind')
-                    ->label('Kind of problem')
-                    ->options([
-                        'gone' => 'Gone — the page is not there',
-                        'blocked' => 'Refused — site blocked the checker',
-                        'unreachable' => 'Unreachable — error or no answer',
-                    ])
-                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
-                        'gone' => $query->gone(),
-                        'blocked' => $query->blocked(),
-                        'unreachable' => $query->whereNotIn('status_code', [404, 410, 403, 405, 429, 451]),
-                        default => $query,
-                    }),
-
-                TernaryFilter::make('internal')
-                    ->label('Whose link')
-                    ->placeholder('Any')
-                    ->trueLabel('Ours (techplay.gg)')
-                    ->falseLabel('Somebody else\'s')
-                    ->queries(
-                        true: fn (Builder $q) => $q->internal(),
-                        false: fn (Builder $q) => $q->where('url', 'not like', '%techplay.gg%'),
-                        blank: fn (Builder $q) => $q,
-                    ),
-
-                TernaryFilter::make('is_fixed')
-                    ->label('Fixed')
-                    ->placeholder('Outstanding only')
-                    ->trueLabel('Fixed')
-                    ->falseLabel('Outstanding')
-                    ->queries(
-                        true: fn (Builder $q) => $q->where('is_fixed', true),
-                        false: fn (Builder $q) => $q->where('is_fixed', false),
-                        blank: fn (Builder $q) => $q->where('is_fixed', false),
-                    ),
+                    ->formatStateUsing(fn (string $state): HtmlString => Words::link($state, Str::limit($state, 110), out: true))
+                    ->description(fn (BrokenLink $record): HtmlString => Words::meta([
+                        $record->is_fixed ? null : Words::mark($record->status_code ? (string) $record->status_code : 'No answer'),
+                        $record->isInternal() ? 'our own page' : null,
+                        $record->article ? 'in '.Words::link(Desk::editUrl($record->article), $record->article->title) : null,
+                        $record->last_checked_at ? 'checked '.e($record->last_checked_at->diffForHumans()) : null,
+                    ]))
+                    ->wrap()
+                    ->grow()
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $either) => $either
+                        ->whereLike('url', '%'.$search.'%')
+                        ->orWhereHas('article', fn (Builder $article) => $article->whereLike('title', '%'.$search.'%')))),
             ])
             ->recordActions([
                 /*
-                 * The action the screen exists for.
-                 *
                  * Status codes go stale the moment they are written. Three of
                  * the four 5xx entries examined the day this was built answered
                  * 200 by then — the scan had run during a restart. Without a way
@@ -209,7 +128,7 @@ class BrokenLinkResource extends Resource
                  */
                 Action::make('recheck')
                     ->label('Check again')
-                    ->icon('heroicon-m-arrow-path')
+                    ->extraAttributes(['class' => 'tp-word'])
                     ->color('gray')
                     ->action(function (BrokenLink $record): void {
                         $result = app(LinkChecker::class)->check($record->url);
@@ -223,26 +142,23 @@ class BrokenLinkResource extends Resource
 
                         $result['ok']
                             ? Notification::make()
-                                ->title('Link works')
-                                ->body('Answered '.$result['status_code'].'. Marked as fixed.')
+                                ->title('The link works')
+                                ->body('Moved to Fixed.')
                                 ->success()
                                 ->send()
                             : Notification::make()
-                                ->title('Still failing')
-                                ->body('Answered '.($result['status_code'] ?: 'nothing').'.')
+                                ->title('Still not working')
+                                ->body($result['status_code'] ? 'The site answered '.$result['status_code'].'.' : 'The site did not answer.')
                                 ->warning()
                                 ->send();
                     }),
 
                 Action::make('fixed')
                     ->label('Mark fixed')
-                    ->icon('heroicon-m-check')
-                    ->color('success')
-                    ->requiresConfirmation()
-                    ->modalHeading('Mark as fixed')
-                    ->modalDescription('It stays in the table but leaves the outstanding list. The weekly scan will record it again if it is still broken.')
-                    ->visible(fn (BrokenLink $r): bool => ! $r->is_fixed)
-                    ->action(fn (BrokenLink $r) => $r->markAsFixed()),
+                    ->extraAttributes(['class' => 'tp-word'])
+                    ->color('gray')
+                    ->visible(fn (BrokenLink $record): bool => ! $record->is_fixed)
+                    ->action(fn (BrokenLink $record) => $record->markAsFixed()),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -280,8 +196,6 @@ class BrokenLinkResource extends Resource
                     BulkAction::make('markFixed')
                         ->label('Mark fixed')
                         ->icon('heroicon-m-check')
-                        ->color('success')
-                        ->requiresConfirmation()
                         ->action(fn (Collection $records) => $records->each->markAsFixed())
                         ->deselectRecordsAfterCompletion(),
 
