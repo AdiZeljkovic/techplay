@@ -27,6 +27,7 @@ class OrderItemsRelationManager extends RelationManager
             ->paginated(false)
             ->columns([
                 TextColumn::make('product.name')
+                    ->wrap()
                     ->label('Product')
                     ->weight(FontWeight::Medium)
                     ->grow(),
@@ -35,6 +36,7 @@ class OrderItemsRelationManager extends RelationManager
                     ->numeric()
                     ->alignment(Alignment::End),
                 TextColumn::make('price')
+                    ->visibleFrom('md')
                     ->label('Each')
                     ->formatStateUsing(fn ($state): string => number_format((float) $state, 2).' KM')
                     ->alignment(Alignment::End),

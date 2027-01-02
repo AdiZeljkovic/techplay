@@ -943,6 +943,12 @@ Content Studio i ostalo.
   koju neko ima se ne briše.
 - **Izvlačenje nagrade gleda `winner_announced_at`, a ne status.** Ručno zatvorena igra se zato može izvući, a izvučena se ne nudi ponovo.
 - **Odluke u redu spiska nose klasu `tp-word`** i na telefonu stoje ispod reda (`screens.css`). Narudžbe i komentari se ne prave iz panela.
+- **Panel na telefonu i tabletu (do 1024 px) ima svoja pravila** (`mobile.css`, `screens.css`), provjerena na 390 i 820 px u obje teme:
+  - **Dolje je jedna traka.** Na spisku je to meni, a na obrascu dugmad za čuvanje; meni je tada lijevo gore, gdje je inače „Write”.
+    Traka obrasca se hvata po `[id$='.form-actions']`, a ne po `.fi-sticky`, jer tu klasu Filament skida na dnu stranice i traka bi skočila.
+  - **Red sa slikom (`tp-thumb`) je kartica:** slika i naslov, pa ispod kvačica, brojke i ikone. Nova tabela sa slikom to dobije sama,
+    ako je naslov prva kolona iza slike. Kolona skrivena sa `visibleFrom('md')` se na kartici vidi tek kad je `screens.css` navede.
+  - **Slova u poljima su 16 px.** Ispod toga iPhone uveća stranicu čim se polje dodirne. Ono što se dodiruje je visoko bar 44 px.
   Ove ekrane čuva `AdminScreensTest`.
 - **Traka iznad spiska je jedan crveni red** (`filament/pulse.blade.php`), ista na svim ekranima: lijevo jedna tvrdnja, desno natpisi s brojem.
 - **Media library je mreža slika.** Otprema ide više odjednom (`Media::keep()` pamti ime fajla i dimenzije), a prije brisanja piše ko sliku

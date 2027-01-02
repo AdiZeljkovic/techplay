@@ -129,7 +129,7 @@ class GameFields
                             ->validationAttribute('picture address')
                             ->live(onBlur: true),
                     ])
-                    ->grid(['default' => 1, 'sm' => 2, 'xl' => 3])
+                    ->grid(['default' => 2, 'xl' => 3])
                     ->defaultItems(0)
                     ->reorderable()
                     ->addActionLabel('Add a picture')

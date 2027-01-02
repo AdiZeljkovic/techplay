@@ -64,6 +64,9 @@
             'path' => 'M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M18 6.75h.008v.008H18V6.75zM2.25 19.5V4.5A2.25 2.25 0 014.5 2.25h15A2.25 2.25 0 0121.75 4.5v15a2.25 2.25 0 01-2.25 2.25H4.5A2.25 2.25 0 012.25 19.5z',
         ],
     ];
+
+    // Everywhere else in the panel is reached through "More", so that is where you are.
+    $elsewhere = ! in_array(true, array_column($items, 'active'), true);
 @endphp
 
 <nav class="tp-tabbar" aria-label="Admin navigation">
@@ -87,7 +90,7 @@
 
         {{-- The rest of the panel, through the drawer Filament already has. --}}
         <button type="button"
-                class="tp-tab"
+                class="tp-tab {{ $elsewhere ? 'is-active' : '' }}"
                 x-data
                 x-on:click="$store.sidebar.open()"
                 aria-label="Open the full menu">

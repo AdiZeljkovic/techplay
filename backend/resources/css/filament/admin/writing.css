@@ -40,6 +40,11 @@
     gap: 0.5rem;
 }
 
+/* With nothing left over, the watcher must not hold a row of its own open. */
+.fi-page-content > [x-data^='tpKeepDraft']:not(:has(.tp-kept-list)) {
+    display: none;
+}
+
 /* The row of buttons at the foot of the form. */
 .tp-kept {
     align-self: center;
@@ -149,26 +154,6 @@
 
 /* A phone is already as wide as a phone. */
 @media (max-width: 700px) {
-    /* Publish, Save and Preview share the width; SEO and "Kept" stand under them. */
-    .fi-body .fi-sc-actions.fi-sticky .fi-ac:has(.tp-preview-key) {
-        left: 0.75rem;
-        right: 0.75rem;
-        width: calc(100vw - 1.5rem) !important;
-        max-width: none;
-        margin-inline: 0;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.5rem;
-        padding: 0.5rem;
-        border-radius: 1.75rem;
-    }
-
-    .fi-sc-actions.fi-sticky .fi-ac:has(.tp-preview-key) > .fi-btn {
-        flex: 1 1 auto;
-        padding-inline: 0.5rem;
-        white-space: nowrap;
-    }
-
     .tp-pv__ways {
         display: none;
     }

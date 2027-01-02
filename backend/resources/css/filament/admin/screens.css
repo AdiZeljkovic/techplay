@@ -76,22 +76,28 @@
     color: var(--tp-lead-ink);
 }
 
-/* On a phone the decisions of a row stand under it. Beside it they pushed
-   each other off the screen, and the text into a column three words wide. */
+/*
+ * On a phone a row is a card: what it is about on top, and under it the tick,
+ * the figures and what can be done. Side by side they ran off the screen, and
+ * the title into a column three words wide.
+ */
 
 @media (max-width: 47.99rem) {
-    .fi-ta-table:has(.fi-ta-row .tp-word),
-    .fi-ta-table:has(.fi-ta-row .tp-word) > tbody {
+    .fi-ta-table:has(.fi-ta-row :is(.tp-word, .tp-thumb)),
+    .fi-ta-table:has(.fi-ta-row :is(.tp-word, .tp-thumb)) > tbody {
         display: block;
     }
 
-    .fi-ta-table:has(.fi-ta-row .tp-word) > thead {
+    .fi-ta-table:has(.fi-ta-row :is(.tp-word, .tp-thumb)) > thead {
         display: none;
     }
 
-    .fi-ta-table:has(.fi-ta-row .tp-word) .fi-ta-row {
+    .fi-ta-table:has(.fi-ta-row :is(.tp-word, .tp-thumb)) .fi-ta-row {
         display: flex;
         flex-wrap: wrap;
+    }
+
+    .fi-ta-table:has(.fi-ta-row .tp-word) .fi-ta-row {
         align-items: flex-start;
     }
 
@@ -103,5 +109,72 @@
     .fi-ta-table:has(.fi-ta-row .tp-word) .fi-ta-row > td:has(.fi-ta-actions) {
         flex: 1 0 100%;
         padding-top: 0;
+    }
+
+    /* With a picture: picture and title, then one line for everything else. */
+    .fi-ta-table:has(.tp-thumb) .fi-ta-row {
+        align-items: center;
+        gap: 0.25rem 0.75rem;
+        padding: 0.875rem 0.875rem 0.375rem 1rem;
+    }
+
+    .fi-ta-table:has(.tp-thumb) .fi-ta-row > td {
+        order: 4;
+        padding: 0;
+    }
+
+    .fi-ta-table:has(.tp-thumb) .fi-ta-row :is(.fi-ta-text, .fi-ta-image, .fi-ta-actions) {
+        padding: 0;
+    }
+
+    .fi-ta-table:has(.tp-thumb) .fi-ta-row > td:has(.tp-thumb) {
+        order: 1;
+        flex: 0 0 6rem;
+        align-self: flex-start;
+    }
+
+    .fi-ta-table:has(.tp-thumb) .fi-ta-row > td:has(.tp-thumb) + td {
+        order: 2;
+        flex: 1 1 calc(100% - 6.75rem);
+        align-self: flex-start;
+        min-width: 0;
+    }
+
+    .fi-ta-table:has(.tp-thumb) .fi-ta-row > .md\:fi-visible:has(.tp-thumb) + td {
+        flex-basis: 100%;
+    }
+
+    /* A table gives the tick's cell no width and lets the box hang out of it. */
+    .fi-ta-table:has(.fi-ta-row :is(.tp-word, .tp-thumb)) .fi-ta-row > .fi-ta-selection-cell {
+        flex: none;
+        width: auto;
+    }
+
+    .fi-ta-table:has(.tp-thumb) .fi-ta-row > .fi-ta-selection-cell {
+        order: 3;
+    }
+
+    .fi-ta-table:has(.tp-thumb) .fi-ta-row > .fi-ta-selection-cell .fi-ta-record-checkbox {
+        display: block;
+        margin: 0.75rem 0;
+    }
+
+    .fi-ta-table:has(.tp-thumb) .fi-ta-row > td:has(.fi-ta-actions) {
+        order: 5;
+        margin-inline: auto -0.5rem;
+    }
+
+    .fi-ta-row > :is(.fi-ta-cell-readers, .fi-ta-cell-published-at, .fi-ta-cell-released) {
+        display: block;
+    }
+
+    .fi-ta-row > .fi-ta-cell-readers .fi-ta-text-item::before {
+        content: 'Readers ';
+        color: var(--tp-group-ink);
+    }
+
+    /* A review's line has the score in it, and no room for the day as well. */
+    .fi-ta-row:has(> .fi-ta-cell-review-score) > .fi-ta-cell-published-at {
+        display: none;
     }
 }

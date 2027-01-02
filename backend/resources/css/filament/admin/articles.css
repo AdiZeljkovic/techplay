@@ -161,20 +161,7 @@
     background-color: color-mix(in srgb, var(--tp-lead-ink) 5%, var(--tp-panel-bg));
     border-bottom: 1px solid var(--tp-line);
 }
-/* On a phone three rows of buttons would follow you down; one row scrolls. */
-@media (max-width: 40rem) {
-    .tp-text .fi-fo-rich-editor-toolbar {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        overflow-x: auto;
-        scrollbar-width: none;
-    }
 
-    .tp-thumb {
-        width: 72px;
-        height: 40px;
-    }
-}
 
 /* Three red bins beside three short lines said more than the lines did. */
 :is(.fi-fo-repeater, .fi-fo-simple-repeater) .fi-icon-btn.fi-color-danger:not(:hover) {
