@@ -914,6 +914,17 @@ Content Studio i ostalo.
   `PanelToolingTest`.
 - **Spajanje duplih igara prvo preseli ono što su članovi upisali.** `GameMerger::handOver()` nosi police, liste, ocjene, linkove, članke i
   vodiče na igru koja ostaje. Prije januara 2027. je brisanje kaskadom odnosilo i njih. Stara adresa i dalje vraća 410, bez preusmjeravanja.
+- **Brisanje člana ne smije ponijeti njegove tekstove.** Strani ključevi kaskadom brišu članke, vodiče i komentare. Zato i panel i sajt račun
+  zatvaraju kroz `Services/AccountCloser`, nikad `$user->delete()` ni grupnim brisanjem.
+- **Ono na šta vode tuđi linkovi ne mijenja adresu iz panela.** Slug kategorije, nagradne igre i proizvoda upiše se samo pri otvaranju, a
+  korisničko ime ostaje kakvo je. Kategorija sa člancima i kupljen proizvod se ne daju obrisati: `Concerns/OpensOneRecord::kept()` kaže zašto.
+- **Nova kategorija treba i stranicu na sajtu**, koja se dodaje u kodu. Ekran to piše. Sekcija se bira pri otvaranju i upisuje u `parent_id`.
+- **Promjena praga ranka preračuna članove** (`Services/RankLadder`); bez toga su ostajali na starom ranku do sljedećeg XP-a.
+- **Uloge koje kod zove po imenu su zaključane** (Super Admin, Admin, Editor-in-Chief, Managing Editor, Editor, Journalist, Moderator), a uloga
+  koju neko ima se ne briše.
+- **Izvlačenje nagrade gleda `winner_announced_at`, a ne status.** Ručno zatvorena igra se zato može izvući, a izvučena se ne nudi ponovo.
+- **Odluke u redu spiska nose klasu `tp-word`** i na telefonu stoje ispod reda (`screens.css`). Narudžbe i komentari se ne prave iz panela.
+  Ove ekrane čuva `AdminScreensTest`.
 - **Traka iznad spiska je jedan crveni red** (`filament/pulse.blade.php`), ista na svim ekranima: lijevo jedna tvrdnja, desno natpisi s brojem.
 - **Media library je mreža slika.** Otprema ide više odjednom (`Media::keep()` pamti ime fajla i dimenzije), a prije brisanja piše ko sliku
   koristi (`Media::usedIn()`, naslovna i tekst). Naslovna se stavlja i skida iz svakog spiska članaka (`HomepagePin`). Čuva

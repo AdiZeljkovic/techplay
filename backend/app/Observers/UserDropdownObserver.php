@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\User;
+use App\Services\AccountCloser;
 use App\Services\CacheService;
 
 /**
@@ -21,6 +22,20 @@ use App\Services\CacheService;
  */
 class UserDropdownObserver
 {
+    /**
+     * An author is never deleted, whoever asks and from wherever.
+     *
+     * `articles.author_id` cascades. Until January 2027 the trash can on the
+     * Users list was one click away from every piece that person had published,
+     * and nothing said so. AccountCloser is how somebody leaves.
+     *
+     * Null and not true: true would stop the listeners after this one.
+     */
+    public function deleting(User $user): ?bool
+    {
+        return app(AccountCloser::class)->wrote($user) > 0 ? false : null;
+    }
+
     public function saved(User $user): void
     {
         CacheService::clearAdminDropdowns();

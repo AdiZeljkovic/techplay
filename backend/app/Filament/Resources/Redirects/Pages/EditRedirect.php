@@ -2,18 +2,18 @@
 
 namespace App\Filament\Resources\Redirects\Pages;
 
+use App\Filament\Concerns\OpensOneRecord;
 use App\Filament\Resources\Redirects\RedirectResource;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditRedirect extends EditRecord
 {
+    use OpensOneRecord;
+
     protected static string $resource = RedirectResource::class;
 
-    protected function getHeaderActions(): array
+    protected function loss(): string
     {
-        return [
-            DeleteAction::make(),
-        ];
+        return 'Links to the old address, and Google, will find nothing there.';
     }
 }

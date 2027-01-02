@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\CategoryResource\Pages;
 
 use App\Filament\Resources\CategoryResource;
+use App\Models\Category;
 use App\Models\PageSeo;
 use Filament\Resources\Pages\CreateRecord;
 
@@ -11,9 +12,9 @@ class CreateCategory extends CreateRecord
     protected static string $resource = CategoryResource::class;
 
     /**
-     * Same split as EditCategory: the SEO tab writes to `page_seo`, so its
-     * fields are lifted out of the payload before the category is created and
-     * written afterwards, once the slug and type exist to build the path from.
+     * Same split as EditCategory: the SEO boxes write to `page_seo`, so they
+     * are lifted out of the payload before the category is created and written
+     * afterwards, once the slug and type exist to build the path from.
      *
      * @var array<string, mixed>
      */
@@ -30,6 +31,10 @@ class CreateCategory extends CreateRecord
             }
         }
 
+        // Under its section, as every other one is: the section's own list
+        // gathers its categories by this.
+        $data['parent_id'] = Category::where('slug', $data['type'])->value('id');
+
         return $data;
     }
 
@@ -37,10 +42,9 @@ class CreateCategory extends CreateRecord
     {
         $path = $this->getRecord()->seoPagePath();
 
-        // A new category with nothing typed into the SEO tab gets no row. The
-        // page then falls back to the wording in the route, which is the same
-        // thing an empty row would produce, without a blank record to explain.
-        if ($path === null || $this->seo === [] || blank($this->seo['title'] ?? null)) {
+        // Nothing typed, no row: the page then uses the wording in the route,
+        // which is what an empty row would do.
+        if ($path === null || array_filter($this->seo) === []) {
             return;
         }
 

@@ -3,17 +3,21 @@
 namespace App\Filament\Resources\ReportResource\Pages;
 
 use App\Filament\Resources\ReportResource;
-use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Database\Eloquent\Builder;
 
 class ListReports extends ListRecords
 {
     protected static string $resource = ReportResource::class;
 
-    protected function getHeaderActions(): array
+    public function getTabs(): array
     {
         return [
-            // Actions\CreateAction::make(), // Creating reports manually is likely not needed
+            'pending' => Tab::make('Waiting')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', 'pending')),
+            'answered' => Tab::make('Answered')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', '!=', 'pending')),
         ];
     }
 }

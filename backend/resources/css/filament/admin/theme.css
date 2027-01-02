@@ -2,6 +2,7 @@
 @import './dashboard.css';
 @import './mobile.css';
 @import './games.css';
+@import './screens.css';
 @import './articles.css';
 @import './seo.css';
 
@@ -660,6 +661,11 @@
         margin: 0.75rem 0 0 0.75rem;
         background-color: transparent;
         box-shadow: none;
+    }
+
+    /* A list with nothing to search has no bar to stand in, so it makes room. */
+    .fi-resource-list-records-page:has(.fi-sc-tabs) .fi-ta-ctn:not(.fi-ta-ctn-with-header) {
+        padding-top: 3.75rem;
     }
 
     /* What can be done with the ticked rows, right of the states. */

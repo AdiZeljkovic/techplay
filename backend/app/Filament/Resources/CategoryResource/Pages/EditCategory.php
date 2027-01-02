@@ -2,13 +2,15 @@
 
 namespace App\Filament\Resources\CategoryResource\Pages;
 
+use App\Filament\Concerns\OpensOneRecord;
 use App\Filament\Resources\CategoryResource;
 use App\Models\PageSeo;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditCategory extends EditRecord
 {
+    use OpensOneRecord;
+
     protected static string $resource = CategoryResource::class;
 
     /**
@@ -22,11 +24,28 @@ class EditCategory extends EditRecord
      */
     protected array $seo = [];
 
-    protected function getHeaderActions(): array
+    protected function siteUrl(): ?string
     {
-        return [
-            DeleteAction::make(),
-        ];
+        $path = $this->getRecord()->seoPagePath();
+
+        return $path ? config('app.frontend_url').$path : null;
+    }
+
+    /** Articles would stay behind with no section, which is no address at all. */
+    protected function kept(): ?string
+    {
+        $category = $this->getRecord();
+
+        return match (true) {
+            $category->slug === $category->type || $category->children()->exists() => 'This is a whole section of the site, so it cannot be deleted.',
+            $category->articles()->exists() => 'There are articles in it. Move them to another category first: without one they have no address on the site.',
+            default => null,
+        };
+    }
+
+    protected function loss(): string
+    {
+        return 'There are no articles in it.';
     }
 
     protected function mutateFormDataBeforeFill(array $data): array

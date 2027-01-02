@@ -2,17 +2,18 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Split;
 use App\Filament\Components\Words;
 use App\Filament\Resources\GiveawayResource\Pages;
 use App\Models\Giveaway;
 use App\Models\User;
 use Filament\Actions\Action;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
-use Filament\Forms;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -23,14 +24,16 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class GiveawayResource extends Resource
@@ -65,7 +68,7 @@ class GiveawayResource extends Resource
     /** @return array<string, string|null> */
     public static function getGlobalSearchResultDetails(Model $record): array
     {
-        return array_filter(['Status' => $record->status]);
+        return array_filter(['Status' => self::STATES[$record->status] ?? $record->status]);
     }
 
     protected static ?string $model = Giveaway::class;
@@ -83,13 +86,6 @@ class GiveawayResource extends Resource
     }
 
     /**
-     * How many giveaways have finished without anyone drawing a winner.
-     *
-     * Drawing is a manual action in this panel and nothing anywhere reminds
-     * staff to do it — a giveaway whose end date passed simply sat there, prize
-     * unawarded, entrants waiting, and the only way to notice was to go looking.
-     */
-    /**
      * Draws that are over and were never made.
      *
      * The first version of this asked for `winner_id IS NULL AND ends_at <
@@ -106,7 +102,8 @@ class GiveawayResource extends Resource
      * And `whereHas('entries')`, because a giveaway nobody entered has nothing
      * to draw. Without it the badge would name a giveaway that can never be
      * resolved, and a warning that cannot be cleared is one people learn to
-     * ignore — which is how the first one was missed.
+     * ignore — which is how the first one was missed. A cancelled one is left
+     * out for the same reason.
      */
     public static function getNavigationBadge(): ?string
     {
@@ -120,6 +117,7 @@ class GiveawayResource extends Resource
     {
         return Giveaway::query()
             ->whereNull('winner_announced_at')
+            ->where('status', '!=', 'cancelled')
             ->where('ends_at', '<', now())
             ->whereHas('entries');
     }
@@ -134,321 +132,271 @@ class GiveawayResource extends Resource
         return 'Giveaways';
     }
 
+    private const STATES = [
+        'draft' => 'Not shown yet',
+        'active' => 'Running',
+        'ended' => 'Ended',
+        'cancelled' => 'Cancelled',
+    ];
+
+    private const TASKS = [
+        'facebook_like' => 'Like our Facebook page',
+        'facebook_share' => 'Share on Facebook',
+        'instagram_follow' => 'Follow on Instagram',
+        'youtube_subscribe' => 'Subscribe on YouTube',
+        'twitter_follow' => 'Follow on X',
+        'twitter_retweet' => 'Repost on X',
+        'discord_join' => 'Join our Discord',
+        'visit_url' => 'Visit a page',
+        'share_giveaway' => 'Share the giveaway',
+        'daily_visit' => 'Come back every day',
+        'referral' => 'Bring a friend',
+        'custom' => 'Something else',
+    ];
+
+    /**
+     * One page, in the order it is thought about: what is given away, what is
+     * asked for it, and on the right when it runs and who may enter.
+     *
+     * It was five tabs, and a required date on the fourth stopped a save on
+     * the first without showing why.
+     */
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
-            Tabs::make('Giveaway')
-                ->tabs([
-                    Tabs\Tab::make('Basic Info')
-                        ->icon('heroicon-o-information-circle')
+        return Split::of($schema, [
+            Section::make()
+                ->extraAttributes(['class' => 'tp-story'])
+                ->schema([
+                    TextInput::make('title')
+                        ->required()
+                        ->maxLength(100)
+                        ->extraInputAttributes(['class' => 'tp-headline'])
+                        ->live(onBlur: true)
+                        // Only while it is new. A corrected title used to give
+                        // the giveaway another address, and every link somebody
+                        // had shared for points stopped working.
+                        ->afterStateUpdated(fn (?string $state, $set, string $operation) => $operation === 'create'
+                            ? $set('slug', Str::slug((string) $state).'-'.Str::lower(Str::random(6)))
+                            : null),
+                    TextInput::make('slug')
+                        ->label('Address')
+                        ->prefix('techplay.gg/giveaway/')
+                        ->extraInputAttributes(['class' => 'tp-permalink'])
+                        ->required()
+                        ->unique(ignoreRecord: true)
+                        ->disabledOn('edit')
+                        ->helperText(fn (string $operation): ?string => $operation === 'edit' ? 'Fixed: people share this link for points.' : null),
+                    RichEditor::make('description')
+                        ->placeholder('What it is, and why we are giving it away.'),
+                ]),
+
+            Section::make('The prize')
+                ->schema([
+                    Grid::make(['default' => 1, 'md' => 3])->schema([
+                        TextInput::make('prize_name')
+                            ->label('Prize')
+                            ->required()
+                            ->placeholder('PlayStation 5')
+                            ->columnSpan(['md' => 2]),
+                        TextInput::make('prize_value')
+                            ->label('Worth')
+                            ->numeric()
+                            ->minValue(0)
+                            ->prefix('€'),
+                    ]),
+                    Repeater::make('prizeTiers')
+                        ->label('More than one prize')
+                        ->helperText('Leave it empty for one prize and one winner. The first is drawn first, and nobody wins twice.')
+                        ->relationship()
+                        ->orderColumn('sort_order')
                         ->schema([
-                            Section::make()
-                                ->schema([
-                                    TextInput::make('title')
-                                        ->required()
-                                        ->maxLength(100)
-                                        ->live(onBlur: true)
-                                        ->afterStateUpdated(fn ($state, $set) => $set('slug', Str::slug($state).'-'.Str::random(6))),
+                            Grid::make(['default' => 1, 'md' => 3])->schema([
+                                TextInput::make('tier_name')
+                                    ->label('Called')
+                                    ->required()
+                                    ->placeholder('First prize'),
+                                TextInput::make('winner_count')
+                                    ->label('How many win it')
+                                    ->integer()
+                                    ->required()
+                                    ->default(1)
+                                    ->minValue(1),
+                                TextInput::make('min_points')
+                                    ->label('Points needed')
+                                    ->integer()
+                                    ->minValue(0)
+                                    ->default(0),
+                            ]),
+                            Textarea::make('prize_description')
+                                ->label('What it is')
+                                ->rows(2)
+                                ->autosize(),
+                        ])
+                        ->defaultItems(0)
+                        ->reorderable()
+                        ->collapsible()
+                        ->itemLabel(fn (array $state): string => ($state['tier_name'] ?? null) ?: 'New prize')
+                        ->addActionLabel('Add a prize'),
+                ]),
 
-                                    TextInput::make('slug')
-                                        ->required()
-                                        ->unique(ignoreRecord: true)
-                                        ->prefix('techplay.gg/giveaway/')
-                                        ->helperText('Unique link for this giveaway'),
-
-                                    RichEditor::make('description')
-                                        ->label('Description')
-                                        ->placeholder('Describe the giveaway...')
-                                        ->columnSpanFull(),
-
-                                    Textarea::make('rules')
-                                        ->label('Rules & Terms')
-                                        ->placeholder('Enter the official rules...')
-                                        ->rows(4)
-                                        ->columnSpanFull(),
-                                ]),
-
-                            Section::make('Featured Image')
-                                ->schema([
-                                    FileUpload::make('featured_image')
-                                        ->label('')
-                                        ->image()
-                                        ->directory('giveaways')
-                                        ->maxSize(5120)
-                                        ->columnSpanFull(),
-                                ])
-                                ->collapsible(),
-                        ]),
-
-                    // ═══════════════════════════════════════════════════════════
-                    // TAB: PRIZE
-                    // ═══════════════════════════════════════════════════════════
-                    Tabs\Tab::make('Prize')
-                        ->icon('heroicon-o-trophy')
+            Section::make('What people do for points')
+                ->description('More points, better chance in the draw.')
+                ->schema([
+                    Repeater::make('tasks')
+                        ->hiddenLabel()
+                        ->relationship()
+                        ->orderColumn('sort_order')
                         ->schema([
-                            Section::make()
-                                ->schema([
-                                    Grid::make(2)->schema([
-                                        TextInput::make('prize_name')
-                                            ->required()
-                                            ->placeholder('e.g. Gaming PC, PS5, Steam Gift Card'),
+                            Grid::make(['default' => 1, 'md' => 3])->schema([
+                                Select::make('type')
+                                    ->label('Task')
+                                    ->options(self::TASKS)
+                                    ->native(false)
+                                    ->required()
+                                    ->live()
+                                    ->afterStateUpdated(fn (?string $state, Get $get, $set) => blank($get('title')) && $state !== 'custom'
+                                        ? $set('title', self::TASKS[$state] ?? null)
+                                        : null),
+                                TextInput::make('title')
+                                    ->label('As readers see it')
+                                    ->required(),
+                                TextInput::make('points')
+                                    ->integer()
+                                    ->required()
+                                    ->default(1)
+                                    ->minValue(1)
+                                    ->maxValue(100),
+                            ]),
+                            Grid::make(['default' => 1, 'md' => 2])->schema([
+                                TextInput::make('url')
+                                    ->label('Link')
+                                    ->url()
+                                    ->placeholder('https://'),
+                                TextInput::make('description')
+                                    ->label('How to do it')
+                                    ->placeholder('Only if it is not obvious'),
+                            ]),
+                            Grid::make(['default' => 1, 'md' => 2])->schema([
+                                Toggle::make('is_required')->label('Needed to enter at all'),
+                                Toggle::make('is_repeatable')->label('Counts once every day'),
+                            ]),
+                        ])
+                        ->defaultItems(0)
+                        ->reorderable()
+                        ->collapsible()
+                        ->itemLabel(fn (array $state): string => (($state['title'] ?? null) ?: 'New task').', '.($state['points'] ?? 0).(($state['points'] ?? 0) == 1 ? ' point' : ' points'))
+                        ->addActionLabel('Add a task'),
+                ]),
 
-                                        TextInput::make('prize_value')
-                                            ->numeric()
-                                            ->prefix('€')
-                                            ->placeholder('500.00'),
-                                    ]),
+            Section::make('Rules')
+                ->schema([
+                    Textarea::make('rules')
+                        ->hiddenLabel()
+                        ->placeholder('Who may enter, how the winner is drawn and how they get the prize.')
+                        ->rows(5)
+                        ->autosize(),
+                ]),
+        ], [
+            Section::make('When')
+                ->schema([
+                    Placeholder::make('facts')
+                        ->hiddenLabel()
+                        ->visibleOn('edit')
+                        ->content(fn (Giveaway $record): HtmlString => Words::facts([
+                            'People in it' => number_format($record->getEntryCount()),
+                            'Points together' => number_format($record->getTotalEntryPool()),
+                            'Winner' => self::winners($record),
+                        ])),
+                    Select::make('status')
+                        ->options(self::STATES)
+                        ->default('draft')
+                        ->native(false)
+                        ->selectablePlaceholder(false)
+                        ->required(),
+                    DateTimePicker::make('starts_at')
+                        ->label('Starts')
+                        ->required()
+                        ->native(false)
+                        ->seconds(false)
+                        ->default(now()),
+                    DateTimePicker::make('ends_at')
+                        ->label('Ends')
+                        ->required()
+                        ->native(false)
+                        ->seconds(false)
+                        ->after('starts_at')
+                        ->helperText('Entries stop then. The winner is drawn by one of us.'),
+                ]),
 
-                                    FileUpload::make('prize_image')
-                                        ->label('Prize Image')
-                                        ->image()
-                                        ->directory('giveaways/prizes')
-                                        ->maxSize(5120),
-                                ]),
-                        ]),
+            Section::make('Who can enter')
+                ->schema([
+                    // The values are the model's own, so the filter on the site,
+                    // the giveaway's page and this form cannot know different ones.
+                    Grid::make(['default' => 1, 'sm' => 2, 'lg' => 1, '2xl' => 2])->schema([
+                        self::facet('region'),
+                        self::facet('entry_type'),
+                        self::facet('platform'),
+                        self::facet('prize_type'),
+                    ]),
+                    TextInput::make('max_entries_per_user')
+                        ->label('Most points for one person')
+                        ->integer()
+                        ->minValue(1)
+                        ->default(100),
+                    Toggle::make('is_public')
+                        ->label('On the giveaways page')
+                        ->default(true),
+                ]),
 
-                    // ═══════════════════════════════════════════════════════════
-                    // TAB: PRIZE TIERS (Optional Multi-Winner System)
-                    // ═══════════════════════════════════════════════════════════
-                    Tabs\Tab::make('Prize Tiers')
-                        ->icon('heroicon-o-star')
-                        ->schema([
-                            Section::make()
-                                ->description('Define prize tiers with multiple winners (e.g., Gold/Silver/Bronze). Leave empty for single-winner mode.')
-                                ->schema([
-                                    Repeater::make('prizeTiers')
-                                        ->relationship()
-                                        ->schema([
-                                            Grid::make(3)->schema([
-                                                TextInput::make('tier_name')
-                                                    ->required()
-                                                    ->placeholder('e.g. Grand Prize, Silver, Bronze')
-                                                    ->label('Tier Name'),
+            Section::make('Cover')
+                ->schema([
+                    FileUpload::make('featured_image')
+                        ->hiddenLabel()
+                        ->image()
+                        ->directory('giveaways')
+                        ->maxSize(5120),
+                ]),
+            Section::make('Picture of the prize')
+                ->schema([
+                    FileUpload::make('prize_image')
+                        ->hiddenLabel()
+                        ->image()
+                        ->directory('giveaways/prizes')
+                        ->maxSize(5120),
+                ]),
 
-                                                TextInput::make('winner_count')
-                                                    ->numeric()
-                                                    ->required()
-                                                    ->default(1)
-                                                    ->minValue(1)
-                                                    ->label('# of Winners'),
-
-                                                TextInput::make('min_points')
-                                                    ->numeric()
-                                                    ->default(0)
-                                                    ->helperText('Min points to qualify')
-                                                    ->label('Min Points'),
-                                            ]),
-
-                                            Textarea::make('prize_description')
-                                                ->label('Prize Description')
-                                                ->placeholder('Describe this tier\'s prize...')
-                                                ->rows(2)
-                                                ->columnSpanFull(),
-
-                                            TextInput::make('sort_order')
-                                                ->numeric()
-                                                ->default(0)
-                                                ->label('Display Order')
-                                                ->helperText('Lower = higher tier'),
-                                        ])
-                                        ->defaultItems(0)
-                                        ->reorderable()
-                                        ->collapsible()
-                                        ->itemLabel(fn (array $state): ?string => ($state['tier_name'] ?? 'New Tier').' ('.($state['winner_count'] ?? 1).' winner'.(($state['winner_count'] ?? 1) > 1 ? 's' : '').')')
-                                        ->addActionLabel('Add Prize Tier'),
-                                ]),
-                        ]),
-
-                    // ═══════════════════════════════════════════════════════════
-                    // TAB: TASKS
-                    // ═══════════════════════════════════════════════════════════
-                    Tabs\Tab::make('Tasks')
-                        ->icon('heroicon-o-clipboard-document-check')
-                        ->schema([
-                            Section::make()
-                                ->description('Define tasks users can complete to earn points')
-                                ->schema([
-                                    Repeater::make('tasks')
-                                        ->relationship()
-                                        ->schema([
-                                            Grid::make(3)->schema([
-                                                Select::make('type')
-                                                    ->options([
-                                                        'facebook_like' => 'Like Facebook Page',
-                                                        'facebook_share' => 'Share on Facebook',
-                                                        'instagram_follow' => 'Follow on Instagram',
-                                                        'youtube_subscribe' => 'Subscribe on YouTube',
-                                                        'twitter_follow' => 'Follow on Twitter/X',
-                                                        'twitter_retweet' => 'Retweet',
-                                                        'discord_join' => 'Join Discord',
-                                                        'visit_url' => 'Visit URL',
-                                                        'share_giveaway' => 'Share Giveaway',
-                                                        'daily_visit' => 'Daily Visit',
-                                                        'referral' => 'Refer a Friend',
-                                                        'custom' => 'Custom Task',
-                                                    ])
-                                                    ->required()
-                                                    ->live(),
-
-                                                TextInput::make('title')
-                                                    ->required()
-                                                    ->placeholder('Task title'),
-
-                                                TextInput::make('points')
-                                                    ->numeric()
-                                                    ->required()
-                                                    ->default(1)
-                                                    ->minValue(1)
-                                                    ->maxValue(100),
-                                            ]),
-
-                                            Grid::make(2)->schema([
-                                                TextInput::make('url')
-                                                    ->url()
-                                                    ->placeholder('https://...')
-                                                    ->helperText('Link to complete task'),
-
-                                                TextInput::make('description')
-                                                    ->placeholder('Optional instructions'),
-                                            ]),
-
-                                            Grid::make(3)->schema([
-                                                Toggle::make('is_required')
-                                                    ->label('Required')
-                                                    ->helperText('Must complete to enter'),
-
-                                                Toggle::make('is_repeatable')
-                                                    ->label('Daily Task')
-                                                    ->helperText('Can complete once per day'),
-
-                                                TextInput::make('sort_order')
-                                                    ->numeric()
-                                                    ->default(0)
-                                                    ->label('Order'),
-                                            ]),
-                                        ])
-                                        ->defaultItems(0)
-                                        ->reorderable()
-                                        ->collapsible()
-                                        ->itemLabel(fn (array $state): ?string => ($state['title'] ?? 'New Task').' (+'.($state['points'] ?? 0).' pts)')
-                                        ->addActionLabel('Add Task'),
-                                ]),
-                        ]),
-
-                    // ═══════════════════════════════════════════════════════════
-                    // TAB: SCHEDULE
-                    // ═══════════════════════════════════════════════════════════
-                    Tabs\Tab::make('Schedule')
-                        ->icon('heroicon-o-clock')
-                        ->schema([
-                            Section::make()
-                                ->schema([
-                                    Grid::make(2)->schema([
-                                        DateTimePicker::make('starts_at')
-                                            ->label('Start Date')
-                                            ->required()
-                                            ->native(false)
-                                            ->default(now()),
-
-                                        DateTimePicker::make('ends_at')
-                                            ->label('End Date')
-                                            ->required()
-                                            ->native(false)
-                                            ->after('starts_at'),
-                                    ]),
-
-                                    Grid::make(2)->schema([
-                                        Select::make('status')
-                                            ->options([
-                                                'draft' => 'Draft',
-                                                'active' => 'Active',
-                                                'ended' => 'Ended',
-                                                'cancelled' => 'Cancelled',
-                                            ])
-                                            ->default('draft')
-                                            ->required(),
-
-                                        TextInput::make('max_entries_per_user')
-                                            ->label('Max Points Per User')
-                                            ->numeric()
-                                            ->default(100)
-                                            ->helperText('Prevents abuse'),
-                                    ]),
-
-                                    /*
-                                     * The four the hub filters by.
-                                     *
-                                     * The columns have existed since 5 August
-                                     * 2026 and the public page has offered
-                                     * them as a filter row ever since, with
-                                     * counts beside each option. Nothing in
-                                     * this form could set them, so both
-                                     * existing giveaways carry null in all
-                                     * four and the row has never had anything
-                                     * to show.
-                                     *
-                                     * The values are not free text: the hub
-                                     * maps each one to a label, and a value it
-                                     * does not know renders as its own raw
-                                     * key. Selects, so that cannot happen.
-                                     */
-                                    Grid::make(2)->schema([
-                                        Select::make('platform')
-                                            ->label('Platform')
-                                            ->options([
-                                                'pc' => 'PC',
-                                                'playstation' => 'PlayStation',
-                                                'xbox' => 'Xbox',
-                                                'nintendo' => 'Nintendo',
-                                                'multi' => 'Multi-platform',
-                                            ])
-                                            ->helperText('Filters the giveaway hub. Leave empty if it does not apply.'),
-
-                                        Select::make('prize_type')
-                                            ->label('Prize type')
-                                            ->options([
-                                                'hardware' => 'Hardware',
-                                                'game_key' => 'Game keys',
-                                                'gift_card' => 'Gift cards',
-                                                'subscription' => 'Subscriptions',
-                                                'merch' => 'Merch',
-                                                'bundle' => 'Bundles',
-                                            ]),
-                                    ]),
-
-                                    Grid::make(2)->schema([
-                                        Select::make('region')
-                                            ->label('Region')
-                                            ->options([
-                                                'worldwide' => 'Worldwide',
-                                                'eu' => 'Europe',
-                                                'ba' => 'Bosnia',
-                                                'na' => 'North America',
-                                            ])
-                                            ->helperText('Where the prize can actually be claimed.'),
-
-                                        Select::make('entry_type')
-                                            ->label('Entry type')
-                                            ->options([
-                                                'free' => 'Free entry',
-                                                'members' => 'Members only',
-                                                'tasks' => 'Task based',
-                                            ]),
-                                    ]),
-
-                                    Toggle::make('is_public')
-                                        ->label('Publicly accessible')
-                                        ->default(true)
-                                        ->helperText('Anyone with the link can view'),
-
-                                ]),
-                        ]),
-                ])
-                ->columnSpanFull(),
-
-            Forms\Components\Hidden::make('created_by')
-                ->default(fn () => auth()->id()),
+            Hidden::make('created_by')->default(fn () => auth()->id()),
         ]);
+    }
+
+    private static function facet(string $column): Select
+    {
+        return Select::make($column)
+            ->label(Giveaway::FACET_LABELS[$column]['label'])
+            ->options(Giveaway::FACET_LABELS[$column]['values'])
+            ->placeholder('Not said')
+            ->native(false);
+    }
+
+    /** Who won, by name: one person, or everybody a draw with several prizes picked. */
+    private static function winners(Giveaway $giveaway): string
+    {
+        $names = $giveaway->winner_id
+            ? [$giveaway->winner?->username ?? 'Somebody no longer here']
+            : $giveaway->prizeTiers()->with('winners:id,username')->get()->flatMap->winners->pluck('username')->all();
+
+        return match (true) {
+            $names !== [] => implode(', ', $names),
+            self::isDue($giveaway) => 'Waiting for the draw',
+            default => 'Not drawn',
+        };
+    }
+
+    /** Over, entered by somebody, and nobody has won it. */
+    private static function isDue(Giveaway $giveaway): bool
+    {
+        return $giveaway->hasEnded() && $giveaway->status !== 'cancelled'
+            && ! $giveaway->winner_announced_at && ! $giveaway->winner_id;
     }
 
     /**
@@ -466,218 +414,183 @@ class GiveawayResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 ImageColumn::make('featured_image')
                     ->label('')
+                    ->width('7.5rem')
                     ->imageHeight(54)
-                    ->imageWidth(96),
+                    ->imageWidth(96)
+                    ->extraImgAttributes(['class' => 'tp-thumb']),
 
                 TextColumn::make('title')
+                    ->label('Giveaway')
                     ->searchable()
-                    ->sortable()
-                    ->description(fn (Giveaway $record) => $record->prize_name),
+                    ->weight(FontWeight::Medium)
+                    ->wrap()
+                    ->grow()
+                    ->description(fn (Giveaway $record): HtmlString => Words::meta([
+                        e($record->prize_name),
+                        ($record->hasEnded() ? 'Ended ' : 'Ends ').$record->ends_at?->format('j M Y'),
+                        self::isDue($record)
+                            ? Words::mark('No winner drawn')
+                            : ($record->winner ? 'Won by '.e($record->winner->username) : null),
+                    ])),
+
+                TextColumn::make('status')
+                    ->badge()
+                    ->visibleFrom('md')
+                    // "Active" is what somebody set, not what is so: one that
+                    // ran out in June still said it was running.
+                    ->state(fn (Giveaway $record): string => $record->status === 'active' && $record->hasEnded()
+                        ? 'Ended'
+                        : (self::STATES[$record->status] ?? Words::from($record->status)))
+                    ->color('gray'),
 
                 TextColumn::make('entries_count')
                     ->label('Entries')
                     ->counts('entries')
-                    ->numeric(),
-
-                TextColumn::make('status')
-                    ->badge()
-                    ->formatStateUsing(fn (?string $state): string => Words::from($state))
-                    ->color(fn (string $state): string => match ($state) {
-                        'draft' => 'gray',
-                        'active' => 'success',
-                        'ended' => 'warning',
-                        'cancelled' => 'danger',
-                        default => 'gray',
-                    }),
-
-                TextColumn::make('ends_at')
-                    ->label('Ends')
-                    ->date()
-                    ->sortable(),
-
-                TextColumn::make('winner.username')
-                    ->label('Winner')
-                    ->placeholder('—'),
+                    ->numeric()
+                    ->alignment(Alignment::End),
             ])
-            ->filters([
-                SelectFilter::make('status')
-                    ->options([
-                        'draft' => 'Draft',
-                        'active' => 'Active',
-                        'ended' => 'Ended',
-                        'cancelled' => 'Cancelled',
-                    ]),
-            ])
-            ->actions([
-                /*
-                 * Both of these build the public address through the model.
-                 *
-                 * "View on site" used to assemble its own — config('app.site_url')
-                 * . '/giveaways/' . slug — with the listing's plural, and
-                 * /giveaways/{slug} is not a route: every use of this button
-                 * opened a 404. It showed up in our own analytics as four hits
-                 * on a path that does not exist, which read like somebody had
-                 * posted a bad link somewhere. It was this button.
-                 *
-                 * getPublicUrl() is the one place that knows the shape, and it
-                 * is also what the referral links are built from — so a URL
-                 * written out by hand beside it is a second answer to a question
-                 * that should only have one.
-                 */
-                Action::make('onSite')
-                    ->label('View on site')
-                    ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->color('gray')
-                    ->url(fn (Giveaway $record): string => $record->getPublicUrl(), shouldOpenInNewTab: true)
-                    ->visible(fn ($record): bool => filled($record->slug)),
-
-                Action::make('copyLink')
-                    ->label('Copy link')
-                    ->icon('heroicon-o-link')
-                    // The same confirmation the edit screen uses, which works.
-                    // This one called $tooltip(), an Alpine magic that is not
-                    // there — the click threw, so the clipboard write never ran
-                    // and the button looked like it had copied the wrong thing
-                    // when it had copied nothing at all.
-                    ->action(fn (Giveaway $record) => Notification::make()
-                        ->title('Link copied')
-                        ->body($record->getPublicUrl())
-                        ->success()
-                        ->send())
-                    ->extraAttributes(fn (Giveaway $record) => [
-                        // json_encode, not quotes glued together: a slug is
-                        // editor input and one apostrophe in it would break the
-                        // attribute and take the row's buttons with it.
-                        'x-on:click' => 'navigator.clipboard.writeText('.json_encode($record->getPublicUrl()).')',
-                    ]),
-
-                Action::make('viewParticipants')
-                    ->label('Participants')
-                    ->icon('heroicon-o-users')
-                    ->color('info')
-                    ->modalHeading('Giveaway Participants')
-                    ->modalDescription(fn (Giveaway $record) => 'Total participants: '.$record->entries()->where('total_points', '>', 0)->count().' | Total points pool: '.number_format($record->getTotalEntryPool()))
-                    ->modalContent(fn (Giveaway $record) => view('filament.resources.giveaway.modals.participants-list', [
-                        'entries' => $record->entries()
-                            ->with('user')
-                            ->where('total_points', '>', 0)
-                            ->orderBy('total_points', 'desc')
-                            ->get(),
-                        'totalPool' => $record->getTotalEntryPool(),
-                    ]))
-                    ->modalWidth('7xl')
-                    ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Close')
-                    ->visible(fn (Giveaway $record) => $record->entries()->where('total_points', '>', 0)->count() > 0),
-
-                Action::make('pickWinner')
-                    ->label('Pick a winner')
-                    ->icon('heroicon-o-trophy')
-                    ->color('success')
-                    ->requiresConfirmation()
-                    ->modalHeading('Auto Pick a Winner')
-                    ->modalDescription('This will automatically select a winner using weighted random algorithm based on points. This action cannot be undone.')
-                    ->modalWidth('md')
-                    ->visible(fn (Giveaway $record) => $record->hasEnded() && ! $record->winner_id && ! $record->hasTiers())
-                    ->action(function (Giveaway $record) {
-                        $winner = $record->pickWinner();
-                        if ($winner) {
-                            Notification::make()
-                                ->title('Winner Selected!')
-                                ->body("{$winner->username} has won!")
-                                ->success()
-                                ->send();
-                        } else {
-                            Notification::make()
-                                ->title('No Entries')
-                                ->body('No valid entries to pick from.')
-                                ->warning()
-                                ->send();
-                        }
-                    }),
-
-                Action::make('manualWinner')
-                    ->label('Choose a winner')
-                    ->icon('heroicon-o-hand-raised')
-                    ->color('warning')
-                    ->form([
-                        Select::make('winner_id')
-                            ->label('Select Winner')
-                            ->options(function (Giveaway $record) {
-                                return $record->entries()
-                                    ->with('user')
-                                    ->where('total_points', '>', 0)
-                                    ->get()
-                                    ->mapWithKeys(function ($entry) {
-                                        $user = $entry->user;
-
-                                        return [
-                                            $user->id => "{$user->username} ({$user->email}) - {$entry->total_points} points",
-                                        ];
-                                    });
-                            })
-                            ->searchable()
-                            ->required()
-                            ->helperText('You will need to manually send them an email.'),
-                    ])
-                    ->visible(fn (Giveaway $record) => $record->hasEnded() && ! $record->winner_id && ! $record->hasTiers())
-                    ->action(function (Giveaway $record, array $data) {
-                        $record->update([
-                            'winner_id' => $data['winner_id'],
-                            'status' => 'ended',
-                            'winner_announced_at' => now(),
-                        ]);
-
-                        $winner = User::find($data['winner_id']);
-                        Notification::make()
-                            ->title('Winner Set!')
-                            ->body("{$winner->username} ({$winner->email}) marked as winner. Please send them an email manually.")
-                            ->success()
-                            ->send();
-                    }),
-
-                Action::make('pickWinnersByTiers')
-                    ->label('Pick winners by tier')
-                    ->icon('heroicon-o-star')
-                    ->color('warning')
-                    ->requiresConfirmation()
-                    ->modalHeading('Pick Winners by Prize Tiers')
-                    ->modalDescription('This will select multiple winners for each prize tier. Winners are selected using weighted random. This action cannot be undone.')
-                    ->visible(fn (Giveaway $record) => $record->hasEnded() && $record->hasTiers())
-                    ->action(function (Giveaway $record) {
-                        $results = $record->pickWinnersByTiers();
-
-                        if (empty($results)) {
-                            Notification::make()
-                                ->title('No Winners Selected')
-                                ->body('No entries qualified for any tier.')
-                                ->warning()
-                                ->send();
-
-                            return;
-                        }
-
-                        $totalWinners = array_sum(array_map('count', $results));
-                        $message = "Selected {$totalWinners} winner".($totalWinners > 1 ? 's' : '').' across '.count($results).' tier'.(count($results) > 1 ? 's' : '').'!';
-
-                        Notification::make()
-                            ->title('Winners Selected!')
-                            ->body($message)
-                            ->success()
-                            ->send();
-                    }),
-
+            ->recordActions([
+                self::drawOne(),
+                self::drawAll(),
+                ActionGroup::make([
+                    Action::make('onSite')
+                        ->label('View on site')
+                        ->icon('heroicon-o-arrow-top-right-on-square')
+                        // Through the model, which alone knows the address. One
+                        // written out by hand here had the listing's plural and
+                        // opened a 404 every time.
+                        ->url(fn (Giveaway $record): string => $record->getPublicUrl(), shouldOpenInNewTab: true),
+                    self::copyLink(),
+                    self::entrants(),
+                    self::chooseByHand(),
+                ])->color('gray'),
                 EditAction::make(),
+            ]);
+    }
+
+    public static function copyLink(): Action
+    {
+        return Action::make('copyLink')
+            ->label('Copy link')
+            ->icon('heroicon-o-link')
+            ->color('gray')
+            ->action(fn (Giveaway $record) => Notification::make()
+                ->title('Link copied')
+                ->body($record->getPublicUrl())
+                ->success()
+                ->send())
+            ->extraAttributes(fn (Giveaway $record): array => [
+                // json_encode, not quotes glued together: one apostrophe in an
+                // address would take the row's buttons with it.
+                'x-on:click' => 'navigator.clipboard.writeText('.json_encode($record->getPublicUrl()).')',
+            ]);
+    }
+
+    public static function entrants(): Action
+    {
+        return Action::make('viewParticipants')
+            ->label('Who entered')
+            ->icon('heroicon-o-users')
+            ->color('gray')
+            ->modalHeading('Who entered')
+            ->modalContent(fn (Giveaway $record) => view('filament.resources.giveaway.modals.participants-list', [
+                'entries' => $record->entries()
+                    ->with('user')
+                    ->where('total_points', '>', 0)
+                    ->orderByDesc('total_points')
+                    ->get(),
+                'totalPool' => $record->getTotalEntryPool(),
+            ]))
+            ->modalWidth('5xl')
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Close');
+    }
+
+    public static function drawOne(): Action
+    {
+        return Action::make('pickWinner')
+            ->label('Draw the winner')
+            ->extraAttributes(['class' => 'tp-word'])
+            ->icon('heroicon-o-trophy')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading('Draw the winner?')
+            ->modalDescription('One person is drawn from everybody who entered, and more points give a better chance. They are told at once. A draw cannot be taken back.')
+            ->modalSubmitActionLabel('Draw')
+            ->visible(fn (Giveaway $record): bool => self::isDue($record) && ! $record->hasTiers())
+            ->action(function (Giveaway $record) {
+                $winner = $record->pickWinner();
+
+                $winner
+                    ? Notification::make()->title($winner->username.' won')->body('They have been told.')->success()->send()
+                    : Notification::make()->title('There is nobody to draw')->body('Nobody has earned a point in it.')->warning()->send();
+            });
+    }
+
+    public static function drawAll(): Action
+    {
+        return Action::make('pickWinnersByTiers')
+            ->label('Draw the winners')
+            ->extraAttributes(['class' => 'tp-word'])
+            ->icon('heroicon-o-trophy')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading('Draw the winners?')
+            ->modalDescription('Every prize is drawn, from the first down, and nobody wins twice. The winners are told at once. A draw cannot be taken back.')
+            ->modalSubmitActionLabel('Draw')
+            ->visible(fn (Giveaway $record): bool => self::isDue($record) && $record->hasTiers())
+            ->action(function (Giveaway $record) {
+                $won = array_sum(array_map('count', $record->pickWinnersByTiers()));
+
+                $won > 0
+                    ? Notification::make()->title($won === 1 ? 'One winner drawn' : $won.' winners drawn')->body('They have been told.')->success()->send()
+                    : Notification::make()->title('Nobody was drawn')->body('Nobody had the points any of the prizes asks for.')->warning()->send();
+            });
+    }
+
+    public static function chooseByHand(): Action
+    {
+        return Action::make('manualWinner')
+            ->label('Choose the winner by hand')
+            ->icon('heroicon-o-hand-raised')
+            ->color('gray')
+            ->modalSubmitActionLabel('Name the winner')
+            ->schema([
+                Select::make('winner_id')
+                    ->label('Winner')
+                    ->options(fn (Giveaway $record): array => $record->entries()
+                        ->with('user:id,username')
+                        ->where('total_points', '>', 0)
+                        ->orderByDesc('total_points')
+                        ->get()
+                        ->filter(fn ($entry): bool => $entry->user !== null)
+                        ->mapWithKeys(fn ($entry): array => [$entry->user_id => $entry->user->username.', '.$entry->total_points.' points'])
+                        ->all())
+                    ->searchable()
+                    ->required()
+                    ->helperText('They are not told by the site. Write to them yourself.'),
             ])
-            ->bulkActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ])
-            ->defaultSort('created_at', 'desc');
+            ->visible(fn (Giveaway $record): bool => self::isDue($record) && ! $record->hasTiers())
+            ->action(function (Giveaway $record, array $data) {
+                $record->update([
+                    'winner_id' => $data['winner_id'],
+                    'status' => 'ended',
+                    'winner_announced_at' => now(),
+                ]);
+
+                $winner = User::find($data['winner_id']);
+
+                Notification::make()
+                    ->title($winner->username.' won')
+                    ->body('Write to them at '.$winner->email.'.')
+                    ->success()
+                    ->persistent()
+                    ->send();
+            });
     }
 
     public static function getRelations(): array

@@ -9,8 +9,10 @@ out="$(mktemp -d)"
 # In three parts, because one process takes two minutes. They share nothing:
 # phpunit.xml gives each its own in-memory SQLite. Redis is pointed at a closed
 # port so none of them can lean on, or disturb, the cache the site is using.
+# The token gives each its own Storage::fake folder; sharing one, a part that
+# started a test emptied the pictures another was about to look for.
 for g in 0 1 2; do
-    (cd backend && REDIS_PORT=1 php -d memory_limit=1G vendor/bin/phpunit --colors=never \
+    (cd backend && TEST_TOKEN=part$g REDIS_PORT=1 php -d memory_limit=1G vendor/bin/phpunit --colors=never \
         $(find tests -name '*Test.php' | LC_ALL=C sort | awk -v g=$g 'NR % 3 == g') > "$out/phpunit-$g" 2>&1; echo $? > "$out/phpunit-$g.rc") &
 done
 (cd frontend && npx tsc --noEmit -p . > "$out/tsc" 2>&1; echo $? > "$out/tsc.rc"

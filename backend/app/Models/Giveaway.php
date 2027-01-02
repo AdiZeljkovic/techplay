@@ -303,8 +303,9 @@ class Giveaway extends Model
                 ->lockForUpdate()
                 ->first();
 
-            // Check if already ended
-            if ($giveaway->status === 'ended') {
+            // Drawn, not merely ended: one an editor had closed by hand was
+            // refused here, and its entrants had no way to get a winner.
+            if ($giveaway->winner_announced_at) {
                 throw new \Exception('Winners have already been selected for this giveaway.');
             }
 

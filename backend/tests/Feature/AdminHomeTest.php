@@ -280,7 +280,7 @@ class AdminHomeTest extends TestCase
         $actions = Livewire::test(ListComments::class)->instance()->getTable()->getFlatRecordActions();
 
         $this->assertTrue($actions['edit']->isIconButton());
-        $this->assertTrue($actions['view']->isIconButton());
+        $this->assertTrue($actions['onSite']->isIconButton());
         $this->assertTrue($actions['spam']->isButton());
     }
 

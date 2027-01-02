@@ -10,6 +10,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -53,37 +54,44 @@ class SiteSettingResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
-                Forms\Components\TextInput::make('key')
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\Select::make('group')
-                    ->options([
-                        'general' => 'General',
-                        'socials' => 'Social Media',
-                        'contact' => 'Contact Info',
-                    ])
-                    ->required(),
-                Forms\Components\Select::make('type')
-                    ->options([
-                        'text' => 'Text',
-                        'boolean' => 'Boolean (Toggle)',
-                        'image' => 'Image URL',
-                        'json' => 'JSON',
-                    ])
-                    ->required()
-                    ->live(),
-                Forms\Components\Textarea::make('value')
-                    ->rows(3)
-                    ->columnSpanFull()
-                    ->hidden(fn ($get) => $get('type') === 'boolean'),
-                Forms\Components\Toggle::make('value')
-                    ->label('Enabled')
-                    ->visible(fn ($get) => $get('type') === 'boolean')
-                    ->formatStateUsing(function ($state) {
-                        return filter_var($state, FILTER_VALIDATE_BOOLEAN);
-                    })
-                    ->dehydrateStateUsing(fn ($state) => $state ? '1' : '0'),
+                Section::make()
+                    ->description('This is the table itself, for a setting no form knows about. Everything ordinary is under Settings.')
+                    ->columns(['default' => 1, 'md' => 3])
+                    ->schema([
+                        Forms\Components\TextInput::make('key')
+                            ->required()
+                            ->maxLength(255),
+                        Forms\Components\Select::make('group')
+                            ->options([
+                                'general' => 'General',
+                                'socials' => 'Social Media',
+                                'contact' => 'Contact Info',
+                            ])
+                            ->required(),
+                        Forms\Components\Select::make('type')
+                            ->options([
+                                'text' => 'Text',
+                                'boolean' => 'Yes or no',
+                                'image' => 'Image URL',
+                                'json' => 'JSON',
+                            ])
+                            ->required()
+                            ->live(),
+                        Forms\Components\Textarea::make('value')
+                            ->rows(3)
+                            ->autosize()
+                            ->columnSpanFull()
+                            ->hidden(fn ($get) => $get('type') === 'boolean'),
+                        Forms\Components\Toggle::make('value')
+                            ->label('Enabled')
+                            ->visible(fn ($get) => $get('type') === 'boolean')
+                            ->formatStateUsing(function ($state) {
+                                return filter_var($state, FILTER_VALIDATE_BOOLEAN);
+                            })
+                            ->dehydrateStateUsing(fn ($state) => $state ? '1' : '0'),
+                    ]),
             ]);
     }
 

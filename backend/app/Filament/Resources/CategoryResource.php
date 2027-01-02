@@ -2,22 +2,29 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\PageSearch;
+use App\Filament\Components\Split;
 use App\Filament\Components\Words;
 use App\Filament\Resources\CategoryResource\Pages;
 use App\Models\Category;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Filament\Tables;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 class CategoryResource extends Resource
@@ -68,129 +75,120 @@ class CategoryResource extends Resource
 
     protected static ?int $navigationSort = 10;
 
+    private const SECTIONS = ['news' => 'News', 'reviews' => 'Reviews', 'tech' => 'Hardware'];
+
     public static function form(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                Tabs::make('Tabs')
-                    ->tabs([
-                        Tab::make('Content')
-                            ->icon('heroicon-o-document-text')
-                            ->schema([
-                                Forms\Components\TextInput::make('name')
-                                    ->required()
-                                    ->maxLength(255)
-                                    ->live(onBlur: true)
-                                    // `Set`, not `Closure`: Filament hands this
-                                    // an object, so the typed parameter threw a
-                                    // TypeError the moment the field lost focus
-                                    // and the slug never filled itself in.
-                                    ->afterStateUpdated(function (Set $set, ?string $state) {
-                                        $set('slug', Str::slug($state));
-                                    }),
-                                Forms\Components\TextInput::make('slug')
-                                    ->required()
-                                    ->maxLength(255)
-                                    ->unique(ignoreRecord: true),
-                                Forms\Components\Select::make('type')
-                                    ->options([
-                                        'news' => 'News',
-                                        'reviews' => 'Reviews',
-                                        'tech' => 'Tech/Hardware',
-                                    ])
-                                    ->required()
-                                    ->live(),
-                                Forms\Components\TextInput::make('icon')
-                                    ->placeholder('heroicon-o-newspaper')
-                                    ->maxLength(255),
-                                Forms\Components\Textarea::make('description')
-                                    ->rows(3),
-                            ]),
-                        /*
-                         * One SEO record per page, edited from either side.
-                         *
-                         * These five fields used to write to `seo_title`,
-                         * `seo_description`, `focus_keyword`, `canonical_url`
-                         * and `is_noindex` on `categories` — five columns that
-                         * nothing has ever read. A category page takes its
-                         * title, description, canonical and no-index switch
-                         * from the `page_seo` row for its path, the same table
-                         * every other page uses, so everything typed here went
-                         * nowhere. The copy that reached those columns shows
-                         * it was never checked: a template run once across all
-                         * 31 rows, leaving "News News & Updates" behind.
-                         *
-                         * Rather than move editors to another screen, the tab
-                         * now reads and writes the `page_seo` row itself —
-                         * see EditCategory / CreateCategory. Same storage as
-                         * the Page SEO resource, so the two can never disagree.
-                         */
-                        Tab::make('SEO')
-                            ->icon('heroicon-o-magnifying-glass')
-                            ->schema([
-                                Forms\Components\Placeholder::make('page_seo_path')
-                                    ->label('Published at')
-                                    ->content(fn ($record) => $record?->seoPagePath()
-                                        ?? 'This category type has no public page, so it has no SEO record.')
-                                    ->columnSpanFull(),
-                                Forms\Components\TextInput::make('page_seo_title')
-                                    ->label('SEO Title')
-                                    ->maxLength(60)
-                                    ->helperText('Optimalno 50–60 znakova')
-                                    ->columnSpanFull(),
-                                Forms\Components\Textarea::make('page_seo_description')
-                                    ->label('Meta Description')
-                                    ->maxLength(160)
-                                    ->rows(3)
-                                    ->helperText('Optimalno 120–160 znakova')
-                                    ->columnSpanFull(),
-                                Forms\Components\TextInput::make('page_seo_canonical')
-                                    ->label('Canonical URL')
-                                    ->url()
-                                    ->maxLength(500)
-                                    ->helperText('Empty means the page points to itself.'),
-                                Forms\Components\Toggle::make('page_seo_noindex')
-                                    ->label('NoIndex')
-                                    ->helperText('Hides the page from search engines.'),
-                            ]),
-                    ])->columnSpanFull(),
-            ]);
+        // The stored name starts with its section: `news-gaming` is what
+        // /news/gaming asks for, and a plain `gaming` would be found by nobody.
+        $slug = fn (Get $get, Set $set, string $operation) => $operation === 'create'
+            ? $set('slug', trim($get('type').'-'.Str::slug((string) $get('name')), '-'))
+            : null;
+
+        return Split::of($schema, [
+            Section::make()
+                ->extraAttributes(['class' => 'tp-story'])
+                ->schema([
+                    TextInput::make('name')
+                        ->required()
+                        ->maxLength(255)
+                        ->extraInputAttributes(['class' => 'tp-headline'])
+                        ->live(onBlur: true)
+                        ->afterStateUpdated($slug),
+                    Textarea::make('description')
+                        ->placeholder('What belongs here. For us, it is not shown on the site.')
+                        ->rows(2)
+                        ->autosize(),
+                ]),
+
+            /*
+             * One SEO record per page, edited from either side.
+             *
+             * A category page takes its title, description, canonical and
+             * no-index switch from the `page_seo` row for its path, so these
+             * boxes read and write that row: see EditCategory and
+             * CreateCategory. Page SEO opens the same one.
+             */
+            Section::make('On Google')
+                ->description('The same wording is under Page SEO.')
+                ->schema([
+                    ...PageSearch::fields('page_seo_title', 'page_seo_description'),
+                    Toggle::make('page_seo_noindex')
+                        ->label('Keep it off Google')
+                        ->helperText('Readers still see the page.'),
+                    TextInput::make('page_seo_canonical')
+                        ->label('The real page is somewhere else')
+                        ->placeholder('Empty: this page is the real one')
+                        ->url()
+                        ->maxLength(500)
+                        ->helperText('Only if the same list stands at another address. Google then shows that one.'),
+                ]),
+        ], [
+            Section::make('Where it is')
+                ->schema([
+                    Select::make('type')
+                        ->label('Section')
+                        ->options(self::SECTIONS)
+                        ->native(false)
+                        ->selectablePlaceholder(false)
+                        ->required()
+                        ->disabledOn('edit')
+                        ->live()
+                        ->afterStateUpdated($slug),
+                    TextInput::make('slug')
+                        ->label('Kept as')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(ignoreRecord: true)
+                        ->disabledOn('edit')
+                        ->helperText(fn (string $operation): string => $operation === 'edit'
+                            ? 'Fixed, because its page is found by it.'
+                            : 'Written by itself. It starts with the section.'),
+                    Placeholder::make('facts')
+                        ->hiddenLabel()
+                        ->visibleOn('edit')
+                        ->content(fn (Category $record): HtmlString => Words::facts([
+                            'Page' => $record->seoPagePath()
+                                ? Words::link(config('app.frontend_url').$record->seoPagePath(), $record->seoPagePath(), out: true)
+                                : 'None on the site',
+                            'Articles' => number_format($record->articles()->count()),
+                        ])),
+                    Placeholder::make('new')
+                        ->hiddenLabel()
+                        ->visibleOn('create')
+                        ->content('Articles can be put in it at once. Its own page on the site has to be added in the code first.'),
+                ]),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
-            ->defaultSort('name', 'asc')
+            ->defaultSort('slug')
+            ->paginated(false)
             ->columns([
-                Tables\Columns\TextColumn::make('name')
+                TextColumn::make('name')
+                    ->label('Category')
+                    ->weight(FontWeight::Medium)
+                    ->grow()
                     ->searchable()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('slug'),
-                Tables\Columns\TextColumn::make('type')
+                    ->description(fn (Category $record): ?string => $record->seoPagePath()),
+                TextColumn::make('type')
+                    ->label('Section')
                     ->badge()
                     ->color('gray')
-                    ->formatStateUsing(fn (?string $state): string => $state === 'tech' ? 'Hardware' : Words::from($state)),
-                Tables\Columns\TextColumn::make('articles_count')
+                    ->visibleFrom('md')
+                    ->formatStateUsing(fn (?string $state): string => self::SECTIONS[$state] ?? Words::from($state)),
+                TextColumn::make('articles_count')
                     ->counts('articles')
-                    ->label('Articles'),
+                    ->label('Articles')
+                    ->numeric()
+                    ->alignment(Alignment::End),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('type')
-                    ->options([
-                        'news' => 'News',
-                        'reviews' => 'Reviews',
-                        'tech' => 'Hardware',
-                    ]),
+                SelectFilter::make('type')->label('Section')->options(self::SECTIONS),
             ])
-            ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->bulkActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->recordActions([EditAction::make()]);
     }
 
     public static function getRelations(): array

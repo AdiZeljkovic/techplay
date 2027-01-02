@@ -2,19 +2,39 @@
 
 namespace App\Filament\Resources\PageSeoResource\Pages;
 
+use App\Filament\Concerns\OpensOneRecord;
 use App\Filament\Resources\PageSeoResource;
+use App\Models\PageSeo;
 use Filament\Resources\Pages\EditRecord;
-use Illuminate\Support\Facades\Cache;
 
 class EditPageSeo extends EditRecord
 {
+    use OpensOneRecord;
+
     protected static string $resource = PageSeoResource::class;
+
+    public function getHeading(): string
+    {
+        return $this->getRecord()->page_name;
+    }
+
+    protected function siteUrl(): string
+    {
+        return config('app.frontend_url').$this->getRecord()->page_path;
+    }
+
+    protected function loss(): string
+    {
+        return 'The page stays and goes back to the title and description written into it.';
+    }
 
     protected function afterSave(): void
     {
-        // Clear page SEO caches
-        Cache::forget('page_seo.all');
-        $path = $this->record->page_path;
-        Cache::forget('page_seo.path.'.md5($path));
+        PageSeo::forgetCache($this->getRecord()->page_path);
+    }
+
+    protected function afterDelete(): void
+    {
+        PageSeo::forgetCache($this->getRecord()->page_path);
     }
 }

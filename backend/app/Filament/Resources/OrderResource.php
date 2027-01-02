@@ -2,25 +2,48 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\Split;
 use App\Filament\Components\Words;
 use App\Filament\Resources\OrderResource\Pages;
 use App\Filament\Resources\OrderResource\RelationManagers\OrderItemsRelationManager;
 use App\Models\Order;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
-use Filament\Forms;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class OrderResource extends Resource
 {
+    /*
+     * `refunded` is in both lists because the PayPal webhook writes it. Left
+     * out, a refunded order opened with an empty box, and saving the form gave
+     * it another status without a word.
+     */
+    private const STATES = [
+        'pending' => 'New',
+        'processing' => 'Being prepared',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+        'refunded' => 'Refunded',
+    ];
+
+    private const PAYMENTS = [
+        'pending' => 'Not paid yet',
+        'paid' => 'Paid',
+        'failed' => 'Failed',
+        'refunded' => 'Refunded',
+    ];
+
     /**
      * Hidden while the table is empty.
      *
@@ -36,6 +59,8 @@ class OrderResource extends Resource
     protected static ?string $model = Order::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shopping-bag';
+
+    protected static ?int $navigationSort = 30;
 
     /**
      * Eager load what the table shows.
@@ -55,47 +80,48 @@ class OrderResource extends Resource
         return 'Shop & Monetization';
     }
 
-    protected static ?int $navigationSort = 30;
-
     public static function form(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                Forms\Components\Select::make('user_id')
-                    ->relationship('user', 'username')
-                    ->required(),
-                Forms\Components\Select::make('status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'processing' => 'Processing',
-                        'completed' => 'Completed',
-                        'cancelled' => 'Cancelled',
-                        // Written by the PayPal refund webhook. It was missing
-                        // here, so a refunded order opened with an empty select
-                        // and saving the form silently reassigned its status.
-                        'refunded' => 'Refunded',
-                    ])
-                    ->required(),
-                Forms\Components\TextInput::make('total_price')
-                    ->label('Total')
-                    ->numeric()
-                    ->prefix('KM')
-                    ->disabled(), // Auto-calculated usually
-                Forms\Components\TextInput::make('payment_method')
-                    ->disabled(),
-                Forms\Components\Select::make('payment_status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'paid' => 'Paid',
-                        'failed' => 'Failed',
-                        'refunded' => 'Refunded',
-                    ])
-                    ->default('pending'),
-                Forms\Components\Textarea::make('shipping_address')
-                    ->rows(3),
-                Forms\Components\Textarea::make('notes')
-                    ->rows(2),
-            ]);
+        return Split::of($schema, [
+            Section::make('Where it goes')
+                ->schema([
+                    Textarea::make('shipping_address')
+                        ->label('Address')
+                        ->required()
+                        ->rows(4)
+                        ->autosize(),
+                    Textarea::make('notes')
+                        ->label('Note')
+                        ->placeholder('What the customer asked for, or what we should remember.')
+                        ->rows(3)
+                        ->autosize(),
+                ]),
+        ], [
+            Section::make('Where it stands')
+                ->schema([
+                    Select::make('status')
+                        ->label('Order')
+                        ->options(self::STATES)
+                        ->selectablePlaceholder(false)
+                        ->native(false)
+                        ->required(),
+                    Select::make('payment_status')
+                        ->label('Payment')
+                        ->options(self::PAYMENTS)
+                        ->selectablePlaceholder(false)
+                        ->native(false)
+                        ->helperText('PayPal writes this by itself. Changing it here moves no money.'),
+                    Placeholder::make('facts')
+                        ->hiddenLabel()
+                        ->content(fn (Order $record): HtmlString => Words::facts([
+                            'Customer' => $record->user?->username ?? 'Somebody no longer here',
+                            'E-mail' => $record->user?->email,
+                            'Total' => number_format((float) $record->total_price, 2).' KM',
+                            'Paid with' => $record->payment_method ? Words::from($record->payment_method) : null,
+                            'Ordered' => $record->created_at?->format('j M Y, H:i'),
+                        ])),
+                ]),
+        ]);
     }
 
     public static function table(Table $table): Table
@@ -103,72 +129,36 @@ class OrderResource extends Resource
         return $table
             ->defaultSort('created_at', 'desc')
             ->columns([
-                Tables\Columns\TextColumn::make('id')->label('Order')->sortable(),
-                Tables\Columns\TextColumn::make('user.username')->label('Customer')->searchable(),
-                Tables\Columns\TextColumn::make('status')
+                TextColumn::make('user.username')
+                    ->label('Order')
+                    ->placeholder('Somebody no longer here')
+                    ->weight(FontWeight::Medium)
+                    ->grow()
+                    ->searchable()
+                    ->description(fn (Order $record): string => 'Number '.$record->id.', '.$record->created_at?->format('j M Y')),
+                TextColumn::make('status')
                     ->badge()
-                    ->formatStateUsing(fn (?string $state): string => Words::from($state))
-                    // `refunded` is written by the PayPal webhook and was
-                    // missing here, and a `match` with no default throws rather
-                    // than falling back — so the first refunded order would not
-                    // have coloured a badge wrong, it would have taken the whole
-                    // Orders list down with an UnhandledMatchError.
-                    ->color(fn (?string $state): string => match ($state) {
-                        'processing' => 'warning',
-                        'completed' => 'success',
-                        'cancelled' => 'danger',
-                        'refunded' => 'info',
-                        default => 'gray',
-                    }),
-                Tables\Columns\TextColumn::make('total_price')
-                    ->label('Total')
-                    ->formatStateUsing(fn ($state) => number_format($state, 2).' KM')
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('payment_method')
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('payment_status')
+                    ->formatStateUsing(fn (?string $state): string => self::STATES[$state] ?? Words::from($state))
+                    // With a default, because the first status this did not know
+                    // took the whole list down with an UnhandledMatchError.
+                    ->color(fn (?string $state): string => in_array($state, ['pending', 'processing'], true) ? 'warning' : 'gray'),
+                TextColumn::make('payment_status')
                     ->label('Payment')
+                    ->visibleFrom('md')
                     ->badge()
-                    ->formatStateUsing(fn (?string $state): string => Words::from($state))
-                    ->color(fn (?string $state): string => match ($state) {
-                        'paid' => 'success',
-                        'pending' => 'warning',
-                        'failed' => 'danger',
-                        'refunded' => 'gray',
-                        default => 'gray',
-                    }),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
+                    ->formatStateUsing(fn (?string $state): string => self::PAYMENTS[$state] ?? Words::from($state))
+                    ->color(fn (?string $state): string => $state === 'failed' ? 'danger' : 'gray'),
+                TextColumn::make('total_price')
+                    ->label('Total')
+                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2).' KM')
+                    ->alignment(Alignment::End)
                     ->sortable(),
             ])
             ->filters([
-                SelectFilter::make('status')
-                    ->options([
-                        'pending' => 'Pending',
-                        'processing' => 'Processing',
-                        'completed' => 'Completed',
-                        'cancelled' => 'Cancelled',
-                        'refunded' => 'Refunded',
-                    ]),
-                SelectFilter::make('payment_status')
-                    ->label('Payment')
-                    ->options([
-                        'pending' => 'Pending',
-                        'paid' => 'Paid',
-                        'failed' => 'Failed',
-                        'refunded' => 'Refunded',
-                    ]),
+                SelectFilter::make('status')->options(self::STATES),
+                SelectFilter::make('payment_status')->label('Payment')->options(self::PAYMENTS),
             ])
-            ->actions([
-                ViewAction::make(),
-                EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->bulkActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->recordActions([EditAction::make()]);
     }
 
     public static function getRelations(): array
@@ -182,7 +172,6 @@ class OrderResource extends Resource
     {
         return [
             'index' => Pages\ListOrders::route('/'),
-            'create' => Pages\CreateOrder::route('/create'),
             'edit' => Pages\EditOrder::route('/{record}/edit'),
         ];
     }

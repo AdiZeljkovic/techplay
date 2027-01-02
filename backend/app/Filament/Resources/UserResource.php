@@ -2,22 +2,24 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\MemberFields;
+use App\Filament\Components\Words;
 use App\Filament\Resources\UserResource\Pages;
 use App\Models\User;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
+use App\Services\AccountCloser;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
-use Filament\Forms;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use Illuminate\Support\HtmlString;
 
 class UserResource extends Resource
 {
@@ -56,22 +58,15 @@ class UserResource extends Resource
 
     protected static ?string $model = User::class;
 
+    protected static ?string $modelLabel = 'member';
+
+    protected static ?string $navigationLabel = 'Users';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-users';
 
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with(['roles']);
-    }
-
-    // Make email visible for Filament forms
-    public static function mutateFormDataBeforeFill(array $data): array
-    {
-        return $data;
-    }
-
-    public static function getRecord($key): Model
-    {
-        return parent::getRecord($key)->makeVisible('email');
     }
 
     public static function getNavigationGroup(): ?string
@@ -91,180 +86,125 @@ class UserResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                Forms\Components\TextInput::make('name')
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('email')
-                    ->email()
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\TextInput::make('password')
-                    ->password()
-                    ->maxLength(255)
-                    ->dehydrateStateUsing(fn ($state) => filled($state) ? Hash::make($state) : null)
-                    ->required(fn (string $context): bool => $context === 'create')
-                    ->dehydrated(fn ($state) => filled($state)),
-                Forms\Components\Select::make('roles')
-                    ->relationship('roles', 'name')
-                    ->multiple()
-                    ->preload()
-                    ->searchable()
-                    // Who is staff is the administrators' decision alone. Shown to
-                    // everybody with `manage users`, this box let an Editor-in-Chief
-                    // tick Super Admin on their own account. A hidden field is
-                    // neither validated nor saved.
-                    ->visible(fn (): bool => (bool) auth()->user()?->isAdmin()),
-                Forms\Components\TextInput::make('display_name')
-                    ->label('Display name')
-                    ->helperText('Publicly visible name (shown on articles, author page, profile).')
-                    ->maxLength(100)
-                    ->live(debounce: 600)
-                    ->afterStateUpdated(function ($state, $set, $get) {
-                        if (filled($state)) {
-                            $base = Str::slug($state);
-                            $current = $get('author_slug');
-                            // Only auto-fill if author_slug is empty
-                            if (blank($current)) {
-                                $set('author_slug', $base);
-                            }
-                        }
-                    }),
-                Forms\Components\TextInput::make('xp')
-                    ->label('XP')
-                    ->numeric()
-                    ->default(0),
-                Forms\Components\TextInput::make('author_slug')
-                    ->label('Author Page URL Slug')
-                    ->prefix('techplay.gg/author/')
-                    ->helperText('Auto-generated from display name. Edit only if needed.')
-                    ->unique(ignoreRecord: true)
-                    ->maxLength(100),
-                Section::make('Author Social Links')
-                    ->description('Social profiles shown on author page and included in Google structured data.')
-                    ->icon('heroicon-o-link')
-                    ->collapsible()
-                    ->collapsed()
-                    ->schema([
-                        Forms\Components\TextInput::make('author_social_links.twitter')
-                            ->label('Twitter / X')
-                            ->prefix('https://x.com/')
-                            ->placeholder('username')
-                            ->maxLength(255),
-                        Forms\Components\TextInput::make('author_social_links.linkedin')
-                            ->label('LinkedIn')
-                            ->prefix('https://linkedin.com/in/')
-                            ->placeholder('username')
-                            ->maxLength(255),
-                        Forms\Components\TextInput::make('author_social_links.youtube')
-                            ->label('YouTube')
-                            ->url()
-                            ->placeholder('https://youtube.com/@channel')
-                            ->maxLength(255),
-                        Forms\Components\TextInput::make('author_social_links.instagram')
-                            ->label('Instagram')
-                            ->prefix('https://instagram.com/')
-                            ->placeholder('username')
-                            ->maxLength(255),
-                        Forms\Components\TextInput::make('author_social_links.website')
-                            ->label('Personal Website')
-                            ->url()
-                            ->placeholder('https://example.com')
-                            ->maxLength(255),
-                    ])
-                    ->columnSpanFull(),
-                Forms\Components\KeyValue::make('gamertags')
-                    ->keyLabel('Platform')
-                    ->valueLabel('Username/ID')
-                    ->columnSpanFull(),
-                Forms\Components\KeyValue::make('settings')
-                    ->columnSpanFull(),
-                Section::make('Ban Management')
-                    ->icon('heroicon-o-no-symbol')
-                    ->collapsible()
-                    ->collapsed()
-                    ->schema([
-                        Forms\Components\Toggle::make('is_banned')
-                            ->label('Banned')
-                            ->live()
-                            ->helperText('Zabranjuje korisniku pristup platformi'),
-                        Forms\Components\Textarea::make('ban_reason')
-                            ->label('Ban Reason')
-                            ->rows(2)
-                            ->visible(fn ($get) => $get('is_banned'))
-                            ->placeholder('Razlog bana...')
-                            ->columnSpanFull(),
-                        Forms\Components\DateTimePicker::make('banned_until')
-                            ->label('Temporary Restriction Until')
-                            ->helperText('Blocks commenting until this date, without a full account ban. Leave empty for no temporary restriction.')
-                            ->native(false),
-                    ])
-                    ->columnSpanFull(),
-            ]);
+        return MemberFields::make($schema);
+    }
+
+    public static function siteUrl(User $member): ?string
+    {
+        return filled($member->username) && ! AccountCloser::isClosed($member)
+            ? config('app.site_url').'/profile/'.$member->username
+            : null;
+    }
+
+    /** The picture they chose, or the first letter of their name. */
+    private static function face(User $member): string
+    {
+        if (filled($member->avatar_url)) {
+            return $member->avatar_url;
+        }
+
+        $letter = e(mb_strtoupper(mb_substr((string) ($member->display_name ?: $member->username ?: '?'), 0, 1)));
+
+        return 'data:image/svg+xml;base64,'.base64_encode(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#736D84"/>'
+            .'<text x="20" y="27" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="600" fill="#fff">'.$letter.'</text></svg>',
+        );
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->defaultSort('created_at', 'desc')
+            ->searchPlaceholder('Find by name or e-mail')
             ->columns([
-                Tables\Columns\TextColumn::make('username')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('display_name')
-                    ->label('Display name')
-                    ->searchable()
-                    ->placeholder('—'),
-                Tables\Columns\TextColumn::make('email')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('roles.name')
-                    ->label('Roles')
-                    ->badge()
-                    ->color('gray'),
-                Tables\Columns\TextColumn::make('xp')
-                    ->label('XP')
-                    ->numeric()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('is_banned')
-                    ->label('Banned')
-                    // Said only of the banned. A green tick under "Banned" read as a
-                    // yes on every member who is not.
-                    ->state(fn ($record) => $record->is_banned ? 'Banned' : null)
+                ImageColumn::make('avatar_url')
+                    ->label('')
+                    ->state(fn (User $record): string => self::face($record))
+                    ->checkFileExistence(false)
+                    ->circular()
+                    ->imageSize(40)
+                    ->width('4.5rem')
+                    ->extraImgAttributes(['loading' => 'lazy', 'referrerpolicy' => 'no-referrer']),
+
+                TextColumn::make('username')
+                    ->label('Member')
+                    ->searchable(['username', 'display_name', 'email'])
+                    ->weight(FontWeight::Medium)
+                    ->grow()
+                    ->description(fn (User $record): HtmlString => Words::meta([
+                        filled($record->display_name) && $record->display_name !== $record->username ? e($record->display_name) : null,
+                        AccountCloser::isClosed($record) ? Words::mark('Closed account') : e($record->email),
+                        ! $record->email_verified_at && ! AccountCloser::isClosed($record) ? Words::mark('E-mail not confirmed') : null,
+                    ])),
+
+                // Said only of the banned. A green tick under "Banned" read as a
+                // yes on every member who is not.
+                TextColumn::make('is_banned')
+                    ->label('')
+                    ->state(fn (User $record): ?string => match (true) {
+                        (bool) $record->is_banned => 'Banned',
+                        $record->isCurrentlyBanned() => 'Until '.$record->banned_until->format('j M'),
+                        default => null,
+                    })
                     ->badge()
                     ->color('danger'),
-                Tables\Columns\TextColumn::make('discord_id')
+
+                TextColumn::make('roles.name')
+                    ->label('Role')
+                    ->visibleFrom('md')
+                    ->badge()
+                    ->color('gray'),
+
+                TextColumn::make('xp')
+                    ->label('XP')
+                    ->visibleFrom('lg')
+                    ->numeric()
+                    ->alignment(Alignment::End)
+                    ->extraAttributes(['class' => 'tp-figure'])
+                    ->sortable(),
+
+                TextColumn::make('last_seen_at')
+                    ->label('Last seen')
+                    ->visibleFrom('lg')
+                    ->since()
+                    ->dateTimeTooltip()
+                    ->placeholder('Never')
+                    ->alignment(Alignment::End)
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query
+                        ->orderByRaw('last_seen_at '.($direction === 'asc' ? 'ASC' : 'DESC').' NULLS LAST')),
+
+                TextColumn::make('created_at')
+                    ->label('Joined')
+                    ->visibleFrom('md')
+                    ->date()
+                    ->alignment(Alignment::End)
+                    ->sortable(),
+
+                TextColumn::make('discord_id')
                     ->label('Discord ID')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable()
                     ->copyable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->label('Joined')
-                    ->date('j M Y')
-                    ->sortable()
-                    ->toggleable(),
             ])
             ->filters([
-                Tables\Filters\TernaryFilter::make('is_banned')
-                    ->label('Banned')
-                    ->trueLabel('Banned only')
-                    ->falseLabel('Active only'),
+                SelectFilter::make('roles')
+                    ->label('Role')
+                    ->relationship('roles', 'name')
+                    ->preload(),
             ])
-            ->actions([
+            // No deleting from the list, one by one or by the dozen: an account
+            // is closed on its own page, where it says what stays behind.
+            ->recordActions([
+                Action::make('onSite')
+                    ->label('View profile')
+                    ->tooltip('Open the profile on techplay.gg')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->color('gray')
+                    ->iconButton()
+                    ->url(fn (User $record): ?string => self::siteUrl($record), shouldOpenInNewTab: true)
+                    ->visible(fn (User $record): bool => self::siteUrl($record) !== null),
                 EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->bulkActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
             ]);
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
     }
 
     public static function getPages(): array

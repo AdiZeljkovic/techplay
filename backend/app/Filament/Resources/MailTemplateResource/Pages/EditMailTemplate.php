@@ -10,6 +10,11 @@ class EditMailTemplate extends EditRecord
 {
     protected static string $resource = MailTemplateResource::class;
 
+    public function getHeading(): string
+    {
+        return $this->getRecord()->name;
+    }
+
     /** Who changed the wording, so a surprising email has somebody to ask. */
     protected function mutateFormDataBeforeSave(array $data): array
     {

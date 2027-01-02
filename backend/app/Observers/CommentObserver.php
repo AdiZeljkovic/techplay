@@ -93,7 +93,7 @@ class CommentObserver
             $owner,
             'comment',
             "{$comment->user->name} commented on {$contentTitle}",
-            $this->getContentUrl($comment),
+            self::address($comment),
             ['comment_id' => $comment->id]
         ));
     }
@@ -106,7 +106,7 @@ class CommentObserver
      * a comment on one sent its author to a 404. Games and guides happened to
      * come out right by coincidence of naming, which is why it went unnoticed.
      */
-    private function getContentUrl(Comment $comment): string
+    public static function address(Comment $comment): string
     {
         $commentable = $comment->commentable;
 

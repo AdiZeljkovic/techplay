@@ -1,0 +1,175 @@
+/* ═══════════════ members, gamification, shop, marketing, system ══════ */
+
+/* Facts to read and not to change: the label above, the figure under it. */
+
+.tp-record {
+    display: grid;
+    gap: 0.875rem 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.tp-record > div {
+    min-width: 0;
+}
+
+.tp-record dt {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--tp-label-ink);
+}
+
+.tp-record dd {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--tp-lead-ink);
+    overflow-wrap: anywhere;
+}
+
+.tp-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--tp-line);
+    text-underline-offset: 3px;
+}
+
+.tp-link:hover {
+    text-decoration-color: currentcolor;
+}
+
+/* What somebody else wrote, set apart from what we write about it. */
+
+.tp-quote {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-inner);
+    background-color: var(--tp-fill);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--tp-lead-ink);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.tp-quote small {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--tp-label-ink);
+}
+
+.tp-by {
+    font-weight: 600;
+    color: var(--tp-lead-ink);
+}
+
+.tp-badgeart {
+    display: flex;
+    justify-content: center;
+}
+
+.tp-badgeart img {
+    width: 7rem;
+    height: 7rem;
+    object-fit: contain;
+}
+
+.tp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tp-tags code {
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-inner);
+    background-color: var(--tp-fill);
+    font-size: 0.875rem;
+    color: var(--tp-lead-ink);
+}
+
+.tp-hintline {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--tp-label-ink);
+}
+
+/* On a phone the decisions of a row stand under it. Beside it they pushed
+   each other off the screen, and the text into a column three words wide. */
+
+@media (max-width: 47.99rem) {
+    .fi-ta-table:has(.fi-ta-row .tp-word),
+    .fi-ta-table:has(.fi-ta-row .tp-word) > tbody {
+        display: block;
+    }
+
+    .fi-ta-table:has(.fi-ta-row .tp-word) > thead {
+        display: none;
+    }
+
+    .fi-ta-table:has(.fi-ta-row .tp-word) .fi-ta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .fi-ta-table:has(.fi-ta-row .tp-word) .fi-ta-row > td:has(.fi-ta-text) {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .fi-ta-table:has(.fi-ta-row .tp-word) .fi-ta-row > td:has(.fi-ta-actions) {
+        flex: 1 0 100%;
+        padding-top: 0;
+    }
+}
+
+/* ── jobs: somebody else's screens, in our colours ──
+   Theirs are the only pages in the panel with a navigation of their own. */
+
+.fi-page-has-sub-navigation .fi-wi-stats-overview-stat-chart {
+    display: none;
+}
+
+/* Everything that went well was green and everything that took time orange,
+   so a failure had nothing left to stand out with. */
+
+.fi-page-has-sub-navigation .fi-wi-stats-overview-stat-description:not(.fi-color-danger),
+.fi-page-has-sub-navigation .fi-wi-stats-overview-stat-description:not(.fi-color-danger) .fi-icon {
+    color: var(--tp-label-ink);
+}
+
+.fi-page-has-sub-navigation .fi-badge.fi-color-success {
+    background-color: var(--tp-fill);
+    color: var(--tp-lead-ink);
+}
+/* The bar's colour is written into the plugin's own markup, hence the
+   selector by colour and the !important. */
+
+.fi-page-has-sub-navigation .fi-ta-row [style*='background-color: #22c55e'],
+.fi-page-has-sub-navigation .fi-ta-row [style*='background-color: #3b82f6'],
+.fi-page-has-sub-navigation .fi-ta-row [style*='background-color: #eab308'] {
+    background-color: var(--tp-label-ink) !important;
+}
+
+.fi-page-has-sub-navigation .fi-ta-row [style*='background-color: #e5e7eb'] {
+    background-color: var(--tp-fill) !important;
+}
+
+/* Two links do not need a column of their own beside the table. */
+
+.fi-page-has-sub-navigation .fi-page-main {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.fi-page-has-sub-navigation .fi-page-sub-navigation-sidebar-ctn {
+    width: 100%;
+}
+
+.fi-page-has-sub-navigation .fi-page-sub-navigation-sidebar,
+.fi-page-has-sub-navigation .fi-page-sub-navigation-sidebar .fi-sidebar-group-items {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+}

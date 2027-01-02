@@ -17,8 +17,8 @@
                     @php($chance = $totalPool > 0 ? ($entry->total_points / $totalPool) * 100 : 0)
                     <tr>
                         <td>{{ $index + 1 }}</td>
-                        <td class="tp-stores__name">{{ $entry->user->username ?? 'Unknown member' }}</td>
-                        <td>{{ $entry->user->email ?? 'N/A' }}</td>
+                        <td class="tp-stores__name">{{ $entry->user?->username ?? 'Unknown member' }}</td>
+                        <td>{{ $entry->user?->email }}</td>
                         <td class="tp-num tp-stores__listed">{{ number_format($entry->total_points) }}</td>
                         <td>
                             <span class="tp-share">
@@ -32,5 +32,5 @@
         </table>
     </div>
 
-    <p class="tp-sub">More points, better chance. Pick the winner yourself or let the draw decide.</p>
+    <p class="tp-sub">More points, better chance.</p>
 @endif

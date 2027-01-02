@@ -2,39 +2,40 @@
 
 namespace App\Filament\Resources\GiveawayResource\Pages;
 
+use App\Filament\Concerns\OpensOneRecord;
 use App\Filament\Resources\GiveawayResource;
-use Filament\Actions;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 
 class EditGiveaway extends EditRecord
 {
+    use OpensOneRecord {
+        getHeaderActions as private openedActions;
+    }
+
     protected static string $resource = GiveawayResource::class;
+
+    protected function siteUrl(): string
+    {
+        return $this->getRecord()->getPublicUrl();
+    }
+
+    protected function loss(): string
+    {
+        $entered = $this->getRecord()->getEntryCount();
+
+        return $entered > 0
+            ? 'With it go the '.number_format($entered).' people who entered, their points and who won. "Cancelled" keeps all of that.'
+            : 'Nobody has entered it.';
+    }
 
     protected function getHeaderActions(): array
     {
         return [
-            Actions\Action::make('viewGiveaway')
-                ->label('View Giveaway')
-                ->icon('heroicon-o-eye')
-                ->url(fn () => $this->record->getPublicUrl())
-                ->openUrlInNewTab(),
-
-            Actions\Action::make('copyLink')
-                ->label('Copy Link')
-                ->icon('heroicon-o-clipboard')
-                ->action(function () {
-                    Notification::make()
-                        ->title('Link copied!')
-                        ->body($this->record->getPublicUrl())
-                        ->success()
-                        ->send();
-                })
-                ->extraAttributes([
-                    'x-on:click' => "navigator.clipboard.writeText('".($this->record?->getPublicUrl() ?? '')."')",
-                ]),
-
-            Actions\DeleteAction::make(),
+            GiveawayResource::drawOne(),
+            GiveawayResource::drawAll(),
+            GiveawayResource::entrants(),
+            GiveawayResource::copyLink(),
+            ...$this->openedActions(),
         ];
     }
 }

@@ -51,15 +51,27 @@ class PageSeo extends Model
         $row = clone $this;
 
         foreach (self::TEXTS as $column) {
-            if (str_contains((string) $row->{$column}, self::GAMES)) {
-                $row->{$column} = str_replace(self::GAMES, self::gamesInWords(), $row->{$column});
-            }
-            if (str_contains((string) $row->{$column}, self::YEAR)) {
-                $row->{$column} = str_replace(self::YEAR, (string) now()->addMonthNoOverflow()->year, $row->{$column});
+            if (filled($row->{$column})) {
+                $row->{$column} = self::words($row->{$column});
             }
         }
 
         return $row;
+    }
+
+    /** One line with its placeholders filled in. */
+    public static function words(string $text): string
+    {
+        if (str_contains($text, self::GAMES)) {
+            $text = str_replace(self::GAMES, self::gamesInWords(), $text);
+        }
+
+        return str_replace(self::YEAR, self::year(), $text);
+    }
+
+    public static function year(): string
+    {
+        return (string) now()->addMonthNoOverflow()->year;
     }
 
     /** "341,000+": rounded down to the thousand, so it is never an overstatement. */

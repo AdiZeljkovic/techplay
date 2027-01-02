@@ -2,76 +2,46 @@
 
 namespace App\Filament\Resources\OrderResource\RelationManagers;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
-use Filament\Forms;
+use App\Models\OrderItem;
 use Filament\Resources\RelationManagers\RelationManager;
-use Filament\Schemas\Schema;
-use Filament\Tables;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\FontWeight;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
+/**
+ * What was bought, to be read and packed. It is a receipt: adding a line here
+ * would change neither the total nor what PayPal was paid.
+ */
 class OrderItemsRelationManager extends RelationManager
 {
     protected static string $relationship = 'items';
 
-    protected static ?string $title = 'Order Items';
-
-    public function form(Schema $schema): Schema
-    {
-        return $schema
-            ->components([
-                Forms\Components\Select::make('product_id')
-                    ->relationship('product', 'name')
-                    ->searchable()
-                    ->required(),
-                Forms\Components\TextInput::make('quantity')
-                    ->numeric()
-                    ->default(1)
-                    ->minValue(1)
-                    ->required(),
-                Forms\Components\TextInput::make('price')
-                    ->numeric()
-                    ->prefix('KM')
-                    ->required(),
-            ]);
-    }
+    protected static ?string $title = 'What was bought';
 
     public function table(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('product'))
+            ->paginated(false)
             ->columns([
-                Tables\Columns\TextColumn::make('product.name')
+                TextColumn::make('product.name')
                     ->label('Product')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('quantity')
+                    ->weight(FontWeight::Medium)
+                    ->grow(),
+                TextColumn::make('quantity')
+                    ->label('How many')
                     ->numeric()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('price')
-                    ->formatStateUsing(fn ($state) => number_format($state, 2).' KM')
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('subtotal')
-                    ->label('Subtotal')
-                    ->getStateUsing(fn ($record) => number_format($record->price * $record->quantity, 2).' KM'),
-            ])
-            // Filament\Actions, not Filament\Tables\Actions — the latter was
-            // emptied when the panel moved to v5 and every one of these classes
-            // moved out of it. Nothing caught it because the shop has never had
-            // an order: this page has not been rendered since the upgrade, and
-            // the first real one would have opened on a fatal.
-            ->headerActions([
-                CreateAction::make(),
-            ])
-            ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->bulkActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                    ->alignment(Alignment::End),
+                TextColumn::make('price')
+                    ->label('Each')
+                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 2).' KM')
+                    ->alignment(Alignment::End),
+                TextColumn::make('subtotal')
+                    ->label('Together')
+                    ->state(fn (OrderItem $record): string => number_format($record->price * $record->quantity, 2).' KM')
+                    ->alignment(Alignment::End),
             ]);
     }
 }
