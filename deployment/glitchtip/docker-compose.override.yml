@@ -1,0 +1,10 @@
+# GlitchTip writes three lines a second about its own schedule and nothing capped
+# the file: 117 MB in three days, and one broken log kept dockerd at a full core.
+x-log: &log
+  driver: json-file
+  options: { max-size: "10m", max-file: "2" }
+services:
+  web: { logging: *log }
+  worker: { logging: *log }
+  migrate: { logging: *log }
+  redis: { logging: *log }

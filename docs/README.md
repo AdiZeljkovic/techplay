@@ -1736,6 +1736,23 @@ u `frontend/` koja nisu u repozitoriju: prazan `children` i `ecosystem.config.js
 bio čitljiv svim lokalnim korisnicima i u njemu su stajali stari Cloudflare token (nije onaj koji se danas
 koristi) i `REVALIDATE` tajna koja jeste današnja.
 
+**Pregled servera 2. 1. 2027.** RAM je zdrav: najmanje slobodno za upotrebu u sedam dana bilo je 1,9 GB od 7,7, bez ijednog
+OOM-a. Najviše procesora, baze i diska nije trošio sajt nego nadzor.
+
+- **Netdata** je mjerila sve svake sekunde i čuvala 2,2 GB historije koju niko ne gleda, a njen modul za
+  PostgreSQL je od 29. 8. potrošio oko devet sati rada baze. Sada mjeri svakih 5 s, čuva najviše oko 400 MB, a
+  moduli koji ovdje ničemu ne služe i modul za bazu su ugašeni (`deployment/netdata/`, instalira se ručno).
+- **Docker logovi imaju granicu** od 2 × 10 MB po kontejneru (`deployment/glitchtip/docker-compose.override.yml`,
+  na serveru u `/opt/glitchtip/`). Ne čitati `docker logs` na fajlu koji je ručno skraćen: dockerd zavrti
+  cijelo jezgro i čitanje ne završi, a proces ostane i kad se SSH prekine.
+- **Obrisano:** npm i pip keš roota, apt keš, slika `postgres:16-alpine` koju ništa ne koristi, ostaci
+  postavki 20 starih kernela. Disk s 22 na 19 GB.
+- **`VACUUM (ANALYZE)`** na velikim tabelama; šest ih nije imalo statistiku.
+- **`games.views`** je u indeksima `games_views_idx` i `games_hub_popularity`, pa nijedan upis pregleda ne može biti
+  HOT: 11,5 miliona izmjena od augusta, svaka prepisuje svih 26 indeksa. Košta oko 40 s baze dnevno, pa nije
+  hitno; riješiti uz čišćenje kataloga.
+- Stare postavke su na serveru u `/root/server-2027-01-02/`.
+
 ## 14. Sigurnost i tajne
 
 - **Sanctum bearer tokeni**, token u `localStorage`. Nema server-side sesije za API.
