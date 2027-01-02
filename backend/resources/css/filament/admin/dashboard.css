@@ -458,73 +458,65 @@ a:hover > .tp-front__title {
 
 /* ══════════════════════════════════════════ the strip above a list ══════ */
 
-/* Only what is late is coloured, here as on the dashboard. */
-.tp-pulse .tp-huge.tp-tone-good {
-    color: var(--tp-lead-ink);
-}
-
-/* One line that introduces the list; it must not push the list off a phone. */
+/* One red line that introduces the list: the gap on the left, the counts on the right. */
 .tp-pulse {
     grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 3rem;
-    padding: 1.125rem 1.5rem;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.375rem 2.5rem;
+    padding: 0.875rem 1.5rem;
+    background-color: var(--tp-plate);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #fff;
+}
+
+.tp-pulse__lead,
+.tp-pulse__figures,
+.tp-pulse__figures > div {
+    display: flex;
+    align-items: baseline;
 }
 
 .tp-pulse__lead {
-    display: grid;
-    grid-template-columns: auto auto;
-    align-items: center;
-    column-gap: 1rem;
+    gap: 0.75rem;
 }
 
-.tp-pulse__lead .tp-huge {
-    grid-row: 1 / span 2;
-    font-size: 2.25rem;
+.tp-pulse__lead strong {
+    font-size: 1.125rem;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
-.tp-pulse__lead .tp-eyebrow {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
-    margin: 0;
-    color: var(--tp-lead-ink);
+.tp-pulse__lead span {
+    font-weight: 500;
 }
 
-.tp-pulse__lead .tp-sub {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: start;
-    margin: 0;
+.tp-pulse :is(.tp-pulse__note, dt) {
+    font-weight: 400;
+    color: rgb(255 255 255 / 0.85);
 }
 
-/* A label over its figure, as on the dashboard. */
 .tp-pulse__figures {
-    display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem 2.5rem;
+    gap: 0.25rem 2rem;
 }
 
-.tp-pulse__figures dt {
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    color: var(--tp-group-ink);
+.tp-pulse__figures > div {
+    gap: 0.5rem;
+    white-space: nowrap;
 }
 
 .tp-pulse__figures dd {
-    margin-top: 0.125rem;
     font-size: 1.125rem;
-    line-height: 1.4;
-    font-weight: 600;
-    color: var(--tp-lead-ink);
+    font-weight: 700;
 }
 
-.tp-pulse__figures dd.tp-tone-warn {
-    color: var(--warning-600);
-}
-
-.dark .tp-pulse__figures dd.tp-tone-warn {
-    color: var(--warning-400);
+/* The habit is the first thing to go when the line would break in two. */
+@media (max-width: 100rem) {
+    .tp-pulse__note {
+        display: none;
+    }
 }

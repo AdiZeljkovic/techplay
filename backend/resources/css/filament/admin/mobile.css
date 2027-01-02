@@ -144,7 +144,11 @@
     }
 
     .tp-pulse {
-        padding: 1rem 1.25rem;
+        padding: 0.875rem 1.25rem;
+    }
+
+    .tp-pulse__figures {
+        column-gap: 1rem;
     }
 
     .tp-huge {
