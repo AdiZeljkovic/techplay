@@ -4,6 +4,7 @@ namespace App\Filament\Components;
 
 use App\Models\Media;
 use App\Services\AltTextService;
+use App\Support\Shot;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
@@ -171,9 +172,7 @@ class MediaPickerFields
                             return new HtmlString('<div class="tp-media-empty">No picture yet. 1200×630 or wider.</div>');
                         }
 
-                        $url = str_starts_with($path, 'http') ? $path : Storage::disk('public')->url($path);
-
-                        return new HtmlString('<div class="tp-media-preview"><img src="'.e($url).'" alt=""></div>');
+                        return new HtmlString('<div class="tp-media-preview"><img src="'.e(Shot::cut($path, 750)).'" alt=""></div>');
                     }),
 
                 Actions::make([

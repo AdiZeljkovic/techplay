@@ -395,4 +395,20 @@ class ContentStudioTest extends TestCase
             ->assertHasNoFormErrors()
             ->assertSee('Leads to other pages of ours');
     }
+
+    /**
+     * The button that copies a picture's address had a double quote in its
+     * script. Filament escapes those with a backslash, HTML does not read one,
+     * so the attribute ended there and the button did nothing.
+     */
+    public function test_the_copy_button_is_a_script_a_browser_can_read(): void
+    {
+        Media::create(['path' => 'media/cover.jpg', 'mime_type' => 'image/jpeg', 'size' => 10]);
+
+        $html = Livewire::test(ListMedia::class)->loadTable()->html();
+
+        $this->assertSame(1, preg_match('/x-on:click="(window\.navigator\.clipboard[^"]*)"/', $html, $found));
+        $this->assertStringContainsString('cover.jpg', $found[1]);
+        $this->assertStringEndsWith('.success().send())', $found[1]);
+    }
 }

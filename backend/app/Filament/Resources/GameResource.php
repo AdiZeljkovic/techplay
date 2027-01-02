@@ -6,6 +6,7 @@ use App\Filament\Components\GameFields;
 use App\Filament\Resources\GameResource\Pages;
 use App\Filament\Resources\GameResource\Pages\ListGames;
 use App\Models\Game;
+use App\Support\Shot;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -268,7 +269,7 @@ class GameResource extends Resource
                 // shown whole in one box, so neither loses its top or its sides.
                 ImageColumn::make('cover_url')
                     ->label('')
-                    ->checkFileExistence(false)
+                    ->state(fn ($record): ?string => Shot::cut($record->cover_url, 256))
                     ->width('7.5rem')
                     ->imageHeight(54)
                     ->imageWidth(96)

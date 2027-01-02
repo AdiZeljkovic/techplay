@@ -4,6 +4,7 @@ namespace App\Filament\Components;
 
 use App\Services\CacheService;
 use App\Services\Readers;
+use App\Support\Shot;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -99,10 +100,7 @@ class ArticleTable
                  */
                 ImageColumn::make('featured_image_url')
                     ->label('')
-                    // Guides keep a path where articles keep an address. Not
-                    // looked up on the disk first: the browser finds out anyway.
-                    ->disk('public')
-                    ->checkFileExistence(false)
+                    ->state(fn ($record): ?string => Shot::cut($record->featured_image_url, 256))
                     ->width('7.5rem')
                     ->imageHeight(54)
                     ->imageWidth(96)

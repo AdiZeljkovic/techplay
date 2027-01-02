@@ -843,7 +843,7 @@ pojavi. 3D sova traži `'wasm-unsafe-eval'` i `blob:`.
 
 ## 7. Admin panel
 
-Filament 5.6.7 (na grani `redizajn` 5.12.7) na `api-beta.techplay.gg/admin`, **24 resursa**, grupisani u
+Filament 5.6.7 (na grani `redizajn` 5.12.7) na `api-beta.techplay.gg/admin`, **15 resursa**, grupisani u
 Content Studio i ostalo.
 
 - **Nema theme paketa.** `viteTheme('resources/css/filament/admin/theme.css')`
@@ -867,6 +867,13 @@ Content Studio i ostalo.
 - **Čitaoci, ne `views`**: `articles.views` raste na svaki zahtjev za stranicu, i robotski (53 naspram 6 stvarnih). Početna, spiskovi
   članaka, zbir iznad njih i „Most read” na samom sajtu broje kroz `App\Services\Readers`, iz `analytics_daily_breakdowns`. Zato dnevno
   brojanje mora ostati uključeno. Ko se vrati drugi dan, broji se ponovo, a brojanje postoji od 9. 9. 2026.
+- **Slike u panelu idu kroz `App\Support\Shot`**, istih pravila kao `frontend/lib/shot.ts`: naši fajlovi kroz `/_next/image` na sajtu
+  (`FRONTEND_URL`), prodavnice u manjoj veličini, ostalo netaknuto. Spiskovi su ranije crtali originale: News 3,2 MB za sličice od 96 px.
+  Nova kolona sa slikom: `->state(fn ($record) => Shot::cut($record->…, 256))`, a širina mora biti jedna iz `Shot::WIDTHS`.
+- **Fontovi panela su naši fajlovi** (`backend/resources/fonts`, `@font-face` u `theme.css`); ranije je svaka stranica čekala fonts.bunny.net.
+- **`/admin/site-settings` je uklonjen** 2. 1. 2027: sirova tabela ključeva koja je zaobilazila provjere stranice Settings.
+- **Dugme koje kopira adresu pravi `CopyAddress`**, nikad ručno: dvostruki navodnik u `alpineClickHandler` prekine atribut, a `x-on:click`
+  kao dodatni atribut se u meniju ne ispiše. Oba dugmeta zato nisu kopirala ništa, a jedno je javljalo da jeste (2. 1. 2027).
 - **Dugmad, datumi i oznake u tabelama su na jednom mjestu**, u `AdminPanelProvider`: pregled, uređivanje, brisanje i otvaranje na sajtu su
   ikone s natpisom na hover, ostalo su mala dugmad s riječju; datum je `1 Jan 2027`, vrijeme 24 sata. Boja je samo na onome što traži
   pažnju. Vrijednost iz baze (`games_completed`) se ispisuje kroz `Words::from()`, a ćelija s rečenicom ili adresom nosi klasu `tp-wide`.

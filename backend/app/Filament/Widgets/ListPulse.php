@@ -22,11 +22,10 @@ use Illuminate\Support\Facades\Cache;
  * - **Comments.** All 19 are `approved`, and no comment has ever held any other
  *   status. A moderation counter there would be a permanent zero — the exact
  *   thing the article lists were just cured of.
- * - **Orders, Products, Reports, Posts, Game Ratings, User Supports.** Zero
+ * - **Orders, Products, Reports, Game Ratings.** Zero
  *   rows each. A header on an empty list is decoration.
- * - **GTA 6 characters, vehicles, weapons; ranks, seasons, roles, categories,
- *   quests, achievements.** Reference and configuration. Nothing about them
- *   moves, so nothing about them is news.
+ * - **Roles and settings.** Configuration. Nothing about them moves, so
+ *   nothing about them is news.
  * - **Users.** Fifty-two rows, three new in a month. Real, but it never changes
  *   what anybody does on that screen.
  *

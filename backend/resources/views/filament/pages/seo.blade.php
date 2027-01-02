@@ -22,7 +22,7 @@
             @forelse ($rows as $row)
                 <article class="tp-seo-row" wire:key="{{ $row['key'] }}">
                     @if ($row['image'])
-                        <img src="{{ $row['image'] }}" alt="" loading="lazy" decoding="async">
+                        <img src="{{ \App\Support\Shot::cut($row['image'], 256) }}" alt="" loading="lazy" decoding="async">
                     @else
                         <span class="tp-seo-row__none"></span>
                     @endif

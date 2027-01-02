@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\GameRatingResource\Pages;
 use App\Models\GameRating;
+use App\Support\Shot;
 use App\Support\TechplayScore;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -117,7 +118,7 @@ class GameRatingResource extends Resource
                 ImageColumn::make('game.cover_url')
                     ->label('')
                     ->visibleFrom('md')
-                    ->checkFileExistence(false)
+                    ->state(fn ($record): ?string => Shot::cut($record->game?->cover_url, 256))
                     ->width('7.5rem')
                     ->imageHeight(54)
                     ->imageWidth(96)

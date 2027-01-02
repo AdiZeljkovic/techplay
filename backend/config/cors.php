@@ -71,7 +71,9 @@ return [
         ],
     )))),
 
-    'allowed_origins_patterns' => [],
+    // The dev box answers under two ports: the built site and the one being
+    // edited. FRONTEND_URL can name only one of them.
+    'allowed_origins_patterns' => env('APP_ENV') === 'local' ? ['#^http://192\.168\.\d+\.\d+:300[01]$#'] : [],
 
     'allowed_headers' => [
         'Content-Type',

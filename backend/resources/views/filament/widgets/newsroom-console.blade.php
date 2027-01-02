@@ -16,7 +16,7 @@
                     <li class="tp-front__item" wire:key="front-{{ $piece['id'] }}">
                         <a href="{{ $piece['url'] }}">
                             @if ($piece['image'])
-                                <img class="tp-front__art" src="{{ $piece['image'] }}" alt="" loading="lazy">
+                                <img class="tp-front__art" src="{{ \App\Support\Shot::cut($piece['image'], 640) }}" alt="" loading="lazy">
                             @else
                                 <span class="tp-front__art"></span>
                             @endif
@@ -78,7 +78,7 @@
                             <span class="tp-read__n">{{ number_format($piece['readers']) }}</span>
                             <span class="tp-read__title">{{ $piece['title'] }}</span>
                             @if ($i === 0 && $piece['image'])
-                                <img class="tp-read__art" src="{{ $piece['image'] }}" alt="" loading="lazy">
+                                <img class="tp-read__art" src="{{ \App\Support\Shot::cut($piece['image'], 256) }}" alt="" loading="lazy">
                             @endif
                         </a>
                     @endforeach

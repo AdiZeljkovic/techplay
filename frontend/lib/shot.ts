@@ -13,6 +13,7 @@ function store(at: URL, src: string, w: number) {
     case "images.igdb.com": return w > 1280 ? src : src.replace(/\/t_(?:original|1080p|720p|screenshot_huge)\//, w <= 400 ? "/t_screenshot_med/" : w <= 750 ? "/t_screenshot_big/" : "/t_720p/");
     case "shared.akamai.steamstatic.com": return w <= 750 ? src.replace(".1920x1080.", ".600x338.") : src;
     case "store-images.s-microsoft.com": at.searchParams.set("q", "80"); at.searchParams.set("w", String(w)); return at.href;
+    case "image.api.playstation.com": at.searchParams.set("w", String(w)); return at.href;
     default: return src;
   }
 }

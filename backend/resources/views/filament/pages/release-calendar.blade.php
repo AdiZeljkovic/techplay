@@ -28,7 +28,7 @@
                 @foreach ([$left, $right] as $game)
                     <div class="tp-dup__game">
                         @if ($game->cover_url)
-                            <img src="{{ $game->cover_url }}" alt="" class="tp-dup__art" loading="lazy" referrerpolicy="no-referrer">
+                            <img src="{{ \App\Support\Shot::cut($game->cover_url, 256) }}" alt="" class="tp-dup__art" loading="lazy" referrerpolicy="no-referrer">
                         @else
                             <span class="tp-dup__art"></span>
                         @endif

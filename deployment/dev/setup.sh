@@ -246,8 +246,10 @@ sub_filter_once off;
 sub_filter_types application/json application/javascript text/javascript text/x-component;
 sub_filter 'http://$IP:8000' 'https://$PUBLIC_HOST';
 sub_filter 'http://$IP:3000' 'https://$PUBLIC_HOST';
+sub_filter 'http://$IP:3001' 'https://$PUBLIC_HOST';
 sub_filter 'http:\\/\\/$IP:8000' 'https:\\/\\/$PUBLIC_HOST';
 sub_filter 'http:\\/\\/$IP:3000' 'https:\\/\\/$PUBLIC_HOST';
+sub_filter 'http:\\/\\/$IP:3001' 'https:\\/\\/$PUBLIC_HOST';
 sub_filter 'http%3A%2F%2F$IP%3A8000' 'https%3A%2F%2F$PUBLIC_HOST';
 CONF
 # A page carries its data as a React stream in which every long text is preceded
@@ -258,8 +260,10 @@ cat > /etc/nginx/techplay/public-name.js <<'NJS'
 const NAMES = [
     ['http://__IP__:8000', 'https://__HOST__'],
     ['http://__IP__:3000', 'https://__HOST__'],
+    ['http://__IP__:3001', 'https://__HOST__'],
     ['http:\\/\\/__IP__:8000', 'https:\\/\\/__HOST__'],
     ['http:\\/\\/__IP__:3000', 'https:\\/\\/__HOST__'],
+    ['http:\\/\\/__IP__:3001', 'https:\\/\\/__HOST__'],
     ['http%3A%2F%2F__IP__%3A8000', 'https%3A%2F%2F__HOST__'],
 ];
 const OPEN = 'self.__next_f.push([1,"', CLOSE = '"])</script>';
@@ -393,6 +397,7 @@ server {
     absolute_redirect off;
     proxy_redirect http://$IP:8000/ /;
     proxy_redirect http://$IP:3000/ /;
+    proxy_redirect http://$IP:3001/ /;
 
     # try_files and not return: nginx runs return before it asks for the password.
     location = /__dev/login {
@@ -427,11 +432,14 @@ server {
         proxy_set_header Accept-Encoding '';
         proxy_set_header X-Real-IP \$http_cf_connecting_ip;
         set \$tp_escaped 'http:\/\/$IP:8000/-';
-        if (\$uri ~ ^/livewire) { set \$tp_escaped 'http:\/\/$IP:8000'; }
+        set \$tp_escaped_site 'http:\/\/$IP:3001/-';
+        if (\$uri ~ ^/livewire) { set \$tp_escaped 'http:\/\/$IP:8000'; set \$tp_escaped_site 'http:\/\/$IP:3001'; }
         sub_filter_once off;
         sub_filter_types application/json;
         sub_filter 'http://$IP:8000' 'https://techplay.adizeljkovic.com';
         sub_filter \$tp_escaped 'https:\/\/techplay.adizeljkovic.com';
+        sub_filter 'http://$IP:3001' 'https://techplay.adizeljkovic.com';
+        sub_filter \$tp_escaped_site 'https:\/\/techplay.adizeljkovic.com';
         proxy_pass http://127.0.0.1:8000;
     }
     # nginx drops the outer proxy_set_header lines as soon as a location has one

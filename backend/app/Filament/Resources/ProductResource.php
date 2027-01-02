@@ -6,6 +6,7 @@ use App\Filament\Components\Split;
 use App\Filament\Components\Words;
 use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Product;
+use App\Support\Shot;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
@@ -116,6 +117,7 @@ class ProductResource extends Resource
             ->columns([
                 ImageColumn::make('image_url')
                     ->label('')
+                    ->state(fn ($record): ?string => Shot::cut($record->image_url, 256))
                     ->width('7.5rem')
                     ->imageHeight(54)
                     ->imageWidth(96)

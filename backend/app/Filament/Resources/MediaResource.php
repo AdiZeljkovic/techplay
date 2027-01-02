@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\CopyAddress;
 use App\Filament\Components\Desk;
 use App\Filament\Resources\MediaResource\Pages;
 use App\Models\Media;
-use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -25,7 +25,6 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
-use Illuminate\Support\Js;
 
 /**
  * The library as pictures on a wall.
@@ -167,15 +166,10 @@ class MediaResource extends Resource
                     ->toggle(),
             ])
             ->recordActions([
-                Action::make('copy_url')
-                    ->label('Copy address')
+                CopyAddress::make('copy_url', 'Copy address', fn (Media $record): string => url($record->url))
                     ->tooltip('Copy address')
                     ->icon('heroicon-o-clipboard')
-                    ->iconButton()
-                    // It opened the picture in a new tab and copied nothing.
-                    ->alpineClickHandler(fn (Media $record) => 'window.navigator.clipboard.writeText('
-                        .Js::from(url($record->url))
-                        .').then(() => new FilamentNotification().title("Address copied").success().send())'),
+                    ->iconButton(),
                 EditAction::make(),
                 static::deleteAction(),
             ])

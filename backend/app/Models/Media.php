@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\ImageDimensionService;
+use App\Support\Shot;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -112,13 +113,10 @@ class Media extends Model
         return $query->where('mime_type', 'like', 'image/%');
     }
 
-    /** The smaller copy where one was made; the picture itself where not. */
+    /** The picture at the size the library draws it. */
     public function getThumbUrlAttribute(): string
     {
-        $disk = Storage::disk('public');
-        $small = pathinfo($this->path, PATHINFO_DIRNAME).'/'.pathinfo($this->path, PATHINFO_FILENAME).'_medium.webp';
-
-        return $disk->url($disk->exists($small) ? $small : $this->path);
+        return (string) Shot::cut($this->path, 384);
     }
 
     /**

@@ -281,6 +281,17 @@ class AdminScreensTest extends TestCase
         $this->assertNotNull($giveaway->fresh()->winner_announced_at);
     }
 
+    public function test_the_link_people_share_can_be_copied(): void
+    {
+        $giveaway = $this->giveaway(['status' => 'active', 'ends_at' => now()->addWeek()]);
+
+        // A double quote inside the script would end the attribute.
+        $html = Livewire::test(ListGiveaways::class)->loadTable()->html();
+        $this->assertSame(1, preg_match('/x-on:click="(window\.navigator\.clipboard[^"]*)"/', $html, $found));
+        $this->assertStringContainsString($giveaway->slug, $found[1]);
+        $this->assertStringEndsWith('.success().send())', $found[1]);
+    }
+
     // ── roles ──
 
     public function test_a_role_the_site_asks_for_by_name_keeps_it(): void

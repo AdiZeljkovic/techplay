@@ -7,6 +7,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\View\ActionsIconAlias;
 use Filament\Actions\ViewAction;
 use Filament\Enums\ThemeMode;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -250,10 +251,10 @@ class AdminPanelProvider extends PanelProvider
 
             /*
              * The site's two faces: Rubik for everything, Barlow Condensed for
-             * the names in the menu. Filament loads the first; the hook below
-             * fetches the second from the same provider.
+             * the names in the menu. Both are files of ours, declared in
+             * theme.css, so there is no stylesheet for Filament to fetch.
              */
-            ->font('Rubik')
+            ->font('Rubik', url: '', provider: LocalFontProvider::class)
 
             // Without this the stylesheet is compiled on every deploy and never
             // sent to a browser.
@@ -267,7 +268,6 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 'panels::head.end',
                 fn () => new HtmlString(<<<'HTML'
-<link rel="stylesheet" href="https://fonts.bunny.net/css?family=barlow-condensed:600&display=swap" />
 <script>
 try {
     if (localStorage.getItem('tp-menu') !== '2027') {
@@ -341,16 +341,15 @@ HTML)
             // Undeclared groups still render, but they queue up after every
             // declared one, no matter what navigationSort their resources carry.
             /*
-             * Seven groups, and the order is the day: what you publish, what
-             * the catalogue holds, who is here, what they earn, what it makes,
-             * how it is found, how it is configured.
+             * Five groups, and the order is the day: what you publish, what the
+             * catalogue holds, who is here, what it makes, how it is set up.
              *
-             * The GTA 6 hub, the GW2 tool and the help centre have no screens
-             * here (owner, 1 January 2027): their rows are edited in code or
-             * with artisan, never by hand, and the menu was paying for them.
+             * What the newsroom does not edit by hand has no screen here (owner,
+             * January 2027): the GTA 6 hub, the GW2 tool, help, ranks and
+             * quests, page SEO, redirects. Those rows are changed with artisan.
              *
-             * A group not listed here lands at the bottom, as Jobs did under a
-             * 'Settings' of its own; PanelToolingTest catches the next one.
+             * A group not listed here lands at the bottom; PanelToolingTest
+             * catches the next one.
              *
              * The three that are opened every day stand open. The rest are
              * folded to their names: a row of every entry is a list to search,
@@ -385,13 +384,13 @@ HTML)
              * alongside anything addressed to them as staff. `AdminAlert` is the
              * class that speaks to them as staff — see App\Notifications.
              *
-             * Polled every 30 seconds rather than pushed. Reverb is running and
+             * Polled once a minute rather than pushed. Reverb is running and
              * could carry these live, but a websocket per open admin tab to
-             * learn about a failed job half a minute sooner is not a trade worth
+             * learn about a failed job a minute sooner is not a trade worth
              * making; the poll is one indexed query.
              */
             ->databaseNotifications()
-            ->databaseNotificationsPolling('30s')
+            ->databaseNotificationsPolling('60s')
 
             ->middleware([
                 EncryptCookies::class,

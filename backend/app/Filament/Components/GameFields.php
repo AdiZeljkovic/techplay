@@ -6,6 +6,7 @@ use App\Filament\Resources\GameResource;
 use App\Models\Article;
 use App\Models\Game;
 use App\Models\Guide;
+use App\Support\Shot;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Placeholder;
@@ -282,7 +283,7 @@ class GameFields
     private static function picture(mixed $url, string $class, string $none): HtmlString
     {
         return new HtmlString(filled($url)
-            ? '<div class="'.$class.'"><img src="'.e($url).'" alt="" loading="lazy" referrerpolicy="no-referrer"></div>'
+            ? '<div class="'.$class.'"><img src="'.e(Shot::cut((string) $url, 640)).'" alt="" loading="lazy" referrerpolicy="no-referrer"></div>'
             : '<div class="tp-media-empty">'.$none.'</div>');
     }
 

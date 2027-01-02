@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\CopyAddress;
 use App\Filament\Components\Split;
 use App\Filament\Components\Words;
 use App\Filament\Resources\GiveawayResource\Pages;
 use App\Models\Giveaway;
 use App\Models\User;
+use App\Support\Shot;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
@@ -418,6 +420,7 @@ class GiveawayResource extends Resource
             ->columns([
                 ImageColumn::make('featured_image')
                     ->label('')
+                    ->state(fn ($record): ?string => Shot::cut($record->featured_image, 256))
                     ->width('7.5rem')
                     ->imageHeight(54)
                     ->imageWidth(96)
@@ -474,20 +477,9 @@ class GiveawayResource extends Resource
 
     public static function copyLink(): Action
     {
-        return Action::make('copyLink')
-            ->label('Copy link')
+        return CopyAddress::make('copyLink', 'Copy link', fn (Giveaway $record): string => $record->getPublicUrl())
             ->icon('heroicon-o-link')
-            ->color('gray')
-            ->action(fn (Giveaway $record) => Notification::make()
-                ->title('Link copied')
-                ->body($record->getPublicUrl())
-                ->success()
-                ->send())
-            ->extraAttributes(fn (Giveaway $record): array => [
-                // json_encode, not quotes glued together: one apostrophe in an
-                // address would take the row's buttons with it.
-                'x-on:click' => 'navigator.clipboard.writeText('.json_encode($record->getPublicUrl()).')',
-            ]);
+            ->color('gray');
     }
 
     public static function entrants(): Action

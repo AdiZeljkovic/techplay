@@ -7,6 +7,7 @@ use App\Filament\Components\Desk;
 use App\Filament\Components\HomepagePin;
 use App\Models\Article;
 use App\Services\Readers;
+use App\Support\Shot;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -56,6 +57,7 @@ class RecentContent extends BaseWidget
             ->columns([
                 ImageColumn::make('featured_image_url')
                     ->label('')
+                    ->state(fn ($record): ?string => Shot::cut($record->featured_image_url, 256))
                     ->imageHeight(54)
                     ->imageWidth(96)
                     ->extraImgAttributes(['class' => 'tp-thumb', 'loading' => 'lazy']),
