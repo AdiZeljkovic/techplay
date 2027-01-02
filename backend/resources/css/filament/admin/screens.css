@@ -76,13 +76,6 @@
     color: var(--tp-lead-ink);
 }
 
-.tp-hintline {
-    display: block;
-    margin-top: 0.5rem;
-    font-size: 0.8125rem;
-    color: var(--tp-label-ink);
-}
-
 /* On a phone the decisions of a row stand under it. Beside it they pushed
    each other off the screen, and the text into a column three words wide. */
 

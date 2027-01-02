@@ -63,7 +63,8 @@ class PanelToolingTest extends TestCase
     /**
      * What is edited in code has no screen here. The owner asked for the help
      * centre, the GTA 6 hub, the Guild Wars 2 tool and the traffic page to go,
-     * and then ranks, achievements and quests.
+     * then ranks, achievements and quests, then page SEO, redirects and
+     * categories.
      */
     public function test_the_panel_does_not_carry_what_is_edited_in_code(): void
     {
@@ -71,7 +72,7 @@ class PanelToolingTest extends TestCase
 
         $back = array_filter(
             [...$panel->getResources(), ...$panel->getPages()],
-            fn (string $entry) => preg_match('/^(Gta6|Gw2|Help|Analytics|Rank|Achievement|Quest)/', class_basename($entry)) === 1,
+            fn (string $entry) => preg_match('/^(Gta6|Gw2|Help|Analytics|Rank|Achievement|Quest|PageSeo|Redirect|Category)/', class_basename($entry)) === 1,
         );
 
         $this->assertSame([], array_values($back));

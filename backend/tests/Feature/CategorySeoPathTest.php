@@ -2,26 +2,20 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\CategoryResource\Pages\EditCategory;
 use App\Models\Category;
 use App\Models\PageSeo;
-use App\Models\User;
 use Database\Seeders\CategorySeoSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
-use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
  * A category's SEO and its page must agree on where the page is.
  *
- * The admin's SEO tab writes into the `page_seo` row for a category's path.
+ * What Google is told about a category is the `page_seo` row for its path.
  * That path is built from the category's type and slug, and the same mapping
  * lives on the front end in `frontend/lib/categories.ts` — two copies that have
  * to say the same thing. `news-gaming` is served at /news/gaming and
- * `tech-tech-news` at /hardware/news; get either wrong and an editor's copy is
+ * `tech-tech-news` at /hardware/news; get either wrong and the wording is
  * saved against a URL nobody visits, which looks exactly like the site ignoring
  * them.
  *
@@ -147,49 +141,5 @@ class CategorySeoPathTest extends TestCase
         $this->getJson('/api/v1/page-seo/'.urlencode('/news/gaming'))
             ->assertOk()
             ->assertJsonPath('meta_title', 'Gaming News 2026');
-    }
-
-    /**
-     * The tab, driven the way a person drives it.
-     *
-     * `page_seo_*` are not columns on `categories`, so if the lift-and-write in
-     * EditCategory ever comes apart this is silent again: the form saves, the
-     * category row is fine, and the wording goes nowhere — which is exactly the
-     * failure the tab had before.
-     */
-    public function test_the_seo_tab_saves_into_the_row_the_page_reads(): void
-    {
-        $this->seed(RolesAndPermissionsSeeder::class);
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
-        $admin = User::factory()->create();
-        $admin->assignRole('Super Admin');
-        $this->actingAs($admin->fresh());
-        Filament::setCurrentPanel(Filament::getPanel('admin'));
-
-        $category = Category::firstOrCreate(
-            ['slug' => 'reviews-indie-gems'],
-            ['name' => 'Indie Gems', 'type' => 'reviews'],
-        );
-
-        Livewire::test(EditCategory::class, ['record' => $category->getKey()])
-            ->fillForm([
-                'page_seo_title' => 'Indie Game Reviews 2026',
-                'page_seo_description' => 'The small releases worth your evening.',
-                'page_seo_noindex' => false,
-            ])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $row = PageSeo::where('page_path', '/reviews/indie-gems')->first();
-
-        $this->assertNotNull($row, 'The SEO tab wrote nowhere.');
-        $this->assertSame('Indie Game Reviews 2026', $row->meta_title);
-        $this->assertSame('The small releases worth your evening.', $row->meta_description);
-
-        // And nothing was written onto the category row itself — the columns
-        // that used to catch this were dropped, so a stray `seo_title` in the
-        // payload would now be a mass-assignment error rather than a silent
-        // write to a dead field.
-        $this->assertArrayNotHasKey('seo_title', $category->fresh()->getAttributes());
     }
 }

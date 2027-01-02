@@ -2,16 +2,12 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\CategoryResource\Pages\CreateCategory;
-use App\Filament\Resources\CategoryResource\Pages\EditCategory;
 use App\Filament\Resources\CommentResource\Pages\EditComment;
 use App\Filament\Resources\GiveawayResource\Pages\EditGiveaway;
 use App\Filament\Resources\GiveawayResource\Pages\ListGiveaways;
 use App\Filament\Resources\OrderResource\Pages\EditOrder;
 use App\Filament\Resources\OrderResource\Pages\ListOrders;
-use App\Filament\Resources\PageSeoResource\Pages\CreatePageSeo;
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
-use App\Filament\Resources\Redirects\Pages\CreateRedirect;
 use App\Filament\Resources\ReportResource\Pages\EditReport;
 use App\Filament\Resources\ReportResource\Pages\ListReports;
 use App\Filament\Resources\Roles\Pages\EditRole;
@@ -25,10 +21,8 @@ use App\Models\GiveawayEntry;
 use App\Models\GiveawayPrizeTier;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\PageSeo;
 use App\Models\Product;
 use App\Models\Rank;
-use App\Models\Redirect;
 use App\Models\Report;
 use App\Models\User;
 use App\Services\RankLadder;
@@ -43,7 +37,7 @@ use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
- * Members, shop, marketing and system: what the screens of the
+ * Members, shop and system: what the screens of the
  * panel may not lose. Each of these was lost, or could be, before 2 Jan 2027.
  */
 class AdminScreensTest extends TestCase
@@ -287,70 +281,7 @@ class AdminScreensTest extends TestCase
         $this->assertNotNull($giveaway->fresh()->winner_announced_at);
     }
 
-    // ── categories, page SEO, redirects, roles ──
-
-    public function test_a_new_category_stands_in_its_section_and_keeps_its_address_when_renamed(): void
-    {
-        $section = $this->section('tech');
-
-        Livewire::test(CreateCategory::class)
-            ->fillForm(['type' => 'tech'])
-            ->fillForm(['name' => 'Mini PCs', 'page_seo_description' => 'Small machines.'])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $category = Category::where('name', 'Mini PCs')->firstOrFail();
-
-        $this->assertSame(['tech-mini-pcs', $section->id], [$category->slug, $category->parent_id]);
-        $this->assertSame('Small machines.', PageSeo::where('page_path', '/hardware/mini-pcs')->value('meta_description'));
-
-        Livewire::test(EditCategory::class, ['record' => $category->getRouteKey()])
-            ->fillForm(['name' => 'Small PCs'])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $this->assertSame('tech-mini-pcs', $category->fresh()->slug);
-    }
-
-    public function test_a_category_with_articles_and_a_whole_section_cannot_be_deleted(): void
-    {
-        $section = $this->section();
-        $full = Category::create(['name' => 'Full', 'slug' => 'news-full', 'type' => 'news', 'parent_id' => $section->id]);
-        $empty = Category::create(['name' => 'Old', 'slug' => 'news-old', 'type' => 'news', 'parent_id' => $section->id]);
-        $this->article($this->admin, $full);
-
-        foreach ([$section, $full, $empty] as $category) {
-            Livewire::test(EditCategory::class, ['record' => $category->getRouteKey()])->callAction(DeleteAction::class);
-        }
-
-        $this->assertModelExists($section);
-        $this->assertModelExists($full);
-        $this->assertModelMissing($empty);
-    }
-
-    public function test_a_long_title_for_google_is_kept_whole(): void
-    {
-        $title = 'Everything we know about the games coming out in {year} and when';
-
-        Livewire::test(CreatePageSeo::class)
-            ->fillForm(['page_path' => '/a-page', 'page_name' => 'A page', 'meta_title' => $title])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $this->assertSame($title, PageSeo::where('page_path', '/a-page')->value('meta_title'));
-    }
-
-    public function test_an_address_is_redirected_once(): void
-    {
-        Redirect::create(['source_url' => '/old', 'target_url' => '/new', 'status_code' => 301, 'is_active' => true]);
-
-        Livewire::test(CreateRedirect::class)
-            ->fillForm(['source_url' => 'old', 'target_url' => '/other', 'status_code' => 301])
-            ->call('create')
-            ->assertHasFormErrors(['source_url']);
-
-        $this->assertSame(1, Redirect::where('source_url', '/old')->count());
-    }
+    // ── roles ──
 
     public function test_a_role_the_site_asks_for_by_name_keeps_it(): void
     {

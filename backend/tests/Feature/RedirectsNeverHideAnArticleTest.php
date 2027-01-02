@@ -2,16 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\Redirects\Pages\CreateRedirect;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Redirect;
 use App\Models\User;
-use Database\Seeders\RolesAndPermissionsSeeder;
-use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
-use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
@@ -105,27 +100,5 @@ class RedirectsNeverHideAnArticleTest extends TestCase
 
         $this->assertSame(['/old', '/older'], $this->sources());
         $this->assertNull($this->leadsTo('/a'));
-    }
-
-    public function test_the_admin_refuses_one_in_front_of_a_published_article(): void
-    {
-        $this->seed(RolesAndPermissionsSeeder::class);
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
-        $admin = User::factory()->create();
-        $admin->assignRole('Super Admin');
-        $this->actingAs($admin->fresh());
-        Filament::setCurrentPanel(Filament::getPanel('admin'));
-
-        $this->article('free-on-gog');
-
-        Livewire::test(CreateRedirect::class)
-            ->fillForm(['source_url' => '/news/free-on-gog', 'target_url' => '/news/elsewhere', 'status_code' => 301])
-            ->call('create')
-            ->assertHasFormErrors(['source_url']);
-
-        Livewire::test(CreateRedirect::class)
-            ->fillForm(['source_url' => '/news/an-old-address', 'target_url' => '/news/free-on-gog', 'status_code' => 301])
-            ->call('create')
-            ->assertHasNoFormErrors();
     }
 }

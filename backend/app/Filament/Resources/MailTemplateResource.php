@@ -31,7 +31,7 @@ class MailTemplateResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return 'SEO & Marketing';
+        return 'System';
     }
 
     public static function getModelLabel(): string
@@ -49,7 +49,7 @@ class MailTemplateResource extends Resource
         return 'Email Wording';
     }
 
-    protected static ?int $navigationSort = 52;
+    protected static ?int $navigationSort = 25;
 
     public static function canCreate(): bool
     {
