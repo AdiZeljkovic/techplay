@@ -1667,8 +1667,7 @@ Objavljeno oko 11 h po našem vremenu, commit `e290e84b`, redoslijedom iz probe.
   **Na serveru je isti dan sklonjeno** (ručno, nije u deployu; objava `3a60ffe0`): `LOG_STACK=daily,telegram`
   → `daily` i `TELEGRAM_ALERT_*` iz `backend/.env`, fajl `/root/.telegram_alerts`, `TELEGRAM_*` iz
   `/etc/techplay-backup.conf`, `storage/logs/telegram-dedup.log`, a u
-  `/etc/netdata/health_alarm_notify.conf` je `SEND_TELEGRAM="NO"` i token prazan. Netdata time ne javlja
-  nikuda: `SEND_DISCORD` je `YES`, ali ni webhook ni primalac nisu upisani. Stari fajlovi su u
+  `/etc/netdata/health_alarm_notify.conf` je tada ugašen Telegram (Netdata je uklonjena 2. 1. 2027). Stari fajlovi su u
   `/root/2026-12-30-telegram-speed/` na serveru. `App\Support\LogStack` ime `telegram` izbacuje iz
   `LOG_STACK` i kad ga `.env` još navodi, jer bi inače svaki upis u log pao s „Log [telegram] is not
   defined". Samog bota kod Telegrama može obrisati samo vlasnik (BotFather).
@@ -1739,14 +1738,15 @@ koristi) i `REVALIDATE` tajna koja jeste današnja.
 **Pregled servera 2. 1. 2027.** RAM je zdrav: najmanje slobodno za upotrebu u sedam dana bilo je 1,9 GB od 7,7, bez ijednog
 OOM-a. Najviše procesora, baze i diska nije trošio sajt nego nadzor.
 
-- **Netdata** je mjerila sve svake sekunde i čuvala 2,2 GB historije koju niko ne gleda, a njen modul za
-  PostgreSQL je od 29. 8. potrošio oko devet sati rada baze. Sada mjeri svakih 5 s, čuva najviše oko 400 MB, a
-  moduli koji ovdje ničemu ne služe i modul za bazu su ugašeni (`deployment/netdata/`, instalira se ručno).
+- **Netdata je uklonjena istog dana** (izbor vlasnika: „to neću da koristim"). Mjerila je sve svake sekunde, čuvala 2,2 GB
+  historije koju niko ne gleda, a njen modul za PostgreSQL je od 29. 8. potrošio oko devet sati rada baze. Skinuti su
+  paketi, repozitorij, korisnik, uloga `netdata` u PostgreSQL-u i nginx `stub_status` na 8081. Server nadzire
+  `techplay-healthcheck` (svakih 5 min), a historiju procesora i RAM-a čuva `sysstat` (`sar -r`, `sar -u`).
 - **Docker logovi imaju granicu** od 2 × 10 MB po kontejneru (`deployment/glitchtip/docker-compose.override.yml`,
   na serveru u `/opt/glitchtip/`). Ne čitati `docker logs` na fajlu koji je ručno skraćen: dockerd zavrti
   cijelo jezgro i čitanje ne završi, a proces ostane i kad se SSH prekine.
 - **Obrisano:** npm i pip keš roota, apt keš, slika `postgres:16-alpine` koju ništa ne koristi, ostaci
-  postavki 20 starih kernela. Disk s 22 na 19 GB.
+  postavki 20 starih kernela. Disk s 22 na 17,5 GB, zajedno s Netdatom.
 - **`VACUUM (ANALYZE)`** na velikim tabelama; šest ih nije imalo statistiku.
 - **`games.views`** je u indeksima `games_views_idx` i `games_hub_popularity`, pa nijedan upis pregleda ne može biti
   HOT: 11,5 miliona izmjena od augusta, svaka prepisuje svih 26 indeksa. Košta oko 40 s baze dnevno, pa nije
