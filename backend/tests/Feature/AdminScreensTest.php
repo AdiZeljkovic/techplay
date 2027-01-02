@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Resources\AchievementResource\Pages\EditAchievement;
 use App\Filament\Resources\CategoryResource\Pages\CreateCategory;
 use App\Filament\Resources\CategoryResource\Pages\EditCategory;
 use App\Filament\Resources\CommentResource\Pages\EditComment;
@@ -12,14 +11,12 @@ use App\Filament\Resources\OrderResource\Pages\EditOrder;
 use App\Filament\Resources\OrderResource\Pages\ListOrders;
 use App\Filament\Resources\PageSeoResource\Pages\CreatePageSeo;
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
-use App\Filament\Resources\RankResource\Pages\EditRank;
 use App\Filament\Resources\Redirects\Pages\CreateRedirect;
 use App\Filament\Resources\ReportResource\Pages\EditReport;
 use App\Filament\Resources\ReportResource\Pages\ListReports;
 use App\Filament\Resources\Roles\Pages\EditRole;
 use App\Filament\Resources\UserResource\Pages\CreateUser;
 use App\Filament\Resources\UserResource\Pages\EditUser;
-use App\Models\Achievement;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Comment;
@@ -34,6 +31,7 @@ use App\Models\Rank;
 use App\Models\Redirect;
 use App\Models\Report;
 use App\Models\User;
+use App\Services\RankLadder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
@@ -45,7 +43,7 @@ use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
- * Members, gamification, shop, marketing and system: what the screens of the
+ * Members, shop, marketing and system: what the screens of the
  * panel may not lose. Each of these was lost, or could be, before 2 Jan 2027.
  */
 class AdminScreensTest extends TestCase
@@ -210,7 +208,7 @@ class AdminScreensTest extends TestCase
         $this->assertSame('resolved', $second->fresh()->status);
     }
 
-    // ── gamification ──
+    // ── ranks, which are edited in code ──
 
     public function test_moving_a_rank_moves_the_members_who_stand_on_it(): void
     {
@@ -219,27 +217,10 @@ class AdminScreensTest extends TestCase
         $member = User::factory()->create(['xp' => 150]);
         $member->forceFill(['xp' => 150, 'rank_id' => $next->id])->save();
 
-        Livewire::test(EditRank::class, ['record' => $next->getRouteKey()])
-            ->fillForm(['min_xp' => 200])
-            ->call('save')
-            ->assertHasNoFormErrors();
+        $next->update(['min_xp' => 200]);
+        $this->assertSame(1, app(RankLadder::class)->reseat());
 
         $this->assertSame($start->id, $member->fresh()->rank_id);
-
-        Livewire::test(EditRank::class, ['record' => $start->getRouteKey()])->callAction(DeleteAction::class);
-        $this->assertModelExists($start);
-    }
-
-    public function test_an_achievement_can_be_put_away(): void
-    {
-        $achievement = Achievement::create(['name' => 'First', 'description' => 'One', 'points' => 10, 'criteria_type' => 'comments', 'criteria_value' => 1]);
-
-        Livewire::test(EditAchievement::class, ['record' => $achievement->getRouteKey()])
-            ->fillForm(['is_hidden' => true])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $this->assertTrue($achievement->fresh()->is_hidden);
     }
 
     // ── shop ──

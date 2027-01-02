@@ -3,8 +3,6 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Settings;
-use App\Filament\Resources\AchievementResource\Pages\EditAchievement;
-use App\Models\Achievement;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\AchievementService;
@@ -16,8 +14,8 @@ use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
- * The badge form offered eight conditions out of twenty, one of which nothing
- * counted: saving "Complete 10 games" meant choosing something else first.
+ * What the panel, or a migration, can ask for is something the site can do: a
+ * badge's condition was once one that nothing counted.
  */
 class AdminOffersOnlyWhatWorksTest extends TestCase
 {
@@ -41,18 +39,6 @@ class AdminOffersOnlyWhatWorksTest extends TestCase
         $types = array_keys(AchievementService::CONDITIONS);
 
         $this->assertEqualsCanonicalizing($types, array_keys(app(AchievementService::class)->currentValues(User::factory()->create(), $types)));
-    }
-
-    public function test_editing_a_badge_keeps_its_condition(): void
-    {
-        $badge = Achievement::create(['name' => 'Ten Done', 'points' => 10, 'criteria_type' => 'games_completed', 'criteria_value' => 10]);
-
-        Livewire::test(EditAchievement::class, ['record' => $badge->getRouteKey()])
-            ->fillForm(['name' => 'Ten Finished'])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $this->assertSame(['Ten Finished', 'games_completed'], [$badge->fresh()->name, $badge->fresh()->criteria_type]);
     }
 
     public function test_the_settings_page_saves_without_the_retired_fields(): void

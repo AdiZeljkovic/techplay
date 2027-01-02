@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\GameResource;
 use App\Filament\Resources\GameResource\Pages\ListGames;
-use App\Filament\Resources\QuestResource\Pages\ListQuests;
 use App\Models\User;
 use Croustibat\FilamentJobsMonitor\Models\QueueMonitor;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -40,23 +39,6 @@ class PanelToolingTest extends TestCase
     }
 
     /**
-     * Forty-two quests over seven columns and not one of them could be ordered
-     * by anything — so "which quest pays the most" had no answer on the screen
-     * that lists quests.
-     */
-    public function test_the_quest_list_can_be_ordered(): void
-    {
-        // Through the page, not a hand-built table: the page is what a browser
-        // gets, and building a Filament table outside one means implementing a
-        // contract just to ask a question about a column.
-        $columns = Livewire::test(ListQuests::class)->instance()->getTable()->getColumns();
-
-        $sortable = array_filter($columns, fn ($column) => $column->isSortable());
-
-        $this->assertGreaterThanOrEqual(3, count($sortable), 'the quest list must be orderable');
-    }
-
-    /**
      * A group the panel does not list still draws, at the very bottom: Jobs sat
      * there alone under "Settings" for months.
      */
@@ -80,7 +62,8 @@ class PanelToolingTest extends TestCase
 
     /**
      * What is edited in code has no screen here. The owner asked for the help
-     * centre, the GTA 6 hub, the Guild Wars 2 tool and the traffic page to go.
+     * centre, the GTA 6 hub, the Guild Wars 2 tool and the traffic page to go,
+     * and then ranks, achievements and quests.
      */
     public function test_the_panel_does_not_carry_what_is_edited_in_code(): void
     {
@@ -88,7 +71,7 @@ class PanelToolingTest extends TestCase
 
         $back = array_filter(
             [...$panel->getResources(), ...$panel->getPages()],
-            fn (string $entry) => preg_match('/^(Gta6|Gw2|Help|Analytics)/', class_basename($entry)) === 1,
+            fn (string $entry) => preg_match('/^(Gta6|Gw2|Help|Analytics|Rank|Achievement|Quest)/', class_basename($entry)) === 1,
         );
 
         $this->assertSame([], array_values($back));

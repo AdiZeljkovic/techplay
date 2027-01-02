@@ -356,13 +356,12 @@ HTML)
              *
              * The three that are opened every day stand open. The rest are
              * folded to their names: a row of every entry is a list to search,
-             * seven names is a menu.
+             * six names is a menu.
              */
             ->navigationGroups([
                 NavigationGroup::make('Content Studio'),
                 NavigationGroup::make('Game Database'),
                 NavigationGroup::make('Community'),
-                NavigationGroup::make('Gamification')->collapsed(),
                 NavigationGroup::make('Shop & Monetization')->collapsed(),
                 NavigationGroup::make('SEO & Marketing')->collapsed(),
                 NavigationGroup::make('System')->collapsed(),

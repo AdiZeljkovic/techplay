@@ -919,7 +919,7 @@ Content Studio i ostalo.
 - **Ono na šta vode tuđi linkovi ne mijenja adresu iz panela.** Slug kategorije, nagradne igre i proizvoda upiše se samo pri otvaranju, a
   korisničko ime ostaje kakvo je. Kategorija sa člancima i kupljen proizvod se ne daju obrisati: `Concerns/OpensOneRecord::kept()` kaže zašto.
 - **Nova kategorija treba i stranicu na sajtu**, koja se dodaje u kodu. Ekran to piše. Sekcija se bira pri otvaranju i upisuje u `parent_id`.
-- **Promjena praga ranka preračuna članove** (`Services/RankLadder`); bez toga su ostajali na starom ranku do sljedećeg XP-a.
+- **Migracija koja mijenja prag ranka poslije toga zove `app(RankLadder::class)->reseat()`**; bez toga članovi ostaju na starom ranku do sljedećeg XP-a.
 - **Uloge koje kod zove po imenu su zaključane** (Super Admin, Admin, Editor-in-Chief, Managing Editor, Editor, Journalist, Moderator), a uloga
   koju neko ima se ne briše.
 - **Izvlačenje nagrade gleda `winner_announced_at`, a ne status.** Ručno zatvorena igra se zato može izvući, a izvučena se ne nudi ponovo.
@@ -933,7 +933,7 @@ Content Studio i ostalo.
 - **Broj uz „Filters” je na `$livewire->getTable()`**, ne na stranici. Filament uvijek ispiše i nulu; `theme.css` sakrije sivu značku.
 - **Grupe u meniju** su zatvorene osim Content Studio, Game Database i Community. Izbor pamti pregledač.
 - Tema je u `localStorage` pod `filament:theme:mode`. Čuva `AdminHomeTest`.
-- **GTA 6, Guild Wars 2, pomoć i Analytics nemaju ekran** (vlasnik, 1. 1. 2027.). Stranice, API, tabele i politike su ostale, a sadržaj
+- **GTA 6, Guild Wars 2, pomoć, Analytics, rankovi, postignuća i questovi nemaju ekran** (vlasnik, 1. i 2. 1. 2027.). Stranice, API, tabele i politike su ostale, a sadržaj
   se mijenja iz koda: kroz model (`HelpArticle`, `Gta6Vehicle`, `Gw2Guide` …), nikad query builderom, jer observeri osvježe sajt.
   Redovi se ne upisuju rukom na serveru bez traga: ili migracija ili `gw2:confirm`.
 

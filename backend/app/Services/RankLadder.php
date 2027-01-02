@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\DB;
  * `users.rank_id` is worked out when somebody earns something, so moving a
  * threshold or removing a rank left people on the old one, or on one that was
  * gone, until they next earned. One statement and no model events: nobody
- * climbed anything, so nobody is congratulated.
+ * climbed anything, so nobody is congratulated. Ranks have no screen in the
+ * panel: the migration that changes one calls this after it.
  */
 class RankLadder
 {

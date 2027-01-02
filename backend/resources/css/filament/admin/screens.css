@@ -62,17 +62,6 @@
     color: var(--tp-lead-ink);
 }
 
-.tp-badgeart {
-    display: flex;
-    justify-content: center;
-}
-
-.tp-badgeart img {
-    width: 7rem;
-    height: 7rem;
-    object-fit: contain;
-}
-
 .tp-tags {
     display: flex;
     flex-wrap: wrap;
