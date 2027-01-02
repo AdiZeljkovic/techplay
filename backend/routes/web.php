@@ -82,7 +82,7 @@ Route::get('/help/sitemap.xml', [SitemapController::class, 'helpSitemap'])
 
 // Dynamic robots.txt from admin panel
 Route::get('/robots.txt', function () {
-    $content = SiteSetting::get('seo_robots_txt_content', SitemapController::ROBOTS);
+    $content = SiteSetting::get('seo_robots_txt_content') ?: SitemapController::ROBOTS;
 
     // Where the sitemap lives — and it has to be the site's own hostname.
     //

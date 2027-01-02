@@ -1,10 +1,12 @@
 /* What the About page says. The page is built to the owner's own mockup of 2026-12-27, and the words are the mockup's.
    Numbers (writers, articles, games, studios) are counted by the server and set into the sentences by the page. */
 
-/* The company behind the site, once. The Impressum, Contact, About and the footer read it from here; the legal documents spell it out
-   in legal/docs.json, and the admin's organisation settings feed the same facts to search engines. */
-export const PUBLISHER = { name: "Futura Digital LLC", street: "75 E 3rd St, Ste 7", town: "Sheridan, WY 82801", land: "United States" };
+/* The company behind the site, its newsroom and its phone. The admin's Settings page is where they are changed (lib/site.ts reads
+   it); what stands here is used when the API does not answer, and is what the legal documents in legal/docs.json are written with. */
+export const PUBLISHER = { name: "Futura Digital LLC", street: "75 E 3rd St, Ste 7", city: "Sheridan", region: "WY", postal: "82801", country: "US" };
 export const NEWSROOM = "Sarajevo, Bosnia and Herzegovina";
+export const PHONE = "+387 62 574 783";
+export const SINCE = "2021";
 
 export const HERO = {
   eye: "About TechPlay",
@@ -23,11 +25,11 @@ export const NAV: [string, string][] = [
   ["Contact", "#contact"],
 ];
 
-/* {n} is the number of writers, written out. The first paragraph is the mockup's. The second was added on 2026-12-27, when the
+/* {n} is the number of writers, written out; {city}, {since} and {company} come from the settings. The first paragraph is the mockup's. The second was added on 2026-12-27, when the
    owner asked for more text here; each of its statements is one the live About and Advertise pages already make. */
 export const WHO = {
   head: "Who we are",
-  text: "We\u2019re a team of {n} writers and editors based in Sarajevo. Since 2021, we\u2019ve covered games and hardware for readers around the world.",
+  text: "We\u2019re a team of {n} writers and editors based in {city}. Since {since}, we\u2019ve covered games and hardware for readers around the world.",
   more: "TechPlay is independent. No game publisher stands behind it, every story carries its writer\u2019s name, and every review is scored on one published scale of 1 to 10. Beside the newsroom we build the platform: a database of games and studios, and a free library that reads your games from five stores into one place.",
   alt: "A black TechPlay notebook with a red band, a pen, a white gamepad and a keyboard on a dark desk",
 };
@@ -53,6 +55,8 @@ export const LEADS: string[] = [CHIEF, "Managing Editor"];
 /* the role shown for a writer the server returns without one */
 export const NO_ROLE = "Contributor";
 export const MAIL = "redakcija@techplay.gg";
+/* the inboxes the site uses until others are entered under Settings */
+export const MAILS = { editorial: MAIL, marketing: "marketing@techplay.gg", support: "support@techplay.gg", privacy: "privacy@techplay.gg" };
 export const JOIN = { head: "Write for us", text: "Send your pitch to the editors." };
 
 export const BASE = {
@@ -85,7 +89,7 @@ export const PRACTICE: { name: string; text: string }[] = [
   { name: "Written by people", text: "We do not use AI to write our articles or reviews. The name on a review belongs to the person who played the game." },
 ];
 export const FIRM: { name: string; text: string; more: [string, string] }[] = [
-  { name: "Publisher & ownership", text: "Futura Digital LLC publishes TechPlay and looks after hosting, legal matters and partnerships. The newsroom works from Sarajevo.", more: ["Company details", "/impressum"] },
+  { name: "Publisher & ownership", text: "{company} publishes TechPlay and looks after hosting, legal matters and partnerships. The newsroom works from {city}.", more: ["Company details", "/impressum"] },
   { name: "How we\u2019re funded", text: "Advertising pays for TechPlay. It does not buy a say in a review or its score.", more: ["Advertise with us", "/marketing"] },
 ];
 
@@ -111,8 +115,8 @@ export const TOUCH = {
   alt: "The TechPlay mark as a red sign standing on a dark floor",
 };
 /* the three desks and what each one handles, as the Contact page lists them */
-export const INBOX: [string, string, string][] = [
-  ["Editorial", "News tips, review requests, press releases and corrections.", "redakcija@techplay.gg"],
-  ["Partnerships", "Advertising, sponsorships and partnerships, kept separate from the newsroom.", "marketing@techplay.gg"],
-  ["Support", "Account problems, a library that will not sync, anything that is broken.", "support@techplay.gg"],
+export const INBOX: [string, string, keyof typeof MAILS][] = [
+  ["Editorial", "News tips, review requests, press releases and corrections.", "editorial"],
+  ["Partnerships", "Advertising, sponsorships and partnerships, kept separate from the newsroom.", "marketing"],
+  ["Support", "Account problems, a library that will not sync, anything that is broken.", "support"],
 ];

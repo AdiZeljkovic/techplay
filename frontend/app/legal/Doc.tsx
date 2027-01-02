@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import docs from "./docs.json";
 import { Choice } from "./Choice";
+import { getSite, legal } from "@/lib/site";
 import { Btn, Hero, LEGAL, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
 
 type D = { id: string; title: string; description: string; updated: string; points: string[]; sections: { n: string | null; title: string; html: string; choice?: boolean }[] };
@@ -9,11 +10,13 @@ const words = (d: D) => d.sections.reduce((n, s) => n + s.html.replace(/<[^>]+>/
 
 /* A legal page in the company pages' language: the title and the three facts about the text in the head, the legal family as the
    row under it, up to four things worth knowing as tiles, then the text with its list of sections beside it. The words live in
-   docs.json and describe what the code does (see docs/README.md, Pravne stranice): change them when the code changes. A section
+   docs.json and describe what the code does (see docs/README.md, Pravne stranice): change them when the code changes. The company, its address and the inboxes in
+   them follow the admin's Settings (lib/site.ts). A section
    marked `choice` carries the button that opens Google's consent message again. */
-export function LegalDoc({ id }: { id: "privacy" | "terms" | "cookies" }) {
-  const d = (docs as D[]).find((x) => x.id === id)!;
-  const mail = [...d.sections].reverse().map((s) => s.html.match(/mailto:([^"?]+)/)?.[1]).find(Boolean) ?? "redakcija@techplay.gg";
+export async function LegalDoc({ id }: { id: "privacy" | "terms" | "cookies" }) {
+  const site = await getSite(), doc = (docs as D[]).find((x) => x.id === id)!;
+  const d = { ...doc, sections: doc.sections.map((s) => ({ ...s, html: legal(s.html, site) })) };
+  const mail = [...d.sections].reverse().map((s) => s.html.match(/mailto:([^"?]+)/)?.[1]).find(Boolean) ?? site.mail.editorial;
   return (
     <main id="main" className="co abt cpg">
       <Hero eye="Legal" title={d.title} lede={d.description} meta={[`Last updated ${d.updated}`, `${d.sections.length} sections`, `${Math.max(1, Math.round(words(d) / 230))} min read`]} />

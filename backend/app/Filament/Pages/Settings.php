@@ -3,56 +3,42 @@
 namespace App\Filament\Pages;
 
 use App\Models\SiteSetting;
+use Closure;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
+use Filament\Pages\Concerns\HasUnsavedDataChangesAlert;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Cache;
 
 /**
- * Every setting the site has, on one screen.
+ * What TechPlay says about itself, in one place.
  *
- * There were three. **Site Settings** was the raw table — columns `key`,
- * `group`, `value`, `type` — so changing the site's name meant finding the row
- * whose key read `site_name` and typing into a string field called `value`,
- * with the type column offering `text` or `boolean` and no clue which the row
- * wanted. **Ultimate SEO** and **Social Media** were proper forms over subsets
- * of the same 44 rows, which meant two screens knew how to edit a setting
- * properly and one screen could edit any of them badly.
+ * Every field here is read by the site, and each one says where its value
+ * shows. The pages used to carry most of it in their own code: three inboxes,
+ * the phone, the address, the Discord invite in nine files. This form could be
+ * changed and only a search engine would have noticed. `lib/site.ts` in the
+ * frontend is the other half; a field belongs on this page only when that file
+ * reads it.
  *
- * All three wrote to `site_settings`. Nothing said which one to use.
- *
- * ── How a value is stored ────────────────────────────────────────────────
- *
- * The `value` column is a string for everything, so a boolean has to be written
- * deliberately: PHP casts `false` to the **empty string**, not to `'0'`, and an
- * empty string is not what anybody reading this table later will expect to
- * find. `writeSetting()` writes `'1'` or `'0'` and says which type it is.
- *
- * Every field also declares the group it belongs to rather than inheriting
- * `SiteSetting::set()`'s default of `general` — which is how the `socials`
- * group would have quietly migrated out of existence on the first save.
- *
- * Maintenance mode used to be the dangerous value on this page. It is gone:
- * the middleware that read it was deleted months ago along with
- * `/coming-soon`, and the setting outlived both, still toggleable and wired to
- * nothing. If the site ever needs to be taken down deliberately, `php artisan
- * down` and nginx both do it without a database round trip on every request.
+ * A value is a string in the table whatever it is, and only what was changed
+ * is written, so one corrected letter does not clear every page twice over.
  */
 class Settings extends Page implements HasForms
 {
+    use HasUnsavedDataChangesAlert;
     use InteractsWithForms;
-
-    protected string $view = 'filament.pages.settings';
 
     public ?array $data = [];
 
@@ -64,52 +50,82 @@ class Settings extends Page implements HasForms
 
     protected static ?string $title = 'Settings';
 
+    /** key => the group it is stored under */
+    public const KEYS = [
+        'site_name' => 'general',
+        'footer_text' => 'general',
+        'seo_meta_description' => 'general',
+        'seo_og_image_default' => 'general',
+
+        'email_editorial' => 'contact',
+        'email_marketing' => 'contact',
+        'email_support' => 'contact',
+        'email_privacy' => 'contact',
+        'contact_form_to' => 'contact',
+        'phone' => 'contact',
+        'newsroom' => 'contact',
+
+        'seo_organization_legal_name' => 'general',
+        'seo_organization_founding_year' => 'general',
+        'seo_organization_logo' => 'general',
+        'seo_address_street' => 'general',
+        'seo_address_city' => 'general',
+        'seo_address_region' => 'general',
+        'seo_address_postal' => 'general',
+        'seo_address_country' => 'general',
+        'advertise_visits' => 'general',
+
+        'discord_url' => 'socials',
+        'facebook_url' => 'socials',
+        'instagram_url' => 'socials',
+        'youtube_url' => 'socials',
+        'tiktok_url' => 'socials',
+        'bluesky_url' => 'socials',
+        'twitter_url' => 'socials',
+        'seo_social_twitter' => 'general',
+
+        'seo_title_separator' => 'general',
+        'seo_twitter_card_type' => 'general',
+        'seo_organization_type' => 'general',
+        'seo_google_verification' => 'general',
+        'seo_bing_verification' => 'general',
+        'seo_indexnow_key' => 'general',
+        'seo_robots_txt_content' => 'general',
+    ];
+
     public static function canAccess(): bool
     {
         return auth()->user()?->isAdmin() ?? false;
     }
 
-    /**
-     * Keys stored as booleans, and therefore written as '1' or '0'.
-     *
-     * The column is a string for everything, so this list is the only thing
-     * that keeps a toggle from writing an empty string and a later reader from
-     * having to guess whether '' meant false or meant nobody ever set it.
-     *
-     * Empty: maintenance mode, the six indexing toggles and the live chat
-     * switch are gone, each because nothing read it. The list stays because the
-     * next boolean setting belongs in it, and finding that out the hard way
-     * costs an afternoon.
-     */
-    private const BOOLEANS = [];
-
-    /** Keys that live in the `socials` group. Everything else is `general`. */
-    private const SOCIALS_GROUP = [
-        'facebook_url',
-        'instagram_url',
-        'twitter_url',
-        'youtube_url',
-        'tiktok_url',
-        'discord_url',
-    ];
-
     public function mount(): void
     {
-        $stored = SiteSetting::all()->pluck('value', 'key');
+        $stored = SiteSetting::whereIn('key', array_keys(self::KEYS))->pluck('value', 'key');
 
-        $state = [];
-        foreach ($this->keys() as $key) {
-            $value = $stored[$key] ?? null;
-            $state[$key] = in_array($key, self::BOOLEANS, true)
-                ? in_array((string) $value, ['1', 'true'], true)
-                : $value;
-        }
+        $this->form->fill(collect(self::KEYS)->map(fn (string $group, string $key) => $stored[$key] ?? null)->all());
+    }
 
-        $this->form->fill($state);
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            Form::make([EmbeddedSchema::make('form')])
+                ->id('form')
+                ->livewireSubmitHandler('save')
+                ->footer([
+                    Actions::make([
+                        Action::make('save')
+                            ->label('Save settings')
+                            ->submit('save')
+                            ->keyBindings(['mod+s']),
+                    ])->sticky()->key('form-actions'),
+                ]),
+        ]);
     }
 
     public function form(Schema $schema): Schema
     {
+        $two = ['default' => 1, 'md' => 2];
+
         return $schema
             ->components([
                 Tabs::make('settings')
@@ -117,125 +133,146 @@ class Settings extends Page implements HasForms
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make('Site')
-                            ->icon('heroicon-o-home')
                             ->schema([
                                 TextInput::make('site_name')
                                     ->label('Site name')
-                                    ->maxLength(60),
-                            ]),
-
-                        Tab::make('SEO')
-                            ->icon('heroicon-o-magnifying-glass')
-                            ->schema([
+                                    ->required()
+                                    ->maxLength(60)
+                                    ->helperText('After the title of every page in Google.'),
+                                Textarea::make('footer_text')
+                                    ->label('Line under the logo in the footer')
+                                    ->required()
+                                    ->rows(2)
+                                    ->autosize()
+                                    ->maxLength(160),
                                 Textarea::make('seo_meta_description')
-                                    ->label('Default meta description')
+                                    ->label('Description for search engines')
+                                    ->required()
                                     ->rows(3)
+                                    ->autosize()
                                     ->maxLength(320)
-                                    ->helperText('Used on any page that has not written its own.'),
-
-                                Grid::make(2)->schema([
-                                    TextInput::make('seo_title_separator')
-                                        ->label('Title separator')
-                                        ->maxLength(5)
-                                        ->helperText('Between the page title and the site name.'),
-
-                                    Select::make('seo_twitter_card_type')
-                                        ->label('Twitter card')
-                                        ->options([
-                                            'summary' => 'summary',
-                                            'summary_large_image' => 'summary_large_image',
-                                        ]),
-                                ]),
-
-                                FileUpload::make('seo_og_image_default')
-                                    ->label('Default share image')
-                                    ->image()
-                                    ->directory('seo')
-                                    ->helperText('Used when an article has no image of its own. 1200×630 works everywhere.'),
+                                    ->helperText('For a page that has no description of its own. Google shows about 155 characters.'),
+                                self::picture('seo_og_image_default')
+                                    ->label('Picture for shared links')
+                                    ->helperText('On Facebook, X and Discord, when the page that is shared has no picture of its own. 1200×630.'),
                             ]),
 
-                        /*
-                         * Six toggles used to sit above this — no-index search,
-                         * archives, categories and tags, plus two sitemap
-                         * switches. Every one was stored and none was ever read:
-                         * `lib/seo.ts` emitted no robots directive at all, and
-                         * the sitemap routes never consulted a setting. A switch
-                         * that reports the opposite of what it does is worse
-                         * than no switch, so they are gone.
-                         *
-                         * What stays is the one thing on this tab that is live.
-                         */
-                        Tab::make('Robots')
-                            ->icon('heroicon-o-eye-slash')
+                        Tab::make('Contact')
                             ->schema([
-                                Textarea::make('seo_robots_txt_content')
-                                    ->label('robots.txt')
-                                    ->rows(10)
-                                    ->helperText('Served verbatim at techplay.gg/robots.txt.')
-                                    ->extraInputAttributes(['class' => 'font-mono text-sm']),
+                                Grid::make($two)->schema([
+                                    self::mailbox('email_editorial', 'Editorial e-mail')
+                                        ->helperText('Contact, About, Impressum, Terms and the rating page.'),
+                                    self::mailbox('email_marketing', 'Advertising e-mail')
+                                        ->helperText('Contact, About and Advertise.'),
+                                    self::mailbox('email_support', 'Support e-mail')
+                                        ->helperText('Contact, About and Terms.'),
+                                    self::mailbox('email_privacy', 'Privacy e-mail')
+                                        ->helperText('Privacy and Cookies.'),
+                                    self::mailbox('contact_form_to', 'Messages from the contact form go to')
+                                        ->helperText('Not shown anywhere on the site.'),
+                                    TextInput::make('phone')
+                                        ->label('Phone')
+                                        ->tel()
+                                        ->telRegex('/^\+?[\d\s()\/-]{6,30}$/')
+                                        ->helperText('Contact and Impressum. Leave it empty to show no phone.'),
+                                    TextInput::make('newsroom')
+                                        ->label('Newsroom')
+                                        ->required()
+                                        ->maxLength(120)
+                                        ->placeholder('City, Country')
+                                        ->helperText('About, Contact and Impressum.'),
+                                ]),
                             ]),
 
-                        Tab::make('Verification')
-                            ->icon('heroicon-o-shield-check')
+                        Tab::make('Company')
                             ->schema([
-                                Grid::make(2)->schema([
-                                    TextInput::make('seo_google_verification')->label('Google Search Console'),
-                                    TextInput::make('seo_bing_verification')->label('Bing Webmaster'),
+                                Grid::make($two)->schema([
+                                    TextInput::make('seo_organization_legal_name')
+                                        ->label('Company')
+                                        ->required()
+                                        ->maxLength(120)
+                                        ->helperText('Impressum, Contact, About and the legal pages.'),
+                                    TextInput::make('seo_organization_founding_year')
+                                        ->label('TechPlay since')
+                                        ->required()
+                                        ->integer()
+                                        ->minValue(1990)
+                                        ->maxValue((int) now()->year)
+                                        ->helperText('The year in the footer and on About.'),
                                 ]),
-
-                                TextInput::make('seo_indexnow_key')
-                                    ->label('IndexNow key')
-                                    ->helperText('Live. Bing and Yandex are pinged with this key on every publish, and the key file is served from the site root.'),
-                            ]),
-
-                        Tab::make('Organization')
-                            ->icon('heroicon-o-building-office')
-                            ->schema([
-                                Grid::make(2)->schema([
-                                    TextInput::make('seo_organization_name')->label('Name'),
-                                    TextInput::make('seo_organization_legal_name')->label('Legal name'),
-                                    Select::make('seo_organization_type')
-                                        ->label('Schema.org type')
-                                        ->options([
-                                            'NewsMediaOrganization' => 'NewsMediaOrganization',
-                                            'Organization' => 'Organization',
-                                            'Corporation' => 'Corporation',
-                                        ]),
-                                    TextInput::make('seo_organization_founding_year')->label('Founded'),
+                                Grid::make(['default' => 1, 'md' => 6])->schema([
+                                    TextInput::make('seo_address_street')->label('Street')->required()->maxLength(120)->columnSpan(['md' => 6]),
+                                    TextInput::make('seo_address_city')->label('City')->required()->maxLength(80)->columnSpan(['md' => 2]),
+                                    TextInput::make('seo_address_region')->label('State or region')->maxLength(40)->columnSpan(['md' => 1]),
+                                    TextInput::make('seo_address_postal')->label('Postal code')->maxLength(20)->columnSpan(['md' => 1]),
+                                    Select::make('seo_address_country')
+                                        ->label('Country')
+                                        ->required()
+                                        ->searchable()
+                                        ->options(self::countries())
+                                        ->columnSpan(['md' => 2]),
                                 ]),
-
-                                FileUpload::make('seo_organization_logo')
-                                    ->label('Logo')
-                                    ->image()
-                                    ->directory('seo'),
-
-                                Grid::make(4)->schema([
-                                    TextInput::make('seo_address_street')->label('Street')->columnSpan(2),
-                                    TextInput::make('seo_address_city')->label('City'),
-                                    TextInput::make('seo_address_postal')->label('Postal code'),
-                                ]),
-
-                                TextInput::make('seo_address_country')
-                                    ->label('Country')
-                                    ->maxLength(2)
-                                    ->helperText('Two-letter code, e.g. BA.'),
+                                TextInput::make('advertise_visits')
+                                    ->label('Visits a year')
+                                    ->integer()
+                                    ->minValue(0)
+                                    ->helperText('The figure advertisers read on Advertise with us. Leave it empty to show none.'),
+                                self::picture('seo_organization_logo')
+                                    ->label('Logo for Google')
+                                    ->helperText('Square, at least 112×112, and readable on white. Beside TechPlay in search results. The logo in the header is part of the design.'),
                             ]),
 
                         Tab::make('Social')
-                            ->icon('heroicon-o-share')
                             ->schema([
-                                Grid::make(2)->schema([
-                                    TextInput::make('facebook_url')->label('Facebook')->url(),
-                                    TextInput::make('instagram_url')->label('Instagram')->url(),
-                                    TextInput::make('twitter_url')->label('X / Twitter')->url(),
-                                    TextInput::make('youtube_url')->label('YouTube')->url(),
-                                    TextInput::make('tiktok_url')->label('TikTok')->url(),
-                                    TextInput::make('discord_url')->label('Discord')->url(),
+                                Grid::make($two)->schema([
+                                    self::network('discord_url', 'Discord', ['discord.gg', 'discord.com'])
+                                        ->required()
+                                        ->helperText('Every Discord button on the site. Use an invite that does not expire.'),
+                                    self::network('facebook_url', 'Facebook', ['facebook.com']),
+                                    self::network('instagram_url', 'Instagram', ['instagram.com']),
+                                    self::network('youtube_url', 'YouTube', ['youtube.com']),
+                                    self::network('tiktok_url', 'TikTok', ['tiktok.com']),
+                                    self::network('bluesky_url', 'Bluesky', ['bsky.app']),
+                                    self::network('twitter_url', 'X', ['x.com', 'twitter.com'])
+                                        ->helperText('A network with no address has no icon in the footer.'),
+                                    TextInput::make('seo_social_twitter')
+                                        ->label('X account named on shared links')
+                                        ->placeholder('@TechPlayGG')
+                                        ->regex('/^@?\w{1,15}$/')
+                                        ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? '@'.ltrim($state, '@') : null),
                                 ]),
+                            ]),
 
-                                TextInput::make('seo_social_twitter')
-                                    ->label('X handle')
-                                    ->helperText('With the @. Named as the site on every card shared to X.'),
+                        Tab::make('Search engines')
+                            ->schema([
+                                Grid::make(['default' => 1, 'md' => 3])->schema([
+                                    TextInput::make('seo_title_separator')
+                                        ->label('Between a title and the site name')
+                                        ->maxLength(5),
+                                    Select::make('seo_twitter_card_type')
+                                        ->label('Shared links on X')
+                                        ->selectablePlaceholder(false)
+                                        ->options(['summary_large_image' => 'Large picture', 'summary' => 'Small picture']),
+                                    Select::make('seo_organization_type')
+                                        ->label('What TechPlay is')
+                                        ->selectablePlaceholder(false)
+                                        ->options(['NewsMediaOrganization' => 'News organisation', 'Organization' => 'Organisation', 'Corporation' => 'Corporation']),
+                                ]),
+                                Grid::make($two)->schema([
+                                    self::proof('seo_google_verification', 'Google Search Console')
+                                        ->helperText('The code, or the whole tag Google gives.'),
+                                    self::proof('seo_bing_verification', 'Bing Webmaster Tools'),
+                                ]),
+                                TextInput::make('seo_indexnow_key')
+                                    ->label('IndexNow key')
+                                    ->regex('/^[A-Za-z0-9]{8,128}$/')
+                                    ->helperText('Tells Bing about a story the moment it is published.'),
+                                Textarea::make('seo_robots_txt_content')
+                                    ->label('robots.txt')
+                                    ->rows(12)
+                                    ->extraInputAttributes(['class' => 'font-mono text-sm'])
+                                    ->helperText('What crawlers may read. The sitemap line is added by itself, and an empty field uses the built-in rules.')
+                                    ->rules([self::keepsGoogle()]),
                             ]),
                     ]),
             ])
@@ -244,61 +281,117 @@ class Settings extends Page implements HasForms
 
     public function save(): void
     {
-        $data = $this->form->getState();
+        $stored = SiteSetting::whereIn('key', array_keys(self::KEYS))->pluck('value', 'key');
+        $changed = 0;
 
-        foreach ($data as $key => $value) {
-            $this->writeSetting($key, $value);
+        foreach (array_intersect_key($this->form->getState(), self::KEYS) as $key => $value) {
+            $value = trim((string) $value);
+
+            if ($value === (string) ($stored[$key] ?? '')) {
+                continue;
+            }
+
+            SiteSetting::set($key, $value, 'text', self::KEYS[$key]);
+            $changed++;
         }
 
-        // The front end reads settings through SettingsController, and the SEO
-        // page cache holds a copy of some of them.
-        //
-        // `site_settings.all` was forgotten here and is not a key anyone writes
-        // — the controller caches `settings.all` and `settings.grouped`, and
-        // SiteSettingObserver clears both because SiteSetting::set() goes
-        // through updateOrCreate. The line did nothing except suggest this
-        // method was what kept the front end current.
-        Cache::forget('page_seo.all');
+        $this->rememberData();
 
         Notification::make()
-            ->title('Settings saved')
-            ->body(count($data).' values written.')
+            ->title($changed ? 'Saved' : 'Nothing was changed')
+            ->body($changed ? 'The site shows it within a few minutes.' : null)
             ->success()
             ->send();
     }
 
-    /**
-     * One place that knows how a setting is stored.
-     *
-     * Booleans become '1' or '0' rather than '1' or '' — see the class comment
-     * for why the empty string is the dangerous one — and the group travels
-     * with the key instead of defaulting to `general`.
-     */
-    private function writeSetting(string $key, mixed $value): void
+    private static function mailbox(string $key, string $label): TextInput
     {
-        $isBool = in_array($key, self::BOOLEANS, true);
-
-        SiteSetting::set(
-            $key,
-            $isBool ? ($value ? '1' : '0') : (string) ($value ?? ''),
-            $isBool ? 'boolean' : 'text',
-            in_array($key, self::SOCIALS_GROUP, true) ? 'socials' : 'general',
-        );
+        return TextInput::make($key)->label($label)->email()->required()->maxLength(120);
     }
 
-    /** @return list<string> */
-    private function keys(): array
+    /** @param  list<string>  $hosts */
+    private static function network(string $key, string $label, array $hosts): TextInput
     {
-        return array_merge(
-            ['site_name'],
-            ['seo_meta_description', 'seo_title_separator', 'seo_twitter_card_type', 'seo_og_image_default'],
-            self::BOOLEANS,
-            ['seo_robots_txt_content'],
-            ['seo_google_verification', 'seo_bing_verification', 'seo_indexnow_key'],
-            ['seo_organization_name', 'seo_organization_legal_name', 'seo_organization_type', 'seo_organization_founding_year', 'seo_organization_logo'],
-            ['seo_address_street', 'seo_address_city', 'seo_address_postal', 'seo_address_country'],
-            self::SOCIALS_GROUP,
-            ['seo_social_twitter'],
-        );
+        return TextInput::make($key)
+            ->label($label)
+            ->url()
+            ->placeholder("https://{$hosts[0]}/")
+            ->rules([fn (): Closure => function (string $attribute, mixed $value, Closure $fail) use ($hosts, $label): void {
+                $host = preg_replace('/^(www|m)\./', '', strtolower((string) parse_url((string) $value, PHP_URL_HOST)));
+
+                if (filled($value) && ! in_array($host, $hosts, true)) {
+                    $fail("This is not an address on {$label}.");
+                }
+            }]);
+    }
+
+    /** The whole tag is what a search engine hands out; the code inside it is what we need. */
+    private static function proof(string $key, string $label): TextInput
+    {
+        return TextInput::make($key)
+            ->label($label)
+            ->maxLength(300)
+            ->dehydrateStateUsing(fn (?string $state): string => preg_match('/content=["\']([^"\']+)/i', (string) $state, $tag) ? $tag[1] : trim((string) $state));
+    }
+
+    /**
+     * A picture whose file is gone stays named.
+     *
+     * Filament drops a missing file from the form, so saving anything else on
+     * this page would have cleared it from the settings as well.
+     */
+    private static function picture(string $key): FileUpload
+    {
+        return FileUpload::make($key)
+            ->image()
+            ->disk('public')
+            ->directory('seo')
+            ->maxSize(4096)
+            ->fetchFileInformation(false)
+            ->imagePreviewHeight('180');
+    }
+
+    /** One slash too many here would take the whole site out of Google. */
+    private static function keepsGoogle(): Closure
+    {
+        return fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+            $agents = [];
+            $inRules = false;
+
+            foreach (preg_split('/\R/', (string) $value) ?: [] as $line) {
+                if (! preg_match('/^\s*([\w-]+)\s*:\s*([^#]*)/', $line, $part)) {
+                    continue;
+                }
+
+                [$field, $text] = [strtolower($part[1]), trim($part[2])];
+
+                if ($field === 'user-agent') {
+                    $agents = $inRules ? [] : $agents;
+                    $inRules = false;
+                    $agents[] = strtolower($text);
+
+                    continue;
+                }
+
+                $inRules = true;
+
+                if ($field === 'disallow' && in_array($text, ['/', '/*', '*'], true) && array_intersect($agents, ['*', 'googlebot', 'bingbot'])) {
+                    $fail('"Disallow: '.$text.'" under "'.implode(', ', $agents).'" would take the whole site out of search.');
+
+                    return;
+                }
+            }
+        };
+    }
+
+    /** @return array<string, string> */
+    private static function countries(): array
+    {
+        $codes = ['AT', 'BA', 'BE', 'BG', 'CA', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'ME', 'MK', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'RS', 'SE', 'SI', 'SK', 'TR', 'US'];
+
+        return collect($codes)
+            ->mapWithKeys(fn (string $code): array => [$code => \Locale::getDisplayRegion('-'.$code, 'en')])
+            ->sort()
+            ->all();
     }
 }

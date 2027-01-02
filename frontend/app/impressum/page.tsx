@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 import { generatePageMetadata } from "@/lib/seo";
+import { getSite } from "@/lib/site";
 import docs from "../legal/docs.json";
 import { Shell } from "../studios/Shell";
-import { CHIEF, NEWSROOM, NO_ROLE, PUBLISHER } from "../_company/copy";
+import { CHIEF, NO_ROLE } from "../_company/copy";
 import { getWriters } from "../_company/people";
 import { Btn, Face, Go, Head, Hero, LEGAL, Motion, Nav, Pill, Touch, nf, rv } from "../_company/Kit";
 
@@ -12,11 +13,11 @@ export const generateMetadata = () => generatePageMetadata("/impressum", { title
    line are the live page's words (ImpressumClient.tsx). The masthead is the live staff list, grouped by the role the server gives
    each person, in the live page's order of roles. The three legal documents are linked as the live page's foot links them. */
 const ROLES: [string, string][] = [[CHIEF, "Editors-in-Chief"], ["Managing Editor", "Managing Editor"], ["Editor", "Editors"], ["Journalist", "Journalists"], ["Moderator", "Community moderators"]];
-const JOIN = "mailto:redakcija@techplay.gg?subject=" + encodeURIComponent("I would like to join TechPlay");
+const JOIN = "?subject=" + encodeURIComponent("I would like to join TechPlay");
 type Doc = { id: string; title: string; description: string; updated: string };
 
 export default async function Page() {
-  const { people } = await getWriters();
+  const [{ people }, site] = await Promise.all([getWriters(), getSite()]);
   const known = ROLES.map(([k]) => k);
   const groups: [string, typeof people][] = [
     ...ROLES.map(([k, label]) => [k === CHIEF && people.filter((p) => p.role === k).length === 1 ? CHIEF : label, people.filter((p) => p.role === k)] as [string, typeof people]),
@@ -35,18 +36,18 @@ export default async function Page() {
           <div className="cpg__pub">
             <div className="cpg__card" {...rv()}>
               <div className="cpg__card-top">
-                <h3>{PUBLISHER.name}</h3>
-                <address>{PUBLISHER.street}<br />{PUBLISHER.town}<br />{PUBLISHER.land}</address>
-                <p>{PUBLISHER.name} publishes TechPlay and runs its business side: hosting, legal matters and partnerships. What we cover and how we score it is up to the editors.</p>
+                <h3>{site.company}</h3>
+                <address>{site.street}<br />{site.town}<br />{site.land}</address>
+                <p>{site.company} publishes TechPlay and runs its business side: hosting, legal matters and partnerships. What we cover and how we score it is up to the editors.</p>
               </div>
-              <div className="cpg__card-bar"><span>Newsroom in {NEWSROOM}</span><Btn to={["Who decides the score", "/rating-system#rules"]} /></div>
+              <div className="cpg__card-bar"><span>Newsroom in {site.newsroom}</span><Btn to={["Who decides the score", "/rating-system#rules"]} /></div>
             </div>
             <div className="cpg__card" id="reach" {...rv(80)}>
               <div className="cpg__card-top">
                 <span className="cpg__k">Contact us</span>
                 <div className="cpg__rows">
-                  <a href="mailto:redakcija@techplay.gg"><span><small>Email</small><b>redakcija@techplay.gg</b></span><Go /></a>
-                  <a href="tel:+38762574783"><span><small>Phone</small><b>+387 62 574 783</b></span><Go /></a>
+                  <a href={`mailto:${site.mail.editorial}`}><span><small>Email</small><b>{site.mail.editorial}</b></span><Go /></a>
+                  {site.phone && <a href={site.tel}><span><small>Phone</small><b>{site.phone}</b></span><Go /></a>}
                 </div>
               </div>
               <div className="cpg__card-bar"><span>Advertising and support have their own inboxes.</span><Btn to={["All contacts", "/contact"]} /></div>
@@ -90,8 +91,8 @@ export default async function Page() {
           </ul>
         </section>
 
-        <Touch eye="Join us" head="Want to join the team?" text="We look for writers, video editors and developers who love games and check their facts. Tell us what you would like to do and send something you have made." note={`© 2021 - ${new Date().getUTCFullYear()} TechPlay.gg. All rights reserved.`}>
-          <Pill to={["Get in touch", JOIN]} />
+        <Touch eye="Join us" head="Want to join the team?" text="We look for writers, video editors and developers who love games and check their facts. Tell us what you would like to do and send something you have made." note={`© ${site.since} - ${new Date().getUTCFullYear()} TechPlay.gg. All rights reserved.`}>
+          <Pill to={["Get in touch", `mailto:${site.mail.editorial}${JOIN}`]} />
         </Touch>
         <Motion />
       </main>

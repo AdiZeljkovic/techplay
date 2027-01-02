@@ -1,13 +1,13 @@
 import "./foot.css";
 import type { ReactNode } from "react";
 import { Glyph } from "@/components/Glyph";
-import { api, HELP } from "@/lib/api";
+import { HELP } from "@/lib/api";
 import { discord, FOOT, SITE } from "@/lib/premiere";
+import { getSite } from "@/lib/site";
 import { ToTop } from "./ToTop";
 
 /* The site footer ("Kolone", chosen 2026-12-22): the brand and the ways out on the left, the site in four columns,
    the small print on its own strip. `wide` follows a page whose sections run 1680 wide on large screens (the front page). */
-const DISCORD = "https://discord.gg/wPQG9gUMXH";
 const LEGAL = [["Privacy", "/privacy"], ["Terms", "/terms"], ["Cookies", "/cookies"], ["Impressum", "/impressum"]];
 /* Production's own footer list, in its order and with its labels. */
 const ABOUT: [string, string][] = [["About Us", "/about"], ["Help Centre", HELP], ["Contact", "/contact"], ["Advertise With Us", "/marketing"], ["Our Rating System", "/rating-system"], ["Shop", "/shop"]];
@@ -29,28 +29,27 @@ export const NETS: [string, string, ReactNode][] = [
 /* The ways out. Discord is a door of its own, in its own colour and with who is there now, because that is where the community is;
    the networks are places to follow. */
 async function Doors() {
-  const [r, dc] = await Promise.all([api<any>("/settings", 3600), discord()]), s = r?.data ?? r ?? {};
-  const nets = NETS.filter(([k]) => s[k]);
+  const [{ raw: s, discord: door }, dc] = await Promise.all([getSite(), discord()]), nets = NETS.filter(([k]) => s[k]);
   return (
     <div className="ftx__go">
-      <a className="ftx__dc" href={s.discord_url || DISCORD} target="_blank" rel="noopener noreferrer">
+      <a className="ftx__dc" href={door} target="_blank" rel="noopener noreferrer">
         <Glyph n="discord" />
         <span><b>Join our Discord</b>{dc?.online != null && <small>{n(dc.members)} members, {n(dc.online)} online</small>}</span>
         <i aria-hidden="true" />
       </a>
       {nets.length > 0 && <div className="ftx__nets">{nets.map(([k, l, d]) => (
-        <a className="ftx__so" key={k} href={s[k]} target="_blank" rel="noopener noreferrer" aria-label={l} title={l}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{d}</svg></a>
+        <a className="ftx__so" key={k} href={s[k]!} target="_blank" rel="noopener noreferrer" aria-label={l} title={l}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{d}</svg></a>
       ))}</div>}
     </div>
   );
 }
 
-export const Foot = ({ wide }: { wide?: boolean }) => (
+export const Foot = async ({ wide }: { wide?: boolean }) => { const site = await getSite(); return (
   <footer className={wide ? "ftx ftx--wide" : "ftx"}>
     <div className="wrap ftx__in">
       <div className="ftx__b">
         <a className="ftx__logo" href="/" aria-label="TechPlay home"><img src="/brand/logo.png" alt="" width={800} height={135} loading="lazy" /></a>
-        <p>Gaming news, scored reviews, release dates, and one library for everything you play.</p>
+        <p>{site.line}</p>
         <Doors />
       </div>
       <nav className="ftx__nav" aria-label="Everything on TechPlay">
@@ -58,8 +57,8 @@ export const Foot = ({ wide }: { wide?: boolean }) => (
       </nav>
     </div>
     <div className="ftx__base"><div className="wrap ftx__fine">
-      <div className="ftx__legal"><span>&copy; 2021 - {new Date().getFullYear()} TechPlay</span>{LEGAL.map(([l, h]) => <a key={h} href={SITE + h}>{l}</a>)}</div>
+      <div className="ftx__legal"><span>&copy; {site.since} - {new Date().getFullYear()} {site.name}</span>{LEGAL.map(([l, h]) => <a key={h} href={SITE + h}>{l}</a>)}</div>
       <div className="ftx__by"><a href={SITE + "/rss"}>RSS</a><span>Made by<a href="https://luminor.solutions/" target="_blank" rel="noopener noreferrer">Luminor Solutions</a></span><ToTop /></div>
     </div></div>
   </footer>
-);
+); };

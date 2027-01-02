@@ -1,7 +1,5 @@
 import "./soon.css";
-import { api } from "@/lib/api";
-
-const DISCORD = "https://discord.gg/wPQG9gUMXH";
+import { getSite } from "@/lib/site";
 
 /* A shirt drawn flat: the cut, the collar, the seams, and the site's mark on the chest. Its cloth colours come from soon.css */
 const Tee = ({ kind }: { kind: "dark" | "light" }) => (
@@ -18,14 +16,14 @@ const Tee = ({ kind }: { kind: "dark" | "light" }) => (
 /* The Shop while it has nothing to sell: it says what is coming and where the news will be. The first product added in the
    admin panel puts the shop itself back (page.tsx). */
 export async function Soon() {
-  const r = await api<any>("/settings", 3600), s = r?.data ?? r ?? {};
+  const { discord } = await getSite();
   return (
     <section className="soon">
       <div className="wrap soon__in">
         <div className="soon__say">
           <h1>TechPlay merch is coming soon</h1>
           <p>We are getting the first pieces ready. When they are, this is where you will find them, and we will say so on Discord.</p>
-          <a className="pill" href={s.discord_url || DISCORD} target="_blank" rel="noopener noreferrer">Join our Discord<span className="disc" aria-hidden="true" /></a>
+          <a className="pill" href={discord} target="_blank" rel="noopener noreferrer">Join our Discord<span className="disc" aria-hidden="true" /></a>
         </div>
         <div className="soon__rail"><Tee kind="light" /><Tee kind="dark" /></div>
       </div>

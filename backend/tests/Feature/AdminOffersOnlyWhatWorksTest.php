@@ -46,7 +46,7 @@ class AdminOffersOnlyWhatWorksTest extends TestCase
         Livewire::test(Settings::class)
             ->assertOk()
             ->assertFormFieldDoesNotExist('help_livechat_enabled')
-            ->fillForm(['site_name' => 'TechPlay', 'seo_social_twitter' => '@TechPlayGG'])
+            ->fillForm([...SettingsReachTheSiteTest::FILLED, 'seo_social_twitter' => '@TechPlayGG'])
             ->call('save')
             ->assertHasNoFormErrors();
 

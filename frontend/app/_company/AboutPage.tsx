@@ -3,7 +3,8 @@ import type { CSSProperties } from "react";
 import "./about-page.css";
 import { Glyph } from "@/components/Glyph";
 import type { Figures, Person } from "../legal/data";
-import { AIMS, BASE, COVER_HEAD, DESKS, EDIT_HEAD, EDIT_MORE, FIRM, HERO, INBOX, JOIN, LEADS, LIB, MAIL, NAV, NO_ROLE, PART, RULES, STORES, TEAM_HEAD, TOUCH, WAYS, WHO } from "./copy";
+import { fill, type Site } from "@/lib/site";
+import { AIMS, BASE, COVER_HEAD, DESKS, EDIT_HEAD, EDIT_MORE, FIRM, HERO, INBOX, JOIN, LEADS, LIB, NAV, NO_ROLE, PART, RULES, STORES, TEAM_HEAD, TOUCH, WAYS, WHO } from "./copy";
 import { AboutMotion } from "./AboutMotion";
 
 /* The About page, built to the owner's mockup of 2026-12-27: a full-width picture with the headline on it, a row of links to the
@@ -13,7 +14,7 @@ import { AboutMotion } from "./AboutMotion";
    and the contact part are cards in the site's shape (a card with a darker bar set into its foot). */
 
 export type Writer = Person & { page: boolean };
-export type About = { people: Writer[]; f: Figures };
+export type About = { people: Writer[]; f: Figures; site: Site };
 
 const nf = (n: number) => n.toLocaleString("en-US");
 const WORDS = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -29,6 +30,7 @@ const Dot = () => <span className="abt__dot" aria-hidden="true" />;
 const Face = ({ p, size }: { p: Writer; size: number }) => <span className="abt__face">{p.avatar ? <img src={shot(p.avatar, 256)} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" /> : initials(p.name)}</span>;
 
 export function AboutPage({ d }: { d: About }) {
+  const { site } = d;
   const n = d.people.length;
   const lead = (r: string | null | undefined) => !!r && LEADS.includes(r), leads = d.people.filter((p) => lead(p.role)), mates = d.people.filter((p) => !lead(p.role));
   return (
@@ -54,7 +56,7 @@ export function AboutPage({ d }: { d: About }) {
           <figure className="abt__ph" {...rv()}><img src={shot("/about/desk.webp", 1080)} alt={WHO.alt} width={1251} height={884} /></figure>
           <div {...rv(80)}>
             <h2>{WHO.head}</h2>
-            <p className="abt__say">{WHO.text.replace("{n}", spell(n))}</p>
+            <p className="abt__say">{fill(WHO.text, site).replace("{n}", spell(n))}</p>
             <p>{WHO.more}</p>
             <ul className="abt__aims">
               {AIMS.map((a) => <li key={a.name}><h3>{a.name}</h3><p>{a.text}</p></li>)}
@@ -115,7 +117,7 @@ export function AboutPage({ d }: { d: About }) {
               return <li key={p.slug} {...rv(i * 40)}>{p.page ? <a className="abt__mate" href={`/author/${p.slug}`}>{body}</a> : <div className="abt__mate">{body}</div>}</li>;
             })}
             <li {...rv(mates.length * 40)}>
-              <a className="abt__mate abt__mate--join" href={`mailto:${MAIL}`}>
+              <a className="abt__mate abt__mate--join" href={`mailto:${site.mail.editorial}`}>
                 <span className="abt__face abt__face--plus" aria-hidden="true" />
                 <b>{JOIN.head}</b>
                 <small>{JOIN.text}</small>
@@ -166,7 +168,7 @@ export function AboutPage({ d }: { d: About }) {
               {RULES.map((r) => <li key={r.name}><h3>{r.name}</h3><p>{r.text}</p></li>)}
             </ul>
             <ul className="abt__two">
-              {FIRM.map((f) => <li key={f.name}><div><h3>{f.name}</h3><p>{f.text}</p></div><Btn to={f.more} /></li>)}
+              {FIRM.map((f) => <li key={f.name}><div><h3>{f.name}</h3><p>{fill(f.text, site)}</p></div><Btn to={f.more} /></li>)}
             </ul>
           </div>
         </div>
@@ -200,7 +202,7 @@ export function AboutPage({ d }: { d: About }) {
             <div className="abt__art" aria-hidden="true"><img className="is-dk" src={shot("/about/mark.webp", 828)} alt="" width={1070} height={664} loading="lazy" /><img className="is-lt" src={shot("/about/mark-light.webp", 828)} alt="" width={1070} height={664} loading="lazy" /></div>
           </div>
           <ul className="abt__mail">
-            {INBOX.map(([t, what, m]) => <li key={m}><a href={`mailto:${m}`}><small>{t}</small><p>{what}</p><b>{m}<Go /></b></a></li>)}
+            {INBOX.map(([t, what, box]) => <li key={t}><a href={`mailto:${site.mail[box]}`}><small>{t}</small><p>{what}</p><b>{site.mail[box]}<Go /></b></a></li>)}
           </ul>
         </div>
       </section>

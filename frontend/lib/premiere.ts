@@ -4,6 +4,7 @@ import { ground, look, tint, vivid } from "./colour";
 import { clean, dayKey, daysBetween, families, shortDate, word } from "./format";
 import { backdrop } from "./game";
 import { rankTitle } from "./ranks";
+import { getSite } from "./site";
 import { shot } from "./shot";
 import { S } from "./v5";
 
@@ -25,8 +26,10 @@ const at = (s?: string | null): [string, string] => { const v = String(s ?? "");
 const day = (d: string, today: string) => { if (!d) return ""; const n = daysBetween(d, today); return n === 0 ? "Today" : n === 1 ? "Yesterday" : n > 300 ? `${shortDate(d)} ${d.slice(0, 4)}` : shortDate(d); };
 
 export async function discord() {
+  const code = (await getSite()).discord.match(/discord\.(?:gg|com\/invite)\/([\w-]+)/i)?.[1];
+  if (!code) return null;
   try {
-    const r = await fetch("https://discord.com/api/v10/invites/wPQG9gUMXH?with_counts=true", { next: { revalidate: 600 }, signal: AbortSignal.timeout(6000) });
+    const r = await fetch(`https://discord.com/api/v10/invites/${code}?with_counts=true`, { next: { revalidate: 600 }, signal: AbortSignal.timeout(6000) });
     const j = r.ok ? await r.json() : null;
     return j ? { members: j.approximate_member_count as number, online: j.approximate_presence_count as number } : null;
   } catch { return null; }

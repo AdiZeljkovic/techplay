@@ -1,6 +1,7 @@
 import { shot } from "@/lib/shot";
 import { Glyph } from "@/components/Glyph";
 import { SITE } from "@/lib/api";
+import { getSite } from "@/lib/site";
 import type { getPremiere } from "@/lib/premiere";
 import { rankImg, rankTitle } from "@/lib/ranks";
 import { Quests } from "./Mine";
@@ -12,7 +13,8 @@ const nf = (n: number) => n.toLocaleString("en-GB");
 type Player = Awaited<ReturnType<typeof getPremiere>>["players"][number];
 const Pad = () => <span className="hh__k" aria-hidden="true"><i className="hh__d" /><i className="hh__m" /><i className="hh__ab" /></span>;
 
-export function Community({ players, discord }: { players: Player[]; discord: { members: number; online: number } | null }) {
+export async function Community({ players, discord }: { players: Player[]; discord: { members: number; online: number } | null }) {
+  const { discord: door } = await getSite();
   return (
     <>
       <ol className={players.length ? "hh" : "hh for-guest"} aria-label="Players, each with the game they have played the most">
@@ -38,7 +40,7 @@ export function Community({ players, discord }: { players: Player[]; discord: { 
       </ol>
       <div className="cmr">
         <nav className="cml" aria-label="Where the community meets">
-          <a className="is-discord" href="https://discord.gg/wPQG9gUMXH"><Glyph n="discord" /><b>Discord</b>{discord?.online != null && <small><i>{nf(discord.members)} members, </i>{nf(discord.online)} online</small>}</a>
+          <a className="is-discord" href={door}><Glyph n="discord" /><b>Discord</b>{discord?.online != null && <small><i>{nf(discord.members)} members, </i>{nf(discord.online)} online</small>}</a>
         </nav>
         <a className="pill for-guest" href={`${SITE}/register`}>Join TechPlay<span className="disc" aria-hidden="true" /></a>
         <Quests />

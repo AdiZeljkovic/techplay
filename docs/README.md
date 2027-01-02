@@ -572,13 +572,22 @@ PayPal webhooka i dva trofeja su obrisani; nijedan član nikad nije platio. Pomo
   API Services" u privatnosti mora ostati.
 - **„Change my cookie choice"** (`legal/Choice.tsx`) otvara Googleov prozor za pristanak. Gdje
   se on ne prikazuje, npr. na devu ili uz blokator reklama, poslije 2,5 s ispiše objašnjenje.
-- **Izdavač je Futura Digital LLC**, 75 E 3rd St, Ste 7, Sheridan, WY 82801, SAD. Stoji na dva mjesta koja se mijenjaju
-  zajedno: `PUBLISHER` u `app/_company/copy.ts` (stranice) i `seo_organization_*` / `seo_address_*` u `site_settings`
-  (JSON-LD). Uz to ga pominje `legal/docs.json`. **EIN se ne objavljuje i ne upisuje u repo.** Redakcija je u Sarajevu
-  (`NEWSROOM`), a sajt postoji od 2021.
+- **Podaci o nama se mijenjaju u adminu, System → Settings** (`app/Filament/Pages/Settings.php`): naziv sajta, rečenica u
+  podnožju, četiri adrese, telefon, redakcija, izdavač i adresa, godina, broj posjeta za oglašivače, mreže, slika za dijeljenje
+  i logo za Google. Na sajtu ih čita samo `lib/site.ts` (`getSite()`); stranica ne smije imati svoju kopiju. Vrijednosti u
+  `app/_company/copy.ts` (`PUBLISHER`, `MAILS`…) su rezerva kad API ne odgovara, i po njima su napisani pravni tekstovi:
+  `legal()` ih u `legal/docs.json` zamijeni onim iz Settings. Ako se mijenja tekst dokumenta, firma i adrese u njemu ostaju
+  napisane tačno kao u `copy.ts`, inače ih zamjena ne nađe.
+- **Čuvanje u Settings** briše keš i javi sajtu (`SiteSettingObserver`, oznaka `settings`), jednom po čuvanju. Kod
+  Cloudflarea se odmah čiste stranice koje podatak ispisuju; podnožje na ostalima stigne za nekoliko minuta.
+- `contact_form_to` (kome stižu poruke s forme) je u `SiteSetting::PRIVATE` i ne izlazi kroz javni `/settings`. Sve poruke idu
+  na tu jednu adresu, bez obzira na izabranu temu.
+- **Slika za dijeljenje je jedna**, u Settings. Stranica svoju (`page_seo.og_image`) ima samo ako joj zaista treba druga:
+  34 stranice su do 2. 1. 2027. nosile istu narandžastu sliku starog dizajna.
+- **Izdavač je Futura Digital LLC**, sajt postoji od 2021. **EIN se ne objavljuje i ne upisuje u repo.**
 - **Kako recenziramo** (besplatne kopije, bez provizije, bez poklona, bez Early Accessa, bez AI tekstova) je `PRACTICE` u
   istom fajlu, na `/rating-system#practice`. To su izjave vlasnika od 29. 12. 2026; mijenjaju se samo kad ih on promijeni.
-- **„About 200,000" posjeta godišnje** na `/marketing` (`VISITS`) je procjena iz našeg brojača: 95.145 posjeta od 8. 9. do
+- **„About 200,000" posjeta godišnje** na `/marketing` (Settings, „Visits a year”; prazno polje skida red) je procjena iz našeg brojača: 95.145 posjeta od 8. 9. do
   29. 12. 2026. To su posjete, ne jedinstveni ljudi, i tako piše.
 - **Broj igara u naslovima i opisima** piše se kao `{games}` u `page_seo`. `PageSeo::printed()` ga zamijeni živim brojem,
   zaokruženim naniže („341,000+"). Nikad ne upisivati broj rukom: tako je „140,000+" ostalo na 18 stranica.
@@ -962,7 +971,7 @@ obrisane (vidi „Uklonjeno” u §5), a dodana je `reward_marks`.
 | `user_achievements` | 240 |
 | `quests` | 53 |
 | `help_articles` | 50 |
-| `site_settings` | 44 |
+| `site_settings` | 34 |
 | `categories` | 31 |
 | `comments` | 22 |
 | `ranks` | 20 |

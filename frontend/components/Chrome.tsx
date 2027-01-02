@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ThemeButton } from "./Theme";
 import { Icon } from "./ui";
 import { useSession } from "./Session";
+import { useSiteLinks } from "./SiteLinks";
 import { NAV, toolArt } from "@/lib/nav";
 import { HELP, SITE } from "@/lib/api";
 
@@ -30,7 +31,7 @@ const TOOLS = [["gta", "/gta6", "GTA 6 Hub", "Map, characters, vehicles, weapons
    then the hubs and tools as pictures to swipe (the owner's choice, 2026-12-29) */
 type At = "home" | "games" | "releases" | "you" | "menu" | "none";
 export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "none" }) {
-  const [open, setOpen] = useState(false), { me, account, user, ready, signOut, setSearchOpen } = useSession(), who = me?.username ?? account?.username;
+  const [open, setOpen] = useState(false), { me, account, user, ready, signOut, setSearchOpen } = useSession(), who = me?.username ?? account?.username, { discord } = useSiteLinks();
   const path = usePathname(), home = who ? `${SITE}/profile/${encodeURIComponent(who)}` : `${SITE}/login`, mine = !!who && decodeURIComponent(path ?? "") === `/profile/${who}`, member = ready && user === "member" && !!who;
   /* where the red chip stands. A tap sends it off at once, before the next page has answered; that page then opens with it in place */
   const [go, setGo] = useState<At | null>(null), here: At = mine || path === "/login" ? "you" : on, at: At = go ?? (open ? "menu" : here);
@@ -105,7 +106,7 @@ export function TabBar({ on = "home" }: { on?: "home" | "games" | "releases" | "
           </div>
           <ul className="mnu__apps">{apps.map(([n, href]) => <li key={n}><a href={SITE + href}><i><Mark n={n} /></i>{n}</a></li>)}</ul>
           <ul className="mnu__tools" aria-label="Hubs and tools">{TOOLS.map(([k, href, n, line]) => <li key={k}><a href={SITE + href}><span><Image src={toolArt(k)} alt="" fill unoptimized /></span><b>{n}</b><small>{line}</small></a></li>)}</ul>
-          <p className="mnu__ft"><a href={`${SITE}/about`}>About</a><a href={HELP}>Help</a><a href="https://discord.gg/wPQG9gUMXH">Discord</a>{member ? <button type="button" onClick={() => { shut(); void signOut(); }}>Sign out</button> : <a href={`${SITE}/contact`}>Contact</a>}</p>
+          <p className="mnu__ft"><a href={`${SITE}/about`}>About</a><a href={HELP}>Help</a><a href={discord}>Discord</a>{member ? <button type="button" onClick={() => { shut(); void signOut(); }}>Sign out</button> : <a href={`${SITE}/contact`}>Contact</a>}</p>
         </div>
       </div>
     </>

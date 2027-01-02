@@ -30,7 +30,7 @@ function tagsOf(path: string): string[] {
   if (a === "shop") return ["shop", ...(c ? [`product-${c}`] : [])];
   if (a === "calendar" && b && b !== "day") return [`release-${b}`];
   if (a === "games" && b) return [`game-${b}`];
-  if (a === "navigation") return ["navigation"];
+  if (a === "navigation" || a === "settings") return [a];
   return [];
 }
 

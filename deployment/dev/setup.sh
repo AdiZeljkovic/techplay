@@ -99,7 +99,7 @@ APP_ENV=local
 APP_KEY=$APP_KEY
 APP_DEBUG=true
 APP_URL=http://$IP:8000
-FRONTEND_URL=http://$IP:3000
+FRONTEND_URL=http://$IP:3001
 LOG_CHANNEL=daily
 LOG_LEVEL=debug
 DB_CONNECTION=pgsql
@@ -556,7 +556,7 @@ ConditionPathExists=$ROOT-live/.next/BUILD_ID
 [Service]
 User=dev
 WorkingDirectory=$ROOT-live
-ExecStart=/usr/bin/npx next start --hostname 127.0.0.1 --port 3001
+ExecStart=/usr/bin/npx next start --hostname 0.0.0.0 --port 3001
 Environment=NEXT_TELEMETRY_DISABLED=1
 Restart=always
 RestartSec=3

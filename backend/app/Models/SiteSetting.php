@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class SiteSetting extends Model
 {
+    /** Ours to know and nobody else's: `/api/v1/settings` is public and prints every other row. */
+    public const PRIVATE = ['contact_form_to'];
+
     protected $fillable = [
         'key',
         'value',

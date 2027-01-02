@@ -1,4 +1,5 @@
 import { generatePageMetadata } from "@/lib/seo";
+import { getSite } from "@/lib/site";
 import type { CSSProperties } from "react";
 import { Shell } from "../studios/Shell";
 import { getStaff } from "../legal/data";
@@ -10,10 +11,8 @@ export const generateMetadata = () => generatePageMetadata("/marketing", { title
 /* Advertise, in the About page's language. The page says what we sell, where it stands and what it does not buy. Of the readers it
    gives one round figure, the owner's choice of 2026-12-29: visits, not people. Our own log counted 95,145 of them from 8 September to
    29 December 2026 and about 15,000 in its last 30 days, so 200,000 a year is the pace, not a total already reached, and the page
-   says so. Detailed figures go out with a quote. The counts are the server's own (/staff), the ways beyond a banner are About's
+   says so. The figure is set in the admin under Settings; emptied there, its row goes away. Detailed figures go out with a quote. The counts are the server's own (/staff), the ways beyond a banner are About's
    (WAYS), and the rules are About's (RULES). */
-const VISITS = 200_000;
-const MAIL = "marketing@techplay.gg";
 const REASONS: [string, string][] = [
   ["News and release dates", "Announcements, studio updates and a calendar of what comes out next."],
   ["Reviews", "A score out of 10 and the reasons behind it, before readers spend their money."],
@@ -35,7 +34,7 @@ const BRIEF: [string, string][] = [
 ];
 
 export default async function Page() {
-  const { team, figures: f } = await getStaff();
+  const [{ team, figures: f }, { visits, mail: { marketing } }] = await Promise.all([getStaff(), getSite()]);
   return (
     <Shell wide>
       <main id="main" className="co abt cpg">
@@ -50,18 +49,18 @@ export default async function Page() {
               <h2>Next to work people came to read</h2>
               <p>People open TechPlay to decide what to play, what to buy and what to wait for. Your campaign stands beside the review, the release date or the game page that helps them do it.</p>
               <p>We limit how many ads a page carries, so yours has room to be seen. And because advertisers have no say in our scores, readers can trust what stands next to it.</p>
-              <div className="abt__acts"><Pill to={["Get a quote", `mailto:${MAIL}`]} /><Btn to={["See the formats", "#units"]} /></div>
+              <div className="abt__acts"><Pill to={["Get a quote", `mailto:${marketing}`]} /><Btn to={["See the formats", "#units"]} /></div>
             </div>
             {f && (
               <div className="cpg__facts" {...rv(80)}>
                 <dl>
-                  <div><dt>Visits a year, at our current pace</dt><dd>About {nf(VISITS)}</dd></div>
+                  {visits > 0 && <div><dt>Visits a year, at our current pace</dt><dd>About {nf(visits)}</dd></div>}
                   <div><dt>Published articles</dt><dd>{nf(f.articles)}</dd></div>
                   <div><dt>Writers on the masthead</dt><dd>{nf(team.length)}</dd></div>
                   <div><dt>Games in the database</dt><dd>{nf(f.games)}</dd></div>
                   <div><dt>Studios and publishers</dt><dd>{nf(f.studios)}</dd></div>
                 </dl>
-                <p>Counted by the site itself. The yearly visits are an estimate from our own log, which began in September 2026.</p>
+                <p>Counted by the site itself.{visits > 0 && " The yearly visits are an estimate from our own log, which began in September 2026."}</p>
               </div>
             )}
           </div>
@@ -122,7 +121,7 @@ export default async function Page() {
         {/* ---- what to put in a brief ---- */}
         <section className="wrap cpg__sec" id="brief">
           <Head eye="Your brief" title="What to send us" lede="Tell us these four things and our first reply can already be a proposal.">
-            <Btn to={["Write to marketing", `mailto:${MAIL}`]} />
+            <Btn to={["Write to marketing", `mailto:${marketing}`]} />
           </Head>
           <ul className="cpg__tiles" style={{ "--n": 4 } as CSSProperties}>
             {BRIEF.map(([name, text], i) => <li key={name} {...rv(i * 50)}><div className="cpg__tile"><span className="cpg__n">{String(i + 1).padStart(2, "0")}</span><h3>{name}</h3><p>{text}</p></div></li>)}
@@ -145,7 +144,7 @@ export default async function Page() {
         </section>
 
         <Touch eye="Get a quote" head="Tell us what you are launching" text="Send us your goal, your dates and a rough budget. We will reply with formats, prices and a plan, normally within two working days." note="Agency? Ask for our agency rate card.">
-          <Pill to={[MAIL, `mailto:${MAIL}`]} />
+          <Pill to={[marketing, `mailto:${marketing}`]} />
           <Btn to={["Contact page", "/contact"]} />
         </Touch>
         <Motion />

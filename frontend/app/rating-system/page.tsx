@@ -3,6 +3,7 @@ import { generatePageMetadata } from "@/lib/seo";
 import { Shell } from "../studios/Shell";
 import { getReviews } from "@/lib/premiere";
 import { word } from "@/lib/format";
+import { getSite } from "@/lib/site";
 import { PRACTICE, RULES } from "../_company/copy";
 import { Btn, Head, Hero, Motion, Nav, Pill, Touch, rv } from "../_company/Kit";
 
@@ -30,7 +31,7 @@ const PILLARS: [string, string][] = [
 const TEN = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export default async function Page() {
-  const d = await getReviews();
+  const [d, { mail }] = await Promise.all([getReviews(), getSite()]);
   /* the portal's latest reviews, best score first, as the front page orders them */
   const latest = d.filter((r) => r.art?.src).slice(0, 4);
   return (
@@ -118,7 +119,7 @@ export default async function Page() {
 
         <Touch eye="Reviews" head="Read the latest reviews">
           <Pill to={["All reviews", "/reviews"]} />
-          <Btn to={["Ask the editors", "mailto:redakcija@techplay.gg"]} />
+          <Btn to={["Ask the editors", `mailto:${mail.editorial}`]} />
         </Touch>
         <Motion />
       </main>

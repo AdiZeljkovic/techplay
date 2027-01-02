@@ -27,7 +27,7 @@ class SettingsController extends Controller
     public function index(ImageDimensionService $dimensions)
     {
         $settings = Cache::remember('settings.all', CacheService::TTL_LONG, function () use ($dimensions) {
-            $values = SiteSetting::all()->pluck('value', 'key');
+            $values = SiteSetting::whereNotIn('key', SiteSetting::PRIVATE)->pluck('value', 'key');
 
             if ($size = $dimensions->measure($values['seo_og_image_default'] ?? null)) {
                 $values['seo_og_image_default_width'] = (string) $size[0];
@@ -35,17 +35,6 @@ class SettingsController extends Controller
             }
 
             return $values;
-        });
-
-        return response()->json($settings);
-    }
-
-    public function grouped()
-    {
-        $settings = Cache::remember('settings.grouped', CacheService::TTL_LONG, function () {
-            return SiteSetting::all()->groupBy('group')->map(function ($group) {
-                return $group->pluck('value', 'key');
-            });
         });
 
         return response()->json($settings);

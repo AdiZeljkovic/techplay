@@ -3,6 +3,7 @@ import { clean, word } from "./format";
 import { articleDates } from "./articleDates";
 import { noteOf } from "./notes";
 import { searchDescription } from "./searchCopy";
+import { getSite, type Site } from "./site";
 
 export const pretty = (d?: string | null) => (d ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Sarajevo" }).format(new Date(d)) : "");
 export { word };
@@ -170,10 +171,10 @@ function revised(a: any) {
 const onScreen = (a: any) => /movies/i.test(a.category?.name ?? "");
 
 /* What a search engine reads about the piece, in the shapes the site has always sent: a news story, a scored review, a guide. */
-function facts(a: any, kind: string, slug: string, art: string | null | undefined) {
+function facts(a: any, kind: string, slug: string, art: string | null | undefined, site: Site) {
   const url = `${ORIGIN}/${PATH[kind]}/${slug}`, { published, modified } = articleDates(a), name = a.author?.display_name || a.author?.name || a.author?.username || "TechPlay";
   const author = { "@type": "Person", name, ...(a.author?.username ? { url: `${ORIGIN}/author/${a.author.author_slug || a.author.username}` } : {}) };
-  const publisher = { "@type": "Organization", "@id": `${ORIGIN}/#organization`, name: "TechPlay", logo: { "@type": "ImageObject", url: `${ORIGIN}/logo.png` } };
+  const publisher = { "@type": "Organization", "@id": `${ORIGIN}/#organization`, name: site.name, logo: { "@type": "ImageObject", url: site.logo } };
   const headline = clean(a.title), description = searchDescription(a) || undefined, image = art ? [art] : [];
   const trail = [["Home", ORIGIN], [SECTION[kind], `${ORIGIN}/${PATH[kind]}`], [clean(a.title), url]];
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: trail.map(([n, item], i) => ({ "@type": "ListItem", position: i + 1, name: n, item })) };
@@ -217,7 +218,7 @@ export async function getArticle(slug: string, k?: string) {
   const genres = (g.genres?.length ? g.genres : r.genres ?? []).slice(0, 2).map((x: string) => x.replace(/\s*\(RPG\)/, "").replace(/\/.*/, ""));
   const name = clean(a.author?.display_name ?? a.author?.name ?? "TechPlay");
   return {
-    id: Number(a.id), ld: facts(a, s.kind, slug, a.art), slug, form, html: a.game?.slug && !onScreen(a) ? gameLink(html, clean(a.game.name), a.game.slug) : html, toc, score, word: score != null ? word(score) : undefined,
+    id: Number(a.id), ld: facts(a, s.kind, slug, a.art, await getSite()), slug, form, html: a.game?.slug && !onScreen(a) ? gameLink(html, clean(a.game.name), a.game.slug) : html, toc, score, word: score != null ? word(score) : undefined,
     title: clean(a.title).replace(/\s*[-–]\s*review$/i, "").replace(/\s*\(FULL GUIDE\)/i, ""), dek: tidy(clean(a.excerpt ?? "")), art: a.art, artAlt: clean(a.featured_image_alt ?? ""), artW: a.art_w, artH: a.art_h, tint: a.tint,
     date: pretty(a.published_at), iso: a.published_at, ...revised(a), read: a.reading_time ?? `${Math.ceil(words / 200)} min read`, words,
     section: SECTION[s.kind], sectionHref: `/${PATH[s.kind]}`, category: s.kind === "guides" ? clean(g.name ?? "") : clean(a.category?.name ?? ""), url: `${ORIGIN}/${PATH[s.kind]}/${slug}`, kind: s.kind, hw, difficulty: a.difficulty as string | undefined, level: LEVEL[a.difficulty] ?? 0, steps: (a.steps ?? []).filter((x: any) => x?.title || x?.description).map((x: any) => ({ ...x, image: abs(x.image) })) as any[],

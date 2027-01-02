@@ -2,9 +2,10 @@ import type { ReactNode } from "react";
 import { Glyph } from "@/components/Glyph";
 import { Go, Pill, Touch } from "../_company/Kit";
 import { HELP, LIVE, ORIGIN } from "@/lib/api";
+import { getSite } from "@/lib/site";
 import type { Card, Topic } from "./data";
 
-export const CONTACT = `${LIVE ? ORIGIN : ""}/contact?from=help`, DISCORD = "https://discord.gg/wPQG9gUMXH";
+export const CONTACT = `${LIVE ? ORIGIN : ""}/contact?from=help`;
 export const href = (c: { topic: string; slug: string }) => `${HELP}/${c.topic}/${c.slug}`;
 
 /* The search box, as the live one is: a plain form to the results page. It works before any script has loaded, which matters,
@@ -45,11 +46,12 @@ export function Answers({ items, q = "", topics }: { items: Card[]; q?: string; 
 }
 
 /* The way out, at the end of every help page: both reach a person. The answer's slug rides along, as on the live site. */
-export function StillStuck({ slug, title = "Still stuck?", text = "Both of these reach a person. Tell us what you tried — it saves a round trip." }: { slug?: string; title?: string; text?: string }) {
+export async function StillStuck({ slug, title = "Still stuck?", text = "Both of these reach a person. Tell us what you tried — it saves a round trip." }: { slug?: string; title?: string; text?: string }) {
+  const { discord } = await getSite();
   return (
     <Touch eye="Talk to us" head={title} text={text}>
       <Pill to={["Email us", slug ? `${CONTACT}&article=${encodeURIComponent(slug)}` : CONTACT]} />
-      <a className="btn" href={DISCORD} target="_blank" rel="noopener noreferrer"><Glyph n="discord" />Ask on Discord</a>
+      <a className="btn" href={discord} target="_blank" rel="noopener noreferrer"><Glyph n="discord" />Ask on Discord</a>
     </Touch>
   );
 }

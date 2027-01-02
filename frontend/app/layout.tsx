@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "./v5.css";
 import "./theme.css";
 import { Barlow_Condensed, Rubik } from "next/font/google";
-import { api, LIVE, ORIGIN, STORAGE } from "@/lib/api";
+import { LIVE, ORIGIN, STORAGE } from "@/lib/api";
 import { ROBOTS_INDEX } from "@/lib/seo";
+import { getSite } from "@/lib/site";
 import { consentBootstrapScript } from "@/lib/consent";
 import ConsentAwareAnalytics from "@/components/analytics/ConsentAwareAnalytics";
 import AdSenseScript from "@/components/ads/AdSenseScript";
+import { SiteLinks } from "@/components/SiteLinks";
 
 /* Rubik for the site, Barlow Condensed for the header's menu and small labels; the text of an article is set in Rasa, loaded in
    _story/StoryView.tsx. `subsets` is only what gets preloaded, the other letters come when a page has them: names on this site
@@ -14,19 +16,17 @@ import AdSenseScript from "@/components/ads/AdSenseScript";
 const rubik = Rubik({ subsets: ["latin", "latin-ext"], weight: "variable", variable: "--font-rubik" });
 const barlow = Barlow_Condensed({ subsets: ["latin"], weight: ["600"], variable: "--font-barlow" });
 
-/* What an editor sets in the admin under Settings. An API that does not answer leaves the names below. */
-const settings = async (): Promise<Record<string, any>> => { const r = await api<any>("/settings", 3600); return r?.data ?? r ?? {}; };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const s = await settings(), name = s.site_name || "TechPlay";
+  const { raw: s, name } = await getSite();
   return {
     metadataBase: new URL(ORIGIN),
     title: { default: name, template: `%s ${s.seo_title_separator || "|"} ${name}` },
     description: s.seo_meta_description || "TechPlay puts every game you own in one library, then reads your taste back to you. Plus reviews, release dates and the game catalogue.",
     openGraph: { type: "website", url: ORIGIN, siteName: name, images: s.seo_og_image_default ? [{ url: STORAGE + s.seo_og_image_default }] : [] },
-    twitter: { card: s.seo_twitter_card_type || "summary_large_image", site: s.seo_social_twitter },
+    twitter: { card: (s.seo_twitter_card_type || "summary_large_image") as "summary_large_image", site: s.seo_social_twitter || undefined },
     robots: ROBOTS_INDEX,
-    verification: { google: s.seo_google_verification, yandex: s.seo_yandex_verification, other: { ...(s.seo_bing_verification ? { "msvalidate.01": s.seo_bing_verification } : {}), ...(s.seo_baidu_verification ? { "baidu-site-verification": s.seo_baidu_verification } : {}) } },
+    verification: { google: s.seo_google_verification || undefined, other: s.seo_bing_verification ? { "msvalidate.01": s.seo_bing_verification } : {} },
     alternates: { types: { "application/rss+xml": [{ url: `${ORIGIN}/rss`, title: "TechPlay RSS Feed" }] } },
     manifest: "/manifest.json",
     icons: {
@@ -70,16 +70,16 @@ const AHEAD = JSON.stringify({ prefetch: [{ eagerness: "moderate", where: { and:
 ] } }] });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const s = await settings(), name = s.site_name || "TechPlay";
+  const site = await getSite(), { raw: s, name } = site;
   const graph = [
     {
-      "@context": "https://schema.org", "@type": s.seo_organization_type || "Organization", "@id": `${ORIGIN}/#organization`, name: s.seo_organization_name || name, url: ORIGIN,
-      logo: { "@type": "ImageObject", url: s.seo_organization_logo ? STORAGE + s.seo_organization_logo : `${ORIGIN}/icon-512.png` },
-      sameAs: [s.facebook_url, s.instagram_url, s.twitter_url || (s.seo_social_twitter ? `https://x.com/${String(s.seo_social_twitter).replace("@", "")}` : null), s.youtube_url, s.tiktok_url, s.discord_url].filter(Boolean),
+      "@context": "https://schema.org", "@type": s.seo_organization_type || "Organization", "@id": `${ORIGIN}/#organization`, name, url: ORIGIN,
+      logo: { "@type": "ImageObject", url: site.logo },
+      sameAs: [s.facebook_url, s.instagram_url, s.twitter_url || (s.seo_social_twitter ? `https://x.com/${String(s.seo_social_twitter).replace("@", "")}` : null), s.youtube_url, s.tiktok_url, s.bluesky_url, site.discord].filter(Boolean),
       publishingPrinciples: `${ORIGIN}/about#editorial`, correctionsPolicy: `${ORIGIN}/about#editorial`, ownershipFundingInfo: `${ORIGIN}/impressum`,
-      ...(s.seo_organization_legal_name ? { legalName: s.seo_organization_legal_name } : {}), ...(s.seo_organization_founding_year ? { foundingDate: String(s.seo_organization_founding_year) } : {}),
-      ...(s.seo_address_street && s.seo_address_country ? { address: { "@type": "PostalAddress", streetAddress: s.seo_address_street, addressLocality: s.seo_address_city, postalCode: s.seo_address_postal, addressCountry: s.seo_address_country } } : {}),
-      contactPoint: [["editorial", "redakcija"], ["sales", "marketing"], ["customer support", "support"]].map(([contactType, box]) => ({ "@type": "ContactPoint", contactType, email: `${box}@techplay.gg`, url: `${ORIGIN}/contact` })),
+      legalName: site.company, foundingDate: site.since,
+      ...(s.seo_address_street && s.seo_address_country ? { address: { "@type": "PostalAddress", streetAddress: s.seo_address_street, addressLocality: s.seo_address_city, ...(s.seo_address_region ? { addressRegion: s.seo_address_region } : {}), postalCode: s.seo_address_postal, addressCountry: s.seo_address_country } } : {}),
+      contactPoint: ([["editorial", "editorial"], ["sales", "marketing"], ["customer support", "support"]] as const).map(([contactType, box]) => ({ "@type": "ContactPoint", contactType, email: site.mail[box], ...(contactType === "editorial" && site.phone ? { telephone: site.phone } : {}), url: `${ORIGIN}/contact` })),
     },
     {
       "@context": "https://schema.org", "@type": "WebSite", "@id": `${ORIGIN}/#website`, name, url: ORIGIN, publisher: { "@id": `${ORIGIN}/#organization` },
@@ -98,7 +98,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body style={{ margin: 0, background: "var(--x-page)" }} suppressHydrationWarning>
         {LIVE && <ConsentAwareAnalytics />}
         <AdSenseScript />
-        {children}
+        <SiteLinks discord={site.discord}>{children}</SiteLinks>
       </body>
     </html>
   );

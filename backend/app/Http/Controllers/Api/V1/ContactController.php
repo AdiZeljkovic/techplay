@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Mail\ContactFormMessage;
+use App\Models\SiteSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -23,8 +24,7 @@ class ContactController extends Controller
         ]);
 
         try {
-            // Send email to admin
-            Mail::to('adi@techplay.gg')->send(new ContactFormMessage(
+            Mail::to(SiteSetting::get('contact_form_to') ?: 'adi@techplay.gg')->send(new ContactFormMessage(
                 $validated['name'],
                 $validated['email'],
                 $validated['subject'],

@@ -105,7 +105,7 @@ export async function fetchPageSeo(path: string): Promise<PageSeoData | null> {
         // what it looked like on 17 Aug 2026, twice.
         const res = await fetch(`${apiUrl()}/page-seo/${encodeURIComponent(cleanPath || '/')}`, {
             headers: serverHeaders(),
-            next: { revalidate: 300 },
+            next: { revalidate: 300, tags: ['settings'] },
             signal: AbortSignal.timeout(8000),
         });
 
@@ -135,7 +135,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
     try {
         const res = await fetch(`${apiUrl()}/settings`, {
             headers: serverHeaders(),
-            next: { revalidate: 300 },
+            next: { revalidate: 300, tags: ['settings'] },
             signal: AbortSignal.timeout(8000),
         });
         if (!res.ok) {

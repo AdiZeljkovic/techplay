@@ -3,40 +3,35 @@
 namespace App\Observers;
 
 use App\Models\SiteSetting;
+use App\Services\RevalidationService;
 use Illuminate\Support\Facades\Cache;
 
 class SiteSettingObserver
 {
-    /**
-     * Handle the SiteSetting "created" event.
-     */
-    public function created(SiteSetting $siteSetting): void
+    /** The pages that print a setting in their text. Every other page carries the footer and follows when its copy runs out. */
+    private const PAGES = ['/', '/about', '/contact', '/impressum', '/marketing', '/rating-system', '/privacy', '/terms', '/cookies', '/shop', '/help', '/robots.txt'];
+
+    public function saved(SiteSetting $siteSetting): void
     {
-        $this->invalidateCache();
+        $this->tellTheSite();
     }
 
-    /**
-     * Handle the SiteSetting "updated" event.
-     */
-    public function updated(SiteSetting $siteSetting): void
-    {
-        $this->invalidateCache();
-    }
-
-    /**
-     * Handle the SiteSetting "deleted" event.
-     */
     public function deleted(SiteSetting $siteSetting): void
     {
-        $this->invalidateCache();
+        $this->tellTheSite();
     }
 
     /**
-     * Invalidate settings cache
+     * Our own copy goes first, or the site would fetch the old values again.
+     *
+     * The site is told once, after the response: the Settings page writes one
+     * row per field, and a dozen calls in the middle of a save would each wait
+     * for the one before.
      */
-    protected function invalidateCache(): void
+    private function tellTheSite(): void
     {
         Cache::forget('settings.all');
-        Cache::forget('settings.grouped');
+
+        defer(fn () => app(RevalidationService::class)->revalidatePaths(self::PAGES, ['settings']), 'site-settings');
     }
 }
