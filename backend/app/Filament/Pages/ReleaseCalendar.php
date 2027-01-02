@@ -10,8 +10,10 @@ use App\Services\Releases\GameMerger;
 use App\Services\Releases\TitleNormalizer;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Support\Enums\Width;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Where an editor settles what the aggregator would not settle alone.
@@ -32,9 +34,14 @@ class ReleaseCalendar extends Page
 
     protected static ?string $title = 'Duplicate Games';
 
+    public function getMaxContentWidth(): Width
+    {
+        return Width::Full;
+    }
+
     public static function getNavigationIcon(): ?string
     {
-        return 'heroicon-o-calendar-days';
+        return 'heroicon-o-document-duplicate';
     }
 
     public static function getNavigationLabel(): string
@@ -121,10 +128,61 @@ class ReleaseCalendar extends Page
                 continue;
             }
 
-            $rows[] = ['left' => $left, 'right' => $right];
+            // The older page is the one a merge keeps, so it is always first.
+            $rows[] = $left->id <= $right->id
+                ? ['left' => $left, 'right' => $right]
+                : ['left' => $right, 'right' => $left];
         }
 
         return $rows;
+    }
+
+    /**
+     * What tells two games apart, in the words somebody would use.
+     *
+     * @return array{says: string, date: bool, publisher: bool}
+     */
+    public static function compare(Game $left, Game $right): array
+    {
+        $publisher = fn (Game $game): string => mb_strtolower(trim((string) (($game->publishers ?? [])[0] ?? '')));
+
+        $days = $left->released && $right->released ? (int) abs($left->released->diffInDays($right->released)) : null;
+        [$one, $other] = [$publisher($left), $publisher($right)];
+        // "Crazysoft" and "Crazysoft Limited" are one house.
+        $sameHouse = $one === $other || ($one !== '' && $other !== '' && (str_starts_with($one, $other) || str_starts_with($other, $one)));
+
+        return [
+            'says' => match (true) {
+                $days === null => 'One has no date',
+                $days === 0 => 'Same date',
+                default => $days.' '.Str::plural('day', $days).' apart',
+            }.', '.($sameHouse ? 'same publisher' : 'different publishers'),
+            'date' => $days !== 0,
+            'publisher' => ! $sameHouse,
+        ];
+    }
+
+    /**
+     * The line above the queue.
+     *
+     * @param  array<int, array>  $pending
+     * @return array<string, mixed> as `ListPulse::pulse()` returns it
+     */
+    public function pulse(array $pending): array
+    {
+        $synced = GameStoreLink::max('last_synced_at');
+
+        return [
+            'lead' => [
+                'label' => 'waiting for a decision',
+                'value' => (string) count($pending),
+                'unit' => Str::plural('pair', count($pending)),
+            ],
+            'figures' => [
+                ['label' => 'Games from stores', 'value' => number_format(Game::whereNotNull('match_key')->count())],
+                ['label' => 'Stores last read', 'value' => $synced ? Carbon::parse($synced)->diffForHumans() : 'never'],
+            ],
+        ];
     }
 
     /** What the aggregator currently holds, per store. */
@@ -144,11 +202,6 @@ class ReleaseCalendar extends Page
             ->all();
     }
 
-    public function entriesTotal(): int
-    {
-        return Game::whereNotNull('match_key')->count();
-    }
-
     /** These are one game. Record it, then fold them together. */
     public function same(int $leftId, int $rightId): void
     {
@@ -166,7 +219,7 @@ class ReleaseCalendar extends Page
 
         Notification::make()
             ->title('Merged')
-            ->body("{$left->name} and {$right->name} are now one entry.")
+            ->body("{$left->name} and {$right->name} are one page now.")
             ->success()
             ->send();
     }
@@ -235,24 +288,8 @@ class ReleaseCalendar extends Page
 
         Notification::make()
             ->title('Ruling withdrawn')
-            ->body('The pair will be offered again on the next pass.')
+            ->body('If both games are still here, the pair is back in the list.')
             ->success()
             ->send();
-    }
-
-    /** A quick sense of where the month stands, for the header. */
-    public function upcomingByMonth(): array
-    {
-        return Game::query()
-            ->whereNotNull('match_key')
-            ->whereNotNull('released')
-            ->where('released', '>=', now()->startOfMonth()->toDateString())
-            ->select(DB::raw("to_char(released, 'YYYY-MM') as month"), DB::raw('count(*) as tally'))
-            ->groupBy('month')
-            ->orderBy('month')
-            ->limit(6)
-            ->get()
-            ->map(fn ($row) => ['month' => $row->month, 'tally' => (int) $row->tally])
-            ->all();
     }
 }

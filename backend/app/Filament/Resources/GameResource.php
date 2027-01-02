@@ -2,34 +2,27 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Components\GameFields;
 use App\Filament\Resources\GameResource\Pages;
+use App\Filament\Resources\GameResource\Pages\ListGames;
 use App\Models\Game;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms;
 use Filament\Resources\Resource;
-// Grid is imported for the same reason Group and Section are: without it, PHP
-// resolves `Grid::make()` against the current namespace and looks for
-// App\Filament\Resources\Grid. That is what broke the create form for a
-// catalogue of 332,455 games — the page answered 500 and nobody could add one.
-use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Group;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\PaginationMode;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
-use Illuminate\Support\Str;
 
 class GameResource extends Resource
 {
@@ -57,13 +50,13 @@ class GameResource extends Resource
     /** @return list<string> */
     public static function getGloballySearchableAttributes(): array
     {
-        return ['name', 'slug'];
+        return ['name'];
     }
 
     /** @return array<string, string|null> */
     public static function getGlobalSearchResultDetails(Model $record): array
     {
-        return array_filter(['Released' => $record->released?->format('Y')]);
+        return array_filter(['Released' => static::released($record)]);
     }
 
     protected static ?string $model = Game::class;
@@ -93,196 +86,27 @@ class GameResource extends Resource
     {
         return $schema
             ->columns(['default' => 1, 'lg' => 3])
-            ->components([
-                // ═══════════════════════════════════════════════════════════
-                // LEFT — MAIN CONTENT (2/3 width)
-                // ═══════════════════════════════════════════════════════════
-                Group::make()
-                    ->schema([
-                        Section::make()
-                            ->schema([
-                                Forms\Components\TextInput::make('name')
-                                    ->label('Game Title')
-                                    ->required()
-                                    ->maxLength(500)
-                                    ->live(onBlur: true)
-                                    ->afterStateUpdated(fn ($state, $set) => $set('slug', Str::slug($state))),
-
-                                Forms\Components\TextInput::make('slug')
-                                    ->label('Slug')
-                                    ->prefix('techplay.gg/games/')
-                                    ->required()
-                                    ->unique(ignoreRecord: true),
-                            ])
-                            ->compact(),
-
-                        Section::make('Description')
-                            ->icon('heroicon-o-document-text')
-                            ->schema([
-                                Forms\Components\Textarea::make('description')
-                                    ->label('')
-                                    ->placeholder('Write a description for this game...')
-                                    ->rows(8)
-                                    ->helperText('This is the main game description shown on the game page.'),
-                            ]),
-
-                        Section::make('Cover Image')
-                            ->icon('heroicon-o-photo')
-                            ->schema([
-                                Forms\Components\TextInput::make('cover_url')
-                                    ->label('Image URL')
-                                    ->placeholder('https://...')
-                                    ->url()
-                                    ->helperText('Paste direct image URL (JPG/PNG)'),
-
-                                Forms\Components\Placeholder::make('cover_preview')
-                                    ->label('Preview')
-                                    ->content(fn ($get) => new HtmlString(
-                                        $get('cover_url')
-                                            ? '<img src="'.e($get('cover_url')).'" style="max-height:200px;border-radius:6px;object-fit:cover;" />'
-                                            : '<span style="color:#6b7280">No image set</span>'
-                                    )),
-                            ]),
-
-                        Section::make('Screenshots')
-                            ->icon('heroicon-o-camera')
-                            ->collapsed()
-                            ->schema([
-                                Forms\Components\Repeater::make('screenshots')
-                                    ->label('')
-                                    ->simple(
-                                        Forms\Components\TextInput::make('url')
-                                            ->label('Screenshot URL')
-                                            ->url()
-                                            ->placeholder('https://...')
-                                            ->required(),
-                                    )
-                                    ->addActionLabel('Add Screenshot')
-                                    ->defaultItems(0)
-                                    ->reorderable()
-                                    ->helperText('Direct image URLs, in display order'),
-                            ]),
-
-                        Section::make('Trailers & Videos')
-                            ->icon('heroicon-o-film')
-                            ->collapsed()
-                            ->schema([
-                                Forms\Components\Repeater::make('videos')
-                                    ->label('')
-                                    ->simple(
-                                        Forms\Components\TextInput::make('url')
-                                            ->label('Video URL')
-                                            ->url()
-                                            ->placeholder('https://... (YouTube or direct mp4)')
-                                            ->required(),
-                                    )
-                                    ->addActionLabel('Add Video')
-                                    ->defaultItems(0)
-                                    ->reorderable()
-                                    ->helperText('The first video is the lead trailer'),
-                            ]),
-                    ])
-                    ->columnSpan(['default' => 1, 'lg' => 2]),
-
-                // ═══════════════════════════════════════════════════════════
-                // RIGHT — SIDEBAR (1/3 width)
-                // ═══════════════════════════════════════════════════════════
-                Group::make()
-                    ->schema([
-                        Section::make('Details')
-                            ->icon('heroicon-o-information-circle')
-                            ->schema([
-                                Forms\Components\DatePicker::make('released')
-                                    ->label('Release Date')
-                                    ->native(false)
-                                    ->displayFormat('j M Y'),
-
-                                Forms\Components\TextInput::make('rating')
-                                    ->label('Rating')
-                                    ->numeric()
-                                    ->minValue(0)
-                                    ->maxValue(5)
-                                    ->step(0.01)
-                                    ->placeholder('0.00')
-                                    ->suffix('/ 5'),
-
-                                Forms\Components\TextInput::make('website')
-                                    ->label('Official Website')
-                                    ->url()
-                                    ->placeholder('https://...'),
-                            ]),
-
-                        Section::make('Critic Scores')
-                            ->icon('heroicon-o-star')
-                            ->description('Filled by enrichment where sources exist; hand-entered otherwise. TechPlay score is computed from our reviews and is not edited here.')
-                            ->schema([
-                                Grid::make(2)->schema([
-                                    Forms\Components\TextInput::make('critic_scores.opencritic.score')
-                                        ->label('OpenCritic')
-                                        ->numeric()->minValue(0)->maxValue(100)->placeholder('—'),
-                                    Forms\Components\TextInput::make('critic_scores.opencritic.url')
-                                        ->label('OpenCritic URL')
-                                        ->url()->placeholder('https://opencritic.com/game/...'),
-                                ]),
-                                Grid::make(2)->schema([
-                                    Forms\Components\TextInput::make('critic_scores.metacritic.score')
-                                        ->label('Metacritic')
-                                        ->numeric()->minValue(0)->maxValue(100)->placeholder('—'),
-                                    Forms\Components\TextInput::make('critic_scores.metacritic.url')
-                                        ->label('Metacritic URL')
-                                        ->url()->placeholder('https://www.metacritic.com/game/...'),
-                                ]),
-                            ]),
-
-                        Section::make('Companies')
-                            ->icon('heroicon-o-building-office')
-                            ->schema([
-                                Forms\Components\TagsInput::make('developers')
-                                    ->label('Developers')
-                                    ->placeholder('Add developer...'),
-
-                                Forms\Components\TagsInput::make('publishers')
-                                    ->label('Publishers')
-                                    ->placeholder('Add publisher...'),
-                            ]),
-
-                        Section::make('Taxonomy')
-                            ->icon('heroicon-o-tag')
-                            ->schema([
-                                Forms\Components\TagsInput::make('genres')
-                                    ->label('Genres')
-                                    ->placeholder('Add genre...')
-                                    ->helperText('e.g. Action, RPG, Strategy'),
-
-                                Forms\Components\TagsInput::make('platforms')
-                                    ->label('Platforms')
-                                    ->placeholder('Add platform...')
-                                    ->helperText('e.g. PC, PlayStation 5, Xbox Series'),
-
-                                Forms\Components\TagsInput::make('tags')
-                                    ->label('Tags')
-                                    ->placeholder('Add tag...')
-                                    ->helperText('Additional keywords'),
-                            ]),
-
-                    ])
-                    ->columnSpan(['default' => 1, 'lg' => 1]),
-            ]);
+            ->components(GameFields::make());
     }
 
-    /**
-     * The list reads eight columns; the table has forty and weighs 377 MB.
-     *
-     * `select *` on this catalogue pulled about 2.2 KB of payload per row that
-     * nothing on screen used — screenshots (491 B average), box art (399),
-     * description (386), attributes (319), videos (238) — and every one of
-     * those is TOASTed, so fetching them costs a second lookup each. Measured
-     * before this: 165 ms to read twenty-five rows.
-     *
-     * The two heavy ones are only ever asked a yes/no question — "does it have
-     * a description", "does it have screenshots" — so the answer is computed in
-     * SQL and the content never leaves the database.
-     */
+    public static function siteUrl(Game $game): string
+    {
+        return config('app.site_url').'/games/'.$game->slug;
+    }
+
+    /** Whether Google is offered the page, and if not, what stands in the way. */
+    public static function google(Game $game): string
+    {
+        $is = fn (string $scope): bool => Game::query()->{$scope}()->whereKey($game->getKey())->exists();
+
+        return match (true) {
+            filled($game->copy_of) => 'Not offered to Google: it repeats another game',
+            ! $is('indexable') => 'Not offered to Google: the description is too short',
+            ! $is('googleCandidates') => 'Not offered to Google yet: few people look for it',
+            default => 'Offered to Google',
+        };
+    }
+
     /**
      * The platforms worth filtering by.
      *
@@ -307,24 +131,110 @@ class GameResource extends Resource
         'Linux',
     ];
 
-    public static function getEloquentQuery(): Builder
+    /** No pictures, in every way the importers wrote it. */
+    public const NO_PICTURES = "(screenshots IS NULL OR CAST(screenshots AS TEXT) IN ('[]', '{}', 'null', '', '{\"screenshots\":[]}'))";
+
+    /**
+     * The list reads ten columns; the table has forty and weighs 377 MB.
+     *
+     * `select *` on this catalogue pulled about 2.2 KB of payload per row that
+     * nothing on screen used — screenshots (491 B average), box art (399),
+     * description (386), attributes (319), videos (238) — and every one of
+     * those is TOASTed, so fetching them costs a second lookup each. Measured
+     * before this: 165 ms to read twenty-five rows. What is only asked a yes/no
+     * question is answered in SQL and never leaves the database.
+     *
+     * For the list alone. It was `getEloquentQuery()` from May 2026 until
+     * 2 Jan 2027, which the edit page loads its record through as well: the
+     * form opened with no description, no studios and no pictures, and saving
+     * it would have written that emptiness over the game.
+     */
+    private static function light(Builder $query): Builder
     {
-        return parent::getEloquentQuery()->select([
+        return $query->select([
             'id',
             'name',
             'slug',
             'cover_url',
             'rating',
             'released',
-            'views',
+            'release_precision',
             'platforms',
             'genres',
-            // No empty-string descriptions exist (checked: 0 of 332,455), so IS NOT
-            // NULL is enough — and unlike a comparison it never has to detoast the
-            // column to answer.
+            'developers',
+            // No empty-string descriptions exist (checked: 0 of 332,455), so IS
+            // NOT NULL is enough and never has to detoast the column.
             DB::raw('(description IS NOT NULL) AS has_description'),
-            DB::raw("(screenshots IS NOT NULL AND screenshots::text NOT IN ('[]', 'null', '')) AS has_screenshots"),
+            DB::raw('(NOT '.self::NO_PICTURES.') AS has_screenshots'),
+            DB::raw("EXISTS (SELECT 1 FROM articles WHERE articles.game_id = games.id AND articles.status = 'published') AS is_covered"),
         ]);
+    }
+
+    /**
+     * By name alone, and the game people know first.
+     *
+     * The slug was searched as well, which no index answers, and the newest row
+     * came first: "witcher" opened on a voice-over pack.
+     */
+    private static function byName(Builder $query, string $search): Builder
+    {
+        return $query->whereLike('name', '%'.addcslashes(trim($search), '%_\\').'%');
+    }
+
+    private static function knownFirst(Builder $query, string $search): Builder
+    {
+        return $query
+            ->orderByRaw('CASE WHEN lower(name) = ? THEN 0 ELSE 1 END', [mb_strtolower(trim($search))])
+            ->orderByRaw('popularity DESC NULLS LAST')
+            ->orderByDesc('id');
+    }
+
+    protected static function applyGlobalSearchAttributeConstraints(Builder $query, string $search): void
+    {
+        static::knownFirst(static::byName($query, $search), $search);
+    }
+
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        return parent::getGlobalSearchEloquentQuery()->select(['id', 'name', 'slug', 'released', 'release_precision']);
+    }
+
+    /** As much of the date as is known, which is how the site says it too. */
+    public static function released(Model $record): ?string
+    {
+        $day = $record->released;
+
+        return $day === null ? null : match ($record->release_precision) {
+            'year' => $day->format('Y'),
+            'quarter' => 'Q'.$day->quarter.' '.$day->format('Y'),
+            'month' => $day->format('M Y'),
+            default => $day->format('j M Y'),
+        };
+    }
+
+    /** Who made it, and then only what is out of the ordinary. */
+    private static function underName(Model $record): HtmlString
+    {
+        $parts = array_map(e(...), array_filter([
+            ($record->developers ?? [])[0] ?? null,
+            implode(', ', array_slice($record->genres ?? [], 0, 2)),
+        ]));
+
+        if ($record->is_covered) {
+            $parts[] = '<span class="tp-mark">We wrote about it</span>';
+        }
+
+        $missing = array_keys(array_filter([
+            'cover' => blank($record->cover_url),
+            'description' => ! $record->has_description,
+            'pictures' => ! $record->has_screenshots,
+        ]));
+
+        if ($missing) {
+            $parts[] = '<span class="tp-lacks">No '.implode(', ', $missing).'</span>';
+        }
+
+        return new HtmlString(implode('<span class="tp-meta-dot">·</span>', $parts));
     }
 
     public static function table(Table $table): Table
@@ -351,128 +261,115 @@ class GameResource extends Resource
              * bulk action underneath it is Delete.
              */
             ->selectCurrentPageOnly()
+            ->modifyQueryUsing(fn (Builder $query) => static::light($query))
+            ->searchPlaceholder('Find a game by name')
             ->columns([
+                // Covers come tall from IGDB and wide from the stores. Each is
+                // shown whole in one box, so neither loses its top or its sides.
                 ImageColumn::make('cover_url')
                     ->label('')
-                    ->width(60)
-                    ->height(40)
-                    ->defaultImageUrl('/images/placeholder-game.png'),
+                    ->checkFileExistence(false)
+                    ->width('7.5rem')
+                    ->imageHeight(54)
+                    ->imageWidth(96)
+                    ->defaultImageUrl(null)
+                    ->extraImgAttributes(['class' => 'tp-thumb tp-thumb--whole', 'loading' => 'lazy', 'referrerpolicy' => 'no-referrer']),
 
                 TextColumn::make('name')
-                    ->searchable()
+                    ->label('Game')
+                    ->searchable(query: fn (Builder $query, string $search): Builder => static::byName($query, $search))
                     ->sortable()
-                    ->limit(36)
-                    ->tooltip(fn ($record) => $record->name),
-
-                TextColumn::make('rating')
-                    ->sortable()
-                    ->placeholder('—')
-                    ->formatStateUsing(fn ($state) => $state ? number_format($state, 2) : '—'),
-
-                TextColumn::make('released')
-                    ->label('Released')
-                    ->date('Y')
-                    ->placeholder('—')
-                    ->sortable()
-                    ->toggleable(),
+                    ->weight(FontWeight::Medium)
+                    ->wrap()
+                    ->lineClamp(2)
+                    ->grow()
+                    ->description(fn (Model $record): HtmlString => static::underName($record)),
 
                 TextColumn::make('platforms')
-                    ->label('Platforms')
+                    ->visibleFrom('2xl')
                     ->badge()
                     ->color('gray')
                     ->separator(',')
-                    ->limitList(2)
+                    ->limitList(3)
                     ->toggleable(),
 
-                TextColumn::make('genres')
-                    ->label('Genres')
-                    ->badge()
-                    ->color('gray')
-                    ->separator(',')
-                    ->limitList(2)
-                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('rating')
+                    ->visibleFrom('md')
+                    ->label('Rating')
+                    ->tooltip('What players gave it elsewhere, out of 10.')
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query
+                        ->orderByRaw('rating '.($direction === 'asc' ? 'ASC' : 'DESC').' NULLS LAST'))
+                    ->alignment(Alignment::End)
+                    ->placeholder('—')
+                    ->formatStateUsing(fn ($state): string => number_format((float) $state, 1))
+                    ->extraAttributes(['class' => 'tp-figure']),
 
-                IconColumn::make('description')
-                    ->label('Text')
-                    ->state(fn ($record) => (bool) $record->has_description)
-                    ->boolean()
-                    ->trueColor('success')
-                    ->falseColor('danger'),
-
-                IconColumn::make('screenshots')
-                    ->label('Pictures')
-                    ->state(fn ($record) => (bool) $record->has_screenshots)
-                    ->boolean()
-                    ->trueColor('success')
-                    ->falseColor('gray'),
+                TextColumn::make('released')
+                    ->visibleFrom('md')
+                    ->label('Released')
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query
+                        ->orderByRaw('released '.($direction === 'asc' ? 'ASC' : 'DESC').' NULLS LAST'))
+                    ->alignment(Alignment::End)
+                    ->placeholder('No date')
+                    ->formatStateUsing(fn (Model $record): ?string => static::released($record))
+                    ->extraAttributes(['class' => 'tp-figure']),
             ])
             /*
              * Newest first, not highest rated.
              *
-             * `defaultSort('rating', 'desc')` looked sensible and was the
-             * slowest thing in the panel. 114,301 of the 332,455 games have no
-             * rating at all, and Postgres sorts NULLs first on a DESC — so the
-             * screen opened with a hundred and fourteen thousand unrated rows,
-             * and the planner had to walk every one of them before it could
-             * order the first 25 by id. Measured: 38,076 buffers read, 229 ms.
-             *
-             * `id` descending is the aggregator's arrival order, uses the
-             * primary key, and reads twenty-five rows.
+             * `id` descending is the order games arrived in, uses the primary
+             * key, and reads twenty-five rows. Rating put the 114,301 unrated
+             * ones first and read 38,076 buffers to do it. A search and the
+             * other tabs each have an order of their own.
              */
-            ->defaultSort('id', 'desc')
-            /*
-             * One filter for 332,455 rows was the thinnest tooling in the panel
-             * on its largest list. These three are what curating a catalogue
-             * this size actually asks of it, and each is backed by an index that
-             * already exists — `games_platforms_gin` has been sitting there
-             * unused by the admin since the catalogue was rebuilt.
-             */
+            ->defaultSort(fn (Builder $query, ListGames $livewire): Builder => match (true) {
+                filled($livewire->getTableSearch()) => static::knownFirst($query, $livewire->getTableSearch()),
+                $livewire->activeTab === 'soon' => $query->orderBy('released')->orderBy('id'),
+                $livewire->activeTab === 'known' => $query->orderByRaw('popularity DESC NULLS LAST')->orderByDesc('id'),
+                default => $query->orderByDesc('id'),
+            })
             ->filters([
                 SelectFilter::make('platform')
                     ->label('Platform')
                     ->options(fn () => array_combine(static::PLATFORMS, static::PLATFORMS))
-                    ->query(fn (Builder $q, array $data) => filled($data['value'] ?? null)
+                    ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null)
                         // `@> ARRAY[?]::text[]` is the containment operator the
                         // GIN index answers; `LIKE` on the array's text form
                         // would scan all 332,455 rows.
-                        ? $q->whereRaw('platforms @> ARRAY[?]::text[]', [$data['value']])
-                        : $q),
+                        ? $query->whereRaw('platforms @> ARRAY[?]::text[]', [$data['value']])
+                        : $query),
 
-                TernaryFilter::make('description')
-                    ->label('Description')
-                    ->queries(
-                        true: fn (Builder $q) => $q->whereNotNull('description'),
-                        false: fn (Builder $q) => $q->whereNull('description'),
-                    )
-                    ->trueLabel('Has description')
-                    ->falseLabel('Needs description')
-                    ->placeholder('All games'),
-
-                // 9,619 games have no cover, and a games page without one looks
-                // broken rather than sparse.
-                TernaryFilter::make('cover')
-                    ->label('Cover art')
-                    ->queries(
-                        true: fn (Builder $q) => $q->whereNotNull('cover_url'),
-                        false: fn (Builder $q) => $q->whereNull('cover_url'),
-                    )
-                    ->trueLabel('Has cover')
-                    ->falseLabel('Needs cover')
-                    ->placeholder('All games'),
+                SelectFilter::make('missing')
+                    ->label('Missing')
+                    ->options([
+                        'cover' => 'Cover',
+                        'description' => 'Description',
+                        'pictures' => 'Pictures',
+                        'date' => 'Release date',
+                    ])
+                    ->query(fn (Builder $query, array $data) => match ($data['value'] ?? null) {
+                        'cover' => $query->whereNull('cover_url'),
+                        'description' => $query->whereNull('description'),
+                        'pictures' => $query->whereRaw(self::NO_PICTURES),
+                        'date' => $query->whereNull('released'),
+                        default => $query,
+                    }),
             ])
-            ->actions([
+            ->recordActions([
                 Action::make('onSite')
                     ->label('View on site')
+                    ->tooltip('Open on techplay.gg')
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('gray')
-                    ->url(fn ($record): string => config('app.site_url').'/games/'.$record->slug, shouldOpenInNewTab: true)
                     ->iconButton()
-                    ->visible(fn ($record): bool => filled($record->slug)),
-                EditAction::make()->iconButton(),
+                    ->url(fn (Model $record): string => static::siteUrl($record), shouldOpenInNewTab: true)
+                    ->visible(fn (Model $record): bool => filled($record->slug)),
+                EditAction::make()->tooltip('Edit')->iconButton(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->modalDescription('Their pages disappear from the site, and the games from every shelf and list they are on. This cannot be undone.'),
                 ]),
             ]);
     }
@@ -480,7 +377,7 @@ class GameResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => Pages\ListGames::route('/'),
+            'index' => ListGames::route('/'),
             'create' => Pages\CreateGame::route('/create'),
             'edit' => Pages\EditGame::route('/{record}/edit'),
         ];

@@ -904,6 +904,17 @@ Content Studio i ostalo.
 - **Lista izbora mora primiti ono što je već u bazi.** Autor koji više nije u redakciji i žanr napisan malim slovima nisu bili na spisku,
   pa se tekst nije dao sačuvati. Autor teksta se zato uvijek doda u spisak, a žanrovi su slobodan unos koji `ReviewResource::genres()`
   svede na jedan oblik.
+- **Obrazac igre ne smije dobiti skraćen red.** `GameResource::getEloquentQuery()` je vraćao samo kolone koje treba spisak, a isti upit puni i
+  obrazac: opis, studiji, oznake, slike i trejleri su stajali prazni, i „Save changes” bi ih obrisao. Skraćivanje je zato u `light()`, samo
+  nad tabelom. Cijeli obrazac slaže `Components/GameFields`, koji u bazu vraća samo ono što je stvarno promijenjeno. Čuva `GameScreensTest`.
+- **Ispravka igre se upiše u `games.locked_fields`**, pa je sinkronizacija prodavnica ne vrati na staro. Spisak se vidi u obrascu kao
+  „Corrected by us” i tamo se i otključava.
+- **Zatvaranje u Filamentu prima argument po imenu.** `->query(fn (Builder $q) …)` dobije prazan upit iz kontejnera i ćutke ne radi ništa;
+  mora biti `$query`. Filteri za platformu, opis i naslovnicu igre i status kod Broken Links zbog toga nikad nisu radili. Čuva
+  `PanelToolingTest`.
+- **Spajanje duplih igara prvo preseli ono što su članovi upisali.** `GameMerger::handOver()` nosi police, liste, ocjene, linkove, članke i
+  vodiče na igru koja ostaje. Prije januara 2027. je brisanje kaskadom odnosilo i njih. Stara adresa i dalje vraća 410, bez preusmjeravanja.
+- **Traka iznad spiska je jedan crveni red** (`filament/pulse.blade.php`), ista na svim ekranima: lijevo jedna tvrdnja, desno natpisi s brojem.
 - **Media library je mreža slika.** Otprema ide više odjednom (`Media::keep()` pamti ime fajla i dimenzije), a prije brisanja piše ko sliku
   koristi (`Media::usedIn()`, naslovna i tekst). Naslovna se stavlja i skida iz svakog spiska članaka (`HomepagePin`). Čuva
   `ContentStudioTest`.

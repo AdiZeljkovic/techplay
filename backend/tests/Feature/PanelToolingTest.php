@@ -10,6 +10,7 @@ use Croustibat\FilamentJobsMonitor\Models\QueueMonitor;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use Spatie\Permission\PermissionRegistrar;
@@ -143,11 +144,27 @@ class PanelToolingTest extends TestCase
         $filters = Livewire::test(ListGames::class)->instance()->getTable()->getFilters();
 
         $this->assertArrayHasKey('platform', $filters);
-        $this->assertArrayHasKey('cover', $filters);
-        $this->assertArrayHasKey('description', $filters);
+        $this->assertArrayHasKey('missing', $filters);
 
         $source = file_get_contents((new \ReflectionClass(GameResource::class))->getFileName());
 
         $this->assertStringContainsString('platforms @> ARRAY[?]::text[]', $source);
+    }
+
+    /**
+     * Filament hands a filter its query by the parameter's name. Called `$q`,
+     * the closure was given a new, empty builder instead, and the filter ran
+     * without an error and changed nothing: the platform filter on 332,455
+     * games never filtered one of them.
+     */
+    public function test_a_filter_names_its_query_the_way_filament_hands_it_over(): void
+    {
+        foreach (File::allFiles(app_path('Filament')) as $file) {
+            $this->assertDoesNotMatchRegularExpression(
+                '/->(query|modifyQueryUsing)\(\s*fn \((\??Builder )?\$(?!query\b|record\b|data\b)\w+/',
+                $file->getContents(),
+                $file->getFilename(),
+            );
+        }
     }
 }

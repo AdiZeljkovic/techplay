@@ -168,11 +168,11 @@ class BrokenLinkResource extends Resource
                         'blocked' => 'Refused — site blocked the checker',
                         'unreachable' => 'Unreachable — error or no answer',
                     ])
-                    ->query(fn (Builder $q, array $data): Builder => match ($data['value'] ?? null) {
-                        'gone' => $q->gone(),
-                        'blocked' => $q->blocked(),
-                        'unreachable' => $q->whereNotIn('status_code', [404, 410, 403, 405, 429, 451]),
-                        default => $q,
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        'gone' => $query->gone(),
+                        'blocked' => $query->blocked(),
+                        'unreachable' => $query->whereNotIn('status_code', [404, 410, 403, 405, 429, 451]),
+                        default => $query,
                     }),
 
                 TernaryFilter::make('internal')

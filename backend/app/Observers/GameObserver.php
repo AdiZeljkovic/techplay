@@ -17,7 +17,7 @@ class GameObserver
      * Fields whose change should invalidate the public game page.
      */
     private const REVALIDATION_FIELDS = [
-        'name', 'slug', 'released', 'rating', 'cover_url', 'description',
+        'name', 'slug', 'released', 'release_precision', 'rating', 'cover_url', 'description',
         'screenshots', 'videos', 'genres', 'platforms', 'tags',
         'developers', 'publishers', 'alt_titles', 'age_ratings', 'website',
         'critic_scores',

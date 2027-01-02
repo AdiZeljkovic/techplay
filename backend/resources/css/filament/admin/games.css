@@ -1,0 +1,274 @@
+/* ══════════════════════════════════════════════════ game database ══════ */
+
+/* ── the list: a cover shown whole, and what its page lacks ── */
+
+.tp-thumb.tp-thumb--whole {
+    object-fit: contain;
+}
+
+.tp-lacks {
+    color: var(--warning-700);
+}
+
+.dark .tp-lacks {
+    color: var(--warning-400);
+}
+
+/* ── the game's own page ── */
+
+.tp-gamecover img {
+    display: block;
+    width: 100%;
+    max-height: 20rem;
+    object-fit: contain;
+    border-radius: var(--radius-inner);
+    background-color: var(--tp-fill);
+}
+
+.tp-gamepics .tp-media-empty {
+    aspect-ratio: 16 / 9;
+}
+
+/* The score and what a member wrote, under the game: a phone has no column
+   for either. */
+
+.tp-phone,
+.tp-phone + .tp-meta-dot {
+    display: none;
+}
+
+.tp-said {
+    display: none;
+    margin-top: 0.25rem;
+    color: var(--tp-label-ink);
+}
+
+@media (max-width: 47.99rem) {
+    .tp-phone {
+        display: block;
+        color: var(--tp-label-ink);
+    }
+
+    .tp-said {
+        display: block;
+    }
+}
+
+/* ── two games side by side, and the ruling on them ── */
+
+.tp-dup__head {
+    margin-bottom: 1rem;
+}
+
+.tp-dup__head .tp-sub {
+    margin-top: 0.25rem;
+}
+
+.tp-dup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem 2rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--tp-line);
+}
+
+.tp-dup:last-child {
+    padding-bottom: 0;
+}
+
+.tp-dup__game {
+    display: flex;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.tp-dup__art {
+    flex-shrink: 0;
+    width: 8rem;
+    height: 4.5rem;
+    border-radius: var(--radius-inner);
+    object-fit: contain;
+    background-color: var(--tp-fill);
+}
+
+.tp-dup__facts {
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--tp-group-ink);
+}
+
+.tp-dup__name {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--tp-lead-ink);
+}
+
+.tp-dup__name:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Only what the two do not agree on is worth reading twice. */
+.tp-dup__facts .is-different {
+    font-weight: 600;
+    color: var(--tp-lead-ink);
+}
+
+.tp-dup__rule {
+    display: grid;
+    justify-items: end;
+    gap: 0.5rem;
+}
+
+.tp-dup__buttons {
+    display: flex;
+    gap: 0.5rem;
+    white-space: nowrap;
+}
+
+.tp-dup__below {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+    align-items: start;
+    gap: 1.5rem;
+}
+
+@media (max-width: 80rem) {
+    .tp-dup {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tp-dup__rule {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 40rem) {
+    .tp-dup {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tp-dup__art {
+        width: 6rem;
+        height: 3.375rem;
+    }
+
+    .tp-dup__rule {
+        display: grid;
+        justify-items: stretch;
+    }
+
+    .tp-dup__buttons > * {
+        flex: 1;
+    }
+}
+
+/* ── short lists: who or what on the left, one thing on the right ── */
+
+.tp-rows li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--tp-line);
+    font-size: 0.875rem;
+    color: var(--tp-group-ink);
+}
+
+.tp-rows li:last-child {
+    padding-bottom: 0;
+}
+
+.tp-rows li > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tp-rows li > :last-child {
+    flex-shrink: 0;
+}
+
+.tp-rows b {
+    font-weight: 600;
+    color: var(--tp-lead-ink);
+}
+
+.tp-rows small {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+}
+/* ── a small table with a share in it: who entered a giveaway ── */
+
+.tp-stores {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.25rem;
+}
+
+.tp-stores th {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--tp-group-ink);
+    text-align: start;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--tp-line);
+}
+
+.tp-stores td {
+    padding-block: 0.625rem;
+    border-bottom: 1px solid var(--tp-line);
+    font-size: 0.875rem;
+    vertical-align: middle;
+}
+
+.tp-stores tr:last-child td {
+    border-bottom: 0;
+}
+
+.tp-stores .tp-num {
+    text-align: end;
+    padding-inline-start: 1rem;
+}
+
+.tp-stores .tp-stores__share {
+    padding-inline-start: 1rem;
+}
+
+.tp-stores__name {
+    font-weight: 500;
+    color: var(--tp-lead-ink);
+}
+
+.tp-stores__listed {
+    font-variant-numeric: tabular-nums;
+    color: var(--tp-lead-ink);
+}
+
+.tp-stores .tp-sub {
+    display: table-cell;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.tp-share {
+    display: grid;
+    grid-template-columns: minmax(3rem, 1fr) 3rem;
+    align-items: center;
+    gap: 0.625rem;
+    padding-inline-start: 1rem;
+}
+
+.tp-share__n {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    color: var(--tp-label-ink);
+}

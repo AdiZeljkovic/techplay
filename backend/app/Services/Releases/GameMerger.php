@@ -268,9 +268,48 @@ class GameMerger
             $keep->forceFill($attributes)->save();
 
             GameStoreLink::where('game_id', $drop->id)->update(['game_id' => $keep->id]);
+            $this->handOver($drop, $keep);
 
             $drop->delete();
         });
+    }
+
+    /**
+     * Everything that points at the one going, pointed at the one staying.
+     *
+     * Deleting a game takes its rows in `user_games` and `game_list_items`
+     * with it, and empties `game_id` on the articles and ratings. So until
+     * 2 Jan 2027 a merge quietly took the game off every shelf it was on.
+     *
+     * Where somebody has both, the row at the surviving game is the one they
+     * keep: each of these tables allows a person one row a game.
+     */
+    private function handOver(Game $drop, Game $keep): void
+    {
+        $once = [
+            'user_games' => ['user_id'],
+            'game_list_items' => ['game_list_id'],
+            'game_ratings' => ['user_id'],
+            'game_links' => ['service'],
+            'game_studio' => ['studio_id', 'role'],
+        ];
+
+        foreach ($once as $table => $per) {
+            DB::table($table)
+                ->where('game_id', $drop->id)
+                ->whereNotExists(function ($query) use ($table, $per, $keep) {
+                    $query->selectRaw('1')->from("{$table} as own")->where('own.game_id', $keep->id);
+
+                    foreach ($per as $column) {
+                        $query->whereColumn("own.{$column}", "{$table}.{$column}");
+                    }
+                })
+                ->update(['game_id' => $keep->id] + ($table === 'game_ratings' ? ['game_slug' => $keep->slug] : []));
+        }
+
+        foreach (['articles', 'guides', 'game_external_ids', 'steam_achievements'] as $table) {
+            DB::table($table)->where('game_id', $drop->id)->update(['game_id' => $keep->id]);
+        }
     }
 
     /** @return array{title:string,released:?string,publisher:?string} */
