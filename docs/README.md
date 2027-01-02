@@ -849,7 +849,7 @@ Content Studio i ostalo.
 - **Nema theme paketa.** `viteTheme('resources/css/filament/admin/theme.css')`
   kompajlira dizajn tokene sajta na Filament. Dokumentacija je ranije tvrdila
   NeoBrutalism pa Brisk — nijedan nije instaliran.
-- Plugina nema. `croustibat/filament-jobs-monitor` i `leandrocfe/filament-apex-charts` skinuti su 2. januara 2027, zajedno sa stranicom Jobs: šta u redu čekanja padne stoji u `failed_jobs` i u GlitchTipu. Tabele `queue_monitors` i `queue_monitor_failure_groups` su ostale, niko u njih više ne piše; brišu se tek kad na produkciji ne radi nijedan stari worker, jer bi mu upis u nepostojeću tabelu oborio posao.
+- Plugina nema. `croustibat/filament-jobs-monitor` i `leandrocfe/filament-apex-charts` skinuti su 2. januara 2027, zajedno sa stranicom Jobs: šta u redu čekanja padne stoji u `failed_jobs` i u GlitchTipu. Tabele `queue_monitors` i `queue_monitor_failure_groups` obrisane su iste večeri, na živom ručno, a svuda drugo migracijom `2027_01_02_235000`.
 - **`AuthServiceProvider` mora mapirati svaki model na politiku.** Filament
   tretira nemapirani model kao dozvoljen — izostavljen unos nije nedostajuća
   funkcija nego otvorena vrata.
@@ -1751,7 +1751,14 @@ OOM-a. Najviše procesora, baze i diska nije trošio sajt nego nadzor.
 - **`games.views`** je u indeksima `games_views_idx` i `games_hub_popularity`, pa nijedan upis pregleda ne može biti
   HOT: 11,5 miliona izmjena od augusta, svaka prepisuje svih 26 indeksa. Košta oko 40 s baze dnevno, pa nije
   hitno; riješiti uz čišćenje kataloga.
-- Stare postavke su na serveru u `/root/server-2027-01-02/`.
+- **Ažuriranje i restart iste večeri** (20:40 UTC, sajt nedostupan oko 30 s): 95 paketa, kernel 6.8.0-155 → 163,
+  FrankenPHP 1.13.3 → 1.14.3, PHP za Octane 8.4.29, za radnike 8.4.28, Node 24.24. Prvo je sve prošlo na dev serveru (testovi,
+  Octane pod opterećenjem), pa na živom; PHP ekstenzije su prije i poslije iste. Swap je poslije restarta prazan.
+- **Obrisano uz to:** PHP 8.3, `/root/frankenphp-migration` i fajlovi skinutih dodataka u `backend/public`.
+- **PPA `ondrej/php` je označen kao „deprecated"** i `apt-get update` ga zbog toga odbija. PHP za radnike i `artisan`
+  (`php8.4`) otuda više ne dobija zakrpe dok se izvor ne zamijeni. Octane nije pogođen: njegov PHP je iz drugog izvora.
+- Stare postavke, stari PHP i FrankenPHP (`php-zts-frankenphp-1.13.3.tgz`), kopija dvije obrisane tabele i spisak paketa
+  prije ažuriranja su na serveru u `/root/server-2027-01-02/`.
 
 ## 14. Sigurnost i tajne
 
