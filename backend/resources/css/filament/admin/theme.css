@@ -5,6 +5,7 @@
 @import './screens.css';
 @import './articles.css';
 @import './seo.css';
+@import './writing.css';
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';

@@ -1,4 +1,4 @@
-import { api, need, ORIGIN, STORAGE } from "./api";
+import { api, ApiDown, getServerApiUrl, need, ORIGIN, serverHeaders, STORAGE } from "./api";
 import { clean, word } from "./format";
 import { articleDates } from "./articleDates";
 import { noteOf } from "./notes";
@@ -44,12 +44,17 @@ async function remote(slug: string, k?: string) {
     const live = await need(`/${kind}/${encodeURIComponent(slug)}`, 900);
     const doc = kind === "guides" ? live?.guide && { ...live.guide, game: live.game } : live?.data;
     if (!doc?.title) continue;
-    const g = doc.game?.slug;
-    const [world, more, cm] = await Promise.all([g ? worldOf(g) : undefined, g && kind === "guides" ? api(`/games/${g}/articles`, 3600) : null, doc.comments ? null : api(`/comments/${kind === "guides" ? "guide" : "article"}/${doc.id}`, 300)]);
-    const pics = [...String(doc.content).matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => [m[1], null]);
-    return { ...doc, kind, art: abs(doc.featured_image_url), art_w: doc.featured_image_width ?? 1400, art_h: doc.featured_image_height ?? 788, tint: TINT[kind], imgs: Object.fromEntries(pics), more: rows(more), world, comments: doc.comments ?? rows(cm) };
+    return dress(doc, kind);
   }
   return null;
+}
+
+/* The same piece with what stands around it: the game's page, the other guides of that game, the conversation */
+async function dress(doc: any, kind: string) {
+  const g = doc.game?.slug;
+  const [world, more, cm] = await Promise.all([g ? worldOf(g) : undefined, g && kind === "guides" ? api(`/games/${g}/articles`, 3600) : null, doc.comments ? null : api(`/comments/${kind === "guides" ? "guide" : "article"}/${doc.id}`, 300)]);
+  const pics = [...String(doc.content).matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => [m[1], null]);
+  return { ...doc, kind, art: abs(doc.featured_image_url), art_w: doc.featured_image_width ?? 1400, art_h: doc.featured_image_height ?? 788, tint: TINT[kind], imgs: Object.fromEntries(pics), more: rows(more), world, comments: doc.comments ?? rows(cm) };
 }
 
 const YT = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/;
@@ -126,7 +131,7 @@ function slots(html: string) {
 }
 
 /* The stored HTML, tidied for reading: anchors for the contents list, real alt text, pasted addresses as players and posts. */
-function prepare(html: string, dims: Record<string, number[] | null> = {}) {
+function prepare(html: string, dims: Record<string, number[] | null> = {}, ads = true) {
   const toc: { id: string; text: string; lvl: number }[] = [];
   let k = 0;
   const out = html
@@ -143,7 +148,7 @@ function prepare(html: string, dims: Record<string, number[] | null> = {}) {
     .replace(/<iframe\b[^>]*?src="([^"]*youtube[^"]*\/embed\/[^"]*)"[^>]*>\s*<\/iframe>/gi, (m, u) => embed(u) ?? m)
     /* a link that leaves the site opens beside the article */
     .replace(/<a\b(?![^>]*\btarget=)([^>]*?href="(https?:\/\/[^"]+)"[^>]*)>/gi, (m, r, u) => (/^https?:\/\/(?:[\w-]+\.)?techplay\.gg\b/i.test(u) ? m : `<a${r.replace(/\srel="[^"]*"/i, "")} target="_blank" rel="noopener noreferrer">`));
-  return { html: slots(out), toc };
+  return { html: ads ? slots(out) : out, toc };
 }
 
 /* The first time a story names its game, the name leads to the game's page, unless the writer linked it already. "The Witcher" in
@@ -196,13 +201,26 @@ function facts(a: any, kind: string, slug: string, art: string | null | undefine
 
 export async function getArticle(slug: string, k?: string) {
   const s = await remote(slug, k);
-  if (!s) return null;
+  return s ? shape(s, slug) : null;
+}
 
+/* A piece that is not out yet, as the writing screen in the admin holds it (backend: PiecePreview). Asked anew every time, and
+   without the places for ads: nobody is reading it. null when the key has run out. */
+export async function getDraft(key: string) {
+  const res = await fetch(`${getServerApiUrl()}/preview/${encodeURIComponent(key)}`, { cache: "no-store", signal: AbortSignal.timeout(12000), headers: serverHeaders() });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new ApiDown("/preview", res.status);
+  const { kind, piece, game } = (await res.json()).data;
+  return shape(await dress({ ...piece, ...(kind === "guides" ? { game } : {}), comments: [] }, kind), piece.slug, false);
+}
+
+/* What the page draws, out of what the API sent */
+async function shape(s: any, slug: string, ads = true) {
   const a = s;
   const words = String(a.content).replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
   const score = a.review_score ? Number(a.review_score) : undefined;
   const form: "review" | "long" | "news" | "guide" = s.kind === "guides" ? "guide" : score != null ? "review" : words > 800 ? "long" : "news";
-  const { html, toc: heads } = prepare(String(a.content ?? ""), s.imgs);
+  const { html, toc: heads } = prepare(String(a.content ?? ""), s.imgs, ads);
   const tops = heads.filter((h) => h.lvl === 2);
   const toc = form === "guide" && tops.length > 2 ? tops : heads;
   const others = (Array.isArray(a.more) ? a.more : []).filter((x: any) => x.slug !== slug);

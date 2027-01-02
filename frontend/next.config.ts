@@ -18,6 +18,70 @@ const devHosts = (process.env.NEXT_DEV_HOST ?? '').split(',').filter(Boolean);
 // Where uploads are served from: the one remote place the image resizer may read (see images below).
 const storageAt = new URL(process.env.NEXT_PUBLIC_STORAGE_URL || 'https://api-beta.techplay.gg/storage');
 
+/* The policy of every page. `framedBy` is who else than we ourselves may show it in a frame. */
+const policy = (framedBy = '') => [
+  "default-src 'self'",
+  // 'unsafe-inline' stays: Next's hydration bootstrap and the JSON-LD
+  // blocks are inline scripts, and there is no nonce pipeline here.
+  //
+  // 'unsafe-eval' is development only. React Refresh needs it; a
+  // production bundle does not, and leaving it on hands any XSS the
+  // ability to build code out of strings. Verified against a real
+  // production build — pages, ads and the Turnstile widget included
+  // — before it was taken away.
+  //
+  // fundingchoicesmessages.google.com is Google's own CMP — the
+  // consent message itself, which adsbygoogle.js fetches from a
+  // different host than it was loaded from. It is listed in all
+  // Clarity is a wildcard on purpose: it serves the tag from
+  // www.clarity.ms but ships the recordings to whichever of
+  // a.clarity.ms … z.clarity.ms the region resolves to, so naming
+  // one host works until it does not. img-src is already `*`, which
+  // covers c.bing.com and c.clarity.ms.
+  //
+  // three of script-src, connect-src and frame-src below because a
+  // CSP failure here is silent in exactly the wrong way: the tag
+  // loads, no message is ever drawn, every European reader keeps
+  // the denied default, and AdSense goes on reporting that we have
+  // no CMP while we believe we have one.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://accounts.google.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://adservice.google.com https://fundingchoicesmessages.google.com https://challenges.cloudflare.com https://*.adtrafficquality.google https://static.cloudflareinsights.com https://*.clarity.ms ${PAYPAL}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  // Permissive img-src to allow all CDNs (avatars, banners, game covers, ads)
+  "img-src * data: blob:",
+  // AdSense asks for some ads with fetch() and draws them in a SafeFrame whose
+  // host is a hash under safeframe.googlesyndication.com. Neither was allowed:
+  // on 30 Dec 2026 the homepage's three banners were refused by connect-src
+  // and frame-src while the units on the next page, asked for the older way,
+  // filled. Hence googleads.g.doubleclick.net in connect-src and the
+  // googlesyndication wildcard in both.
+  //
+  // api.techplay.gg has never resolved and wss on :8080 stopped being reachable
+  // when Reverb moved behind nginx — echo.ts already refuses any port but
+  // 443. Both were widening connect-src for destinations that cannot be
+  // reached. The loopback and backend.test entries are the dev origins and
+  // are gated the same way 'unsafe-eval' is above.
+  `connect-src 'self' blob: https://api-beta.techplay.gg wss://api-beta.techplay.gg${isDev ? " http://backend.test https://backend.test http://127.0.0.1:8001 http://127.0.0.1:8000" : ""}${devHosts.map((host) => ` http://${host}:8000`).join("")} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://www.facebook.com https://connect.facebook.net https://accounts.google.com https://*.adtrafficquality.google https://www.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://fundingchoicesmessages.google.com https://38wzs9wt1a.execute-api.eu-central-1.amazonaws.com https://glitchtip.techplay.gg https://*.clarity.ms https://c.bing.com ${PAYPAL}`,
+  // iframes: YouTube, Twitter/X, Instagram, Facebook, Google Ads, Google Sign-In
+  `frame-src 'self' ${PAYPAL} https://www.youtube.com https://www.youtube-nocookie.com https://twitter.com https://x.com https://platform.twitter.com https://www.instagram.com https://www.facebook.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com`,
+  "media-src 'self' blob: https://api-beta.techplay.gg",
+  // The 3D owl's decoder runs as WebAssembly in a worker made from a blob.
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  /*
+   * Clickjacking, said the way browsers still read it.
+   *
+   * X-Frame-Options above is the older header and covers the same
+   * ground, but it has no standard and browsers differ on what it
+   * means inside nested frames. `frame-ancestors` is the one in the
+   * spec, and where both are present it wins — so this is the rule
+   * that will still be enforced when the other stops being.
+   */
+  "frame-ancestors 'self'" + (framedBy ? ` ${framedBy}` : ''),
+  "base-uri 'self'",
+  "form-action 'self' https://accounts.google.com",
+].join('; ');
+
 const nextConfig: NextConfig = {
     ...(devHosts.length ? { allowedDevOrigins: devHosts } : {}),
 
@@ -71,68 +135,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: [
-              "default-src 'self'",
-              // 'unsafe-inline' stays: Next's hydration bootstrap and the JSON-LD
-              // blocks are inline scripts, and there is no nonce pipeline here.
-              //
-              // 'unsafe-eval' is development only. React Refresh needs it; a
-              // production bundle does not, and leaving it on hands any XSS the
-              // ability to build code out of strings. Verified against a real
-              // production build — pages, ads and the Turnstile widget included
-              // — before it was taken away.
-              //
-              // fundingchoicesmessages.google.com is Google's own CMP — the
-              // consent message itself, which adsbygoogle.js fetches from a
-              // different host than it was loaded from. It is listed in all
-              // Clarity is a wildcard on purpose: it serves the tag from
-              // www.clarity.ms but ships the recordings to whichever of
-              // a.clarity.ms … z.clarity.ms the region resolves to, so naming
-              // one host works until it does not. img-src is already `*`, which
-              // covers c.bing.com and c.clarity.ms.
-              //
-              // three of script-src, connect-src and frame-src below because a
-              // CSP failure here is silent in exactly the wrong way: the tag
-              // loads, no message is ever drawn, every European reader keeps
-              // the denied default, and AdSense goes on reporting that we have
-              // no CMP while we believe we have one.
-              `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} https://www.googletagmanager.com https://www.google-analytics.com https://accounts.google.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com https://adservice.google.com https://fundingchoicesmessages.google.com https://challenges.cloudflare.com https://*.adtrafficquality.google https://static.cloudflareinsights.com https://*.clarity.ms ${PAYPAL}`,
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "font-src 'self' https://fonts.gstatic.com data:",
-              // Permissive img-src to allow all CDNs (avatars, banners, game covers, ads)
-              "img-src * data: blob:",
-              // AdSense asks for some ads with fetch() and draws them in a SafeFrame whose
-              // host is a hash under safeframe.googlesyndication.com. Neither was allowed:
-              // on 30 Dec 2026 the homepage's three banners were refused by connect-src
-              // and frame-src while the units on the next page, asked for the older way,
-              // filled. Hence googleads.g.doubleclick.net in connect-src and the
-              // googlesyndication wildcard in both.
-              //
-              // api.techplay.gg has never resolved and wss on :8080 stopped being reachable
-              // when Reverb moved behind nginx — echo.ts already refuses any port but
-              // 443. Both were widening connect-src for destinations that cannot be
-              // reached. The loopback and backend.test entries are the dev origins and
-              // are gated the same way 'unsafe-eval' is above.
-              `connect-src 'self' blob: https://api-beta.techplay.gg wss://api-beta.techplay.gg${isDev ? " http://backend.test https://backend.test http://127.0.0.1:8001 http://127.0.0.1:8000" : ""}${devHosts.map((host) => ` http://${host}:8000`).join("")} https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://stats.g.doubleclick.net https://www.facebook.com https://connect.facebook.net https://accounts.google.com https://*.adtrafficquality.google https://www.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://fundingchoicesmessages.google.com https://38wzs9wt1a.execute-api.eu-central-1.amazonaws.com https://glitchtip.techplay.gg https://*.clarity.ms https://c.bing.com ${PAYPAL}`,
-              // iframes: YouTube, Twitter/X, Instagram, Facebook, Google Ads, Google Sign-In
-              `frame-src 'self' ${PAYPAL} https://www.youtube.com https://www.youtube-nocookie.com https://twitter.com https://x.com https://platform.twitter.com https://www.instagram.com https://www.facebook.com https://accounts.google.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://www.google.com https://*.adtrafficquality.google https://challenges.cloudflare.com`,
-              "media-src 'self' blob: https://api-beta.techplay.gg",
-              // The 3D owl's decoder runs as WebAssembly in a worker made from a blob.
-              "worker-src 'self' blob:",
-              "object-src 'none'",
-              /*
-               * Clickjacking, said the way browsers still read it.
-               *
-               * X-Frame-Options above is the older header and covers the same
-               * ground, but it has no standard and browsers differ on what it
-               * means inside nested frames. `frame-ancestors` is the one in the
-               * spec, and where both are present it wins — so this is the rule
-               * that will still be enforced when the other stops being.
-               */
-              "frame-ancestors 'self'",
-              "base-uri 'self'",
-              "form-action 'self' https://accounts.google.com",
-            ].join('; ')
+            value: policy()
           },
           {
             key: 'Link',
@@ -140,6 +143,9 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // A piece before it is out is looked at inside the admin, which is the host uploads come from. Browsers that know
+      // frame-ancestors, all of them by now, leave X-Frame-Options unread when both are sent.
+      { source: '/preview/:key', headers: [{ key: 'Content-Security-Policy', value: policy(storageAt.origin) }, { key: 'Referrer-Policy', value: 'strict-origin' }] },
       // These addresses hold a key; the next page must not be told what it was.
       ...['/reset-password', '/auth/callback'].map((source) => ({
         source,

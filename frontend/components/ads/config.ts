@@ -30,10 +30,11 @@ export const AD_CLIENT = "ca-pub-7427807317921666";
  * The host list moved to `lib/host.ts` when session recording needed the same
  * answer. Same fact, one copy.
  *
- * And false for a browser nobody is sitting at (lib/robot.ts).
+ * And false for a browser nobody is sitting at (lib/robot.ts), and for a piece
+ * the newsroom looks at before it is out (app/preview).
  */
 export function adsAllowedHere(): boolean {
-    return isProductionHost() && !nobodyThere();
+    return isProductionHost() && !nobodyThere() && !window.location.pathname.startsWith("/preview/");
 }
 
 /**

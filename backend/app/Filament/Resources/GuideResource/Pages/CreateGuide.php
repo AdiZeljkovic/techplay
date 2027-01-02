@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\GuideResource\Pages;
 
 use App\Filament\Components\SeoFields;
+use App\Filament\Concerns\KeepsTheDraft;
 use App\Filament\Concerns\PublishesAPiece;
 use App\Filament\Resources\GuideResource;
 use Filament\Resources\Pages\CreateRecord;
@@ -10,6 +11,7 @@ use Filament\Support\Enums\Width;
 
 class CreateGuide extends CreateRecord
 {
+    use KeepsTheDraft;
     use PublishesAPiece;
 
     protected static string $resource = GuideResource::class;

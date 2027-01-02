@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Components\Desk;
+use App\Http\Controllers\Admin\WritingController;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\View\ActionsIconAlias;
@@ -29,6 +31,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
@@ -148,6 +151,17 @@ class AdminPanelProvider extends PanelProvider
                  */
                 ->deferLoading();
         });
+    }
+
+    /** @return array<int, class-string> */
+    private static function writingPages(): array
+    {
+        return collect(Desk::all())
+            ->flatMap(fn (array $desk): array => [
+                $desk['resource']::getPages()['create']->getPage(),
+                $desk['resource']::getPages()['edit']->getPage(),
+            ])
+            ->all();
     }
 
     public function panel(Panel $panel): Panel
@@ -278,6 +292,14 @@ try {
 </script>
 HTML)
             )
+            // Unsaved text on the eight writing screens: the script once, the
+            // notice under each of their headings (KeepsTheDraft).
+            ->renderHook('panels::head.end', fn () => view('filament.keep-draft-script'))
+            ->renderHook('panels::page.header-widgets.before', fn () => view('filament.keep-draft'), scopes: self::writingPages())
+            ->authenticatedRoutes(function (): void {
+                Route::post('/keep-draft', [WritingController::class, 'keep'])->name('keep');
+                Route::get('/preview/{key}', [WritingController::class, 'preview'])->where('key', '[A-Za-z0-9]{40}')->name('preview');
+            })
             // Start writing from anywhere, without finding the right list first.
             ->renderHook('panels::global-search.before', fn () => view('filament.write-menu'))
             ->renderHook('panels::global-search.after', fn () => view('filament.theme-toggle'))

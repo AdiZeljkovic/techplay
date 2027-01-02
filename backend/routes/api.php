@@ -50,6 +50,7 @@ use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\PayPalController;
 use App\Http\Controllers\Api\V1\PayPalWebhookController;
 use App\Http\Controllers\Api\V1\PresenceController;
+use App\Http\Controllers\Api\V1\PreviewController;
 use App\Http\Controllers\Api\V1\QuestController;
 use App\Http\Controllers\Api\V1\RedirectController;
 use App\Http\Controllers\Api\V1\ReportController;
@@ -82,6 +83,9 @@ Route::prefix('v1')->group(function () {
      */
     Route::middleware('throttle:6000,1')
         ->post('/analytics/collect', [AnalyticsIngestController::class, 'collect']);
+
+    // A piece that is not out yet, for the newsroom's own eyes (App\Services\PiecePreview)
+    Route::get('/preview/{key}', [PreviewController::class, 'show'])->where('key', '[A-Za-z0-9]{40}');
 
     // System Status (Public)
     Route::get('/system/status', [SystemController::class, 'status']);

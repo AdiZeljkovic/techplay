@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\PieceDraft;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -53,6 +54,13 @@ class PruneDerivedHistory extends Command
                 'column' => 'created_at',
                 'keep' => now()->subDays(365),
                 'why' => 'unread notifications, after a year',
+            ],
+            // Text from the writing screen nobody came back for.
+            [
+                'table' => 'piece_drafts',
+                'column' => 'updated_at',
+                'keep' => now()->subDays(PieceDraft::DAYS),
+                'why' => 'unsaved text, never continued',
             ],
         ];
 

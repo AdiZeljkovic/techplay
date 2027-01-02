@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Friendship;
 use App\Models\Game;
+use App\Notifications\AdminAlert;
 use App\Notifications\RankUpNotification;
 use App\Services\ChatService;
 use App\Traits\ApiResponse;
@@ -27,6 +28,8 @@ class NotificationController extends Controller
 
         $items = DatabaseNotification::where('notifiable_type', 'App\\Models\\User')
             ->where('notifiable_id', $userId)
+            // Said in the panel, to somebody at work; not on their page as a member.
+            ->where('type', '!=', AdminAlert::class)
             ->orderByDesc('created_at')
             ->paginate(20);
 
@@ -59,6 +62,7 @@ class NotificationController extends Controller
     {
         DatabaseNotification::where('notifiable_type', 'App\\Models\\User')
             ->where('notifiable_id', Auth::id())
+            ->where('type', '!=', AdminAlert::class)
             ->whereNull('read_at')
             ->update(['read_at' => now()]);
 
@@ -87,6 +91,7 @@ class NotificationController extends Controller
 
         $unreadNotifications = DatabaseNotification::where('notifiable_type', 'App\\Models\\User')
             ->where('notifiable_id', $userId)
+            ->where('type', '!=', AdminAlert::class)
             ->whereNull('read_at')
             ->count();
 

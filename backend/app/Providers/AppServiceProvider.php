@@ -18,11 +18,13 @@ use App\Models\HelpCategory;
 use App\Models\Order;
 use App\Models\PageSeo;
 use App\Models\Product;
+use App\Models\Report;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Notifications\AdminAlert;
 use App\Observers\ArticleObserver;
 use App\Observers\ArticleVersionObserver;
+use App\Observers\BellObserver;
 use App\Observers\CategoryObserver;
 use App\Observers\CommentObserver;
 use App\Observers\ConnectedAccountObserver;
@@ -256,6 +258,10 @@ class AppServiceProvider extends ServiceProvider
         // Real-time broadcast observers
         Article::observe(ArticleObserver::class);
         Comment::observe(CommentObserver::class);
+        // The bell in the panel's top bar.
+        foreach ([Article::class, Guide::class, Comment::class, Report::class] as $heard) {
+            $heard::observe(BellObserver::class);
+        }
         GameRating::observe(GameRatingObserver::class);
         Product::observe(ProductObserver::class);
         Guide::observe(GuideObserver::class);

@@ -3,9 +3,10 @@
 namespace App\Notifications;
 
 use App\Models\User;
-use Filament\Notifications\Actions\Action;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
 use Illuminate\Bus\Queueable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 
@@ -82,6 +83,43 @@ class AdminAlert extends Notification
      * says so rather than reporting a delivery that did not happen.
      */
     public const AUDIENCE = 'Super Admin';
+
+    /**
+     * Who hears of something: everybody whose role lets them act on it, and
+     * always the Super Admins.
+     *
+     * @param  string|null  $permission  null for the Super Admins alone
+     * @param  int|null  $except  whoever did it
+     * @param  int|null  $also  one person whatever their role, a piece's author
+     * @return Collection<int, User>
+     */
+    public static function who(?string $permission, ?int $except = null, ?int $also = null): Collection
+    {
+        return User::query()
+            ->where(fn ($who) => $who
+                ->whereHas('roles', fn ($role) => $role->where('name', self::AUDIENCE))
+                ->when($permission, fn ($q) => $q
+                    ->orWhereHas('roles.permissions', fn ($p) => $p->where('name', $permission))
+                    ->orWhereHas('permissions', fn ($p) => $p->where('name', $permission)))
+                ->when($also, fn ($q) => $q->orWhere('id', $also)))
+            ->when($except, fn ($q) => $q->whereKeyNot($except))
+            ->get();
+    }
+
+    /** @param  Collection<int, User>  $people  from who() */
+    public static function tell(
+        Collection $people,
+        string $title,
+        ?string $body = null,
+        string $icon = 'heroicon-o-bell',
+        ?string $url = null,
+        ?string $urlLabel = null,
+    ): int {
+        // Grey: the coloured ones are for what is broken.
+        $people->each(fn (User $person) => $person->notify(new self($title, $body, 'gray', $icon, $url, $urlLabel)));
+
+        return $people->count();
+    }
 
     public static function send(
         string $title,

@@ -949,6 +949,16 @@ Content Studio i ostalo.
   koristi (`Media::usedIn()`, naslovna i tekst). Naslovna se stavlja i skida iz svakog spiska članaka (`HomepagePin`). Čuva
   `ContentStudioTest`.
 - **Save stoji uz dno ekrana**, a izlaz s nesačuvanim izmjenama pita. Filament širinu te trake upisuje na sam element, zato `!important`.
+- **Tekst se čuva sam dok se piše** (`KeepsTheDraft`, `keep-draft-script.blade.php`): svakih deset sekundi i kad se stranica sakrije, ako se
+  nešto promijenilo. Ide u `piece_drafts`, nikad u sam članak, pa objavljen tekst na sajtu ostaje kakav je. Na istom ekranu poslije piše
+  „Unsaved text from …” s „Continue” i „Throw away”; vidi ga samo ko ga je pisao. Čuvanje članka briše red, a ostatak `PruneDerivedHistory`
+  poslije 30 dana. Nastavak na objavljenom tekstu ne vraća status ni datum.
+- **„Preview” je prava stranica sajta** (`/preview/{ključ}`, `noindex`, bez oglasa, komentara i mjerenja), u okviru s prekidačem Desktop i
+  Phone. `PiecePreview` složi model koji se ne upisuje i odloži ga u keš na sat vremena. Izgled je isti `Story` iz `app/_story`, pa se ne mogu
+  razići. CSP samo za tu adresu dozvoljava okvir s adrese panela (`policy()` u `next.config.ts`). Na živom se ona čita iz
+  `NEXT_PUBLIC_STORAGE_URL`.
+- **Zvonce javlja četiri stvari** (`BellObserver`): tekst čeka pregled, zakazan tekst je izašao, stigao je komentar, stigla je prijava. Ko je
+  nešto uradio, za to ne dobije obavijest. Ove obavijesti (`AdminAlert`) se ne vide u zvoncetu na sajtu. Sve troje čuva `WritingIsKeptTest`.
 - **Broj uz „Filters” je na `$livewire->getTable()`**, ne na stranici. Filament uvijek ispiše i nulu; `theme.css` sakrije sivu značku.
 - **Grupe u meniju** su zatvorene osim Content Studio, Game Database i Community. Izbor pamti pregledač.
 - Tema je u `localStorage` pod `filament:theme:mode`. Čuva `AdminHomeTest`.
@@ -999,6 +1009,8 @@ nisu puštene (`products`, `orders`). Prazni ostaci bez modela (`videos`, `faq_i
   `games:mark-copies`, svake noći ispočetka. Vidi [SEO](#12-seo).
 - `articles` i `guides` imaju `related_phrases` (json), `content_updated_at` i `seo_checked_at` (migracija
   `2027_01_02_090000`). Datum teksta je za stare članke uzet iz `content_versions`, gdje ga ima. Vidi §7.
+- `piece_drafts` (2. 1. 2027.) drži nesačuvane tekstove iz panela, po redakcijskom nalogu. Opisuje osobu, pa **ne ide** u čistu
+  kopiju za dev; nalog je dobije u izvozu podataka, a zatvaranje računa je briše.
 - `user_games.sources` je `json` — **ne** `text[]`
 - Igre dolaze iz agregatora prodavnica (`Services/Releases/`), IGDB je bio
   jednokratni uvoz 20–21. 8. 2026, ne izvor. Staging tabele (`igdb_raw`, 8,16 M

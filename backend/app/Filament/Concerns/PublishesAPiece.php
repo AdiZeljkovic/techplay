@@ -93,12 +93,24 @@ trait PublishesAPiece
             $save
                 ->label(fn (): string => $this->saveLabel())
                 ->color(fn (): string => $this->isHeldBack() ? 'gray' : 'primary'),
+            Action::make('preview')
+                ->label('Preview')
+                ->color('gray')
+                ->extraAttributes(['class' => 'tp-preview-key'])
+                ->alpineClickHandler('window.tpPreview($wire)'),
             Action::make('seo')
                 ->label(fn (): HtmlString => $this->seoLabel())
                 ->color('gray')
                 ->link()
                 ->extraAttributes(['class' => 'tp-seo-jump'])
                 ->alpineClickHandler("document.getElementById('seo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"),
+            // Written by the watcher in keep-draft-script.blade.php.
+            Action::make('kept')
+                ->label(new HtmlString('<span wire:ignore class="tp-kept" role="status" x-data x-text="$store.kept.says" x-bind:class="{ \'is-failed\': $store.kept.failed }"></span>'))
+                ->color('gray')
+                ->link()
+                ->disabled()
+                ->extraAttributes(['class' => 'tp-kept-key']),
         ];
     }
 

@@ -12,6 +12,7 @@
 .syh { position: relative; padding: 104px 0 0; background: linear-gradient(180deg, color-mix(in oklab, var(--amb) var(--x-tint), #fff) 0, color-mix(in srgb, color-mix(in oklab, var(--amb) var(--x-tint), #fff) 64%, var(--bg)) 58%, var(--bg) 100%); color: #fff; }
 .syh__in { display: flex; flex-direction: column; }
 .syh__stage { position: relative; width: 100%; margin: 0; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; border-radius: 20px; background: var(--xn-0b0a10); box-shadow: 0 48px 96px -40px rgb(0 0 0 / calc(.8 * var(--x-sh))); }
+.syh__none { display: grid; place-items: center; height: 100%; margin: 0; font-size: 15px; color: rgb(var(--x-w) / .6); } /* only in a preview */
 .syh__stage > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .syh__stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(var(--x-w) / .14); pointer-events: none; }
 .syvid { position: absolute; inset: 0; z-index: 1; width: max-content; margin: auto; }

@@ -202,6 +202,12 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
   }
   /* the right article under the wrong section: send the reader, and Google, to its own address */
   if (a.kind !== kind) permanentRedirect(`${a.sectionHref}/${slug}`);
+  return <Story a={a} />;
+}
+
+/* The page itself. `draft`: the same page for a piece that is not out (app/preview), without what only makes sense once it is:
+   ads, comments, the share row, what a search engine reads. */
+export async function Story({ a, draft = false }: { a: A; draft?: boolean }) {
   const d = await getMenus();
   const g = a.game;
   /* the story's own colour is the field the top stands on; every plate below it is the site's red (story.css) */
@@ -210,11 +216,11 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
   /* a story without a game keeps the stories to read next beside the picture; they need a full column: three at least */
   const side = !g && related.length >= 3;
   const talk = a.comments.reduce((n, c) => n + 1 + (c.replies?.length ?? 0), 0);
-  const pic = <img src={shot(a.art, 1200)} alt={a.artAlt} width={a.artW} height={a.artH} fetchPriority="high" />;
+  const pic = draft && !a.art ? <p className="syh__none">No cover picture yet</p> : <img src={shot(a.art, 1200)} alt={a.artAlt} width={a.artW} height={a.artH} fetchPriority="high" />;
   const contents = a.form !== "news" && a.toc.length > 2;
   return (
     <Session>
-      <Ld of={a.ld} />
+      {!draft && <Ld of={a.ld} />}
       <div className={`P sty sty--${a.form} ${rasa.variable} ${rasaItalic.variable}`} style={css({ "--amb": amb })}>
         <a className="skip" href="#main">Skip to content</a>
         <Header wide nav={PNAV} panels={menusX(d)} />
@@ -242,10 +248,10 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
                     </div>
                     <div className="sypl__bar">
                       <By a={a} />
-                      <div className="sypl__act">
+                      {!draft && <div className="sypl__act">
                         <a className="btn sytk" href="#h-cm">{talk > 0 ? `${talk} comment${talk === 1 ? "" : "s"}` : "Comment"}</a>
                         <Tools slug={a.slug} url={a.url} title={a.title} track={a.kind !== "guides"} />
-                      </div>
+                      </div>}
                     </div>
                   </div>
                 </div>
@@ -257,19 +263,19 @@ export async function StoryView({ slug, kind }: { slug: string; kind: string }) 
                   <InText />
                   <Steps a={a} />
                   <Verdict a={a} />
-                  {a.form === "guide" && <Helpful slug={a.slug} />}
+                  {a.form === "guide" && !draft && <Helpful slug={a.slug} />}
                 </div>
                 <aside className="syg__s" aria-label="About this article">
                   {!g && a.hw && <Topic a={a} />}
                   <div className="syg__k">
                     {contents && <Contents items={a.toc} slug={a.slug} check={a.form === "guide"} />}
-                    <div className="ad symp"><SideAd tall={!contents} /></div>
+                    {!draft && <div className="ad symp"><SideAd tall={!contents} /></div>}
                   </div>
                 </aside>
                 <div className="syg__e">
                   <Author a={a} />
-                  <aside className="ad syad" aria-label="Advertisement, after the article"><DisplayAd /></aside>
-                  <Thread id="h-cm" from="article" on={{ type: a.kind === "guides" ? "guide" : a.kind === "reviews" ? "review" : "article", id: a.id }} empty="No comments yet. Be the first to say what you think." items={a.comments} />
+                  {!draft && <aside className="ad syad" aria-label="Advertisement, after the article"><DisplayAd /></aside>}
+                  {!draft && <Thread id="h-cm" from="article" on={{ type: a.kind === "guides" ? "guide" : a.kind === "reviews" ? "review" : "article", id: a.id }} empty="No comments yet. Be the first to say what you think." items={a.comments} />}
                 </div>
               </div>
             </article>

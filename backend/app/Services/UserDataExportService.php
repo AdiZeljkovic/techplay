@@ -35,6 +35,7 @@ class UserDataExportService
         'comments' => ['column' => 'user_id', 'as' => 'comments'],
         'articles' => ['column' => 'author_id', 'as' => 'articles_written'],
         'guides' => ['column' => 'author_id', 'as' => 'guides_written'],
+        'piece_drafts' => ['column' => 'user_id', 'as' => 'unsaved_texts'],
         'messages' => ['column' => 'sender_id', 'as' => 'messages_sent'],
         'game_list_comments' => ['column' => 'user_id', 'as' => 'list_comments'],
         'reports' => ['column' => 'user_id', 'as' => 'reports_filed'],
