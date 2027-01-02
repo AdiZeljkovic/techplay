@@ -63,11 +63,15 @@ return [
                 return $parts['scheme'].'://'.$parts['host']
                     .(isset($parts['port']) ? ':'.$parts['port'] : '');
             })(),
-            'http://localhost:3000',
-            'http://localhost:3001',
-            'http://localhost:3002',
-            'http://127.0.0.1:3000',
-            'http://127.0.0.1:3001',
+            // A page served from somebody's own computer is trusted only where
+            // the site is being built, never by the live one.
+            ...(env('APP_ENV') === 'production' ? [] : [
+                'http://localhost:3000',
+                'http://localhost:3001',
+                'http://localhost:3002',
+                'http://127.0.0.1:3000',
+                'http://127.0.0.1:3001',
+            ]),
         ],
     )))),
 

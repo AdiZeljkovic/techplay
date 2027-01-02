@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\AlreadyDrawn;
 use App\Notifications\GiveawayWinnerNotification;
 use App\Services\SanitizationService;
 use Illuminate\Database\Eloquent\Model;
@@ -231,7 +232,7 @@ class Giveaway extends Model
 
             // Check if winner already selected
             if ($giveaway->winner_id) {
-                throw new \Exception('Winner has already been selected for this giveaway.');
+                throw new AlreadyDrawn('Winner has already been selected for this giveaway.');
             }
 
             // Get all entries with points (no eager loading to save memory)
@@ -289,6 +290,25 @@ class Giveaway extends Model
     }
 
     /**
+     * The same lock for a winner an editor names: somebody else may have drawn
+     * one while the window with the names stood open.
+     */
+    public function nameWinner(int $userId): User
+    {
+        return DB::transaction(function () use ($userId): User {
+            $giveaway = Giveaway::where('id', $this->id)->lockForUpdate()->firstOrFail();
+
+            if ($giveaway->winner_id || $giveaway->winner_announced_at) {
+                throw new AlreadyDrawn('Winner has already been selected for this giveaway.');
+            }
+
+            $giveaway->update(['winner_id' => $userId, 'status' => 'ended', 'winner_announced_at' => now()]);
+
+            return User::findOrFail($userId);
+        });
+    }
+
+    /**
      * Pick winners for all prize tiers using weighted random selection (memory-efficient)
      * Returns array of ['tier_id' => [user_ids]]
      *
@@ -306,7 +326,7 @@ class Giveaway extends Model
             // Drawn, not merely ended: one an editor had closed by hand was
             // refused here, and its entrants had no way to get a winner.
             if ($giveaway->winner_announced_at) {
-                throw new \Exception('Winners have already been selected for this giveaway.');
+                throw new AlreadyDrawn('Winners have already been selected for this giveaway.');
             }
 
             $tiers = $giveaway->prizeTiers()->orderBy('sort_order')->get();

@@ -33,7 +33,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
              * ulogu, pa ovo nikome nista ne oduzima. Oduzima samo drugi put,
              * koji se ne vidi u ekranu za uloge.
              */
-            return $this->can('view admin panel');
+            return ! $this->isCurrentlyBanned() && $this->can('view admin panel');
         }
 
         // Deny by default. There is only one panel today, so the old `return

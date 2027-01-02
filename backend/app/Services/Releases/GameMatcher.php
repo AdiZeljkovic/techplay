@@ -25,6 +25,9 @@ class GameMatcher
 
     public const SEPARATE = 'separate';
 
+    /** @var array<string, bool>|null every ruling, read once: a pass asks about hundreds of pairs */
+    private ?array $rulings = null;
+
     public function __construct(private TitleNormalizer $normalizer) {}
 
     /**
@@ -104,9 +107,11 @@ class GameMatcher
     {
         [$a, $b] = $this->orderedPair($leftKey, $rightKey);
 
-        return GameMatchDecision::where('left_key', $a)
-            ->where('right_key', $b)
-            ->value('same_game');
+        $this->rulings ??= GameMatchDecision::query()->get(['left_key', 'right_key', 'same_game'])
+            ->mapWithKeys(fn (GameMatchDecision $ruling): array => ["{$ruling->left_key}\n{$ruling->right_key}" => (bool) $ruling->same_game])
+            ->all();
+
+        return $this->rulings["{$a}\n{$b}"] ?? null;
     }
 
     /**

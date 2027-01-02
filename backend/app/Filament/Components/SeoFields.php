@@ -8,6 +8,7 @@ use App\Models\Media;
 use App\Services\ImageDimensionService;
 use App\Services\OwnLinks;
 use App\Services\SeoCheck;
+use App\Support\PerRequest;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
@@ -173,10 +174,12 @@ class SeoFields
             return null;
         }
 
-        $images = app(ImageDimensionService::class);
+        return PerRequest::remember("seo.cover:{$cover}", function () use ($cover): ?int {
+            $images = app(ImageDimensionService::class);
 
-        return Media::query()->where('path', $images->toDiskPath($cover))->value('width')
-            ?? ($images->measure($cover)[0] ?? null);
+            return Media::query()->where('path', $images->toDiskPath($cover))->value('width')
+                ?? ($images->measure($cover)[0] ?? null);
+        });
     }
 
     /**

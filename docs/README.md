@@ -959,6 +959,21 @@ Content Studio i ostalo.
   `NEXT_PUBLIC_STORAGE_URL`.
 - **Zvonce javlja četiri stvari** (`BellObserver`): tekst čeka pregled, zakazan tekst je izašao, stigao je komentar, stigla je prijava. Ko je
   nešto uradio, za to ne dobije obavijest. Ove obavijesti (`AdminAlert`) se ne vide u zvoncetu na sajtu. Sve troje čuva `WritingIsKeptTest`.
+
+**Pregled panela 2. 1. 2027. (brzina, stabilnost, sigurnost).** Čuva ga `AdminGuardsTest`.
+
+- **Filament pravilo koje ne postoji čita kao dozvolu.** `ArticlePolicy` nije imala `deleteAny`, pa je i moderator mogao grupno obrisati
+  članke. Sada svaka politika odgovara na svih dvanaest pitanja koja Filament postavlja, a test pada ako novi ekran nema politiku ili joj
+  nešto nedostaje. `NewsPolicy` je obrisana: odnosila se na model kojeg nema i ništa je nije čitalo.
+- **Ban zatvara i panel** (`User::canAccessPanel()`). Zato se ban ne nudi na vlastitom nalogu.
+- **Nova lozinka data iz panela odjavljuje člana sa svih uređaja** (briše mu tokene), kao i kad je sam promijeni preko e-maila.
+- **Izvlačenje nagrade**: drugi klik dobije poruku, a ne grešku (`AlreadyDrawn`). I ručni izbor ide pod istu bravu (`Giveaway::nameWinner()`).
+- **`App\Support\PerRequest`** pamti odgovor dok traje jedan zahtjev. Ekran za pisanje je isto pitanje postavljao 5 do 16 puta; s njim
+  ima 14 do 18 upita umjesto 42 do 104. U konzoli i u radniku reda je isključen, jer tamo isti zahtjev živi koliko i proces. Zato
+  mjerenje iz skripte traži `APP_RUNNING_IN_CONSOLE=false`, inače pokazuje staro stanje.
+- `localhost` adrese su u CORS-u samo izvan produkcije.
+- **Panel živi samo na `api-beta.techplay.gg`.** `techplay.gg/admin` samo preusmjerava tamo (nginx), da panel i javne stranice nemaju istu
+  adresu. `SESSION_DOMAIN=.techplay.gg` mora ostati: sajt čita CSRF kolačić koji postavlja api-beta (`frontend/lib/client.ts`).
 - **Broj uz „Filters” je na `$livewire->getTable()`**, ne na stranici. Filament uvijek ispiše i nulu; `theme.css` sakrije sivu značku.
 - **Grupe u meniju** su zatvorene osim Content Studio, Game Database i Community. Izbor pamti pregledač.
 - Tema je u `localStorage` pod `filament:theme:mode`. Čuva `AdminHomeTest`.
@@ -1009,6 +1024,8 @@ nisu puštene (`products`, `orders`). Prazni ostaci bez modela (`videos`, `faq_i
   `games:mark-copies`, svake noći ispočetka. Vidi [SEO](#12-seo).
 - `articles` i `guides` imaju `related_phrases` (json), `content_updated_at` i `seo_checked_at` (migracija
   `2027_01_02_090000`). Datum teksta je za stare članke uzet iz `content_versions`, gdje ga ima. Vidi §7.
+- `games_name_idx`, `games_released_oldest_idx` i `games_released_newest_idx` (2. 1. 2027.) nose sortiranje spiska igara u panelu. Bez njih je
+  svaki klik čitao svih 341.000 redova (1,2 s; sada 0,06 s). Za datum su potrebna dva, jer su igre bez datuma zadnje u oba smjera.
 - `piece_drafts` (2. 1. 2027.) drži nesačuvane tekstove iz panela, po redakcijskom nalogu. Opisuje osobu, pa **ne ide** u čistu
   kopiju za dev; nalog je dobije u izvozu podataka, a zatvaranje računa je briše.
 - `user_games.sources` je `json` — **ne** `text[]`

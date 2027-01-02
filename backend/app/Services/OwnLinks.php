@@ -6,6 +6,7 @@ use App\Filament\Components\Desk;
 use App\Models\Article;
 use App\Models\Game;
 use App\Models\Guide;
+use App\Support\PerRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
@@ -30,8 +31,11 @@ class OwnLinks
      */
     public static function for(string $headline, string $phrase, string $content, ?int $gameId, ?Model $self = null): array
     {
-        $gameId ??= $headline === '' ? null : app(ContentGameLinker::class)->match(null, $headline, now()->year);
-        $game = $gameId ? Game::query()->select(['id', 'name', 'slug'])->find($gameId) : null;
+        $game = PerRequest::remember("links.game:{$gameId}:".($gameId ? '' : $headline), function () use ($gameId, $headline): ?Game {
+            $id = $gameId ?? ($headline === '' ? null : app(ContentGameLinker::class)->match(null, $headline, now()->year));
+
+            return $id ? Game::query()->select(['id', 'name', 'slug'])->find($id) : null;
+        });
         $found = [];
 
         if ($game) {
@@ -137,15 +141,15 @@ class OwnLinks
         }
 
         $same = fn (Builder $query): Builder => $query->where('status', 'published')->whereRaw('lower(trim(focus_keyword)) = ?', [$phrase])->latest('published_at');
-        $users = $same(Article::query()->select(['id', 'title', 'slug', 'status', 'category_id', 'published_at'])->with('category:id,type'))->get()->toBase()
-            ->concat($same(Guide::query()->select(['id', 'title', 'slug', 'status', 'published_at']))->get());
+        $users = PerRequest::remember("links.phrase:{$phrase}", fn (): Collection => $same(Article::query()->select(['id', 'title', 'slug', 'status', 'category_id', 'published_at'])->with('category:id,type'))->get()->toBase()
+            ->concat($same(Guide::query()->select(['id', 'title', 'slug', 'status', 'published_at']))->get()));
         $others = $users->reject(fn (Model $piece): bool => $self !== null && $piece->is($self));
 
         if ($others->isEmpty()) {
             return $none;
         }
 
-        $readers = Readers::of($users);
+        $readers = PerRequest::remember("links.readers:{$phrase}", fn (): array => Readers::of($users));
         $first = $users->sortByDesc(fn (Model $piece): int => $readers[Readers::path($piece)] ?? 0)->first();
         $page = static::entry($first);
 
@@ -164,6 +168,12 @@ class OwnLinks
      * @return array{count: int, offers: Collection<int, Model>}
      */
     public static function incoming(Model $piece): array
+    {
+        return PerRequest::remember('links.incoming:'.implode(':', [$piece::class, $piece->getKey(), $piece->game_id, $piece->focus_keyword]), fn (): array => static::leadingTo($piece));
+    }
+
+    /** @return array{count: int, offers: Collection<int, Model>} */
+    private static function leadingTo(Model $piece): array
     {
         $piece instanceof Article && $piece->loadMissing('category:id,type');
 
@@ -198,6 +208,8 @@ class OwnLinks
         $named = $to->game_id && SeoCheck::has((string) Game::query()->whereKey($to->game_id)->value('name'), $phrase);
 
         $other->update(['content' => static::place((string) $other->content, (string) $to->title, $url, str_contains($phrase, ' ') && ! $named ? $phrase : null)]);
+
+        PerRequest::forget();
     }
 
     /** @return Collection<int, Model> */
@@ -209,6 +221,15 @@ class OwnLinks
             return collect();
         }
 
+        return PerRequest::remember(
+            'links.pieces:'.implode(':', [$gameId, $self ? $self::class.$self->getKey() : '', $minimum, (int) $text, $phrase]),
+            fn (): Collection => static::find($phrase, $gameId, $self, $minimum, $text),
+        );
+    }
+
+    /** @return Collection<int, Model> */
+    private static function find(string $phrase, ?int $gameId, ?Model $self, int $minimum, bool $text): Collection
+    {
         $about = fn (Builder $query): Builder => $query
             ->where('status', 'published')
             ->where(function (Builder $query) use ($phrase, $gameId, $minimum): void {

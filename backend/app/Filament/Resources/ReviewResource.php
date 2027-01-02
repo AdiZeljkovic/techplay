@@ -12,7 +12,6 @@ use App\Filament\Resources\ReviewResource\Pages;
 use App\Models\Article;
 use App\Models\Game;
 // Layout Components (from Schemas)
-use App\Policies\ArticlePolicy;
 use App\Services\ReviewScore;
 // Form Field Components (from Forms)
 use Filament\Forms\Components\DatePicker;
@@ -76,8 +75,6 @@ class ReviewResource extends Resource
     protected static ?string $model = Article::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-star';
-
-    protected static ?string $modelPolicy = ArticlePolicy::class;
 
     protected static ?string $slug = 'review-articles';
 

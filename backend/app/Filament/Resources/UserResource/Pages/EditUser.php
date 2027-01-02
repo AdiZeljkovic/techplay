@@ -120,6 +120,14 @@ class EditUser extends EditRecord
             'banned_until' => $data['banned_until'] ?? null,
         ]);
 
-        return parent::handleRecordUpdate($record, array_diff_key($data, array_flip(self::BAN)));
+        $record = parent::handleRecordUpdate($record, array_diff_key($data, array_flip(self::BAN)));
+
+        // A new password is given to somebody whose old one is known to another,
+        // who may be signed in with it on the site right now.
+        if ($record->wasChanged('password')) {
+            $record->tokens()->delete();
+        }
+
+        return $record;
     }
 }

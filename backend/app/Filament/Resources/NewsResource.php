@@ -10,7 +10,6 @@ use App\Filament\Components\SeoFields;
 use App\Filament\Resources\NewsResource\Pages;
 use App\Filament\Resources\NewsResource\RelationManagers\ContentVersionsRelationManager;
 use App\Models\Article;
-use App\Policies\NewsPolicy;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Schema;
@@ -56,8 +55,6 @@ class NewsResource extends Resource
     protected static ?string $model = Article::class;
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-newspaper';
-
-    protected static ?string $modelPolicy = NewsPolicy::class;
 
     protected static ?string $slug = 'news-articles';
 

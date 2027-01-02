@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources;
 
+use App\Exceptions\AlreadyDrawn;
 use App\Filament\Components\CopyAddress;
 use App\Filament\Components\Split;
 use App\Filament\Components\Words;
 use App\Filament\Resources\GiveawayResource\Pages;
 use App\Models\Giveaway;
-use App\Models\User;
 use App\Support\Shot;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -515,7 +515,13 @@ class GiveawayResource extends Resource
             ->modalSubmitActionLabel('Draw')
             ->visible(fn (Giveaway $record): bool => self::isDue($record) && ! $record->hasTiers())
             ->action(function (Giveaway $record) {
-                $winner = $record->pickWinner();
+                try {
+                    $winner = $record->pickWinner();
+                } catch (AlreadyDrawn) {
+                    self::sayDrawn();
+
+                    return;
+                }
 
                 $winner
                     ? Notification::make()->title($winner->username.' won')->body('They have been told.')->success()->send()
@@ -536,7 +542,13 @@ class GiveawayResource extends Resource
             ->modalSubmitActionLabel('Draw')
             ->visible(fn (Giveaway $record): bool => self::isDue($record) && $record->hasTiers())
             ->action(function (Giveaway $record) {
-                $won = array_sum(array_map('count', $record->pickWinnersByTiers()));
+                try {
+                    $won = array_sum(array_map('count', $record->pickWinnersByTiers()));
+                } catch (AlreadyDrawn) {
+                    self::sayDrawn();
+
+                    return;
+                }
 
                 $won > 0
                     ? Notification::make()->title($won === 1 ? 'One winner drawn' : $won.' winners drawn')->body('They have been told.')->success()->send()
@@ -568,13 +580,13 @@ class GiveawayResource extends Resource
             ])
             ->visible(fn (Giveaway $record): bool => self::isDue($record) && ! $record->hasTiers())
             ->action(function (Giveaway $record, array $data) {
-                $record->update([
-                    'winner_id' => $data['winner_id'],
-                    'status' => 'ended',
-                    'winner_announced_at' => now(),
-                ]);
+                try {
+                    $winner = $record->nameWinner((int) $data['winner_id']);
+                } catch (AlreadyDrawn) {
+                    self::sayDrawn();
 
-                $winner = User::find($data['winner_id']);
+                    return;
+                }
 
                 Notification::make()
                     ->title($winner->username.' won')
@@ -583,6 +595,12 @@ class GiveawayResource extends Resource
                     ->persistent()
                     ->send();
             });
+    }
+
+    /** Two people at the same draw, or one who pressed twice. */
+    private static function sayDrawn(): void
+    {
+        Notification::make()->title('It has been drawn already')->body('Nothing was drawn again. Reload the page to see who won.')->warning()->send();
     }
 
     public static function getRelations(): array

@@ -48,6 +48,36 @@ class ArticlePolicy
     }
 
     /**
+     * Many at once. Filament asks this and not `delete()` before it shows the
+     * bulk button, and takes a missing answer for a yes: until 2 January 2027 a
+     * moderator could delete every article on the page.
+     */
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('delete articles') || $user->isAdmin();
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $this->deleteAny($user);
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $this->deleteAny($user);
+    }
+
+    public function replicate(User $user, Article $article): bool
+    {
+        return $this->create($user);
+    }
+
+    public function reorder(User $user): bool
+    {
+        return $this->create($user);
+    }
+
+    /**
      * Determine whether the user can publish the article.
      */
     public function publish(User $user, Article $article): bool

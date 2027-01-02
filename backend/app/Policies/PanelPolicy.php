@@ -83,6 +83,30 @@ abstract class PanelPolicy
         return $this->isAdmin($user);
     }
 
+    /*
+     * Filament reads a missing method as permission, so every question it can
+     * ask has an answer here. `AdminGuardsTest` holds the list.
+     */
+    public function restoreAny(User $user): bool
+    {
+        return $this->isAdmin($user);
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return $this->isAdmin($user);
+    }
+
+    public function replicate(User $user, Model $record): bool
+    {
+        return $this->create($user);
+    }
+
+    public function reorder(User $user): bool
+    {
+        return $this->allows($user);
+    }
+
     protected function allows(User $user): bool
     {
         return $this->isAdmin($user) || $this->grants($user);

@@ -133,7 +133,9 @@ class MemberFields
                     ->helperText('The same, and it ends by itself. Empty means no such limit.')
                     ->visible(fn ($get): bool => ! $get('is_banned')),
             ])
-            ->hiddenOn('create');
+            // Nor on one's own account: a ban shuts the panel too, and whoever
+            // pressed it here could not come back to lift it.
+            ->hidden(fn (?User $record): bool => ! $record || $record->is(auth()->user()));
     }
 
     private static function access(): Section
