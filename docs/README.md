@@ -1757,6 +1757,11 @@ OOM-a. Najviše procesora, baze i diska nije trošio sajt nego nadzor.
 - **Obrisano uz to:** PHP 8.3, `/root/frankenphp-migration` i fajlovi skinutih dodataka u `backend/public`.
 - **PPA `ondrej/php` je označen kao „deprecated"** i `apt-get update` ga zbog toga odbija. PHP za radnike i `artisan`
   (`php8.4`) otuda više ne dobija zakrpe dok se izvor ne zamijeni. Octane nije pogođen: njegov PHP je iz drugog izvora.
+  Zamjena je `packages.sury.org` (isti održavalac). Dev je prebačen 2. 1. 2027. i sve provjere prolaze na 8.4.29;
+  **živi server još nije**. Povlači i novi sistemski `libpcre2-8-0` i `libgd3`. Poslije zamjene restartovati radnike i Reverb,
+  jer stari proces drži stari PHP. Koraci su u `deployment/dev/setup.sh`.
+- **`games:enrich-trailers` je svako jutro stao prije kraja**, a razlog se nije vidio: bio je zapisan kao upozorenje, a živi
+  server čuva samo greške (`LOG_LEVEL=error`). Sada je greška i nosi YouTubeov naziv razloga, npr. `quotaExceeded`.
 - Stare postavke, stari PHP i FrankenPHP (`php-zts-frankenphp-1.13.3.tgz`), kopija dvije obrisane tabele i spisak paketa
   prije ažuriranja su na serveru u `/root/server-2027-01-02/`.
 

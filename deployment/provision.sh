@@ -26,12 +26,20 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update && apt-get upgrade -y
 apt-get install -y git curl zip unzip acl gnupg supervisor nginx
 
-# 2. PHP 8.3 & EXTENSIONS (Ondrej PPA)
-echo "🐘 Installing PHP 8.3..."
+# 2. PHP 8.4 & EXTENSIONS (packages.sury.org)
+echo "🐘 Installing PHP 8.4..."
 if ! command -v php > /dev/null; then
-    add-apt-repository ppa:ondrej/php -y
+    # The ppa:ondrej/php it used to come from is deprecated; this is the same maintainer's own repository.
+    curl -fsSL https://packages.sury.org/debsuryorg-archive-keyring.deb -o /tmp/sury.deb
+    dpkg -i /tmp/sury.deb
+    rm /tmp/sury.deb
+    gpg --show-keys --with-colons /usr/share/keyrings/debsuryorg-archive-keyring.gpg 2>/dev/null \
+        | grep -q '^fpr:*15058500A0235D97F5D10063B188E2B695BD4743:' \
+        || { echo "PHP: unexpected signing key." >&2; exit 1; }
+    printf 'Types: deb\nURIs: https://packages.sury.org/php/\nSuites: noble\nComponents: main\nSigned-By: %s\n' \
+        /usr/share/keyrings/debsuryorg-archive-keyring.gpg > /etc/apt/sources.list.d/php-sury.sources
     apt-get update
-    apt-get install -y php8.3-fpm php8.3-cli php8.3-common php8.3-pgsql php8.3-zip php8.3-gd php8.3-mbstring php8.3-curl php8.3-xml php8.3-bcmath php8.3-intl php8.3-redis
+    apt-get install -y php8.4-fpm php8.4-cli php8.4-common php8.4-pgsql php8.4-zip php8.4-gd php8.4-mbstring php8.4-curl php8.4-xml php8.4-bcmath php8.4-intl php8.4-redis php8.4-igbinary
 fi
 
 # 3. COMPOSER

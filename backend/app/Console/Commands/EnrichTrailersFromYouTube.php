@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Game;
 use App\Services\Releases\TalksToStores;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -57,7 +58,7 @@ class EnrichTrailersFromYouTube extends Command
             try {
                 $this->process($game, $key) ? $found++ : $missed++;
             } catch (\Throwable $e) {
-                $aborted = $game->slug.': '.$e->getMessage();
+                $aborted = $game->slug.': '.$this->why($e);
                 break; // quota exhausted or the API is unhappy — stop for today
             }
 
@@ -69,13 +70,23 @@ class EnrichTrailersFromYouTube extends Command
         if ($aborted !== null) {
             // The key travels in the address, and an error message quotes the address.
             $reason = preg_replace('/key=[^&\s]+/', 'key=***', $aborted);
-            Log::warning('Trailer search aborted', ['reason' => $reason, 'found' => $found]);
+            // An error, because production keeps nothing below one: the job stopped
+            // short every morning and the log never said why.
+            Log::error('Trailer search aborted: '.$reason, ['found' => $found, 'missed' => $missed]);
             $this->error($reason);
 
             return self::FAILURE;
         }
 
         return self::SUCCESS;
+    }
+
+    /** YouTube's own word for it, such as quotaExceeded: the message alone is cut before it gets there. */
+    private function why(\Throwable $e): string
+    {
+        $said = $e instanceof RequestException ? $e->response->json('error.errors.0.reason') : null;
+
+        return is_string($said) ? "{$said} ({$e->response->status()})" : $e->getMessage();
     }
 
     private function queue(int $count)

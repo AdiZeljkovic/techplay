@@ -24,7 +24,15 @@ if ! command -v php8.4 >/dev/null || ! command -v node >/dev/null || ! command -
     apt-get install -yq software-properties-common ca-certificates curl gnupg git rsync unzip nginx-light \
         redis-server postgresql-16 locales jq build-essential
     locale-gen en_US.UTF-8
-    add-apt-repository -y ppa:ondrej/php
+    # The ppa:ondrej/php it used to come from is deprecated; this is the same maintainer's own repository.
+    curl -fsSL https://packages.sury.org/debsuryorg-archive-keyring.deb -o /tmp/sury.deb
+    dpkg -i /tmp/sury.deb
+    rm /tmp/sury.deb
+    gpg --show-keys --with-colons /usr/share/keyrings/debsuryorg-archive-keyring.gpg 2>/dev/null \
+        | grep -q '^fpr:*15058500A0235D97F5D10063B188E2B695BD4743:' \
+        || { echo "PHP: unexpected signing key." >&2; exit 1; }
+    printf 'Types: deb\nURIs: https://packages.sury.org/php/\nSuites: noble\nComponents: main\nSigned-By: %s\n' \
+        /usr/share/keyrings/debsuryorg-archive-keyring.gpg > /etc/apt/sources.list.d/php-sury.sources
     curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
     apt-get install -yq nodejs php8.4-{cli,fpm,pgsql,sqlite3,redis,gd,intl,mbstring,xml,curl,zip,bcmath,igbinary}
     curl -fsSL https://getcomposer.org/installer -o /tmp/composer-setup.php
@@ -40,10 +48,10 @@ dpkg -s libnginx-mod-http-js >/dev/null 2>&1 || { apt-get update -q; apt-get ins
 #
 # The versions are production's (`dpkg -l | grep zts` there). When production is
 # upgraded, change them here and run this script again.
-FRANKENPHP="frankenphp=1.13.3+php84.27-1 php-zts-cli=8.4.27-2 php-zts-embed=8.4.27-2
-    php-zts-apcu=5.1.28+php84.27+ext-1 php-zts-igbinary=3.2.17+php84.27+ext~rc1-1 php-zts-msgpack=3.0.1+php84.27+ext-1
-    php-zts-redis=6.3.0+php84.27+ext-1 php-zts-zip=1.22.8+php84.27+ext-1"
-for p in bcmath gd intl pdo pdo-pgsql pdo-sqlite pgsql sqlite3; do FRANKENPHP="$FRANKENPHP php-zts-$p=8.4.27-1"; done
+FRANKENPHP="frankenphp=1.14.3+php84-1 php-zts-cli=8.4.29-1 php-zts-embed=8.4.29-1
+    php-zts-apcu=5.2.0+php84-1 php-zts-igbinary=3.2.17+php84.27+ext~rc1-6 php-zts-msgpack=3.0.2+php84-1
+    php-zts-redis=6.4.0+php84-1 php-zts-zip=1.22.8+php84.27+ext-7"
+for p in bcmath gd intl pdo pdo-pgsql pdo-sqlite pgsql sqlite3; do FRANKENPHP="$FRANKENPHP php-zts-$p=8.4.29-1"; done
 if [ "$(dpkg-query -W -f='${Version}' frankenphp 2>/dev/null)" != "$(sed -E 's/^frankenphp=([^ ]+).*/\1/;q' <<<"$FRANKENPHP")" ]; then    KEY=84C55642FCEBE5C81B8ECAF984A79E3970A7B254
     install -d -m 755 /etc/apt/keyrings
     curl -fsSL https://pkg.henderkes.com/api/packages/84/debian/repository.key -o /etc/apt/keyrings/static-php84.asc

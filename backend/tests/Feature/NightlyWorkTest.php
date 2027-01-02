@@ -12,6 +12,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 /** What runs while nobody watches. Each of these failed quietly for weeks or months. */
@@ -38,6 +39,20 @@ class NightlyWorkTest extends TestCase
 
         Http::assertSentCount(2);
         $this->assertSame(2, DB::table('game_external_ids')->where('provider', 'youtube')->count());
+    }
+
+    public function test_a_search_that_was_refused_leaves_its_reason_in_the_log(): void
+    {
+        config(['services.youtube.key' => 'a-key', 'services.youtube.daily_budget' => 10]);
+        Http::fake(['www.googleapis.com/*' => Http::response(['error' => ['errors' => [['reason' => 'quotaExceeded']]]], 403)]);
+        Game::create(['name' => 'One Obscure Game', 'slug' => 'one-obscure-game', 'released' => '2015-01-01']);
+        Log::spy();
+
+        $this->artisan('games:enrich-trailers')->assertFailed();
+
+        Log::shouldHaveReceived('error')
+            ->withArgs(fn ($message) => str_contains($message, 'one-obscure-game: quotaExceeded (403)'))
+            ->once();
     }
 
     public function test_a_search_that_was_refused_is_a_failure_and_keeps_the_key_to_itself(): void
