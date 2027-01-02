@@ -18,14 +18,24 @@ last result on disk and writes a line only when a check crosses from passing to
 failing or back. Recovery is written too, because "is it still broken?" is the
 next question.
 
-## It tells nobody
+## Whom it tells
 
-Until 30 Dec 2026 those lines went to Telegram. That bot is gone (its token had
-been refused for an unknown time before anyone noticed), so this script no
-longer reaches a person: it writes to /var/log/techplay-health.log and exits 1
-while anything is failing. Run it by hand to see the state now; read the log to
-see when something broke and when it came back. Whatever is to wake somebody
-up has to watch from outside the machine.
+The newsroom's private Mattermost channel, through an incoming webhook whose
+address is a secret and lives only in /etc/techplay-health.env (root, 600):
+
+    MM_WEBHOOK=https://…
+
+Without that file it only writes the log. `techplay-healthcheck --proba` sends
+one test message and checks nothing. A message that cannot be delivered waits in
+unsent.json and goes with the next run, because the chat server sits on a
+machine at home that is sometimes off.
+
+A new failure is looked at twice, RECHECK_AFTER_S apart, before it counts: a
+deploy restarts everything this script asks about, and a message for each one
+would teach people to ignore the channel.
+
+What it cannot report is this whole machine being gone. That has to be watched
+from outside.
 """
 import json
 import os
@@ -35,12 +45,18 @@ import ssl
 import socket
 import subprocess
 import sys
+import time
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 STATE = Path("/var/lib/techplay-health/state.json")
 LOG = Path("/var/log/techplay-health.log")
+CHANNEL_ENV = Path("/etc/techplay-health.env")
+UNSENT = Path("/var/lib/techplay-health/unsent.json")
+UNSENT_MAX = 50
+RECHECK_AFTER_S = 45
 BACKUP_DIR = Path("/var/backups/techplay")
 BACKUP_MAX_AGE_H = 26  # nightly at 03:15, so 26 hours is one missed run
 CERT_WARN_DAYS = 14
@@ -352,6 +368,84 @@ CHECKS = [
 ]
 
 
+# Sta pise u kanalu, za ljude koji ne znaju imena provjera: (kad padne, kad se vrati).
+SAYS = {
+    "supervisor": ("Jedan od programa na serveru ne radi", "Programi na serveru opet rade"),
+    "pm2": ("Sajt ili Discord bot ne radi", "Sajt i Discord bot opet rade"),
+    "sajt": ("Sajt techplay.gg se ne otvara", "Sajt techplay.gg se opet otvara"),
+    "api": ("Sajt ne dobija podatke (API ne radi)", "Sajt opet dobija podatke (API radi)"),
+    "websocket": ("Poruke i obavijesti na sajtu ne stižu uživo", "Poruke i obavijesti opet stižu uživo"),
+    "pristanak": ("Pitanje za kolačiće ne radi kako treba", "Pitanje za kolačiće opet radi"),
+    "backup": ("Rezervna kopija nije uspjela", "Rezervna kopija je opet uredna"),
+    "certifikat": ("Sigurnosni certifikat sajta treba obnoviti", "Sigurnosni certifikat je uredan"),
+    "redovi": ("Previše pozadinskih poslova je propalo", "Pozadinski poslovi su opet uredni"),
+    "red-ceka": ("Pozadinski poslovi kasne", "Pozadinski poslovi više ne kasne"),
+    "disk": ("Ponestaje mjesta na disku", "Na disku opet ima mjesta"),
+    "raspored": ("Zakazane objave i poslovi stoje", "Zakazane objave i poslovi opet idu"),
+    "servisi": ("Pao je sistemski servis", "Sistemski servisi opet rade"),
+    "glitchtip": ("Dnevnik grešaka (GlitchTip) ne radi", "Dnevnik grešaka (GlitchTip) opet radi"),
+}
+# Ove dvije zovu sve u kanalu, jer bez toga telefon ne zazvoni.
+WAKES = {"sajt", "api"}
+
+
+def webhook():
+    try:
+        m = re.search(r"^MM_WEBHOOK=[\"']?(https?://[^\s\"']+)", CHANNEL_ENV.read_text(encoding="utf-8"), re.M)
+        return m.group(1) if m else None
+    except OSError:
+        return None
+
+
+def post(text):
+    """Posalje jednu poruku. Adresu ne ispisuje ni kad pukne: ko je ima, pise u kanal."""
+    req = urllib.request.Request(
+        webhook(), data=json.dumps({"text": text}).encode("utf-8"),
+        headers={"Content-Type": "application/json", "User-Agent": "healthcheck/1"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status == 200
+    except Exception as e:
+        print(f"poruka nije poslana: {type(e).__name__} {getattr(e, 'code', '')}".rstrip(), file=sys.stderr)
+        return False
+
+
+def say(name, ok, detail):
+    now = datetime.now(ZoneInfo("Europe/Sarajevo"))
+    when = f"{now.day}. {now.month}. u {now:%H:%M}"
+    down, up = SAYS.get(name, (f"Provjera {name} ne prolazi", f"Provjera {name} opet prolazi"))
+    if ok:
+        return f"🟢 **{up}** ({when})"
+    call = "@channel " if name in WAKES else ""
+    return f"🔴 {call}**{down}** ({when})" + (f"\n`{detail.replace('`', '')}`" if detail else "")
+
+
+def tell(messages):
+    """Novo i ono sto je ostalo od prosli put, kao jedna poruka."""
+    if not webhook():
+        return
+    try:
+        waiting = json.loads(UNSENT.read_text(encoding="utf-8"))
+    except Exception:
+        waiting = []
+    waiting = (waiting + messages)[-UNSENT_MAX:]
+    if not waiting:
+        return
+    if post("\n\n".join(waiting)):
+        UNSENT.unlink(missing_ok=True)
+    else:
+        UNSENT.parent.mkdir(parents=True, exist_ok=True)
+        UNSENT.write_text(json.dumps(waiting, ensure_ascii=False), encoding="utf-8")
+
+
+def run(fn):
+    try:
+        return fn()
+    except Exception as e:  # a check that throws is a check that failed
+        return False, f"provjera pukla: {e}"
+
+
 def record(lines):
     """Promjene idu u zapis, s vremenom: sta je palo i kad, sta se vratilo i kad.
 
@@ -370,6 +464,15 @@ def record(lines):
 
 
 def main():
+    global _JOBS
+
+    if "--proba" in sys.argv[1:]:
+        if not webhook():
+            sys.exit(f"nema MM_WEBHOOK u {CHANNEL_ENV}")
+        sent = post("✅ **Proba:** ovdje će stizati obavijest kad nešto na TechPlay serveru padne i kad se vrati.")
+        print("poslano" if sent else "nije poslano")
+        sys.exit(0 if sent else 1)
+
     previous = {}
     if STATE.exists():
         try:
@@ -377,32 +480,34 @@ def main():
         except Exception:
             previous = {}
 
-    current, broke, fixed = {}, [], []
+    results = {name: run(fn) for name, fn in CHECKS}
 
-    for name, fn in CHECKS:
-        try:
-            ok, detail = fn()
-        except Exception as e:  # a check that throws is a check that failed
-            ok, detail = False, f"provjera pukla: {e}"
-        current[name] = ok
-        was = previous.get(name)
-        if was is True and not ok:
-            broke.append(f"PAO    {name} — {detail}")
-        elif was is False and ok:
-            fixed.append(f"RADI   {name} — opet radi")
+    fresh = [name for name, (ok, _) in results.items() if not ok and previous.get(name) is True]
+    if fresh:
+        time.sleep(RECHECK_AFTER_S)
+        _JOBS = None
+        results.update({name: run(fn) for name, fn in CHECKS if name in fresh})
+
+    lines, messages = [], []
+    for name, (ok, detail) in results.items():
         # First run records state without writing it down: there is no
         # transition yet, only what was already so when the script arrived.
+        if previous.get(name) in (True, False) and previous[name] != ok:
+            lines.append(f"RADI   {name} — opet radi" if ok else f"PAO    {name} — {detail}")
+            messages.append(say(name, ok, detail))
         print(f"{'OK  ' if ok else 'FAIL'}  {name}{'' if ok else '  — ' + detail}")
 
-    saved = dict(current)
-    if (broke or fixed) and not record(broke + fixed):
-        for name, ok in current.items():
+    saved = {name: ok for name, (ok, _) in results.items()}
+    if lines and not record(lines):
+        messages = []
+        for name, ok in saved.items():
             if previous.get(name) in (True, False) and previous[name] != ok:
                 saved[name] = previous[name]
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps(saved), encoding="utf-8")
-    sys.exit(1 if any(not v for v in current.values()) else 0)
+    tell(messages)
+    sys.exit(0 if all(ok for ok, _ in results.values()) else 1)
 
 
 if __name__ == "__main__":

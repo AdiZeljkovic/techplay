@@ -1189,7 +1189,7 @@ Scheduler je u `routes/console.php`, radi kao `www-data`. Svaki unos ima
 
 | Kad (UTC) | Šta |
 |---|---|
-| svakih 5 min | `techplay-healthcheck`: procesi, sajt, backup, raspored, pali servisi, pristanak (`/consent` mora reći `denied` čitaocu iz Njemačke i `granted` čitaocu iz Bosne), disk preko 85 %, red koji stoji (preko 1000 poslova na `default` ili 200 na `live`). **Ne javlja nikome** (od 30. 12. 2026.): kad provjera padne ili se vrati, upiše red s vremenom u `/var/log/techplay-health.log` (`PAO    sajt — …`, `RADI   sajt — opet radi`) i izađe s 1 dok išta ne radi. Promjena koju nije uspio zapisati ne pamti se kao zapisana, pa je proba zapisati opet za pet minuta. Stanje sada: pokrenuti ga ručno |
+| svakih 5 min | `techplay-healthcheck`: procesi, sajt, backup, raspored, pali servisi, pristanak (`/consent` mora reći `denied` čitaocu iz Njemačke i `granted` čitaocu iz Bosne), disk preko 85 %, red koji stoji (preko 1000 poslova na `default` ili 200 na `live`). Javlja u privatni Mattermost kanal `techplay-updates` (adresa je u `/etc/techplay-health.env`, root 600; proba: `techplay-healthcheck --proba`), a novi pad prvo provjeri dvaput. Ako je chat ugašen, poruka čeka u `unsent.json`. Pad cijele mašine ne može javiti. Kad provjera padne ili se vrati, upiše red s vremenom u `/var/log/techplay-health.log` (`PAO    sajt — …`, `RADI   sajt — opet radi`) i izađe s 1 dok išta ne radi. Promjena koju nije uspio zapisati ne pamti se kao zapisana, pa je proba zapisati opet za pet minuta. Stanje sada: pokrenuti ga ručno |
 | 02:30 | `techplay-backup` (systemd timer) |
 | 04:40 | `techplay-image-cache-cap`: keš slika do 2 GB i Next-ov keš podataka do 3 GB |
 | 06:20 | `techplay-googlebot-watch`: dva dana zaredom ispod 40 stranica upiše u isti `/var/log/techplay-health.log` |
@@ -1855,7 +1855,7 @@ s botom, a `LOG_STACK` treba biti `daily`. Šta gdje ostaje:
 - **Ako GlitchTip ne odgovara,** upis u log se vrati bez izuzetka (odbijena veza: 12 ms na dev serveru).
   Događaj se šalje u istom zahtjevu, pa navala grešaka znači i navalu zahtjeva prema GlitchTipu na istoj mašini.
 - **Greške frontenda:** GlitchTip, projekat „Frontend".
-- **Kvar servisa, backupa, rasporeda, diska:** `/var/log/techplay-health.log` (§10), godinu unazad.
+- **Kvar servisa, backupa, rasporeda, diska:** Mattermost kanal `techplay-updates` i `/var/log/techplay-health.log` (§10), godinu unazad.
 - **Giveaway koji je istekao a nije izvučen:** red u logu jednom dnevno (pa i u GlitchTipu) i značka u admin meniju.
 
 Ništa od toga nikoga ne budi. To može samo nadzor izvana, ili obavijesti koje se podese u samom GlitchTipu.
